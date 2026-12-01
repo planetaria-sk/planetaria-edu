@@ -1,6 +1,6 @@
 # Scientific standard
 
-Status: PROPOSED 2026-12-01 - pending owner approval.
+Status: Accepted 2026-12-01 - approved by the owner.
 
 Scientific accuracy is the foundation of every Planetaria Edu resource. Simplifying is
 encouraged; teaching something false is not. Accuracy should feel like a natural part of
@@ -23,7 +23,12 @@ the experience, not a burden of footnotes placed on the learner.
    picture. A number and a picture that can disagree is a defect.
 2. Precision matches what the model supports. No false precision: a two-body approximation
    does not show six significant figures.
-3. Units are always shown, formatted per `docs/standards/i18n.md`.
+3. Units are always shown, separated from the value by a space.
+4. **One number format everywhere, in every language: the English format.** A decimal
+   point and a comma as the thousands separator, for example `1,234,567.891 km`. This is
+   an owner decision (2026-12-01) to keep the whole platform consistent with scientific
+   notation; it applies to Slovak pages too and is never switched by locale. In code, all
+   numeric display goes through one shared formatter fixed to this format.
 
 ## 3. Scale honesty
 

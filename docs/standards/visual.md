@@ -1,6 +1,6 @@
 # Visual and interaction standard
 
-Status: PROPOSED 2026-12-01 - pending owner approval. Detailed per-simulation requirements
+Status: Accepted 2026-12-01 - approved by the owner. Detailed per-simulation requirements
 are added when the existing prototypes and their feedback are imported.
 
 The applications should feel like polished scientific teaching tools, not programming demos.

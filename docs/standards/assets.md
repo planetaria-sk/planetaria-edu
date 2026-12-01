@@ -1,6 +1,6 @@
 # Asset, source and licensing standard
 
-Status: PROPOSED 2026-12-01 - pending owner approval.
+Status: Accepted 2026-12-01 - approved by the owner.
 
 Every image, video, dataset, sound and font used on the platform has documented provenance.
 No asset is used without a registry record. No third-party asset is used without a licence
