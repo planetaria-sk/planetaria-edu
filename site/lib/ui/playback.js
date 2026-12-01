@@ -31,7 +31,9 @@ export function createPlaybackControls({
   }
 
   const reset = el('button', { type: 'button', 'data-testid': 'reset', text: t('controls.reset') });
-  const toggle = el('button', { type: 'button', 'data-testid': 'play-toggle' });
+  const toggle = /** @type {HTMLButtonElement} */ (
+    el('button', { type: 'button', 'data-testid': 'play-toggle' })
+  );
   const scrub = createLabeledSlider({
     id: 'scrub',
     testId: 'scrub',

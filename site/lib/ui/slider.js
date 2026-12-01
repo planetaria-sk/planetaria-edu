@@ -80,7 +80,10 @@ export function createLabeledSlider({
   return {
     element,
     input,
-    /** Moves the slider without calling `onInput` (the caller already knows). */
+    /**
+     * Moves the slider without calling `onInput` (the caller already knows).
+     * @param {number} p
+     */
     setPosition(p) {
       input.value = String(p);
       refresh();
