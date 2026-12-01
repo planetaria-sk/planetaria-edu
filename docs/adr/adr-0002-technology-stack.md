@@ -71,3 +71,11 @@ well but paints text into pixels.
 - Adding any runtime dependency or build step later requires a new ADR or an addendum.
 
 ## Addenda
+
+### 2026-12-01 - the owner's criteria for the stack
+
+The owner confirmed that the choice of technology is open, provided the result looks
+good, lets animators and video producers obtain real video footage from the simulations
+when needed, and can be pushed and published on GitHub Pages, the simplest delivery
+platform at present. A dedicated domain for the platform is likely later; if hosting then
+allows more than GitHub Pages does, any limitation accepted here is revisited by addendum.

@@ -29,7 +29,10 @@ delay changes as both planets move, and near solar conjunction communication is 
 - SIM-001.8 Solar conjunction: obstruction is computed with the physical solar radius, not
   the enlarged drawn Sun. Radio disruption near conjunction is indicated.
 - SIM-001.9 The visual concept of the baseline is preserved.
-- SIM-001.10 Suitable for deterministic video rendering.
+- SIM-001.10 Suitable for deterministic video rendering: available both as the
+  interactive page and as standalone footage for video producers.
+- SIM-001.11 Both planets keep moving while a signal travels. A signal is never drawn
+  passing through the Sun.
 
 ## Reference values for validation
 
@@ -41,6 +44,7 @@ delay changes as both planets move, and near solar conjunction communication is 
 
 ## Open points
 
-- Orbit model: the baseline uses fixed Kepler ellipses ("idealised orbits, not
-  ephemerides"). Whether that remains sufficient, and how nearest and farthest distances
-  compare with real oppositions, is decided in the epic contract.
+- Orbit model: circular orbits give only about 4.4 to 21 minutes one way. The orbits must
+  be elliptical, or taken from ephemerides, so that the extremes of about 3 and about 22
+  minutes (about 55 and about 400 million km) are reached. Which of the two is decided in
+  the epic contract.
