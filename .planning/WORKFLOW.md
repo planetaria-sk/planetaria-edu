@@ -19,6 +19,7 @@ Code sessions do not work in the primary checkout. First commands of every contr
 
 ```
 git worktree add ../planetaria-edu-wt-<slug> -b <type>/<slug> main
+cp .claude/settings.local.json ../planetaria-edu-wt-<slug>/.claude/   # if the file exists
 cd ../planetaria-edu-wt-<slug>
 ```
 

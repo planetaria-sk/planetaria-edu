@@ -7,11 +7,13 @@
 
 - **Branch and worktree wrapper scripts (2026-12-01)** - WORKFLOW currently uses raw git
   commands for worktree start and squash finish. Replace with guarded scripts. Target:
-  first tooling chore after the stack ADR.
-- **Gate, CI and release tooling (2026-12-01)** - fill `scripts/gates.sh`, mirror it in CI,
-  add the release script. Target: first tooling chore after the stack ADR.
+  chore c2 (c1 is kept to the gate and the shared core).
+- **Release script (2026-12-01)** - tagging with a gate preflight. The gate and CI
+  themselves are in chore c1. Target: chore c2.
 - **Registry validation (2026-12-01)** - a check that every file under `site/assets/` has a
-  valid registry record, wired into the gate. Target: first tooling chore.
+  valid registry record, wired into the gate. Target: chore c2.
+- **Typeface (2026-12-01)** - c1 uses the system font stack. Choosing and self-hosting a
+  typeface is an owner design decision. Target: before the first simulation is published.
 
 ## Future topics (not scheduled)
 

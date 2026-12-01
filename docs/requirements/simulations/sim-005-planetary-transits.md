@@ -19,10 +19,12 @@ measurable fraction of the light, and the size of the dip tells us the size of t
   and one with a ring, clearly labelled as not confirmed objects.
 - SIM-005.2 Default host star is Sun-like. All radii are documented with sources.
 - SIM-005.3 Central transit depth for a uniform disc is (Rp/Rs)^2.
-- SIM-005.4 One common linear percentage scale for the light curve across all options, so
-  that depths can be compared. An optional magnification must be explicitly labelled, or
-  be a fixed user-chosen zoom. The chart never auto-normalises each curve.
-- SIM-005.5 The axis is in percent; values are also shown in ppm.
+- SIM-005.4 The light curve uses ONE common scale across all options, so that depths can
+  be compared: the dip is smallest for Mars, a little larger for Earth, and much larger
+  for the bigger planets. The scale need not be exactly proportional (owner, 2026-12-01),
+  but it must be the same for every option, monotonic, and honestly labelled. The chart
+  never auto-normalises each curve to fill the plot (the baseline does; that is a defect).
+- SIM-005.5 The light-curve axis carries percent values; depths are also shown in ppm.
 - SIM-005.6 The planet can be dragged or moved by a slider across the star, and animated.
   The light curve is computed from the actual overlap of the discs, including ingress and
   egress.
@@ -42,3 +44,10 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 | Neptune | about 0.125 % | |
 | Jupiter | about 1 % | |
 | Disc overlap during ingress and egress | analytic two-circle overlap area | against numerical integration |
+
+## Open points
+
+- The common scale of SIM-005.4. On a strictly linear scale that shows Jupiter's 1 % dip,
+  the dip of Mars is about 400 times smaller and invisible. Candidates for the epic's
+  blueprint: a logarithmic depth axis with percent ticks; or a fixed set of labelled zoom
+  levels. The owner chooses at the blueprint STOP.

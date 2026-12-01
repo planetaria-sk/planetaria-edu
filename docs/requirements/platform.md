@@ -42,8 +42,10 @@ are part of the requirements; this file adds what they do not already say.
 
 - PL-4.1 Shared controls: play, pause, resume, reset and scrub (drag through time).
 - PL-4.2 Reset restores ALL state exactly: time, parameters, overlays, camera.
-- PL-4.3 Numeric panels have fixed width or grid layout with tabular numerals; no layout
-  shift when values change. Units and precision are consistent across the platform.
+- PL-4.3 Every readout of values (time, distance, signal travel time, response time and
+  the like) sits in a fixed-width table or grid with tabular numerals, so that nothing
+  floats or resizes as values change. Units and precision are consistent across the
+  platform. The look and feel of the baseline's readout area is the starting point.
 - PL-4.4 Supported viewports, each tested: 1440x900, 1024x768, 768x1024, 390x844.
 - PL-4.5 Illustrative star and galaxy fields are seeded pseudorandom, with no diagonal
   lines or repeating patterns. Authentic scientific data is never altered to randomise it.
