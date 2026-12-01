@@ -95,9 +95,22 @@ Read the ones your contract touches. They are requirements, not advice.
 
 ## Verify (Full Gate)
 
-The authoritative gate list will be written here by the first tooling chore, together with
-`scripts/gates.sh` (machine-readable copy) and the CI workflow. All three change in the same
-commit and must stay identical. An unfilled gate never reports green.
+Run with `bash scripts/test-all.sh`, after `npm ci` and `npx playwright install chromium`.
+`scripts/gates.sh` (machine-readable copy) and the `# gate:` header of
+`.github/workflows/ci.yml` list exactly the same commands, in the same order. All three change
+in the same commit, and `tests/unit/policy/gate-sync.test.js` fails if they differ. An empty
+gate list never reports green.
+
+```
+npx prettier --check .
+npx eslint .
+npx tsc --noEmit -p tsconfig.json
+npx vitest run --coverage
+npx playwright test
+```
+
+Vitest enforces 100% line coverage on `site/lib/core/`. Playwright runs the browser tests; the
+on-demand screenshot capture is excluded and runs with `CAPTURE=1 npx playwright test`.
 
 ## Git workflow
 

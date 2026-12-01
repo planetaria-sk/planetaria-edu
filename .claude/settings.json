@@ -13,6 +13,11 @@
     "allow": [
       "Bash(bash scripts/test-all.sh*)",
       "Bash(bash scripts/setup-hooks.sh)",
+      "Bash(npx prettier --check*)",
+      "Bash(npx eslint*)",
+      "Bash(npx tsc --noEmit*)",
+      "Bash(npx vitest*)",
+      "Bash(npx playwright test*)",
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
