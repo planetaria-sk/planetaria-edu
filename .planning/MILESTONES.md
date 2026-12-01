@@ -11,4 +11,5 @@ Status: in progress (conventions and standards drafted 2026-12-01; stack ADR pen
 
 ## M1: First simulations
 
-Goal: to be defined after the existing prototypes and their requirements are reviewed.
+Goal: the seven simulations of `docs/requirements/simulations/` (SIM-001 to SIM-007)
+rebuilt on the platform architecture, validated and published. Epics follow the stack ADR.
