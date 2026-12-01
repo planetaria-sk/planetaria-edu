@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planetaria Edu asset record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "class", "kind", "attribution", "licence", "permissions", "verified"],
+  "$defs": {
+    "permission": { "enum": ["yes", "no", "with-conditions", "unknown"] }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "class": { "enum": ["third-party-authentic", "third-party-adapted", "original", "ai-generated"] },
+    "kind": { "enum": ["image", "video", "dataset", "audio", "font", "illustration"] },
+    "institution": { "type": "string" },
+    "author": { "type": "string" },
+    "source_url": { "type": "string", "format": "uri" },
+    "download_url": { "type": "string", "format": "uri" },
+    "citation": { "type": "string" },
+    "attribution": { "type": "string", "minLength": 1 },
+    "licence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["educational", "promotional", "modification", "localisation", "animation", "redistribution"],
+      "properties": {
+        "educational": { "$ref": "#/$defs/permission" },
+        "promotional": { "$ref": "#/$defs/permission" },
+        "modification": { "$ref": "#/$defs/permission" },
+        "localisation": { "$ref": "#/$defs/permission" },
+        "animation": { "$ref": "#/$defs/permission" },
+        "redistribution": { "$ref": "#/$defs/permission" }
+      }
+    },
+    "restrictions": { "type": "string" },
+    "verified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "by"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "by": { "type": "string", "minLength": 1 }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string" },
+        "tier": { "enum": ["repository", "external-production", "external-master", "fetched"] },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "derived_from": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  }
+}
