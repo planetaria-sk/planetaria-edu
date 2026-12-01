@@ -183,7 +183,7 @@ describe('i18n: Slovak locale files', () => {
       for (const [key, value] of Object.entries(load(u))) {
         expect(typeof value, key).toBe('string');
         expect(value.trim().length, key).toBeGreaterThan(0);
-        expect(value, key).not.toContain('—');
+        expect(value, key).not.toContain(String.fromCodePoint(0x2014));
       }
     },
   );
