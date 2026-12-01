@@ -28,11 +28,14 @@ forever. Deleting a file later does not remove it from history.
 
 ## Status of the stack
 
-The technology stack is NOT decided yet. It will be fixed by an ADR in `docs/adr/` after the
-existing prototypes have been reviewed. Until that ADR is Accepted:
+The stack is fixed by ADR-0002: plain JavaScript ES modules with no framework and no build
+step; JSDoc types checked by the TypeScript compiler; scenes on Canvas 2D; all text in a
+separate DOM layer; Vitest and Playwright as development tools. The published site has
+zero runtime dependencies.
 
-- no product code is written and no dependency is added;
-- `scripts/gates.sh` is unfilled and `scripts/test-all.sh` fails closed on purpose.
+Until chore c1 (foundation) merges, `scripts/gates.sh` is unfilled and
+`scripts/test-all.sh` fails closed on purpose. No dependency is added beyond the list a
+contract approves.
 
 Constraints any stack decision must satisfy: static hosting under a GitHub Pages repository
 subpath, no backend, no authentication, no API keys, no mandatory paid service, no tracking,
@@ -117,7 +120,7 @@ commit and must stay identical. An unfilled gate never reports green.
 
 ## Hard rules
 
-1. No product code before the stack ADR is Accepted, and none without a failing test first.
+1. No product code without a failing test first.
 2. The contract file is the entire scope. Missing or ambiguous detail: ask, never invent.
 3. Never invent a scientific value, a source, a measurement or a licence. Unknown is
    reported as unknown.

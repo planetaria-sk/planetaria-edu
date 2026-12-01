@@ -1,6 +1,6 @@
 # Platform requirements
 
-Status: PROPOSED 2026-12-01 - pending owner approval.
+Status: Accepted 2026-12-01 - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Where an
 accepted ADR and a requirement conflict, the ADR wins. The standards in `docs/standards/`

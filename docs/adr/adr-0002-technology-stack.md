@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed - 2026-12-01 (pending owner approval)
+Accepted - 2026-12-01 (owner: "approved - looks good enough")
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Chore c1: Foundation - tooling, gate, CI and the shared core
 
-Contract status: PROPOSED
+Contract status: APPROVED 2026-12-01 (owner: "approved - looks good enough")
 
 ## Scope
 
