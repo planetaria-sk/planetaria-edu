@@ -48,7 +48,7 @@ for (const { w, h } of WIDTHS) {
       await shot(page, '05', 'extreme-values');
 
       await page.evaluate(() => window.showcase.panel.setValue('time', 0));
-      await page.keyboard.press('Tab');
+      // Focus is on Reset from the click above; one Tab moves it to the play button.
       await page.keyboard.press('Tab');
       await expect(tid(page, 'play-toggle')).toBeFocused();
       await shot(page, '06', 'focus');

@@ -56,7 +56,8 @@ export function createLabeledSlider({
   const readout = el(
     'span',
     { class: 'slider-readout', 'data-testid': testId && `${testId}-readout` },
-    [value, unit],
+    // A no-break space joins value and unit (scientific.md section 2, item 3).
+    [value, '\u00A0', unit],
   );
   if (readoutWidth) readout.style.setProperty('--readout-width', `${readoutWidth}ch`);
 
