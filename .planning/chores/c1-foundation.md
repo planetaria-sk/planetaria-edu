@@ -198,6 +198,50 @@ surface) and the complete test plan, and STOP.
 - [ ] YYYY-MM-DD <instruction> (source: <owner message summary>)
 -->
 
+All items below: source is the owner's STOP 1 approval message, 2026-12-01.
+
+- [ ] 2026-12-01 Tooling skeleton commit before RED: `package.json`, lockfile and tool
+      configs only. `scripts/gates.sh` stays unfilled in that commit; it is filled in GREEN
+      when the gate-sync test demands it.
+- [ ] 2026-12-01 Minus sign is U+2212. A value that rounds to zero shows no minus sign.
+- [ ] 2026-12-01 Formatter throws `RangeError` for NaN, Infinity and -Infinity, and
+      `TypeError` for non-numbers. No placeholder character.
+- [ ] 2026-12-01 Numeric panel accepts an explicit `null` for a row and renders a localised
+      label from the locale file (key `panel.noValue`, Slovak draft wording proposed by the
+      implementer). Tests: the throw, the null row, and a null row keeps the same bounding
+      boxes as a numeric row.
+- [ ] 2026-12-01 Locale base resolved from `import.meta.url`. Subpath test server is a
+      dependency-free Node script under `tests/`.
+- [ ] 2026-12-01 Clock: `seek` clamps to [initial time, end time], no upper clamp without
+      an end time; `seek` to a time before the end clears "finished" and leaves the clock not
+      running; `advance` with a negative or non-finite dt throws `RangeError`. Frame time is
+      initial time + (n / fps) x rate, computed directly, never accumulated. Subscription is
+      kept minimal.
+- [ ] 2026-12-01 RNG is mulberry32; module documentation states it is for illustrative
+      fields, not scientific Monte Carlo; the known-answer vector is pinned in the tests;
+      statistical tests use fixed seeds.
+- [ ] 2026-12-01 Formatter documentation states that rounding half away from zero is applied
+      to the shortest round-trip decimal representation of the number, with the 1.005 example.
+- [ ] 2026-12-01 (A) The animation-frame driver lives in `site/lib/ui`, is the only place
+      that touches frame timestamps, and caps dt so a backgrounded tab does not make the clock
+      jump. The cap is stated and tested.
+- [ ] 2026-12-01 (B) Star positions and sizes are in logical units; the canvas backing store
+      follows the device pixel ratio. Test: the same seed gives the same field in normalised
+      coordinates at two canvas sizes and at device pixel ratio 1 and 2.
+- [ ] 2026-12-01 (C) The star-field brightness distribution is stated, and every threshold in
+      the tests is derived from it analytically in the RED commit. Thresholds are never
+      adjusted after seeing output; a wrong one means STOP and tell the owner.
+- [ ] 2026-12-01 (D) Captures at 1440 and 390 px, with two added states:
+      `05-c1-extreme-values` (every numeric row at its widest possible content: largest
+      magnitude, negative, maximum decimals, plus one null row) and `06-c1-focus` (a control
+      with the keyboard focus ring visible).
+- [ ] 2026-12-01 (E) `@eslint/js` and `globals` are approved dev dependencies in addition to
+      the contract's list. Nothing else without asking.
+- [ ] 2026-12-01 (F) Node version pinned (`engines` in `package.json`, same version in CI).
+      CI installs the Playwright browser as a setup step, which is not a gate command.
+- [ ] 2026-12-01 (G) `.claude/settings.json` also gains an allow rule for
+      `npx playwright test`.
+
 ## Status
 
 <!-- Filled at merge: Status: Complete - <commit>, <date> -->
