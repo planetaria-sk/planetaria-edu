@@ -42,10 +42,10 @@ function expand(abs) {
   }
   const digits = m[1] + (m[2] ?? '');
   const pointAt = m[1].length + Number(m[3]);
+  // String(number) uses exponent form only for exponents of 21 or more, or -7 or less, so the
+  // decimal point lies either left of every digit (small values) or right of every digit (large).
   if (pointAt <= 0) return { int: '0', frac: '0'.repeat(-pointAt) + digits };
-  if (pointAt >= digits.length)
-    return { int: digits + '0'.repeat(pointAt - digits.length), frac: '' };
-  return { int: digits.slice(0, pointAt), frac: digits.slice(pointAt) };
+  return { int: digits + '0'.repeat(pointAt - digits.length), frac: '' };
 }
 
 /**

@@ -3,7 +3,7 @@
  *
  * This is the ONLY place that touches frame timestamps. The clock, the models and the renderers
  * never read time. The driver takes the timestamp the browser passes to the frame callback (it
- * never calls `Date.now` or `performance.now`) and turns the difference between two frames into
+ * never asks the platform for the current time) and turns the difference between two frames into
  * the dt it hands to the clock.
  *
  * Cap: dt is limited to MAX_DT = 0.1 s. When a tab is in the background, or a frame takes very
