@@ -39,6 +39,7 @@ A static site published with GitHub Pages from `site/`. No backend, no accounts,
 | `docs/models/` | Documentation of each scientific model |
 | `assets/registry/` | Provenance and licence record for every asset |
 | `.planning/` | Workflow, milestones, backlog and work contracts |
+| `prototypes/` | Frozen, unvalidated early prototypes kept as a reference; not published |
 | `CLAUDE.md` | Engineering rules for AI-assisted development |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

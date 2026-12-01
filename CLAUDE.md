@@ -61,6 +61,10 @@ Seven concerns stay separate. Dependencies point downward only.
 - **Subpath safety.** All URLs are relative. No root-absolute paths (`/assets/...`).
 - **Planned directories are created by the contract that first needs them**, never as empty
   placeholders.
+- **`prototypes/` is a frozen reference baseline.** Never edit it, never link to it from
+  `site/`, never copy physics, constants or numbers out of it. It shows the visual concept
+  and interactions to preserve; everything is rebuilt under `site/` from tested models.
+  See `prototypes/2026-11-baseline/README.md`.
 
 ## Binding standards
 
