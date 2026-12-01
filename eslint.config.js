@@ -13,6 +13,15 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
   },
   {
+    // Playwright specs pass functions to page.evaluate, which run in the browser.
+    files: ['tests/browser/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: ['tests/showcase/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.browser },
+  },
+  {
     // Determinism rule (CLAUDE.md): no wall-clock time and no unseeded randomness in the library.
     files: ['site/lib/**/*.js'],
     rules: {
