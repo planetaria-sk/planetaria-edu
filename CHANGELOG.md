@@ -18,3 +18,15 @@ Versioning: Semantic Versioning.
   with design tokens, animation-frame driver with a stated dt cap.
 - Seeded star field generator and a device-pixel-ratio canvas fit.
 - Interface kit showcase page under `tests/showcase/` (a test fixture, not published).
+- SIM-001, Earth-Mars communication: Earth and Mars on elliptical orbits from JPL mean
+  elements, a radio signal and its reply with real light times, nearest and farthest dates,
+  blocking and disruption near the Sun with a switch to ignore them, a stepped mode for
+  reduced motion, and frame-by-frame reproducibility. Slovak only (draft wording).
+- First scientific models (`site/lib/physics/`) with their documentation in `docs/models/`.
+- Shared kit: clock start time and movable end, text rows in the numeric panel, scrub label,
+  step, formatter and seek handler in the playback controls, slider readout formatter, and a
+  Slovak date composed from the locale file.
+
+### Changed
+
+- The placeholder front page is now a Slovak landing page that links to the first simulation.
