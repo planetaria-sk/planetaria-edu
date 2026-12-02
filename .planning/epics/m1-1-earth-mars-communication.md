@@ -376,6 +376,42 @@ feature/earth-mars-communication."
       the git diff is sufficient evidence that the Pages workflow is unchanged. The squash
       merge is a separate approval at STOP 3.
 
+STOP 3: reviewed, NOT merged. Owner's message of 2026-12-02: "STOP 3: the owner has reviewed
+the page and it looks good. NOT merging yet: he asks for one addition first." The same message
+asks for the addition and fixes below, then a return for the merge approval.
+
+- [ ] A27 2026-12-02 ADDITION, orbital speed control (TDD, failing tests first): a labelled
+      slider from the shared kit sets the orbital time scale in fixed steps of 1, 2, 5, 10, 20
+      and 50 days per second, default 10; keyboard-operable; value and unit shown. The
+      time-scale statement shows the current value and updates as the slider moves. Only the
+      orbital scale changes; the signal scale stays fixed by the model. While a signal travels
+      the slider may be moved and the new scale takes effect when the clock returns to the
+      orbital scale. Reset returns it to 10; presets and scrubbing do not change it. It never
+      affects a computed value (date, distance, delays, status), proven by a test that changes
+      the speed at a fixed date. The speed is a page parameter: a parameter set and frame number
+      give an identical state and image, tested at a non-default speed. At 1440x900 and
+      1024x768 everything stays visible without scrolling; page heights reported. Strings from
+      the locale file; draft label "Rýchlosť obehu".
+- [ ] A28 2026-12-02 Add SIM-001.14 to the requirement file (owner instruction): "The learner
+      can change the orbital time scale in fixed steps; the scale in force is always shown; the
+      signal scale is not affected; reset restores the default." SIM-001.6 changes only if its
+      wording now contradicts this.
+- [ ] A29 2026-12-02 Audit findings: N2, a test for blocking on the outbound leg only; N4, the
+      step-button order test proves it comes after send; N5, the model page states the
+      light-time residual as an upper bound with the sampling it was measured on, the test stays
+      at below 1 m; N6, the source URL in the SOLAR_RADIUS comment. N3 (Sun point below 1 px)
+      is accepted: true scale stays. The backlog and milestone M2 overlap is left to the
+      architect.
+- [ ] A30 2026-12-02 String change: note.switchOff becomes "Signál sa teraz nedá vyslať. Ak
+      vypneš vplyv Slnka, môžeš ho vyslať ako idealizovaný prípad."
+- [ ] A31 2026-12-02 Before the merge approval: tick the acceptance criteria with their
+      evidence and the amendments as each is proven; full gate; captures retaken, including a
+      non-default orbital speed, at 1440 and 390; ask for permission to push so CI covers the
+      final commit; report changes, gate counts, CI result, page heights, capture names and how
+      to open the page; short re-audit by a fresh read-only agent scoped to the new control and
+      N2, N4, N5 and N6, its report unedited. No merge, Status line or tag before the owner's
+      approval message after seeing the speed control.
+
 Checked boxes: verified by the completion audit of 2026-12-02 (fresh read-only agent) and the
 test commits that closed its gaps; A1 and A24 by the scale-statement test in
 tests/unit/policy/sim001.test.js. Open: A15 (the page-height report belongs to the handoff),

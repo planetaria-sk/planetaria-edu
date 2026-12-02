@@ -43,6 +43,9 @@ delay changes as both planets move, and near solar conjunction communication is 
   2026-12-02). On by default: blocking and disruption apply. Switched off: a signal can be
   sent at any time along the straight path, and the page states that this is an idealised
   case. Reset returns the switch to on.
+- SIM-001.14 The learner can change the orbital time scale in fixed steps; the scale in force is
+  always shown; the signal scale is not affected; reset restores the default (owner,
+  2026-12-02).
 
 ## Reference values for validation
 
