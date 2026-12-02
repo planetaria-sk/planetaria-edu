@@ -90,3 +90,25 @@ describe('policy: coverage and documents of E1.1', () => {
     expect(read(join(ROOT, '.github/workflows/pages.yml'))).toMatch(/path:\s*site\b/);
   });
 });
+
+// Amendments A1 and A24: what the scale statement beside the picture has to say. The wording is
+// a draft for the owner's copy pass; these are the facts it binds.
+describe('policy: the scale statement', () => {
+  const statement = () =>
+    JSON.parse(read(join(ROOT, 'site/locales/sk/sim-001.json')))['sim001.scale'];
+
+  it('says what is to scale, what is enlarged and how the picture is viewed', () => {
+    const text = statement();
+    expect(text).toMatch(/Dráhy a polohy planét sú v mierke/);
+    expect(text).toMatch(/Planéty sú zväčšené/);
+    expect(text).toMatch(/bod uprostred je Slnko v skutočnej mierke/);
+    expect(text).toMatch(/žiara okolo neho je zväčšená a neukazuje jeho veľkosť/);
+    expect(text).toMatch(/Pohľad zhora na rovinu obehu Zeme/);
+  });
+
+  it('does not say the Sun is enlarged, nor call the point the core of the Sun', () => {
+    const text = statement();
+    expect(text).not.toMatch(/Slnko a planéty sú zväčšené/);
+    expect(text).not.toMatch(/jadr/i);
+  });
+});
