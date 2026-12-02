@@ -461,7 +461,7 @@ asks for the addition and fixes below, then a return for the merge approval.
 Owner's follow-up of 2026-12-03, before the push: "One more change from the owner before the
 push, as an amendment to the speed control". It carries A32 to A34.
 
-- [ ] A32 2026-12-03 CHANGE to A27: the orbital speed steps are 10, 20, 50 and 100 days per
+- [x] A32 2026-12-03 CHANGE to A27: the orbital speed steps are 10, 20, 50 and 100 days per
       second (replacing 1, 2, 5, 10, 20 and 50). The default stays 10, now the lowest step;
       reset returns to 10. Test first, including frame reproducibility at a non-default speed.
       Check at 100 days per second: date readout, panel and time-scale statement stay stable
@@ -469,9 +469,12 @@ push, as an amendment to the speed control". It carries A32 to A34.
       date passes through them, although they last under two seconds of real time; the clock
       finishes exactly at the end of the date window. SIM-001.14 changes only if it names the
       steps; the values belong here and in the model or page documentation.
-      Partial, awaiting the owner: all of it holds except that the blocking of 2038 (about
-      1.08 days) can fall between two frames at 100 days per second (one frame covers 1.67
-      days). Evidence: `earth-mars-state.test.js`, orbital speed and orbits running at 100 d/s;
+      All of it holds except that the blocking of 2038 (about 1.08 days) can fall between two
+      frames at 100 days per second (one frame covers 1.67 days). ACCEPTED by the owner on
+      2026-12-03: "Every date drawn shows its correct state; the disrupted period always appears
+      and sending is refused throughout it; scrubbing to the date shows blocked. Keep the
+      limitation on the model page and the test that pins it. Tick A32."
+      Evidence: `earth-mars-state.test.js`, orbital speed and orbits running at 100 d/s;
       `sim001-controls`, `sim001-panel` and `sim001-frames.spec.js`; `docs/models/light-time.md`,
       limitations.
 - [x] A33 2026-12-03 CHANGE to A4 (re-audit finding F1, the owner chose the hold): while the
@@ -482,11 +485,25 @@ push, as an amendment to the speed control". It carries A32 to A34.
       "The push approval already given covers the commit that includes this change and the F1
       hold, after a passing full gate."
 
+Owner's message of 2026-12-03 after the failed CI run on 0314086: push approved for the two
+fix commits (up to d1dc56b); a further CI failure is reported, with no further push without
+asking. The date-readout width fix and the value-and-unit pairing fix are accepted as in scope
+(layout stability, PL-4.3).
+
+- [ ] A35 2026-12-03 Before the merge: after CI passes, a second audit by a fresh read-only
+      agent on the final commit, scoped to everything after 31320c2 (speed steps, 2-second
+      reply hold, width reservations and the spare-room test, phone wrapping fixes, A31 and
+      A32), asking whether any added test could pass with the behaviour broken; its report
+      unedited and kept in render-out/audit/. Then the final report: CI run URL and result,
+      gate counts, both audit reports in full, captures, page heights, and every amendment
+      ticked or explained. Merge, Status line and v0.0.1 tag wait for a separate approval.
+
 Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
 read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
 the scale-statement test in tests/unit/policy/sim001.test.js. A27 to A30: verified by the
 re-audit of commit 31320c2 (fresh read-only agent); A33 by its tests, after that audit. Open:
-A31 and A34, until the push, CI result and report are delivered; A32, see its note.
+A32 by its tests and the owner's acceptance. Open: A31, A34 and A35, until CI, the second audit
+and the final report are delivered.
 
 ## Status
 
