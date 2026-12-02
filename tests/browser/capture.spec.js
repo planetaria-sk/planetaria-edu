@@ -13,6 +13,7 @@ import {
   holdSignalAt,
   waitForPhase,
   at,
+  setSpeed,
 } from './sim001-helpers.js';
 
 const DIR = new URL('./screenshots/', import.meta.url).pathname;
@@ -134,6 +135,19 @@ for (const { w, h } of WIDTHS) {
       await tid(page, 'play-toggle').click();
       await page.waitForFunction(() => window.sim001.clock.finished);
       await snap('17', 'end-of-range-reached');
+      // The orbital speed control (A27): running at a chosen speed, and moved during a signal.
+      await openSim(page);
+      await setSpeed(page, 50);
+      await tid(page, 'play-toggle').click();
+      await page.waitForFunction(
+        () => window.sim001.clock.time > window.sim001.clock.startTime + 90 * 86400,
+      );
+      await tid(page, 'play-toggle').click();
+      await snap('18', 'orbit-speed-50');
+      await reset();
+      await holdSignalAt(page, 0.5);
+      await setSpeed(page, 2);
+      await snap('19', 'orbit-speed-2-during-signal');
       await openSim(page, { reducedMotion: true });
       await tid(page, 'send').click();
       await tid(page, 'step').click();
