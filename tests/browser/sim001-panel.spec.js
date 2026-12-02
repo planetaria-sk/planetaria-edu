@@ -139,6 +139,23 @@ for (const vp of VIEWPORTS) {
       }
     });
 
+    test('the speed readout keeps room to spare beyond its widest value', async ({ page }) => {
+      await openSim(page);
+      await setSpeed(page, 100);
+      // Fonts differ in the width of their digits, so a reservation that only just fits on
+      // one machine lets the readout resize on another.
+      const spare = await page.evaluate(() => {
+        const value = document.querySelector('[data-testid="speed-readout"] .value');
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const box = value.getBoundingClientRect().width;
+        return (
+          (box - range.getBoundingClientRect().width) / parseFloat(getComputedStyle(value).fontSize)
+        );
+      });
+      expect(spare).toBeGreaterThan(0.3);
+    });
+
     test('reduced motion: stepping a signal moves and resizes nothing', async ({ page }) => {
       await openSim(page, { reducedMotion: true });
       const base = await boxes(page);
