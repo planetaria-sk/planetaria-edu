@@ -334,6 +334,7 @@ five shared-kit changes, the landing page and the test plan (extended for A3 and
       captures show it in both switch positions. (D3)
 - [x] A4 2026-12-02 "Reply received" stays until the next user action if the clock was
       stopped or paused; if it was running, for 20 simulated days, with live values. (D4)
+      The duration is superseded by A33.
 - [x] A5 2026-12-02 A signal sent just before the window end is allowed to finish past it,
       then the page returns to the finished state. (D5)
 - [x] A6 2026-12-02 Reduced motion: send places the signal paused at departure and a "next
@@ -456,6 +457,24 @@ asks for the addition and fixes below, then a return for the merge approval.
       to open the page; short re-audit by a fresh read-only agent scoped to the new control and
       N2, N4, N5 and N6, its report unedited. No merge, Status line or tag before the owner's
       approval message after seeing the speed control.
+
+Owner's follow-up of 2026-12-03, before the push: "One more change from the owner before the
+push, as an amendment to the speed control". It carries A32 to A34.
+
+- [ ] A32 2026-12-03 CHANGE to A27: the orbital speed steps are 10, 20, 50 and 100 days per
+      second (replacing 1, 2, 5, 10, 20 and 50). The default stays 10, now the lowest step;
+      reset returns to 10. Test first, including frame reproducibility at a non-default speed.
+      Check at 100 days per second: date readout, panel and time-scale statement stay stable
+      and readable (no layout shift); the disrupted and blocked states still appear when the
+      date passes through them, although they last under two seconds of real time; the clock
+      finishes exactly at the end of the date window. SIM-001.14 changes only if it names the
+      steps; the values belong here and in the model or page documentation.
+- [ ] A33 2026-12-03 CHANGE to A4 (re-audit finding F1, the owner chose the hold): while the
+      orbits run, "reply received" stays for the same real time at every speed, about 2 s
+      (what 20 simulated days are at 10 days per second), tested at 10, 50 and 100.
+- [ ] A34 2026-12-03 Retake capture 18 at the new maximum and rename it. Push approval, owner:
+      "The push approval already given covers the commit that includes this change and the F1
+      hold, after a passing full gate."
 
 Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
 read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
