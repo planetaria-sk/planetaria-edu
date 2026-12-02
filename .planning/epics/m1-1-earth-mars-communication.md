@@ -285,7 +285,7 @@ decisions and changes below." The same message approves the constants and elemen
 their sources, the fact-sheet tolerances, the blueprint, layout and behaviour rules, the
 five shared-kit changes, the landing page and the test plan (extended for A3 and A10).
 
-- [ ] A1 2026-12-02 Sun: a true-size core inside a translucent enlarged glow. The signal
+- [x] A1 2026-12-02 Sun: a true-size core inside a translucent enlarged glow. The signal
       draws over the glow; "never through the solar disc" means the true disc; a note says
       so when the path crosses the glow; the scale statement says the glow is not the Sun's
       size. (STOP 1, D1)
@@ -361,7 +361,7 @@ of the Sun switch.
 Push approval. Owner's reply of 2026-12-02: "Push APPROVED by the owner: git push -u origin
 feature/earth-mars-communication."
 
-- [ ] A24 2026-12-02 CHANGE to the scale statement (supersedes "the Sun and planets are
+- [x] A24 2026-12-02 CHANGE to the scale statement (supersedes "the Sun and planets are
       enlarged" and completes A1): orbits and planet positions are to scale; the planets are
       enlarged; the small bright point in the middle is the Sun at its true scale; the glow
       around it is enlarged and does not show the Sun's size; top view on the plane of
@@ -377,8 +377,9 @@ feature/earth-mars-communication."
       merge is a separate approval at STOP 3.
 
 Checked boxes: verified by the completion audit of 2026-12-02 (fresh read-only agent) and the
-test commits that closed its gaps. Open: A1 (the wording of the scale statement), A15 (the
-page-height report belongs to the handoff), A23 (push, CI result and handoff).
+test commits that closed its gaps; A1 and A24 by the scale-statement test in
+tests/unit/policy/sim001.test.js. Open: A15 (the page-height report belongs to the handoff),
+A23 and A26 (push, CI result, re-audit and handoff).
 
 ## Status
 
