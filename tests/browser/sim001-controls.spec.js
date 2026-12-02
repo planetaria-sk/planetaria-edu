@@ -14,6 +14,8 @@ import {
   signalPixels,
   holdSignalAt,
   at,
+  SPEEDS,
+  setSpeed,
 } from './sim001-helpers.js';
 
 const toggle = (page) => tid(page, 'play-toggle');
@@ -42,6 +44,7 @@ for (const vp of VIEWPORTS) {
       const order = [
         'reset',
         'play-toggle',
+        'speed',
         'scrub',
         'send',
         'sun-switch',
@@ -324,6 +327,137 @@ for (const vp of VIEWPORTS) {
       for (let i = 0; i < 7; i++) await tid(page, 'step').press('Enter');
       expect((await state(page)).phase).toBe('received');
       await expect(tid(page, 'step')).toBeDisabled();
+    });
+  });
+
+  test.describe(`SIM-001 orbital speed at ${vp.name}`, () => {
+    test.use({ viewport: { width: vp.width, height: vp.height } });
+
+    const shows = async (page, days) => {
+      const unit = SK['units.dayPerSecond'];
+      await expect(tid(page, 'speed-readout')).toHaveText(`${days}\u00a0${unit}`);
+      await expect(tid(page, 'speed')).toHaveAttribute('aria-valuetext', `${days} ${unit}`);
+      await expect(tid(page, 'scale-orbital').locator('.timescale-text')).toHaveText(
+        SK['sim001.timescale.orbital'].replace('{days}', String(days)),
+      );
+    };
+
+    test('a labelled slider, 10 d/s at first, beside the playback buttons', async ({ page }) => {
+      await openSim(page);
+      await expect(page.locator('label[for="speed"]')).toHaveText(SK['sim001.speed']);
+      await shows(page, 10);
+      expect((await clock(page)).rate).toBe(10 * DAY);
+      const r = await page.evaluate(() => {
+        const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        return {
+          speed: rect('[data-region="speed"]').toJSON(),
+          buttons: rect('.playback-buttons').toJSON(),
+          scrub: rect('[data-testid="scrub"]').toJSON(),
+        };
+      });
+      expect(r.speed.bottom).toBeLessThanOrEqual(r.scrub.top);
+      if (vp.width >= 768) {
+        expect(r.speed.left).toBeGreaterThanOrEqual(r.buttons.right);
+        expect(r.speed.top).toBeLessThan(r.buttons.bottom);
+      } else {
+        expect(r.speed.top).toBeGreaterThanOrEqual(r.buttons.bottom);
+      }
+    });
+
+    test('the keyboard steps through every speed, and each is stated', async ({ page }) => {
+      await openSim(page);
+      await tid(page, 'speed').focus();
+      await page.keyboard.press('Home');
+      for (const [i, days] of SPEEDS.entries()) {
+        if (i > 0) await page.keyboard.press('ArrowRight');
+        await shows(page, days);
+        expect((await clock(page)).rate).toBe(days * DAY);
+      }
+      await page.keyboard.press('ArrowRight');
+      await shows(page, 50);
+      await page.keyboard.press('ArrowLeft');
+      await shows(page, 20);
+      await page.keyboard.press('End');
+      await shows(page, 50);
+    });
+
+    test('dragging with the mouse reaches both ends', async ({ page }) => {
+      await openSim(page);
+      const slider = tid(page, 'speed');
+      await slider.scrollIntoViewIfNeeded();
+      const box = await slider.boundingBox();
+      const y = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width * 0.6, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width + 20, y, { steps: 5 });
+      await shows(page, 50);
+      await page.mouse.move(box.x - 20, y, { steps: 5 });
+      await page.mouse.up();
+      await shows(page, 1);
+    });
+
+    test('running orbits move at the chosen speed', async ({ page }) => {
+      await openSim(page);
+      await setSpeed(page, 50);
+      await toggle(page).click();
+      const moved = await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const c = window.sim001.clock;
+            const from = { time: c.time, at: performance.now() };
+            setTimeout(
+              () => resolve((c.time - from.time) / ((performance.now() - from.at) / 1000)),
+              600,
+            );
+          }),
+      );
+      // Days per real second; frames make the measurement coarse, but 20 and 50 stay apart.
+      expect(moved / DAY).toBeGreaterThan(35);
+      expect(moved / DAY).toBeLessThan(65);
+    });
+
+    test('changing the speed at a fixed date leaves the panel unchanged', async ({ page }) => {
+      await openSim(page);
+      const panel = () => page.locator('[data-region="panel"] .value').allTextContents();
+      for (const time of [CLEAR, DISRUPTED, BLOCKED]) {
+        await scrubTo(page, time);
+        const before = await panel();
+        for (const days of SPEEDS) {
+          await setSpeed(page, days);
+          expect(await panel()).toEqual(before);
+          expect((await clock(page)).time).toBe(time);
+        }
+      }
+    });
+
+    test('moved while a signal travels, it takes effect on the orbital scale', async ({ page }) => {
+      await openSim(page);
+      await holdSignalAt(page, 0.3);
+      const signal = (await clock(page)).rate;
+      await setSpeed(page, 50);
+      await shows(page, 50);
+      expect((await clock(page)).rate).toBe(signal);
+      await expect(tid(page, 'scale-signal')).toHaveAttribute('data-active', 'true');
+      await expect(tid(page, 'scale-orbital')).toHaveAttribute('data-active', 'false');
+      await toggle(page).click();
+      await waitForPhase(page, 'received');
+      expect((await clock(page)).rate).toBe(50 * DAY);
+      await expect(tid(page, 'scale-orbital')).toHaveAttribute('data-active', 'true');
+    });
+
+    test('presets and scrubbing keep the speed; reset returns it to 10', async ({ page }) => {
+      await openSim(page);
+      await setSpeed(page, 2);
+      await tid(page, 'preset-nearest').click();
+      await shows(page, 2);
+      await tid(page, 'preset-farthest').click();
+      await scrubTo(page, at(2031, 3, 3));
+      await shows(page, 2);
+      expect((await clock(page)).rate).toBe(2 * DAY);
+      await tid(page, 'reset').click();
+      await shows(page, 10);
+      expect((await clock(page)).rate).toBe(10 * DAY);
+      await expect(tid(page, 'speed')).toHaveValue('3');
     });
   });
 }

@@ -4,6 +4,8 @@ import {
   WINDOW_END,
   DEFAULT_TIME,
   ORBITAL_RATE,
+  ORBITAL_STEPS,
+  DEFAULT_ORBITAL_DAYS,
   SIGNAL_PLAY_SECONDS,
   REPLY_HOLD,
   computeState,
@@ -582,5 +584,171 @@ describe('state: reproducible frames (PL-5.2)', () => {
     expect(frameState({ time: BLOCKED, sunEffects: false, send: true }, 5, 60).signal).not.toBe(
       null,
     );
+  });
+});
+
+// Amendment A27 and SIM-001.14: the learner changes the orbital time scale in fixed steps.
+describe('session: orbital speed (A27)', () => {
+  it('offers 1, 2, 5, 10, 20 and 50 days per second, 10 by default', () => {
+    expect(ORBITAL_STEPS).toEqual([1, 2, 5, 10, 20, 50]);
+    expect(DEFAULT_ORBITAL_DAYS).toBe(10);
+    expect(ORBITAL_RATE).toBe(DEFAULT_ORBITAL_DAYS * DAY);
+    expect(setup().state().orbitalDays).toBe(10);
+  });
+
+  for (const days of [1, 2, 5, 10, 20, 50]) {
+    it(`${days} d/s: one real second of running orbits moves the date by ${days} days`, () => {
+      const { clock, session, state } = setup();
+      session.setOrbitalSpeed(days);
+      expect(state().orbitalDays).toBe(days);
+      clock.play();
+      clock.advance(1);
+      expect(clock.time).toBe(CLEAR + days * DAY);
+    });
+  }
+
+  it('rejects a speed that is not one of the steps', () => {
+    const { session, state } = setup();
+    for (const days of [0, 3, 100, -10, NaN]) {
+      expect(() => session.setOrbitalSpeed(days)).toThrow(RangeError);
+    }
+    expect(state().orbitalDays).toBe(10);
+  });
+
+  it('changes no computed value at a fixed date, with the Sun effects on or off', () => {
+    for (const time of [CLEAR, DISRUPTED, BLOCKED]) {
+      for (const sunEffects of [true, false]) {
+        const { session, state } = setup({ time });
+        session.setSunEffects(sunEffects);
+        const initial = state();
+        for (const days of ORBITAL_STEPS) {
+          session.setOrbitalSpeed(days);
+          expect(state()).toEqual({ ...initial, orbitalDays: days });
+        }
+      }
+    }
+  });
+
+  for (const before of ['stopped', 'running', 'paused']) {
+    it(`leaves a ${before} clock ${before}, at the same date`, () => {
+      const { clock, session } = setup();
+      if (before !== 'stopped') clock.play();
+      if (before === 'paused') clock.pause();
+      session.setOrbitalSpeed(50);
+      expect(clock).toMatchObject({ state: before, time: CLEAR, rate: 50 * DAY });
+    });
+  }
+
+  it('keeps "reply received", with its values, and a preset marker', () => {
+    const { clock, session, state } = setup();
+    session.send();
+    runUntil(clock, () => state().phase === 'received');
+    const arrived = state();
+    session.setOrbitalSpeed(2);
+    expect(state()).toEqual({ ...arrived, orbitalDays: 2 });
+    session.preset('nearest');
+    session.setOrbitalSpeed(20);
+    expect(state().preset).toBe('nearest');
+  });
+
+  for (const days of [1, 50]) {
+    it(`does not change the signal scale: at ${days} d/s the longest trip still takes 2.0 s`, () => {
+      const { clock, session, state } = setup({ time: extremes().longestLightTime.time });
+      session.setSunEffects(false);
+      session.setOrbitalSpeed(days);
+      session.send();
+      expect(clock.rate).toBe(signalRate());
+      const frames = runUntil(clock, () => state().phase !== 'outbound');
+      expect(Math.abs(frames - 120)).toBeLessThanOrEqual(1);
+    });
+  }
+
+  for (const before of ['stopped', 'running', 'paused']) {
+    it(`moved while a signal travels (sent when ${before}), it waits for the orbital scale`, () => {
+      const { clock, session, state } = setup();
+      if (before !== 'stopped') clock.play();
+      if (before === 'paused') clock.pause();
+      session.send();
+      clock.advance(0.1);
+      const { time } = clock;
+      session.setOrbitalSpeed(50);
+      expect(clock).toMatchObject({ rate: signalRate(), state: 'running', time });
+      expect(state()).toMatchObject({ phase: 'outbound', scale: 'signal', orbitalDays: 50 });
+      runUntil(clock, () => state().phase === 'received');
+      expect(clock).toMatchObject({ rate: 50 * DAY, state: before });
+    });
+  }
+
+  for (const [name, act] of [
+    ['scrub', (s) => s.scrub(at(2030, 5, 5))],
+    ['preset', (s) => s.preset('farthest')],
+  ]) {
+    it(`is kept by ${name}, also when that cancels a signal`, () => {
+      const { clock, session, state } = setup();
+      session.setOrbitalSpeed(5);
+      act(session);
+      expect(state().orbitalDays).toBe(5);
+      session.setSunEffects(false);
+      session.send();
+      act(session);
+      expect(state()).toMatchObject({ signal: null, orbitalDays: 5 });
+      expect(clock.rate).toBe(5 * DAY);
+    });
+  }
+
+  it('is kept when switching the Sun effects back on cancels a signal', () => {
+    const { clock, session, state } = setup({ time: DISRUPTED });
+    session.setOrbitalSpeed(20);
+    session.setSunEffects(false);
+    session.send();
+    session.setSunEffects(true);
+    expect(state()).toMatchObject({ signal: null, orbitalDays: 20 });
+    expect(clock.rate).toBe(20 * DAY);
+  });
+
+  it('reset returns it to 10, also during a signal', () => {
+    const { clock, session, state } = setup();
+    const initial = state();
+    session.setOrbitalSpeed(1);
+    session.send();
+    session.setOrbitalSpeed(50);
+    session.reset();
+    expect(state()).toEqual(initial);
+    expect(clock.rate).toBe(ORBITAL_RATE);
+  });
+
+  it('tells subscribers once per change', () => {
+    const { session } = setup();
+    let calls = 0;
+    session.subscribe(() => calls++);
+    session.setOrbitalSpeed(2);
+    expect(calls).toBe(1);
+  });
+});
+
+describe('state: reproducible frames at a chosen orbital speed (A27, PL-5.2)', () => {
+  const fast = { time: CLEAR, sunEffects: true, orbitalDays: 50 };
+
+  it('frame N depends on the speed parameter and is computed identically', () => {
+    const s = frameState(fast, 90, 60);
+    expect(s.time).toBe(CLEAR + 1.5 * 50 * DAY);
+    expect(s.orbitalDays).toBe(50);
+    expect(frameState(fast, 90, 60)).toEqual(s);
+    expect(frameState({ time: CLEAR, sunEffects: true }, 90, 60).time).toBe(CLEAR + 15 * DAY);
+  });
+
+  it('a signal plays the same at every orbital speed', () => {
+    const { orbitalDays, ...sent } = frameState({ ...fast, send: true }, 30, 60);
+    const { orbitalDays: usual, ...base } = frameState(
+      { time: CLEAR, sunEffects: true, send: true },
+      30,
+      60,
+    );
+    expect([orbitalDays, usual]).toEqual([50, 10]);
+    expect(sent).toEqual(base);
+  });
+
+  it('rejects a speed that is not one of the steps', () => {
+    expect(() => frameState({ ...fast, orbitalDays: 7 }, 1, 60)).toThrow(RangeError);
   });
 });

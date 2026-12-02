@@ -112,3 +112,19 @@ describe('policy: the scale statement', () => {
     expect(text).not.toMatch(/jadr/i);
   });
 });
+
+// Amendments A27 and A30: strings the owner has fixed.
+describe('policy: strings of the speed control and the switched-off note', () => {
+  const strings = (file) => JSON.parse(read(join(ROOT, `site/locales/sk/${file}.json`)));
+
+  it('names the orbital speed slider and its unit', () => {
+    expect(strings('sim-001')['sim001.speed']).toBe('Rýchlosť obehu');
+    expect(strings('common')['units.dayPerSecond']).toBe('d/s');
+  });
+
+  it('says that the signal cannot be sent now, and how the idealised case allows it', () => {
+    expect(strings('sim-001')['sim001.note.switchOff']).toBe(
+      'Signál sa teraz nedá vyslať. Ak vypneš vplyv Slnka, môžeš ho vyslať ako idealizovaný prípad.',
+    );
+  });
+});

@@ -19,6 +19,7 @@ const REGIONS = [
   'stage',
   'timescales',
   'playback',
+  'speed',
   'send',
   'sun',
   'presets',
@@ -109,7 +110,7 @@ for (const vp of VIEWPORTS) {
         expect(r.playback.top).toBeGreaterThanOrEqual(r.timescales.bottom - 0.5);
         expect(r.panel.top).toBeGreaterThanOrEqual(r.presets.bottom - 0.5);
       }
-      if (vp.width === 1440) {
+      if (vp.width >= 1024) {
         for (const name of REGIONS) expect(r[name].bottom, name).toBeLessThanOrEqual(vp.height);
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
         expect(height).toBeLessThanOrEqual(vp.height);
@@ -193,12 +194,14 @@ test('SIM-001: no user-facing literal outside the locale files', async ({ page }
       return { texts, attributes, title: document.title };
     });
   const marker = /^(§[^§]+§)+$/;
+  // A spoken slider value may be a formatted number followed by a unit from the locale file.
+  const spoken = /^([\u2212\d\u202f.]+ )?(§[^§]+§)+$/;
   const number = /^[−\d\u202f.]+$/;
   for (const time of [CLEAR, at(2019, 9, 2), at(2023, 11, 18)]) {
     await scrubTo(page, time);
     const found = await collect();
     expect(found.texts.filter((t) => !marker.test(t) && !number.test(t))).toEqual([]);
-    expect(found.attributes.filter((a) => !marker.test(a))).toEqual([]);
+    expect(found.attributes.filter((a) => !spoken.test(a))).toEqual([]);
     expect(found.title).toMatch(marker);
     expect(found.texts.length).toBeGreaterThanOrEqual(15);
   }

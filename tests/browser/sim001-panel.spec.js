@@ -11,6 +11,8 @@ import {
   waitForPhase,
   holdSignalAt,
   at,
+  SPEEDS,
+  setSpeed,
 } from './sim001-helpers.js';
 
 const STATUSES = [
@@ -57,6 +59,20 @@ for (const vp of VIEWPORTS) {
       for (let i = 0; i < 4; i++) {
         await page.waitForTimeout(150);
         await same('running');
+      }
+    });
+
+    test('moving the speed slider moves and resizes nothing', async ({ page }) => {
+      await openSim(page);
+      const base = await boxes(page);
+      for (const days of SPEEDS) {
+        await setSpeed(page, days);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        expect(await boxes(page), `${days} d/s`).toEqual(base);
+        const lines = await page
+          .locator('[data-testid="scale-orbital"]')
+          .evaluate((e) => e.getBoundingClientRect().height);
+        expect(lines).toBeGreaterThan(0);
       }
     });
 

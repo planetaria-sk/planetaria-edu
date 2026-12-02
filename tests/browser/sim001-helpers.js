@@ -36,6 +36,9 @@ export const clock = (page) =>
   });
 
 export const scrubTo = (page, time) => setRange(tid(page, 'scrub'), time);
+/** The orbital speed steps, days per second (A27). The slider holds the index of a step. */
+export const SPEEDS = [1, 2, 5, 10, 20, 50];
+export const setSpeed = (page, days) => setRange(tid(page, 'speed'), SPEEDS.indexOf(days));
 export const value = (page, row) => page.locator(`[data-row="${row}"] .value`);
 
 export const waitForPhase = (page, phase) =>
