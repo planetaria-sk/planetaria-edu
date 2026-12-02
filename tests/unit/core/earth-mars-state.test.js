@@ -7,7 +7,7 @@ import {
   ORBITAL_STEPS,
   DEFAULT_ORBITAL_DAYS,
   SIGNAL_PLAY_SECONDS,
-  REPLY_HOLD,
+  REPLY_HOLD_SECONDS,
   computeState,
   createSimulationClock,
   createSession,
@@ -49,7 +49,7 @@ describe('state: parameters', () => {
     expect(DEFAULT_TIME).toBe(CLEAR);
     expect(ORBITAL_RATE).toBe(10 * DAY);
     expect(SIGNAL_PLAY_SECONDS).toBe(2);
-    expect(REPLY_HOLD).toBe(20 * DAY);
+    expect(REPLY_HOLD_SECONDS).toBe(2);
   });
 
   it('derives the signal scale from the longest light time of the model (about 667.5 s/s)', () => {
@@ -223,19 +223,62 @@ describe('session: "reply received" (amendment A4)', () => {
     expect(state().status).toBe('ready');
   });
 
-  it('stays for 20 simulated days when the clock was running, with live values', () => {
-    const { clock, session, state } = setup();
-    clock.play();
-    session.send();
-    runUntil(clock, () => state().phase === 'received');
-    const arrived = clock.time;
+  /** Sends while the orbits run at the given speed and plays until the reply is back. */
+  function receivedWhileRunning(days) {
+    const made = setup();
+    made.session.setOrbitalSpeed(days);
+    made.clock.play();
+    made.session.send();
+    runUntil(made.clock, () => made.state().phase === 'received');
+    return made;
+  }
+
+  // A33: the same real time at every speed, which is 20 simulated days at 10 d/s.
+  for (const days of [10, 50, 100]) {
+    it(`stays for 2 s of playing time at ${days} d/s when the clock was running, with live values`, () => {
+      const { clock, state } = receivedWhileRunning(days);
+      const arrived = clock.time;
+      clock.advance(1);
+      expect(state().status).toBe('received');
+      expect(state().distance).toBe(distanceAt(clock.time));
+      clock.advance(0.95);
+      expect(state().status).toBe('received');
+      clock.advance(0.1);
+      expect(state().status).toBe('ready');
+      expect(clock.time).toBeCloseTo(arrived + 2.05 * days * DAY, 3);
+    });
+
+    it(`counts about 120 frames of "reply received" at 60 fps and ${days} d/s`, () => {
+      const { clock, state } = receivedWhileRunning(days);
+      const frames = runUntil(clock, () => state().status !== 'received');
+      expect(Math.abs(frames - 120)).toBeLessThanOrEqual(1);
+    });
+  }
+
+  for (const [first, then] of [
+    [10, 100],
+    [100, 10],
+  ]) {
+    it(`keeps the time still to run when the speed moves from ${first} to ${then} d/s`, () => {
+      const { clock, session, state } = receivedWhileRunning(first);
+      clock.advance(1.5);
+      session.setOrbitalSpeed(then);
+      clock.advance(0.4);
+      expect(state().status).toBe('received');
+      clock.advance(0.2);
+      expect(state().status).toBe('ready');
+    });
+  }
+
+  it('does not count time spent paused', () => {
+    const { clock, state } = receivedWhileRunning(50);
     clock.advance(1);
-    expect(state().status).toBe('received');
-    expect(state().distance).toBe(distanceAt(clock.time));
+    clock.pause();
+    clock.advance(10);
+    clock.resume();
     clock.advance(0.9);
     expect(state().status).toBe('received');
     clock.advance(0.2);
-    expect(clock.time).toBeGreaterThan(arrived + REPLY_HOLD);
     expect(state().status).toBe('ready');
   });
 
@@ -587,16 +630,16 @@ describe('state: reproducible frames (PL-5.2)', () => {
   });
 });
 
-// Amendment A27 and SIM-001.14: the learner changes the orbital time scale in fixed steps.
+// Amendments A27 and A32, SIM-001.14: the learner changes the orbital time scale in fixed steps.
 describe('session: orbital speed (A27)', () => {
-  it('offers 1, 2, 5, 10, 20 and 50 days per second, 10 by default', () => {
-    expect(ORBITAL_STEPS).toEqual([1, 2, 5, 10, 20, 50]);
+  it('offers 10, 20, 50 and 100 days per second, 10 by default', () => {
+    expect(ORBITAL_STEPS).toEqual([10, 20, 50, 100]);
     expect(DEFAULT_ORBITAL_DAYS).toBe(10);
     expect(ORBITAL_RATE).toBe(DEFAULT_ORBITAL_DAYS * DAY);
     expect(setup().state().orbitalDays).toBe(10);
   });
 
-  for (const days of [1, 2, 5, 10, 20, 50]) {
+  for (const days of [10, 20, 50, 100]) {
     it(`${days} d/s: one real second of running orbits moves the date by ${days} days`, () => {
       const { clock, session, state } = setup();
       session.setOrbitalSpeed(days);
@@ -609,7 +652,7 @@ describe('session: orbital speed (A27)', () => {
 
   it('rejects a speed that is not one of the steps', () => {
     const { session, state } = setup();
-    for (const days of [0, 3, 100, -10, NaN]) {
+    for (const days of [0, 1, 5, 30, 200, -10, NaN]) {
       expect(() => session.setOrbitalSpeed(days)).toThrow(RangeError);
     }
     expect(state().orbitalDays).toBe(10);
@@ -634,8 +677,8 @@ describe('session: orbital speed (A27)', () => {
       const { clock, session } = setup();
       if (before !== 'stopped') clock.play();
       if (before === 'paused') clock.pause();
-      session.setOrbitalSpeed(50);
-      expect(clock).toMatchObject({ state: before, time: CLEAR, rate: 50 * DAY });
+      session.setOrbitalSpeed(100);
+      expect(clock).toMatchObject({ state: before, time: CLEAR, rate: 100 * DAY });
     });
   }
 
@@ -644,14 +687,14 @@ describe('session: orbital speed (A27)', () => {
     session.send();
     runUntil(clock, () => state().phase === 'received');
     const arrived = state();
-    session.setOrbitalSpeed(2);
-    expect(state()).toEqual({ ...arrived, orbitalDays: 2 });
+    session.setOrbitalSpeed(50);
+    expect(state()).toEqual({ ...arrived, orbitalDays: 50 });
     session.preset('nearest');
     session.setOrbitalSpeed(20);
     expect(state().preset).toBe('nearest');
   });
 
-  for (const days of [1, 50]) {
+  for (const days of [10, 100]) {
     it(`does not change the signal scale: at ${days} d/s the longest trip still takes 2.0 s`, () => {
       const { clock, session, state } = setup({ time: extremes().longestLightTime.time });
       session.setSunEffects(false);
@@ -671,11 +714,11 @@ describe('session: orbital speed (A27)', () => {
       session.send();
       clock.advance(0.1);
       const { time } = clock;
-      session.setOrbitalSpeed(50);
+      session.setOrbitalSpeed(100);
       expect(clock).toMatchObject({ rate: signalRate(), state: 'running', time });
-      expect(state()).toMatchObject({ phase: 'outbound', scale: 'signal', orbitalDays: 50 });
+      expect(state()).toMatchObject({ phase: 'outbound', scale: 'signal', orbitalDays: 100 });
       runUntil(clock, () => state().phase === 'received');
-      expect(clock).toMatchObject({ rate: 50 * DAY, state: before });
+      expect(clock).toMatchObject({ rate: 100 * DAY, state: before });
     });
   }
 
@@ -685,14 +728,14 @@ describe('session: orbital speed (A27)', () => {
   ]) {
     it(`is kept by ${name}, also when that cancels a signal`, () => {
       const { clock, session, state } = setup();
-      session.setOrbitalSpeed(5);
+      session.setOrbitalSpeed(50);
       act(session);
-      expect(state().orbitalDays).toBe(5);
+      expect(state().orbitalDays).toBe(50);
       session.setSunEffects(false);
       session.send();
       act(session);
-      expect(state()).toMatchObject({ signal: null, orbitalDays: 5 });
-      expect(clock.rate).toBe(5 * DAY);
+      expect(state()).toMatchObject({ signal: null, orbitalDays: 50 });
+      expect(clock.rate).toBe(50 * DAY);
     });
   }
 
@@ -709,9 +752,9 @@ describe('session: orbital speed (A27)', () => {
   it('reset returns it to 10, also during a signal', () => {
     const { clock, session, state } = setup();
     const initial = state();
-    session.setOrbitalSpeed(1);
+    session.setOrbitalSpeed(20);
     session.send();
-    session.setOrbitalSpeed(50);
+    session.setOrbitalSpeed(100);
     session.reset();
     expect(state()).toEqual(initial);
     expect(clock.rate).toBe(ORBITAL_RATE);
@@ -721,18 +764,18 @@ describe('session: orbital speed (A27)', () => {
     const { session } = setup();
     let calls = 0;
     session.subscribe(() => calls++);
-    session.setOrbitalSpeed(2);
+    session.setOrbitalSpeed(20);
     expect(calls).toBe(1);
   });
 });
 
 describe('state: reproducible frames at a chosen orbital speed (A27, PL-5.2)', () => {
-  const fast = { time: CLEAR, sunEffects: true, orbitalDays: 50 };
+  const fast = { time: CLEAR, sunEffects: true, orbitalDays: 100 };
 
   it('frame N depends on the speed parameter and is computed identically', () => {
     const s = frameState(fast, 90, 60);
-    expect(s.time).toBe(CLEAR + 1.5 * 50 * DAY);
-    expect(s.orbitalDays).toBe(50);
+    expect(s.time).toBe(CLEAR + 1.5 * 100 * DAY);
+    expect(s.orbitalDays).toBe(100);
     expect(frameState(fast, 90, 60)).toEqual(s);
     expect(frameState({ time: CLEAR, sunEffects: true }, 90, 60).time).toBe(CLEAR + 15 * DAY);
   });
@@ -744,11 +787,72 @@ describe('state: reproducible frames at a chosen orbital speed (A27, PL-5.2)', (
       30,
       60,
     );
-    expect([orbitalDays, usual]).toEqual([50, 10]);
+    expect([orbitalDays, usual]).toEqual([100, 10]);
     expect(sent).toEqual(base);
   });
 
   it('rejects a speed that is not one of the steps', () => {
     expect(() => frameState({ ...fast, orbitalDays: 7 }, 1, 60)).toThrow(RangeError);
+  });
+});
+
+// A32: what happens at the fastest step, frame by frame.
+describe('session: orbits running at 100 d/s (A32)', () => {
+  /** Runs the orbits at 100 d/s and 60 fps and returns the status of each frame. */
+  function statuses(from, frames) {
+    const { clock, session, state } = setup({ time: from });
+    session.setOrbitalSpeed(100);
+    clock.play();
+    const seen = [state().status];
+    for (let i = 0; i < frames && !clock.finished; i++) {
+      clock.advance(1 / 60);
+      seen.push(state().status);
+    }
+    return { seen, clock, state };
+  }
+  const refused = (status) => status === 'disrupted' || status === 'blocked';
+
+  it('shows all 24 refused periods of the window, each for 6 frames to under 2 s', () => {
+    const { seen, clock } = statuses(WINDOW_START, 20000);
+    expect(clock.finished).toBe(true);
+    const lengths = [];
+    seen.forEach((status, i) => {
+      if (!refused(status)) return;
+      if (i > 0 && refused(seen[i - 1])) lengths[lengths.length - 1]++;
+      else lengths.push(1);
+    });
+    expect(lengths).toHaveLength(24);
+    expect(Math.min(...lengths)).toBeGreaterThanOrEqual(6);
+    expect(Math.max(...lengths)).toBeLessThan(120);
+  });
+
+  // The blockings of 2023 and 2045 last longer than one frame (1.67 d), so a frame must fall
+  // inside them. That of 2038 lasts about 1.08 d, so it can fall between two frames.
+  for (const [year, from] of [
+    [2023, at(2023, 11, 1)],
+    [2045, at(2045, 4, 15)],
+  ]) {
+    it(`always meets the blocking of ${year} with at least one frame`, () => {
+      for (let k = 0; k < 10; k++) {
+        const { seen } = statuses(from + (k / 10) * (100 / 60) * DAY, 30);
+        expect(seen, `phase ${k}`).toContain('blocked');
+      }
+    });
+  }
+
+  it('can pass the shorter blocking of 2038 between two frames, still shown as disrupted', () => {
+    const outcomes = new Set();
+    for (let k = 0; k < 10; k++) {
+      const { seen } = statuses(at(2038, 10, 20) + (k / 10) * (100 / 60) * DAY, 20);
+      expect(seen).toContain('disrupted');
+      outcomes.add(seen.includes('blocked'));
+    }
+    expect([...outcomes].sort()).toEqual([false, true]);
+  });
+
+  it('finishes exactly at the end of the date window', () => {
+    const { clock, state } = statuses(WINDOW_END - 123.456 * DAY, 200);
+    expect(clock).toMatchObject({ time: WINDOW_END, finished: true, state: 'stopped' });
+    expect(state()).toMatchObject({ status: 'ended', date: { year: 2050, month: 1, day: 1 } });
   });
 });

@@ -72,6 +72,40 @@ for (const vp of VIEWPORTS) {
       }
     });
 
+    test('orbits running at 100 d/s: date, panel and time scales stay put and fit', async ({
+      page,
+    }) => {
+      await openSim(page);
+      const measure = () =>
+        page.evaluate(() => {
+          window.scrollTo(0, 0);
+          const rect = (e) => {
+            const r = e.getBoundingClientRect();
+            return [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 100) / 100);
+          };
+          const all = (selector) => [...document.querySelectorAll(selector)];
+          const fixed = all(
+            '[data-testid="speed"], [data-testid="speed-readout"], ' +
+              '[data-testid="scrub-readout"], .timescale',
+          ).map(rect);
+          const clipped = all('[data-row] .value, .slider-readout .value, .timescale-text').filter(
+            (e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1,
+          ).length;
+          return { fixed, clipped };
+        });
+      const base = { boxes: await boxes(page), ...(await measure()) };
+      expect(base.fixed.length).toBe(5);
+      await setSpeed(page, 100);
+      await tid(page, 'play-toggle').click();
+      for (let i = 0; i < 8; i++) {
+        await page.waitForTimeout(120);
+        const now = await measure();
+        expect(now.fixed).toEqual(base.fixed);
+        expect(now.clipped).toBe(0);
+        expect(await boxes(page)).toEqual(base.boxes);
+      }
+    });
+
     test('reduced motion: stepping a signal moves and resizes nothing', async ({ page }) => {
       await openSim(page, { reducedMotion: true });
       const base = await boxes(page);

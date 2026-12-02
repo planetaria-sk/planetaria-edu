@@ -374,11 +374,13 @@ for (const vp of VIEWPORTS) {
         expect((await clock(page)).rate).toBe(days * DAY);
       }
       await page.keyboard.press('ArrowRight');
-      await shows(page, 50);
+      await shows(page, 100);
       await page.keyboard.press('ArrowLeft');
-      await shows(page, 20);
-      await page.keyboard.press('End');
       await shows(page, 50);
+      await page.keyboard.press('End');
+      await shows(page, 100);
+      await page.keyboard.press('Home');
+      await shows(page, 10);
     });
 
     test('dragging with the mouse reaches both ends', async ({ page }) => {
@@ -390,15 +392,15 @@ for (const vp of VIEWPORTS) {
       await page.mouse.move(box.x + box.width * 0.6, y);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width + 20, y, { steps: 5 });
-      await shows(page, 50);
+      await shows(page, 100);
       await page.mouse.move(box.x - 20, y, { steps: 5 });
       await page.mouse.up();
-      await shows(page, 1);
+      await shows(page, 10);
     });
 
     test('running orbits move at the chosen speed', async ({ page }) => {
       await openSim(page);
-      await setSpeed(page, 50);
+      await setSpeed(page, 100);
       await toggle(page).click();
       // Simulated time per second of frame time, each frame capped as the frame driver caps
       // it, so that a slow machine does not change the answer.
@@ -420,8 +422,8 @@ for (const vp of VIEWPORTS) {
             requestAnimationFrame(frame);
           }),
       );
-      expect(days).toBeGreaterThan(45);
-      expect(days).toBeLessThan(55);
+      expect(days).toBeGreaterThan(90);
+      expect(days).toBeLessThan(110);
     });
 
     test('changing the speed at a fixed date leaves the panel unchanged', async ({ page }) => {
@@ -446,29 +448,78 @@ for (const vp of VIEWPORTS) {
       await expect(tid(page, 'speed')).toBeEnabled();
       await tid(page, 'speed').focus();
       await page.keyboard.press('End');
-      await shows(page, 50);
+      await shows(page, 100);
       expect((await clock(page)).rate).toBe(signal);
       await expect(tid(page, 'scale-signal')).toHaveAttribute('data-active', 'true');
       await expect(tid(page, 'scale-orbital')).toHaveAttribute('data-active', 'false');
       await toggle(page).click();
       await waitForPhase(page, 'received');
-      expect((await clock(page)).rate).toBe(50 * DAY);
+      expect((await clock(page)).rate).toBe(100 * DAY);
       await expect(tid(page, 'scale-orbital')).toHaveAttribute('data-active', 'true');
     });
 
     test('presets and scrubbing keep the speed; reset returns it to 10', async ({ page }) => {
       await openSim(page);
-      await setSpeed(page, 2);
+      await setSpeed(page, 20);
       await tid(page, 'preset-nearest').click();
-      await shows(page, 2);
+      await shows(page, 20);
       await tid(page, 'preset-farthest').click();
       await scrubTo(page, at(2031, 3, 3));
-      await shows(page, 2);
-      expect((await clock(page)).rate).toBe(2 * DAY);
+      await shows(page, 20);
+      expect((await clock(page)).rate).toBe(20 * DAY);
       await tid(page, 'reset').click();
       await shows(page, 10);
       expect((await clock(page)).rate).toBe(10 * DAY);
-      await expect(tid(page, 'speed')).toHaveValue('3');
+      await expect(tid(page, 'speed')).toHaveValue('0');
+    });
+
+    // A32: at the fastest step, frame by frame, as the page shows it.
+    const framesAt100 = (page, from, frames) =>
+      page.evaluate(
+        ([time, count]) => {
+          const { clock: c, session } = window.sim001;
+          const text = (row) => document.querySelector(`[data-row="${row}"] .value`).textContent;
+          session.scrub(time);
+          session.setOrbitalSpeed(100);
+          c.play();
+          const seen = [];
+          for (let i = 0; i < count && !c.finished; i++) {
+            c.advance(1 / 60);
+            seen.push({
+              status: text('status'),
+              date: text('date'),
+              canSend: !document.querySelector('[data-testid="send"]').disabled,
+            });
+          }
+          return { seen, time: c.time, finished: c.finished };
+        },
+        [from, frames],
+      );
+
+    test('at 100 d/s disrupted and blocked appear as the date passes through them', async ({
+      page,
+    }) => {
+      await openSim(page);
+      const { seen } = await framesAt100(page, at(2023, 11, 1), 24);
+      const order = seen.map((f) => f.status).filter((v, i, all) => v !== all[i - 1]);
+      expect(order).toEqual(
+        ['ready', 'disrupted', 'blocked', 'disrupted', 'ready'].map(
+          (n) => SK[`sim001.status.${n}`],
+        ),
+      );
+      for (const f of seen) expect(f.canSend).toBe(f.status === SK['sim001.status.ready']);
+      expect(new Set(seen.map((f) => f.date)).size).toBe(seen.length);
+    });
+
+    test('at 100 d/s the orbits finish exactly at the end of the date window', async ({ page }) => {
+      await openSim(page);
+      await scrubTo(page, at(2049, 10, 3));
+      await setSpeed(page, 100);
+      await toggle(page).click();
+      await page.waitForFunction(() => window.sim001.clock.finished);
+      expect((await clock(page)).time).toBe(END);
+      await expect(value(page, 'date')).toHaveText(`1.\u00a0${SK['date.month.1']}\u00a02050`);
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.ended']);
     });
   });
 }
