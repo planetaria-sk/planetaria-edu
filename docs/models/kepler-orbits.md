@@ -21,6 +21,11 @@ time: `x(T) = x0 + x1 T`, with T in Julian centuries of 36 525 days from J2000.0
 Units inside the model are SI: metres, radians, seconds. The origin is the Sun; the frame is
 the mean ecliptic and equinox of J2000.
 
+## Constants
+
+Astronomical unit: 149 597 870 700 m, exact (IAU 2012 Resolution B2). The speed of light and
+the solar radius are listed in `light-time.md`.
+
 ## Elements
 
 Table 1 of JPL's "Approximate Positions of the Planets", value / rate per century.
