@@ -80,5 +80,8 @@ are part of the requirements; this file adds what they do not already say.
 ## PL-8 Catalogue
 
 - PL-8.1 First seven simulations: `simulations/sim-001` to `sim-007` in this directory.
-- PL-8.2 Later candidates, not yet required: geocentric and heliocentric models, galaxy
-  rotation curves, angular size, point spread function, gravitational lens models.
+- PL-8.2 Later candidates, not yet required: gravitational lens (light paths in 3D);
+  geocentric and heliocentric models with retrograde motion; Jupiter's moons as Galileo
+  saw them night by night; galaxy rotation curves; angular size in the distant universe;
+  resolution and the point spread function.
+- PL-8.3 The source code is public and may be shown to anyone.

@@ -59,7 +59,7 @@ for the owner's direction check before polishing:
 - Captures come from a committed, on-demand capture test, never from a temporary script.
   Files persist in the gitignored `tests/browser/screenshots/` until the contract merges.
 - Names carry a two-digit order prefix so they sort in the order a learner meets the
-  states: `01-<contract>-<state>-<width>.png`. Desktop (1500 px or wider) and phone (390 px).
+  states: `01-<contract>-<state>-<width>.png`. Desktop (1440 px wide) and phone (390 px wide), two of the supported viewports.
 - The self-review is a per-element checklist against the blueprint (content, order,
   placement, scale statement), each line marked pass or fail. "Looks right" is not a review.
 - Any claim that files exist includes the pasted directory listing, taken after all cleanup.

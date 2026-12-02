@@ -27,7 +27,12 @@ keep moving, so departure must be timed to where Mars will be on arrival.
   delay, elapsed and total duration, phase angle.
 - SIM-002.7 The Earth-ship line updates and indicates when the Sun obstructs it.
 - SIM-002.8 The good look of the baseline is preserved.
-- SIM-002.9 Suitable for deterministic video rendering.
+- SIM-002.9 Suitable for deterministic video rendering: available both as the
+  interactive page and as standalone footage for video producers.
+- SIM-002.10 Optional: a graph of the communication delay over the whole journey. The
+  delay at arrival is not the maximum possible; it depends on the configuration.
+- SIM-002.11 The page states that this is an idealised transfer and that real crewed
+  flights may use faster, more energy-intensive trajectories.
 
 ## Reference values for validation
 
