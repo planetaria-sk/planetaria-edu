@@ -242,6 +242,25 @@ All items below: source is the owner's STOP 1 approval message, 2026-12-01.
 - [ ] 2026-12-01 (G) `.claude/settings.json` also gains an allow rule for
       `npx playwright test`.
 
+Added at the STOP 2 architect review, 2026-12-02 (owner approved the direction check; the
+architect listed the required changes):
+
+- [ ] 2026-12-02 Browser tests use dedicated ports that the documented manual preview commands
+      do not use; the preview ports are documented in the README developer section;
+      `reuseExistingServer` stays off (source: architect review, point 1).
+- [ ] 2026-12-02 Reset restores ALL state (PL-4.2): both showcase sliders and their readouts,
+      asserted by the reset browser test (source: architect review, point 2).
+- [ ] 2026-12-02 `CLAUDE.md` "Status of the stack": replace the paragraph saying `gates.sh`
+      is unfilled with the true state (gate filled by c1, no dependency beyond what a contract
+      approves) (source: architect review, point 3).
+- [ ] 2026-12-02 Merge `main` into the branch (two docs commits), after the owner's merge
+      permission (source: architect review, point 4).
+- [ ] 2026-12-02 Captures 05 and 06 show one consistent extreme-values state at both widths
+      (source: architect review, point 5).
+- [ ] 2026-12-02 Before the handoff, push the branch after the owner's permission so that CI
+      runs; the CI result goes in the handoff; if `setup-node` cannot provide Node 26.5.0,
+      report it and propose the nearest available pin (source: architect review, point 6).
+
 ## Status
 
 <!-- Filled at merge: Status: Complete - <commit>, <date> -->
