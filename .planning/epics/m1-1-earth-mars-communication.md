@@ -289,40 +289,40 @@ five shared-kit changes, the landing page and the test plan (extended for A3 and
       draws over the glow; "never through the solar disc" means the true disc; a note says
       so when the path crosses the glow; the scale statement says the glow is not the Sun's
       size. (STOP 1, D1)
-- [ ] A2 2026-12-02 Disruption threshold: Sun-Earth-Mars angle below 2 degrees, from the
+- [x] A2 2026-12-02 Disruption threshold: Sun-Earth-Mars angle below 2 degrees, from the
       sources named at STOP 1. The model page states that it is a planning assumption that
       depends on the radio band and that the works the paper cites were not opened. (D2)
-- [ ] A3 2026-12-02 CHANGE: with Sun effects on, sending is disabled on a disrupted date as
+- [x] A3 2026-12-02 CHANGE: with Sun effects on, sending is disabled on a disrupted date as
       well as on a blocked one. The status row says the link is disrupted near the Sun and a
       note says that switching Sun effects off allows sending as an idealised case. With
       Sun effects off, sending is always allowed. Disruption is evaluated at departure for
       the outbound leg and at arrival for the reply; if either leg is disrupted or blocked,
       sending is refused. The farthest preset therefore needs the switch off to send; the
       captures show it in both switch positions. (D3)
-- [ ] A4 2026-12-02 "Reply received" stays until the next user action if the clock was
+- [x] A4 2026-12-02 "Reply received" stays until the next user action if the clock was
       stopped or paused; if it was running, for 20 simulated days, with live values. (D4)
-- [ ] A5 2026-12-02 A signal sent just before the window end is allowed to finish past it,
+- [x] A5 2026-12-02 A signal sent just before the window end is allowed to finish past it,
       then the page returns to the finished state. (D5)
-- [ ] A6 2026-12-02 Reduced motion: send places the signal paused at departure and a "next
+- [x] A6 2026-12-02 Reduced motion: send places the signal paused at departure and a "next
       step" button, shown only with that preference, advances it a quarter leg. (D6)
-- [ ] A7 2026-12-02 Two columns on wide screens (1440 and 1024), DOM order unchanged. (D7)
-- [ ] A8 2026-12-02 Kepler worked example: R. E. Deakin, Solutions of Kepler's Equation
+- [x] A7 2026-12-02 Two columns on wide screens (1440 and 1024), DOM order unchanged. (D7)
+- [x] A8 2026-12-02 Kepler worked example: R. E. Deakin, Solutions of Kepler's Equation
       (2017), Example 3, p. 6, cited with its page; state that its attribution to another
       work was not checked. (D8)
-- [ ] A9 2026-12-02 The page ships with the system font stack; the typeface is a separate
+- [x] A9 2026-12-02 The page ships with the system font stack; the typeface is a separate
       backlog item no longer tied to first publication. (D9)
-- [ ] A10 2026-12-02 CHANGE: the date is not formatted with Intl. Month names, in the form
+- [x] A10 2026-12-02 CHANGE: the date is not formatted with Intl. Month names, in the form
       the Slovak date needs, come from the locale file; a formatter in site/lib/i18n/
       composes day, month and year. Calendar conversion from simulation time is a pure,
       tested function with hand-checked cases including leap years and the window ends.
-- [ ] A11 2026-12-02 The model page states which time scale the simulation date is in and
+- [x] A11 2026-12-02 The model page states which time scale the simulation date is in and
       that the displayed precision is one day.
-- [ ] A12 2026-12-02 Distance tolerance 100 000 km. The test and the model page note that it
+- [x] A12 2026-12-02 Distance tolerance 100 000 km. The test and the model page note that it
       was fixed after the prototype errors were seen, with the worst case over 3 653 samples
       (75 222 km) as evidence.
-- [ ] A13 2026-12-02 Extra validation row: Sun-Earth-Mars angle against JPL Horizons on four
+- [x] A13 2026-12-02 Extra validation row: Sun-Earth-Mars angle against JPL Horizons on four
       dates, tolerance 0.03 degrees.
-- [ ] A14 2026-12-02 Values approved: default date 2027-01-01; orbital scale 1 s = 10 days;
+- [x] A14 2026-12-02 Values approved: default date 2027-01-01; orbital scale 1 s = 10 days;
       signal scale derived from the model (about 667.5 s per second, shown as about
       11 minutes); panel rows, units and precision as proposed at STOP 1.
 
@@ -338,25 +338,29 @@ of the Sun switch.
       earlier part order; keyboard order follows the visual order). At 1440x900 the stage,
       controls, panel and time-scale statement are visible without scrolling. The page
       height at all four viewports is reported.
-- [ ] A16 2026-12-02 CHANGE (E2, replaces part of A1): no dashed line. The glow note is shown
+- [x] A16 2026-12-02 CHANGE (E2, replaces part of A1): no dashed line. The glow note is shown
       only while a signal leg is drawn and that leg crosses the glow, including with Sun
       effects off; no glow note on an idle date. The note refers to the signal's path.
-- [ ] A17 2026-12-02 A seventh status for the end of the date range, from the locale file. (E3)
-- [ ] A18 2026-12-02 Switching Sun effects back on cancels a travelling signal if sending
+- [x] A17 2026-12-02 A seventh status for the end of the date range, from the locale file. (E3)
+- [x] A18 2026-12-02 Switching Sun effects back on cancels a travelling signal if sending
       would be refused at that moment (blocked or disrupted). (E4)
-- [ ] A19 2026-12-02 The scrub is labelled as the date, from this page's locale file; the
+- [x] A19 2026-12-02 The scrub is labelled as the date, from this page's locale file; the
       shared default string stays for other pages.
-- [ ] A20 2026-12-02 The shared-kit additions beyond the approved five (clock setEndTime,
+- [x] A20 2026-12-02 The shared-kit additions beyond the approved five (clock setEndTime,
       playback onSeek, slider format) are accepted; each has unit tests of its own, and the
       c1 showcase tests pass unchanged.
-- [ ] A21 2026-12-02 Disruption for the reply is evaluated when the reply reaches Earth; the
+- [x] A21 2026-12-02 Disruption for the reply is evaluated when the reply reaches Earth; the
       model page states it.
-- [ ] A22 2026-12-02 The empty inline favicon stays for now; a backlog item asks for a real
+- [x] A22 2026-12-02 The empty inline favicon stays for now; a backlog item asks for a real
       icon with an asset registry record.
 - [ ] A23 2026-12-02 Before the handoff: ask the owner for permission to push the branch so
       that CI runs, and include the CI result. Captures of all sixteen states plus the
       end-of-range status; completion audit by a fresh read-only agent; full Slovak string
       list.
+
+Checked boxes: verified by the completion audit of 2026-12-02 (fresh read-only agent) and the
+test commits that closed its gaps. Open: A1 (the wording of the scale statement), A15 (the
+page-height report belongs to the handoff), A23 (push, CI result and handoff).
 
 ## Status
 
