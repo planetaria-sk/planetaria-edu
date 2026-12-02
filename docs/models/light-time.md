@@ -9,7 +9,10 @@ All sources on this page were opened on 2026-12-02.
 
 - Light time of a signal sent at t0: solve `|r_receiver(t1) - r_sender(t0)| = c (t1 - t0)` by
   fixed-point iteration. Each step gains about four digits (planet speed over c). The residual
-  is below 1 m (measured maximum 0.011 m, daily departures 2000 to 2050, both directions).
+  is required to be below 1 m. Upper bound measured: below 0.03 m for departures every
+  7 minutes from 2000-01-01 to 2050-01-01, both directions (7 513 922 cases, largest
+  0.025 m). Coarser samplings find smaller maxima (daily at 00:00: 0.011 m; daily at 12:00
+  and hourly: 0.017 m), so the figure is a bound on the sample, not a proof for every instant.
 - Round trip: the outbound light time plus the light time of a reply sent from Mars at the
   moment of arrival.
 - Distance shown: the Earth-Mars distance at one instant (the date shown, or the moment of
@@ -124,7 +127,7 @@ Tolerance 0.03 deg: element errors, and Horizons gives the apparent angle.
 |---|---|---|---|---|
 | Light time for 1 au | 499.004 784 s (exact definitions) | 499.004 784 s | 1e-6 s | `light-time.test.js` |
 | Delay at 55 / 400 million km | 183.5 / 1334.3 s | 183.46 / 1334.26 s | 0.1 s | `light-time.test.js` |
-| Light-time residual | zero | at most 0.011 m | below 1 m | `light-time.test.js` |
+| Light-time residual | zero | below 0.03 m (departures every 7 minutes, 2000 to 2050) | below 1 m | `light-time.test.js` |
 | Disc blocking | hand-worked cases | agree | exact | `geometry.test.js` |
 | Extremes | independent brute-force scan | agree | 1 h, 1 km | `extrema.test.js` |
 
