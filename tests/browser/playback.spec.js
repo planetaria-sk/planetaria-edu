@@ -67,6 +67,39 @@ test.describe('playback controls bound to the clock', () => {
     await expect(page.locator('[data-row="time"] .value')).toHaveText('0.000');
   });
 
+  test('reset restores ALL parameters (PL-4.2): both sliders, their readouts and the panel rows', async ({
+    page,
+  }) => {
+    await openShowcase(page, { query: '?end=20' });
+    const rate = tid(page, 'rate-slider');
+    const magnitude = tid(page, 'magnitude-slider');
+    const initial = {
+      rate: await rate.inputValue(),
+      magnitude: await magnitude.inputValue(),
+      rateReadout: await tid(page, 'rate-slider-readout').locator('.value').textContent(),
+      magnitudeReadout: await tid(page, 'magnitude-slider-readout').locator('.value').textContent(),
+      rateRow: await page.locator('[data-row="rate"] .value').textContent(),
+      magnitudeRow: await page.locator('[data-row="magnitude"] .value').textContent(),
+    };
+    await setRange(rate, 7);
+    await setRange(magnitude, 8);
+    await tid(page, 'play-toggle').click();
+    await page.waitForFunction(() => window.showcase.clock.time > 0.3);
+    // A value stated as undefined is a parameter too: reset must bring the number back.
+    await page.evaluate(() => window.showcase.panel.setValue('magnitude', null));
+    await tid(page, 'reset').click();
+    await expect(rate).toHaveValue(initial.rate);
+    await expect(magnitude).toHaveValue(initial.magnitude);
+    await expect(tid(page, 'rate-slider-readout').locator('.value')).toHaveText(
+      initial.rateReadout,
+    );
+    await expect(tid(page, 'magnitude-slider-readout').locator('.value')).toHaveText(
+      initial.magnitudeReadout,
+    );
+    await expect(page.locator('[data-row="rate"] .value')).toHaveText(initial.rateRow);
+    await expect(page.locator('[data-row="magnitude"] .value')).toHaveText(initial.magnitudeRow);
+  });
+
   test('scrub: the clock time follows the slider in the stopped, running and paused states', async ({
     page,
   }) => {

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
+import { TEST_SUBPATH_PORT } from './ports.js';
 
 export const VIEWPORTS = [
   { name: '1440x900', width: 1440, height: 900 },
@@ -9,7 +10,7 @@ export const VIEWPORTS = [
 ];
 
 export const SHOWCASE = '/tests/showcase/index.html';
-export const SUBPATH_BASE = 'http://127.0.0.1:4174/sub/path/';
+export const SUBPATH_BASE = `http://127.0.0.1:${TEST_SUBPATH_PORT}/sub/path/`;
 
 // A locale file that does not exist yet reads as empty, so that a test fails on its
 // assertion instead of failing to load.

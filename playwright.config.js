@@ -1,7 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-export const ROOT_PORT = 4173; // repository root served at /
-export const SUBPATH_PORT = 4174; // repository root served only under /sub/path/
+import {
+  TEST_ROOT_PORT as ROOT_PORT,
+  TEST_SUBPATH_PORT as SUBPATH_PORT,
+} from './tests/browser/ports.js';
+
 const capture = process.env.CAPTURE === '1';
 
 export default defineConfig({

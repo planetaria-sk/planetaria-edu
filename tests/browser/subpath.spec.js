@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
+import { TEST_SUBPATH_PORT } from './ports.js';
 import { SUBPATH_BASE, SK, openShowcase, watch, clockState, tid } from './helpers.js';
 
-// Port 4174 serves the repository ONLY under /sub/path/, like a GitHub Pages project site.
+// The subpath test port serves the repository ONLY under /sub/path/, like a GitHub Pages project site.
 test.describe('served from a subpath', () => {
   test('the server really does refuse root-absolute paths (the test can fail)', async ({
     request,
   }) => {
-    expect((await request.get('http://127.0.0.1:4174/site/index.html')).status()).toBe(404);
+    expect(
+      (await request.get(`http://127.0.0.1:${TEST_SUBPATH_PORT}/site/index.html`)).status(),
+    ).toBe(404);
     expect((await request.get(`${SUBPATH_BASE}site/index.html`)).status()).toBe(200);
   });
 
