@@ -22,7 +22,7 @@ Versioning: Semantic Versioning.
   elements, a radio signal and its reply with real light times, nearest and farthest dates,
   blocking and disruption near the Sun with a switch to ignore them, a stepped mode for
   reduced motion, and frame-by-frame reproducibility. The orbital time scale can be set to
-  1, 2, 5, 10, 20 or 50 days per second and is always stated. Slovak only (draft wording).
+  10, 20, 50 or 100 days per second and is always stated. Slovak only (draft wording).
 - First scientific models (`site/lib/physics/`) with their documentation in `docs/models/`.
 - Shared kit: clock start time and movable end, text rows in the numeric panel, scrub label,
   step, formatter and seek handler in the playback controls, slider readout formatter, and a

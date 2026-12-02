@@ -27,10 +27,11 @@ All sources on this page were opened on 2026-12-02.
   departure for the outbound leg, and **when the reply reaches the Earth** for the reply.
 - With the Sun's effects on, sending is refused if either leg is blocked or disrupted. With
   them off, both are ignored; distance and delays do not change.
-- Time scales: orbital, 1 s = 10 days by default; the learner can choose 1, 2, 5, 10, 20 or
-  50 days per second, and no computed value depends on the choice. Signal: the longest one-way
+- Time scales: orbital, 1 s = 10 days by default; the learner can choose 10, 20, 50 or
+  100 days per second, and no computed value depends on the choice. Signal: the longest one-way
   light time of the window plays in 2.0 s, which gives 667.48 simulated seconds per second
-  (shown as about 11 minutes); it is the same at every orbital speed.
+  (shown as about 11 minutes); it is the same at every orbital speed. While the orbits run,
+  "reply received" stays for 2 s of playing time at every orbital speed.
 - Nearest, farthest and longest light time: found by a one-day scan of the window and
   golden-section refinement.
 
@@ -66,6 +67,12 @@ blocked (2023-11, 2038-10/11, 2045-05; about 1 to 2 days each).
   positions (up to 75 222 km) is about 0.25 s of light time.
 - The start and end of a blocked period are less certain than its existence: the angle error
   of the positions is of the order of tens of arcseconds, close to a limit crossed slowly.
+- While the orbits run, the page shows one date per frame. The blocked periods last about
+  1.08 days (2038), 1.67 days (2023) and 1.97 days (2045), under 0.2 s of playing time even at
+  10 days per second. At 100 days per second one frame at 60 per second covers 1.67 days, so
+  the blocking of 2038 can fall between two frames; at a lower frame rate the others can too.
+  The disrupted periods around them last at least 10 days and are shown, with sending refused.
+  Every date reached by scrubbing shows its own state.
 - The drawing is a top view. The tilt of Mars's orbit is in the numbers but not visible, so a
   path can look as if it crosses the Sun when it passes above or below it.
 
