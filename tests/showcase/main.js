@@ -14,6 +14,7 @@ const STAR_SEED = 20261201;
 const STAR_COUNT = 400;
 const INITIAL_RATE = 1;
 const INITIAL_MAGNITUDE_EXPONENT = 3;
+const INITIAL_MAGNITUDE = 10 ** INITIAL_MAGNITUDE_EXPONENT;
 
 const params = new URLSearchParams(location.search);
 const end = Number(params.get('end') ?? 60);
@@ -96,7 +97,7 @@ function resetAll() {
   magnitudeSlider.setPosition(INITIAL_MAGNITUDE_EXPONENT);
   steps = 0;
   refreshPanel();
-  panel.setValue('magnitude', 10 ** INITIAL_MAGNITUDE_EXPONENT);
+  panel.setValue('magnitude', INITIAL_MAGNITUDE);
 }
 
 const playback = createPlaybackControls({
@@ -108,7 +109,7 @@ const playback = createPlaybackControls({
 document.querySelector('#playback').append(playback.element);
 
 clock.subscribe(refreshPanel);
-panel.setValue('magnitude', 10 ** INITIAL_MAGNITUDE_EXPONENT);
+panel.setValue('magnitude', INITIAL_MAGNITUDE);
 refreshPanel();
 
 // ---- Stage ----
