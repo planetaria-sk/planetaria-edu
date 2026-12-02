@@ -70,7 +70,7 @@ p {
 @media (min-width: 1024px) {
   .sim-body {
     /* The stage keeps priority: as large as the window height allows, controls beside it. */
-    grid-template-columns: min(100vh - 280px, 100% - 400px - var(--space-3)) minmax(0, 1fr);
+    grid-template-columns: min(100vh - 300px, 100% - 400px - var(--space-3)) minmax(0, 1fr);
     align-items: start;
   }
 }

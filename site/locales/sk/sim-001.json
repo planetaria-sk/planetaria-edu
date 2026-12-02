@@ -1,7 +1,7 @@
 {
   "sim001.title": "Komunikácia Zem - Mars",
   "sim001.kind": "Vedecká simulácia vypočítaná z obežných dráh planét. Hviezdy v pozadí sú ilustrácia.",
-  "sim001.scale": "Dráhy a polohy planét sú v mierke. Slnko a planéty sú zväčšené a žiara okolo Slnka neukazuje jeho veľkosť. Pohľad zhora na rovinu obehu Zeme.",
+  "sim001.scale": "Dráhy a polohy planét sú v mierke. Planéty sú zväčšené. Svetlý bod uprostred je Slnko v skutočnej mierke; žiara okolo neho je zväčšená a neukazuje jeho veľkosť. Pohľad zhora na rovinu obehu Zeme.",
   "sim001.stage": "Slnko, dráhy Zeme a Marsu, obe planéty a rádiový signál",
   "sim001.scrub": "Dátum",
   "sim001.label.sun": "Slnko",

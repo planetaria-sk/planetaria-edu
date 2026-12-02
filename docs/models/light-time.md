@@ -66,8 +66,8 @@ blocked (2023-11, 2038-10/11, 2045-05; about 1 to 2 days each).
 
 ## Drawing and scale
 
-Orbits, planet positions, signal position and the bright core of the Sun are to scale. The
-glow around the Sun and the planets are enlarged for visibility: as fractions of half the
+Orbits, planet positions, signal position and the small bright point that stands for the Sun's
+disc are to scale. The glow around the Sun and the planets are enlarged for visibility: as fractions of half the
 stage, glow 0.045, Earth 0.020, Mars 0.017 (planets at least 4 px). Half the stage is 1.8 au.
 A note appears while a drawn signal path crosses the glow.
 
