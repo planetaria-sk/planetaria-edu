@@ -33,7 +33,7 @@
   "sim001.note.glow": "Cesta signálu na obrázku vedie cez žiaru okolo Slnka. Žiara neukazuje veľkosť Slnka: skutočné Slnko je oveľa menšie.",
   "sim001.note.planetsMove": "Planéty sa pohybujú aj počas letu signálu, ale v tejto mierke je to primálo na to, aby to bolo vidieť.",
   "sim001.timescale.heading": "Rýchlosť času",
-  "sim001.timescale.orbital": "Obeh planét: 1 s = {days} d",
-  "sim001.timescale.signal": "Let signálu: 1 s = približne {minutes} min",
+  "sim001.timescale.orbital": "Obeh planét: 1\u00a0s = {days}\u00a0d",
+  "sim001.timescale.signal": "Let signálu: 1\u00a0s = približne {minutes}\u00a0min",
   "sim001.timescale.active": "▶ platí teraz"
 }
