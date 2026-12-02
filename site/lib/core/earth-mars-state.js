@@ -22,15 +22,15 @@ export const WINDOW_END = timeOfDate(2050, 1, 1);
 export const DEFAULT_TIME = timeOfDate(2027, 1, 1);
 
 /** The orbital time scales the learner can choose, simulated days per real second. */
-export const ORBITAL_STEPS = /** @type {const} */ ([1, 2, 5, 10, 20, 50]);
+export const ORBITAL_STEPS = /** @type {const} */ ([10, 20, 50, 100]);
 /** The orbital time scale the page starts with and reset returns to. */
 export const DEFAULT_ORBITAL_DAYS = 10;
 /** The default orbital time scale as a clock rate: simulated seconds per real second. */
 export const ORBITAL_RATE = DEFAULT_ORBITAL_DAYS * SECONDS_PER_DAY;
 /** Real seconds in which the longest one-way trip of the window plays (SIM-001.5). */
 export const SIGNAL_PLAY_SECONDS = 2;
-/** How long "reply received" stays while the orbits keep running, simulated seconds. */
-export const REPLY_HOLD = 20 * SECONDS_PER_DAY;
+/** How long "reply received" stays while the orbits keep running, real seconds of playing. */
+export const REPLY_HOLD_SECONDS = 2;
 /** Clock range kept beyond the arrival of a signal that outlasts the window, s. */
 const OVERRUN_MARGIN = 3600;
 
@@ -275,7 +275,8 @@ export function createSession({ clock, reducedMotion = false }) {
     change(() => {
       endSignal(trip.reply.arrival);
       const keepsRunning = previous === 'running' && !clock.finished;
-      receipt = { trip, until: keepsRunning ? clock.time + REPLY_HOLD : null };
+      const until = keepsRunning ? clock.time + REPLY_HOLD_SECONDS * clock.rate : null;
+      receipt = { trip, until };
     });
   }
 
@@ -376,6 +377,11 @@ export function createSession({ clock, reducedMotion = false }) {
     setOrbitalSpeed(days) {
       const rate = orbitalRate(days);
       change(() => {
+        // A reply being held keeps the playing time it has left at the new speed.
+        if (receipt && receipt.until !== null) {
+          const left = ((receipt.until - clock.time) * days) / orbitalDays;
+          receipt = { trip: receipt.trip, until: clock.time + left };
+        }
         orbitalDays = days;
         if (!signal) clock.setRate(rate);
       });

@@ -106,6 +106,39 @@ for (const vp of VIEWPORTS) {
       }
     });
 
+    test('a wider font may wrap the orbital line, but every speed takes the same room', async ({
+      page,
+    }) => {
+      await openSim(page);
+      // Make the cell just too narrow for the line at the fastest speed, as a wide font would.
+      const width = await page.evaluate(
+        (text) => {
+          const probe = document.createElement('span');
+          probe.textContent = text;
+          probe.style.cssText = 'position: absolute; white-space: nowrap';
+          document.querySelector('[data-testid="scale-orbital"]').append(probe);
+          const { width: w } = probe.getBoundingClientRect();
+          probe.remove();
+          return w;
+        },
+        SK['sim001.timescale.orbital'].replace('{days}', '100'),
+      );
+      await page.addStyleTag({ content: `.timescale-box { width: ${width - 1}px; }` });
+      const base = await boxes(page);
+      const lines = () =>
+        page
+          .locator('[data-testid="scale-orbital"] .timescale-text')
+          .evaluate((e) => e.parentElement.getBoundingClientRect().height);
+      const height = await lines();
+      expect(height).toBeGreaterThan(30);
+      for (const days of SPEEDS) {
+        await setSpeed(page, days);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        expect(await boxes(page), `${days} d/s`).toEqual(base);
+        expect(await lines()).toBe(height);
+      }
+    });
+
     test('reduced motion: stepping a signal moves and resizes nothing', async ({ page }) => {
       await openSim(page, { reducedMotion: true });
       const base = await boxes(page);

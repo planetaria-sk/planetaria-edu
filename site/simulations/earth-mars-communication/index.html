@@ -27,7 +27,11 @@
           <section data-region="timescales" class="card" aria-labelledby="timescale-heading">
             <h2 id="timescale-heading"></h2>
             <p class="timescale" data-testid="scale-orbital">
-              <span class="timescale-text"></span>
+              <span class="timescale-box">
+                <span class="timescale-text"></span>
+                <!-- A hidden copy at the fastest speed reserves the room of the longest line. -->
+                <span class="timescale-room" aria-hidden="true"></span>
+              </span>
               <strong class="timescale-active"></strong>
             </p>
             <p class="timescale" data-testid="scale-signal">

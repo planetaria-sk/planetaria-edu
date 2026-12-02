@@ -110,7 +110,7 @@ const speed = createLabeledSlider({
   step: 1,
   position: speeds.indexOf(DEFAULT_ORBITAL_DAYS),
   decimals: 0,
-  readoutWidth: 2,
+  readoutWidth: 3,
   toValue: (position) => speeds[position],
   onInput: (days) => session.setOrbitalSpeed(days),
   t,
@@ -130,6 +130,9 @@ for (const name of /** @type {const} */ (['nearest', 'farthest'])) {
   byTestId(`preset-${name}`).addEventListener('click', () => session.preset(name));
 }
 
+/** @param {number} days */
+const orbitalText = (days) => t('sim001.timescale.orbital', { days: formatNumber(days, 0) });
+setText('[data-testid="scale-orbital"] .timescale-room', orbitalText(Math.max(...speeds)));
 // The signal scale is fixed by the model; the orbital scale is stated from the state.
 setText(
   '[data-testid="scale-signal"] .timescale-text',
@@ -187,10 +190,7 @@ function show(state) {
   step.disabled = !state.canStep;
   sunSwitch.checked = state.sunEffects;
   speed.setPosition(speeds.indexOf(state.orbitalDays));
-  setText(
-    '[data-testid="scale-orbital"] .timescale-text',
-    t('sim001.timescale.orbital', { days: formatNumber(state.orbitalDays, 0) }),
-  );
+  setText('[data-testid="scale-orbital"] .timescale-text', orbitalText(state.orbitalDays));
   for (const name of ['nearest', 'farthest']) {
     byTestId(`preset-${name}`).setAttribute('aria-pressed', String(state.preset === name));
   }

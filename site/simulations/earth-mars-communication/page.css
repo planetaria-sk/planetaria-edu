@@ -90,8 +90,9 @@ p {
   min-width: 13ch;
 }
 
-.slider-readout {
-  --readout-width: 18ch;
+/* The longest date, so that the readout keeps one width whatever date it shows. */
+[data-testid='scrub-readout'] .value {
+  min-width: 18ch;
 }
 
 .button-row {
@@ -159,9 +160,21 @@ button[aria-pressed='true'] {
 /* The marker has its own column, so that it moves nothing when it changes sides. */
 .timescale {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 9em;
-  gap: 0 var(--space-2);
+  grid-template-columns: minmax(0, 1fr) 7em;
+  gap: 0 var(--space-1);
   align-items: start;
+}
+
+.timescale-box {
+  display: grid;
+}
+
+.timescale-box > * {
+  grid-area: 1 / 1;
+}
+
+.timescale-room {
+  visibility: hidden;
 }
 
 .timescale-active {
