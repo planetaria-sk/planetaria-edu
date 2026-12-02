@@ -27,8 +27,10 @@ All sources on this page were opened on 2026-12-02.
   departure for the outbound leg, and **when the reply reaches the Earth** for the reply.
 - With the Sun's effects on, sending is refused if either leg is blocked or disrupted. With
   them off, both are ignored; distance and delays do not change.
-- Time scales: orbital, 1 s = 10 days. Signal: the longest one-way light time of the window
-  plays in 2.0 s, which gives 667.48 simulated seconds per second (shown as about 11 minutes).
+- Time scales: orbital, 1 s = 10 days by default; the learner can choose 1, 2, 5, 10, 20 or
+  50 days per second, and no computed value depends on the choice. Signal: the longest one-way
+  light time of the window plays in 2.0 s, which gives 667.48 simulated seconds per second
+  (shown as about 11 minutes); it is the same at every orbital speed.
 - Nearest, farthest and longest light time: found by a one-day scan of the window and
   golden-section refinement.
 
