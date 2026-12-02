@@ -111,6 +111,26 @@ for (const vp of VIEWPORTS) {
       page,
     }) => {
       await openSim(page, { reducedMotion: true });
+      // Send and step are never enabled together, so "after send" is shown by their place:
+      // step follows send in the document and in the row, and nothing overrides that order.
+      const placed = await page.evaluate(() => {
+        const byId = (id) => document.querySelector(`[data-testid="${id}"]`);
+        const send = byId('send');
+        const step = byId('step');
+        return {
+          follows: Boolean(send.compareDocumentPosition(step) & Node.DOCUMENT_POSITION_FOLLOWING),
+          rightOfSend: step.getBoundingClientRect().left >= send.getBoundingClientRect().right,
+          tabIndex: [send.tabIndex, step.tabIndex],
+        };
+      });
+      expect(placed).toEqual({ follows: true, rightOfSend: true, tabIndex: [0, 0] });
+      // Idle: send takes the place in the order and the disabled step is passed over.
+      await tid(page, 'scrub').focus();
+      await page.keyboard.press('Tab');
+      await expect(tid(page, 'send')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(tid(page, 'sun-switch')).toBeFocused();
+      // While a signal travels: step takes it.
       await tid(page, 'send').click();
       await tid(page, 'scrub').focus();
       await page.keyboard.press('Tab');

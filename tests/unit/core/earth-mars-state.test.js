@@ -371,6 +371,16 @@ describe('session: Sun effects on (amendment A3)', () => {
     expect([blocked(trip.outbound), blocked(trip.reply)]).toEqual([false, true]);
     expect(link(departure)).toMatchObject({ link: 'blocked', canSend: false });
   });
+
+  it('refuses when only the outbound path is blocked', () => {
+    const blocked = (leg) => isPathBlocked(leg.sendPosition, leg.receivePosition);
+    const replyBlocked = (t) => blocked(roundTrip(t).reply);
+    // Late in the blocking of November 2023: the reply, sent later, is already clear.
+    const departure = changeAfter(at(2023, 11, 18), replyBlocked) + 1;
+    const trip = roundTrip(departure);
+    expect([blocked(trip.outbound), blocked(trip.reply)]).toEqual([true, false]);
+    expect(link(departure)).toMatchObject({ link: 'blocked', canSend: false });
+  });
 });
 
 describe('session: Sun effects off', () => {
