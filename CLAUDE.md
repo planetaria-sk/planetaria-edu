@@ -33,9 +33,9 @@ step; JSDoc types checked by the TypeScript compiler; scenes on Canvas 2D; all t
 separate DOM layer; Vitest and Playwright as development tools. The published site has
 zero runtime dependencies.
 
-Until chore c1 (foundation) merges, `scripts/gates.sh` is unfilled and
-`scripts/test-all.sh` fails closed on purpose. No dependency is added beyond the list a
-contract approves.
+The gate was filled by chore c1: `scripts/gates.sh`, the "Verify (Full Gate)" section below
+and the CI workflow list the same commands, and `scripts/test-all.sh` still fails closed if
+the list is ever empty. No dependency is added beyond what a contract approves.
 
 Constraints any stack decision must satisfy: static hosting under a GitHub Pages repository
 subpath, no backend, no authentication, no API keys, no mandatory paid service, no tracking,
@@ -95,9 +95,22 @@ Read the ones your contract touches. They are requirements, not advice.
 
 ## Verify (Full Gate)
 
-The authoritative gate list will be written here by the first tooling chore, together with
-`scripts/gates.sh` (machine-readable copy) and the CI workflow. All three change in the same
-commit and must stay identical. An unfilled gate never reports green.
+Run with `bash scripts/test-all.sh`, after `npm ci` and `npx playwright install chromium`.
+`scripts/gates.sh` (machine-readable copy) and the `# gate:` header of
+`.github/workflows/ci.yml` list exactly the same commands, in the same order. All three change
+in the same commit, and `tests/unit/policy/gate-sync.test.js` fails if they differ. An empty
+gate list never reports green.
+
+```
+npx prettier --check .
+npx eslint .
+npx tsc --noEmit -p tsconfig.json
+npx vitest run --coverage
+npx playwright test
+```
+
+Vitest enforces 100% line coverage on `site/lib/core/`. Playwright runs the browser tests; the
+on-demand screenshot capture is excluded and runs with `CAPTURE=1 npx playwright test`.
 
 ## Git workflow
 

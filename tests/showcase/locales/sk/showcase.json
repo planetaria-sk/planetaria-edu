@@ -1,0 +1,14 @@
+{
+  "showcase.title": "Ukážka prvkov rozhrania",
+  "showcase.kind": "Ilustrácia: hviezdne pole z pevného zárodku, bez fyzikálneho modelu.",
+  "showcase.scale": "Hviezdy nie sú v mierke, ide len o dekoráciu.",
+  "showcase.stage": "Ilustrácia hviezdneho poľa",
+  "showcase.panelHeading": "Údaje",
+  "showcase.slidersHeading": "Nastavenia",
+  "panel.time": "Čas",
+  "panel.rate": "Rýchlosť",
+  "panel.steps": "Kroky",
+  "panel.magnitude": "Skúšobná veľkosť",
+  "slider.rate": "Rýchlosť simulácie",
+  "slider.magnitude": "Skúšobná veľkosť"
+}

@@ -1,0 +1,33 @@
+# Runs the full gate on every push and pull request. The Pages deploy workflow is separate.
+#
+# The gate is defined in scripts/gates.sh and in the "Verify (Full Gate)" section of CLAUDE.md.
+# The same commands are listed here so that all three can be compared (see
+# tests/unit/policy/gate-sync.test.js). Change them together.
+#
+# gate: npx prettier --check .
+# gate: npx eslint .
+# gate: npx tsc --noEmit -p tsconfig.json
+# gate: npx vitest run --coverage
+# gate: npx playwright test
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Setup, not a gate command: the browser the Playwright tests run in.
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/test-all.sh

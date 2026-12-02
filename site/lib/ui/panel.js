@@ -1,0 +1,71 @@
+/**
+ * Numeric panel: rows of label, value and unit in a fixed grid with tabular numerals.
+ *
+ * Changing a value changes no element's position or size: every row has the same fixed
+ * columns, sized for the widest content the formatter can produce (see `--value-width` in
+ * base.css), and the row keeps its cells whether it shows a number or no value.
+ *
+ * A row shows a number through the shared formatter. A quantity that is truly undefined is
+ * stated on purpose by passing `null`, which shows the localised "no value" label. NaN and
+ * infinities are errors, never shown (the formatter throws).
+ */
+
+import { formatNumber } from '../core/format.js';
+import { el } from './dom.js';
+
+/**
+ * @typedef {object} PanelRow
+ * @property {string} key Identifier, also the `data-row` attribute.
+ * @property {string} labelKey Locale key of the row label.
+ * @property {string} [unitKey] Locale key of the unit; omit for a dimensionless row.
+ * @property {number} decimals Digits after the decimal point.
+ */
+
+/**
+ * @param {{
+ *   rows: PanelRow[],
+ *   t: (key: string) => string,
+ *   labelledBy?: string,
+ * }} options
+ */
+export function createNumericPanel({ rows, t, labelledBy }) {
+  /** @type {Map<string, { value: HTMLElement, unit: HTMLElement, spec: PanelRow }>} */
+  const cells = new Map();
+  const element = el('div', {
+    class: 'numeric-panel',
+    role: 'group',
+    'aria-labelledby': labelledBy,
+  });
+
+  for (const spec of rows) {
+    const value = el('span', { class: 'value' });
+    const unit = el('span', { class: 'unit', text: spec.unitKey ? t(spec.unitKey) : '' });
+    element.append(
+      el('div', { class: 'row', 'data-row': spec.key }, [
+        el('span', { class: 'label', text: t(spec.labelKey) }),
+        value,
+        unit,
+      ]),
+    );
+    cells.set(spec.key, { value, unit, spec });
+  }
+
+  return {
+    element,
+    /**
+     * @param {string} key Row key.
+     * @param {number | null} number A finite number, or null for "no value".
+     */
+    setValue(key, number) {
+      const cell = cells.get(key);
+      if (!cell) throw new RangeError(`unknown panel row "${key}"`);
+      if (number === null) {
+        cell.value.textContent = t('panel.noValue');
+        cell.unit.textContent = '';
+        return;
+      }
+      cell.value.textContent = formatNumber(number, cell.spec.decimals);
+      cell.unit.textContent = cell.spec.unitKey ? t(cell.spec.unitKey) : '';
+    },
+  };
+}

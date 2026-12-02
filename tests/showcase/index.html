@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="stylesheet" href="../../site/lib/ui/base.css" />
+    <link rel="stylesheet" href="showcase.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <h1 data-region="title" data-testid="title"></h1>
+      <p class="kind" data-region="kind" data-testid="kind"></p>
+      <canvas class="stage" role="img" data-region="stage" data-testid="stage"></canvas>
+      <p class="scale" data-region="scale" data-testid="scale"></p>
+      <div id="playback" data-region="playback"></div>
+      <div class="lower">
+        <section class="card" data-region="panel" aria-labelledby="panel-heading">
+          <h2 id="panel-heading"></h2>
+          <div id="panel"></div>
+        </section>
+        <section class="card" data-region="sliders" aria-labelledby="sliders-heading">
+          <h2 id="sliders-heading"></h2>
+          <div id="sliders" class="sliders"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "controls.group": "Ovládanie prehrávania",
+  "controls.play": "Spustiť",
+  "controls.pause": "Pozastaviť",
+  "controls.resume": "Pokračovať",
+  "controls.reset": "Od začiatku",
+  "controls.scrub": "Čas simulácie",
+  "panel.noValue": "bez hodnoty",
+  "units.second": "s",
+  "units.secondPerSecond": "s/s",
+  "units.metre": "m"
+}

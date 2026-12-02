@@ -120,36 +120,36 @@ Implements `docs/standards/scientific.md` section 2, item 4, exactly:
 
 ## Acceptance criteria
 
-- [ ] `npm ci` followed by `bash scripts/test-all.sh` passes on a clean checkout.
-- [ ] `scripts/gates.sh`, the gate section of `CLAUDE.md` and the CI workflow list the same
+- [x] `npm ci` followed by `bash scripts/test-all.sh` passes on a clean checkout.
+- [x] `scripts/gates.sh`, the gate section of `CLAUDE.md` and the CI workflow list the same
       commands in the same order, changed in one commit.
-- [ ] CI runs the gate on push and pull request; the Pages deploy workflow is unchanged.
-- [ ] Line coverage of `site/lib/core/` is 100% and enforced by the gate.
-- [ ] Type check passes over `site/` with no errors.
-- [ ] Clock: every behaviour in its specification has a named test, including frame mode
+- [x] CI runs the gate on push and pull request; the Pages deploy workflow is unchanged.
+- [x] Line coverage of `site/lib/core/` is 100% and enforced by the gate.
+- [x] Type check passes over `site/` with no errors.
+- [x] Clock: every behaviour in its specification has a named test, including frame mode
       and frame-rate independence.
-- [ ] Generator: same seed, same sequence; `Math.random`, `Date.now` and
+- [x] Generator: same seed, same sequence; `Math.random`, `Date.now` and
       `performance.now` do not occur in `site/lib/` (enforced by a lint rule or a test).
-- [ ] Formatter: tests cover grouping (including four-digit integers and seven-digit
+- [x] Formatter: tests cover grouping (including four-digit integers and seven-digit
       numbers), ungrouped decimals, rounding, the exact separator characters, negative
       numbers, units, and identical output regardless of locale.
-- [ ] Localisation: loads under a subpath; token replacement; missing-key behaviour.
-- [ ] Numeric panel: a browser test changes values across several orders of magnitude and
+- [x] Localisation: loads under a subpath; token replacement; missing-key behaviour.
+- [x] Numeric panel: a browser test changes values across several orders of magnitude and
       asserts that the bounding boxes of the panel and its neighbours do not change.
-- [ ] Playback controls: a browser test drives play, pause, resume, reset and scrub and
+- [x] Playback controls: a browser test drives play, pause, resume, reset and scrub and
       asserts the clock state after each; reset restores the initial state exactly.
-- [ ] Star field: deterministic for a seed; a documented statistical check rejects grid
+- [x] Star field: deterministic for a seed; a documented statistical check rejects grid
       and diagonal patterns.
-- [ ] Browser tests run the showcase at 1440x900, 1024x768, 768x1024 and 390x844 with no
+- [x] Browser tests run the showcase at 1440x900, 1024x768, 768x1024 and 390x844 with no
       console errors and no horizontal scrolling.
-- [ ] The site works when served from a subpath (tested), with only relative URLs.
-- [ ] Screenshot checkpoint done per WORKFLOW step 3: committed on-demand capture test,
+- [x] The site works when served from a subpath (tested), with only relative URLs.
+- [x] Screenshot checkpoint done per WORKFLOW step 3: committed on-demand capture test,
       files present, per-element checklist, owner direction check recorded.
-- [ ] No runtime dependency: nothing under `site/` imports from `node_modules`.
-- [ ] `.claude/settings.json` gains allow rules for the new recurring commands only
+- [x] No runtime dependency: nothing under `site/` imports from `node_modules`.
+- [x] `.claude/settings.json` gains allow rules for the new recurring commands only
       (test, lint, format check, type check); nothing is removed from ask or deny.
-- [ ] `README.md` developer section states how to install, test and serve locally.
-- [ ] `CHANGELOG.md` updated under Unreleased.
+- [x] `README.md` developer section states how to install, test and serve locally.
+- [x] `CHANGELOG.md` updated under Unreleased.
 
 ## Test plan outline
 
@@ -197,6 +197,78 @@ surface) and the complete test plan, and STOP.
 <!--
 - [ ] YYYY-MM-DD <instruction> (source: <owner message summary>)
 -->
+
+All items below: source is the owner's STOP 1 approval message, 2026-12-01.
+
+- [x] 2026-12-01 Tooling skeleton commit before RED: `package.json`, lockfile and tool
+      configs only. `scripts/gates.sh` stays unfilled in that commit; it is filled in GREEN
+      when the gate-sync test demands it.
+- [x] 2026-12-01 Minus sign is U+2212. A value that rounds to zero shows no minus sign.
+- [x] 2026-12-01 Formatter throws `RangeError` for NaN, Infinity and -Infinity, and
+      `TypeError` for non-numbers. No placeholder character.
+- [x] 2026-12-01 Numeric panel accepts an explicit `null` for a row and renders a localised
+      label from the locale file (key `panel.noValue`, Slovak draft wording proposed by the
+      implementer). Tests: the throw, the null row, and a null row keeps the same bounding
+      boxes as a numeric row.
+- [x] 2026-12-01 Locale base resolved from `import.meta.url`. Subpath test server is a
+      dependency-free Node script under `tests/`.
+- [x] 2026-12-01 Clock: `seek` clamps to [initial time, end time], no upper clamp without
+      an end time; `seek` to a time before the end clears "finished" and leaves the clock not
+      running; `advance` with a negative or non-finite dt throws `RangeError`. Frame time is
+      initial time + (n / fps) x rate, computed directly, never accumulated. Subscription is
+      kept minimal.
+- [x] 2026-12-01 RNG is mulberry32; module documentation states it is for illustrative
+      fields, not scientific Monte Carlo; the known-answer vector is pinned in the tests;
+      statistical tests use fixed seeds.
+- [x] 2026-12-01 Formatter documentation states that rounding half away from zero is applied
+      to the shortest round-trip decimal representation of the number, with the 1.005 example.
+- [x] 2026-12-01 (A) The animation-frame driver lives in `site/lib/ui`, is the only place
+      that touches frame timestamps, and caps dt so a backgrounded tab does not make the clock
+      jump. The cap is stated and tested.
+- [x] 2026-12-01 (B) Star positions and sizes are in logical units; the canvas backing store
+      follows the device pixel ratio. Test: the same seed gives the same field in normalised
+      coordinates at two canvas sizes and at device pixel ratio 1 and 2.
+- [x] 2026-12-01 (C) The star-field brightness distribution is stated, and every threshold in
+      the tests is derived from it analytically in the RED commit. Thresholds are never
+      adjusted after seeing output; a wrong one means STOP and tell the owner.
+- [x] 2026-12-01 (D) Captures at 1440 and 390 px, with two added states:
+      `05-c1-extreme-values` (every numeric row at its widest possible content: largest
+      magnitude, negative, maximum decimals, plus one null row) and `06-c1-focus` (a control
+      with the keyboard focus ring visible).
+- [x] 2026-12-01 (E) `@eslint/js` and `globals` are approved dev dependencies in addition to
+      the contract's list. Nothing else without asking.
+- [x] 2026-12-01 (F) Node version pinned (`engines` in `package.json`, same version in CI).
+      CI installs the Playwright browser as a setup step, which is not a gate command.
+- [x] 2026-12-01 (G) `.claude/settings.json` also gains an allow rule for
+      `npx playwright test`.
+
+Added at the STOP 2 architect review, 2026-12-02 (owner approved the direction check; the
+architect listed the required changes):
+
+- [x] 2026-12-02 Browser tests use dedicated ports that the documented manual preview commands
+      do not use; the preview ports are documented in the README developer section;
+      `reuseExistingServer` stays off (source: architect review, point 1).
+- [x] 2026-12-02 Reset restores ALL state (PL-4.2): both showcase sliders and their readouts,
+      asserted by the reset browser test (source: architect review, point 2).
+- [x] 2026-12-02 `CLAUDE.md` "Status of the stack": replace the paragraph saying `gates.sh`
+      is unfilled with the true state (gate filled by c1, no dependency beyond what a contract
+      approves) (source: architect review, point 3).
+- [x] 2026-12-02 Merge `main` into the branch (two docs commits), after the owner's merge
+      permission (source: architect review, point 4).
+- [x] 2026-12-02 Captures 05 and 06 show one consistent extreme-values state at both widths
+      (source: architect review, point 5).
+- [x] 2026-12-02 Before the handoff, push the branch after the owner's permission so that CI
+      runs; the CI result goes in the handoff; if `setup-node` cannot provide Node 26.5.0,
+      report it and propose the nearest available pin (source: architect review, point 6).
+
+Evidence notes (2026-12-02):
+
+- Screenshot checkpoint: the owner's direction check was APPROVED at STOP 2 (owner viewed the
+  screenshots and the live page; approval relayed in the architect's message). The per-element
+  checklist is in the implementer's STOP 2 report; the captures are local and gitignored.
+- Merge and push: both done on the owner's explicit permission. CI run 46819830887 on merge
+  commit 0848b3a passed, including `setup-node` with Node 26.5.0 from `.nvmrc`:
+  https://github.com/planetaria-sk/planetaria-edu/actions/runs/46819830887
 
 ## Status
 

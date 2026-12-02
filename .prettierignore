@@ -1,0 +1,15 @@
+# Not code under this chore's formatting rule
+node_modules/
+coverage/
+test-results/
+playwright-report/
+prototypes/
+docs/
+.planning/
+assets/
+*.md
+package-lock.json
+# Existing files outside this chore's scope (kept byte-identical)
+.claude/
+.github/
+site/index.html
