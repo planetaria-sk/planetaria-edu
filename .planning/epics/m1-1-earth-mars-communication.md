@@ -149,45 +149,78 @@ delays are the same in both positions of the switch.
 
 ## Acceptance criteria
 
-- [ ] `site/lib/physics/constants.js`, `kepler.js`, `planets.js` and the light-time and
+- [x] `site/lib/physics/constants.js`, `kepler.js`, `planets.js` and the light-time and
       geometry functions exist as pure modules: no DOM, clock, randomness, locale or
       rendering imports (policy test extended to cover `site/lib/physics/`).
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`, enforced by the gate.
-- [ ] Every row of the scientific validation table below has a passing test that cites
+      Evidence: `tests/unit/policy/sim001.test.js`, purity of
+      site/lib/physics/.
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`, enforced by the gate.
+      Evidence: full gate (396 of 396 lines); coverage thresholds
+      pinned by `sim001.test.js`.
+- [x] Every row of the scientific validation table below has a passing test that cites
       its source and tolerance.
-- [ ] Kepler solver: converges for eccentricities 0 to 0.95 at all mean anomalies tested;
+      Evidence: `kepler.test.js`, `planets.test.js`,
+      `light-time.test.js`, `geometry.test.js`; measured values in `docs/models/`.
+- [x] Kepler solver: converges for eccentricities 0 to 0.95 at all mean anomalies tested;
       the circular limit and the equal-areas property are tested.
-- [ ] Light time is solved by iteration and a test shows the residual
+      Evidence: `kepler.test.js`, convergence, circular limit and equal areas.
+- [x] Light time is solved by iteration and a test shows the residual
       | |r_receiver(t1) - r_sender(t0)| - c (t1 - t0) | is below 1 m.
-- [ ] The one-way delay displayed equals the light time that moves the signal: a browser
+      Evidence: `light-time.test.js`, residual below 1 m, both directions.
+- [x] The one-way delay displayed equals the light time that moves the signal: a browser
       test reads both from the same state.
-- [ ] Playback: the longest one-way trip in the window takes 2.0 s of real time at the
+      Evidence: `sim001-controls.spec.js`, "the delay shown is the light time
+      that moves the signal".
+- [x] Playback: the longest one-way trip in the window takes 2.0 s of real time at the
       signal scale and a 55 million km trip takes 55/400 of the 400 million km trip,
       within one frame at 60 fps. The signal's on-screen speed is constant.
-- [ ] With Sun effects on (the default), no signal is ever drawn through the solar disc;
+      Evidence: `earth-mars-state.test.js`, playback ratio and "constant speed".
+- [x] With Sun effects on (the default), no signal is ever drawn through the solar disc;
       sending is unavailable when the path is blocked, and the status row says why.
-- [ ] With Sun effects switched off, a signal can be sent on a blocked and on a disrupted
+      Evidence: `earth-mars-state.test.js`, Sun effects on, "never offers a
+      blocked leg"; `sim001-controls.spec.js`, blocked and disrupted dates.
+- [x] With Sun effects switched off, a signal can be sent on a blocked and on a disrupted
       date, the status row and note say the Sun is being ignored, and distance and delays
       are unchanged. The switch is keyboard-operable and reset returns it to on.
-- [ ] Presets land on the model's own minimum and maximum distance in the window (test
+      Evidence: `earth-mars-state.test.js`, Sun effects off;
+      `sim001-controls.spec.js`, the idealised cases, keyboard and reset.
+- [x] Presets land on the model's own minimum and maximum distance in the window (test
       compares with an independent brute-force scan in the test file).
-- [ ] The starting date is fixed; a policy test confirms no wall-clock read in the page.
-- [ ] Frame reproducibility: for a fixed parameter set and frame number, two independent
+      Evidence: `extrema.test.js` against a brute-force scan;
+      `earth-mars-state.test.js`, presets.
+- [x] The starting date is fixed; a policy test confirms no wall-clock read in the page.
+      Evidence: `sim001.test.js`, no wall-clock read; `earth-mars-state.test.js`,
+      parameters.
+- [x] Frame reproducibility: for a fixed parameter set and frame number, two independent
       runs produce identical state and an identical canvas image (browser test).
-- [ ] Browser tests at all four viewports: no console errors; every control by mouse and
+      Evidence: `sim001-frames.spec.js`.
+- [x] Browser tests at all four viewports: no console errors; every control by mouse and
       keyboard; play, pause, resume, reset, scrub; reset restores all state; numeric panel
       does not shift (including at extreme values); orbits and signal stay in frame;
       works from a subpath.
-- [ ] No text is drawn on the canvas; every string comes from a locale file.
-- [ ] Reduced-motion preference: the page does not start moving on its own, and a signal
+      Evidence: `sim001-page`, `sim001-controls`, `sim001-panel` and
+      `sim001-subpath.spec.js`.
+- [x] No text is drawn on the canvas; every string comes from a locale file.
+      Evidence: `sim001.test.js`, no text on any canvas; the no-literal tests in
+      `sim001-page.spec.js` and `landing.spec.js`.
+- [x] Reduced-motion preference: the page does not start moving on its own, and a signal
       can still be followed (blueprint states how).
-- [ ] `site/index.html` links to the simulation with a relative URL; the Pages workflow
+      Evidence: `sim001-controls.spec.js` and `sim001-panel.spec.js`, reduced motion.
+- [x] `site/index.html` links to the simulation with a relative URL; the Pages workflow
       file is unchanged.
-- [ ] `docs/models/kepler-orbits.md` and `docs/models/light-time.md` complete per the
+      Evidence: `landing.spec.js`; `git diff 073eda9...HEAD -- .github`
+      is empty.
+- [x] `docs/models/kepler-orbits.md` and `docs/models/light-time.md` complete per the
       models README, with sources opened and dated.
-- [ ] Screenshot checkpoint passed with the owner (captures at 1440 and 390 of every
+      Evidence: `sim001.test.js`, both model pages; completion audit of
+      2026-12-02.
+- [x] Screenshot checkpoint passed with the owner (captures at 1440 and 390 of every
       state listed above).
-- [ ] README and CHANGELOG updated. Deferred items recorded in `.planning/BACKLOG.md`.
+      Evidence: STOP 2 approval of 2026-12-02 and the STOP 3 review
+      message of the same day. The speed control (A27) was added after both and is reviewed
+      before the merge.
+- [x] README and CHANGELOG updated. Deferred items recorded in `.planning/BACKLOG.md`.
+      Evidence: both files and `.planning/BACKLOG.md` changed on the branch.
 
 ## Scientific validation
 
@@ -331,13 +364,15 @@ owner, with the changes below." The visual direction is otherwise approved: Sun 
 true-size core in a soft glow, signal marker and leg line, two-column layout, checkbox form
 of the Sun switch.
 
-- [ ] A15 2026-12-02 Layout (STOP 2, E1): both notes share one reserved area; the date is a
+- [x] A15 2026-12-02 Layout (STOP 2, E1): both notes share one reserved area; the date is a
       single-line row; the status row is a single line where the longest status fits,
       otherwise it reserves exactly the height of the longest status; the time-scale
       statement moves directly under the stage at every width (approved departure from the
       earlier part order; keyboard order follows the visual order). At 1440x900 the stage,
       controls, panel and time-scale statement are visible without scrolling. The page
       height at all four viewports is reported.
+      Evidence: `sim001-page.spec.js` and `sim001-panel.spec.js`; page heights reported in the STOP 3
+      handoff.
 - [x] A16 2026-12-02 CHANGE (E2, replaces part of A1): no dashed line. The glow note is shown
       only while a signal leg is drawn and that leg crosses the glow, including with Sun
       effects off; no glow note on an idle date. The note refers to the signal's path.
@@ -353,10 +388,12 @@ of the Sun switch.
       model page states it.
 - [x] A22 2026-12-02 The empty inline favicon stays for now; a backlog item asks for a real
       icon with an asset registry record.
-- [ ] A23 2026-12-02 Before the handoff: ask the owner for permission to push the branch so
+- [x] A23 2026-12-02 Before the handoff: ask the owner for permission to push the branch so
       that CI runs, and include the CI result. Captures of all sixteen states plus the
       end-of-range status; completion audit by a fresh read-only agent; full Slovak string
       list.
+      Evidence: handoff of 2026-12-02: push approval, CI run 46971872302 on 3affde0, captures,
+      completion audit, string list.
 
 Push approval. Owner's reply of 2026-12-02: "Push APPROVED by the owner: git push -u origin
 feature/earth-mars-communication."
@@ -370,17 +407,18 @@ feature/earth-mars-communication."
 - [x] A25 2026-12-02 The status row with Sun effects off stays as implemented and as approved
       at STOP 1: "idealised" while idle on a blocked or disrupted date, otherwise "ready" or
       the signal's progress; the note always says the case is idealised.
-- [ ] A26 2026-12-02 Before the handoff: merge main into the branch, run the gate, push;
+- [x] A26 2026-12-02 Before the handoff: merge main into the branch, run the gate, push;
       re-audit the post-audit fixes (F2, F4, F5, F7 to F10) and the partial amendments with a
       fresh read-only agent; keep the audit reports in the worktree or the handoff message;
       the git diff is sufficient evidence that the Pages workflow is unchanged. The squash
       merge is a separate approval at STOP 3.
+      Evidence: merge 3affde0, gate, push, CI, re-audit; Pages diff empty.
 
 STOP 3: reviewed, NOT merged. Owner's message of 2026-12-02: "STOP 3: the owner has reviewed
 the page and it looks good. NOT merging yet: he asks for one addition first." The same message
 asks for the addition and fixes below, then a return for the merge approval.
 
-- [ ] A27 2026-12-02 ADDITION, orbital speed control (TDD, failing tests first): a labelled
+- [x] A27 2026-12-02 ADDITION, orbital speed control (TDD, failing tests first): a labelled
       slider from the shared kit sets the orbital time scale in fixed steps of 1, 2, 5, 10, 20
       and 50 days per second, default 10; keyboard-operable; value and unit shown. The
       time-scale statement shows the current value and updates as the slider moves. Only the
@@ -392,18 +430,25 @@ asks for the addition and fixes below, then a return for the merge approval.
       give an identical state and image, tested at a non-default speed. At 1440x900 and
       1024x768 everything stays visible without scrolling; page heights reported. Strings from
       the locale file; draft label "Rýchlosť obehu".
-- [ ] A28 2026-12-02 Add SIM-001.14 to the requirement file (owner instruction): "The learner
+      Evidence: `earth-mars-state.test.js`, orbital speed and reproducible frames;
+      `sim001-controls.spec.js`, orbital speed; `sim001-frames`, `sim001-panel` and
+      `sim001-page.spec.js`; re-audit of 31320c2. Page heights at 1440x900, 1024x768, 768x1024
+      and 390x844: 900, 768, 1626 and 1523 px.
+- [x] A28 2026-12-02 Add SIM-001.14 to the requirement file (owner instruction): "The learner
       can change the orbital time scale in fixed steps; the scale in force is always shown; the
       signal scale is not affected; reset restores the default." SIM-001.6 changes only if its
       wording now contradicts this.
-- [ ] A29 2026-12-02 Audit findings: N2, a test for blocking on the outbound leg only; N4, the
+      Evidence: the requirement file, commit f7be097; SIM-001.6 does not contradict it.
+- [x] A29 2026-12-02 Audit findings: N2, a test for blocking on the outbound leg only; N4, the
       step-button order test proves it comes after send; N5, the model page states the
       light-time residual as an upper bound with the sampling it was measured on, the test stays
       at below 1 m; N6, the source URL in the SOLAR_RADIUS comment. N3 (Sun point below 1 px)
       is accepted: true scale stays. The backlog and milestone M2 overlap is left to the
       architect.
-- [ ] A30 2026-12-02 String change: note.switchOff becomes "Signál sa teraz nedá vyslať. Ak
+      Evidence: commits 81d17f7 and 395b8f7; re-audit of 31320c2.
+- [x] A30 2026-12-02 String change: note.switchOff becomes "Signál sa teraz nedá vyslať. Ak
       vypneš vplyv Slnka, môžeš ho vyslať ako idealizovaný prípad."
+      Evidence: `sim001.test.js`, the switched-off note.
 - [ ] A31 2026-12-02 Before the merge approval: tick the acceptance criteria with their
       evidence and the amendments as each is proven; full gate; captures retaken, including a
       non-default orbital speed, at 1440 and 390; ask for permission to push so CI covers the
@@ -412,10 +457,11 @@ asks for the addition and fixes below, then a return for the merge approval.
       N2, N4, N5 and N6, its report unedited. No merge, Status line or tag before the owner's
       approval message after seeing the speed control.
 
-Checked boxes: verified by the completion audit of 2026-12-02 (fresh read-only agent) and the
-test commits that closed its gaps; A1 and A24 by the scale-statement test in
-tests/unit/policy/sim001.test.js. Open: A15 (the page-height report belongs to the handoff),
-A23 and A26 (push, CI result, re-audit and handoff).
+Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
+read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
+the scale-statement test in tests/unit/policy/sim001.test.js. A27 to A30: verified by the
+re-audit of commit 31320c2 (fresh read-only agent). Open: A31, until the push, CI result and
+report are delivered.
 
 ## Status
 
