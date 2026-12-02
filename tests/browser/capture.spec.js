@@ -3,7 +3,7 @@
 // Excluded from the normal run by playwright.config.js. Output is gitignored.
 import { test, expect } from '@playwright/test';
 import { mkdirSync, statSync } from 'node:fs';
-import { openShowcase, setRange, tid } from './helpers.js';
+import { SK, openShowcase, setRange, tid } from './helpers.js';
 
 const DIR = new URL('./screenshots/', import.meta.url).pathname;
 const WIDTHS = [
@@ -45,12 +45,21 @@ for (const { w, h } of WIDTHS) {
         p.setValue('steps', -999999999999);
         p.setValue('magnitude', null);
       });
+      const extreme = async () => {
+        const text = (row) => page.locator(`[data-row="${row}"] .value`).textContent();
+        expect(await text('time')).toBe('\u2212999\u202F999\u202F999\u202F999.999');
+        expect(await text('rate')).toBe('\u2212999\u202F999\u202F999\u202F999.9');
+        expect(await text('steps')).toBe('\u2212999\u202F999\u202F999\u202F999');
+        expect(await text('magnitude')).toBe(SK['panel.noValue']);
+      };
+      await extreme();
       await shot(page, '05', 'extreme-values');
 
-      await page.evaluate(() => window.showcase.panel.setValue('time', 0));
+      // The extreme values of capture 05 stay in place: 05 and 06 show one state.
       // Focus is on Reset from the click above; one Tab moves it to the play button.
       await page.keyboard.press('Tab');
       await expect(tid(page, 'play-toggle')).toBeFocused();
+      await extreme(); // a clock notification must not have overwritten the injected values
       await shot(page, '06', 'focus');
     });
   });
