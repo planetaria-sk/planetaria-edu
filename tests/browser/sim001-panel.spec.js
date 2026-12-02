@@ -60,6 +60,17 @@ for (const vp of VIEWPORTS) {
       }
     });
 
+    test('reduced motion: stepping a signal moves and resizes nothing', async ({ page }) => {
+      await openSim(page, { reducedMotion: true });
+      const base = await boxes(page);
+      await tid(page, 'send').click();
+      for (let i = 0; i < 8; i++) {
+        await tid(page, 'step').click();
+        await page.evaluate(() => window.scrollTo(0, 0));
+        expect(await boxes(page), `step ${i + 1}`).toEqual(base);
+      }
+    });
+
     test('the date is one line; the status reserves just its longest text', async ({ page }) => {
       await openSim(page);
       const m = await page.evaluate(() => {

@@ -52,6 +52,13 @@ for (const vp of VIEWPORTS) {
       await expect(value(page, 'distance')).toHaveText('136.7');
       await expect(value(page, 'oneWay')).toHaveText('7.6');
       await expect(value(page, 'roundTrip')).toHaveText('15.2');
+      for (const [row, unit] of [
+        ['distance', 'units.millionKm'],
+        ['oneWay', 'units.minute'],
+        ['roundTrip', 'units.minute'],
+      ]) {
+        await expect(page.locator(`[data-row="${row}"] .unit`)).toHaveText(SK[unit]);
+      }
       await expect(value(page, 'status')).toHaveText(SK['sim001.status.ready']);
       await expect(tid(page, 'sun-switch')).toBeChecked();
       await expect(tid(page, 'step')).toBeHidden();

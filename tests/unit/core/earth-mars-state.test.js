@@ -13,7 +13,7 @@ import {
   signalRate,
   extremes,
 } from '../../../site/lib/core/earth-mars-state.js';
-import { elongationAt, distanceAt } from '../../../site/lib/physics/geometry.js';
+import { elongationAt, distanceAt, isPathBlocked } from '../../../site/lib/physics/geometry.js';
 import { roundTrip, analyticDelay } from '../../../site/lib/physics/light-time.js';
 import { DAY, at } from '../_helpers/orbit.js';
 
@@ -166,11 +166,15 @@ describe('session: playback ratio (SIM-001.5)', () => {
   });
 
   it('plays a 55 million km trip in 55/400 of a 400 million km trip, within one frame', () => {
+    // SIM-001.5: about 0.275 s for 55 million km against about 2 s for 400 million km.
     const real = (metres) => analyticDelay(metres) / signalRate();
-    expect(Math.abs(real(55e9) - (55 / 400) * real(400e9))).toBeLessThan(1 / 60);
-    const near = extremes().nearest.time;
-    const seconds = roundTrip(near).outbound.duration / signalRate();
-    expect(Math.abs(framesOutbound(near) - seconds * 60)).toBeLessThanOrEqual(1);
+    expect(Math.abs(real(55e9) - 0.275)).toBeLessThan(1 / 60);
+    expect(Math.abs(real(400e9) - 2)).toBeLessThan(1 / 60);
+    // Played frames are proportional to the path length (nearest and farthest instants).
+    const { nearest, farthest } = extremes();
+    const length = (t) => roundTrip(t).outbound.duration;
+    const expected = framesOutbound(farthest.time) * (length(nearest.time) / length(farthest.time));
+    expect(Math.abs(framesOutbound(nearest.time) - expected)).toBeLessThanOrEqual(1);
   });
 });
 
@@ -323,29 +327,49 @@ describe('session: Sun effects on (amendment A3)', () => {
     });
   }
 
-  /** The instant at which the Sun-Earth-Mars angle first falls below 2 deg after `from`. */
-  function disruptionStart(from) {
+  /** The first instant after `from` at which `test` changes its answer, to the millisecond. */
+  function changeAfter(from, test) {
+    const before = test(from);
     let t = from;
-    while (elongationAt(t) >= 2 * DEG) t += 3600;
-    let lo = t - 3600;
-    for (let i = 0; i < 50; i++) {
+    while (test(t) === before) t += 600;
+    let lo = t - 600;
+    while (t - lo > 0.001) {
       const mid = (lo + t) / 2;
-      if (elongationAt(mid) >= 2 * DEG) lo = mid;
+      if (test(mid) === before) lo = mid;
       else t = mid;
     }
     return t;
   }
+  const near = (t) => elongationAt(t) < 2 * DEG;
+  /** Which of departure, reply departure from Mars and reply arrival at Earth are disrupted. */
+  const disruptedAt = (departure) => {
+    const trip = roundTrip(departure);
+    return [departure, trip.reply.departure, trip.reply.arrival].map(near);
+  };
+  const link = (time) => computeState({ time, sunEffects: true });
 
-  it('evaluates disruption at departure and at reply arrival: a late reply is refused', () => {
-    const edge = disruptionStart(at(2019, 8, 1));
-    const departure = edge - 600; // clear now; the reply arrives about 44 minutes later
-    expect(elongationAt(departure)).toBeGreaterThanOrEqual(2 * DEG);
-    expect(elongationAt(roundTrip(departure).reply.arrival)).toBeLessThan(2 * DEG);
-    expect(computeState({ time: departure, sunEffects: true })).toMatchObject({
-      link: 'disrupted',
-      canSend: false,
-    });
-    expect(computeState({ time: edge - 7200, sunEffects: true }).canSend).toBe(true);
+  it('judges the reply when it reaches Earth, not when it leaves Mars (A21)', () => {
+    const edge = changeAfter(at(2019, 8, 1), near);
+    const departure = edge - 2000; // the reply leaves Mars before the edge, arrives after it
+    expect(disruptedAt(departure)).toEqual([false, false, true]);
+    expect(link(departure)).toMatchObject({ link: 'disrupted', canSend: false });
+    expect(link(edge - 7200)).toMatchObject({ link: 'clear', canSend: true });
+  });
+
+  it('judges the outbound leg at departure: disrupted then, though clear on reply', () => {
+    const exit = changeAfter(at(2019, 9, 2), near);
+    const departure = exit - 600;
+    expect(disruptedAt(departure)).toEqual([true, false, false]);
+    expect(link(departure)).toMatchObject({ link: 'disrupted', canSend: false });
+  });
+
+  it('refuses when only the reply path is blocked', () => {
+    const blocked = (leg) => isPathBlocked(leg.sendPosition, leg.receivePosition);
+    const replyBlocked = (t) => blocked(roundTrip(t).reply);
+    const departure = changeAfter(at(2023, 11, 15), replyBlocked) + 1;
+    const trip = roundTrip(departure);
+    expect([blocked(trip.outbound), blocked(trip.reply)]).toEqual([false, true]);
+    expect(link(departure)).toMatchObject({ link: 'blocked', canSend: false });
   });
 });
 
@@ -399,11 +423,22 @@ describe('session: Sun effects off', () => {
     expect(state().phase).toBe('outbound');
   });
 
-  it('never offers a blocked path while the effects are on, on any day of a blocked month', () => {
-    for (let t = at(2023, 11, 1); t < at(2023, 12, 1); t += 3600) {
-      const s = computeState({ time: t, sunEffects: true });
-      if (s.canSend) expect(s.path.blocked).toBe(false);
+  it('never offers a blocked leg while the effects are on, around all three blockings', () => {
+    const blocked = (leg) => isPathBlocked(leg.sendPosition, leg.receivePosition);
+    const seen = { sendable: 0, blocked: 0 };
+    for (const from of [at(2023, 11, 1), at(2038, 10, 15), at(2045, 4, 15)]) {
+      for (let t = from; t < from + 40 * DAY; t += 3600) {
+        const trip = roundTrip(t);
+        const any = blocked(trip.outbound) || blocked(trip.reply);
+        if (any) seen.blocked++;
+        if (computeState({ time: t, sunEffects: true }).canSend) {
+          seen.sendable++;
+          expect(any).toBe(false);
+        }
+      }
     }
+    expect(seen.blocked).toBeGreaterThan(50);
+    expect(seen.sendable).toBeGreaterThan(500);
   });
 });
 

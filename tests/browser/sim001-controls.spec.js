@@ -92,6 +92,33 @@ for (const vp of VIEWPORTS) {
       expect((await state(page)).preset).toBe('farthest');
     });
 
+    test('scrub by dragging with the mouse', async ({ page }) => {
+      await openSim(page);
+      const slider = tid(page, 'scrub');
+      await slider.scrollIntoViewIfNeeded();
+      const box = await slider.boundingBox();
+      const y = box.y + box.height / 2;
+      await page.mouse.move(box.x + box.width * 0.5, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.1, y, { steps: 5 });
+      await page.mouse.up();
+      const { time } = await clock(page);
+      expect(time).toBeGreaterThan(at(2002, 1, 1));
+      expect(time).toBeLessThan(at(2008, 1, 1));
+    });
+
+    test('reduced motion: the step button is in the keyboard order, after send', async ({
+      page,
+    }) => {
+      await openSim(page, { reducedMotion: true });
+      await tid(page, 'send').click();
+      await tid(page, 'scrub').focus();
+      await page.keyboard.press('Tab');
+      await expect(tid(page, 'step')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(tid(page, 'sun-switch')).toBeFocused();
+    });
+
     test('scrub moves by whole days and shows the date', async ({ page }) => {
       await openSim(page);
       await scrubTo(page, at(2003, 8, 27));
@@ -198,6 +225,14 @@ for (const vp of VIEWPORTS) {
       await holdSignalAt(page, 0.5);
       expect((await state(page)).phase).toBe('outbound');
       await expect(note).toHaveText(SK['sim001.note.glow']);
+      // The reply leg of the same signal crosses it too.
+      await page.evaluate(() => {
+        const { clock: c, session } = window.sim001;
+        const s = session.getState().signal;
+        c.seek((s.arrival + s.replyArrival) / 2);
+      });
+      expect((await state(page)).phase).toBe('inbound');
+      await expect(note).toHaveText(SK['sim001.note.glow']);
       // The idealised case, through the true disc.
       await scrubTo(page, BLOCKED);
       await tid(page, 'sun-switch').click();
@@ -253,6 +288,11 @@ for (const vp of VIEWPORTS) {
 
     test('reduced motion: nothing moves on its own and the signal is stepped', async ({ page }) => {
       await openSim(page, { reducedMotion: true });
+      // Before anything is pressed: stopped, and still stopped a moment later.
+      const loaded = await clock(page);
+      expect(loaded).toMatchObject({ time: CLEAR, state: 'stopped' });
+      await page.waitForTimeout(300);
+      expect(await clock(page)).toEqual(loaded);
       await expect(tid(page, 'step')).toBeVisible();
       await expect(tid(page, 'step')).toBeDisabled();
       await tid(page, 'send').click();
