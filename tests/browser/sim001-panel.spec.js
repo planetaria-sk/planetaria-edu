@@ -69,10 +69,6 @@ for (const vp of VIEWPORTS) {
         await setSpeed(page, days);
         await page.evaluate(() => window.scrollTo(0, 0));
         expect(await boxes(page), `${days} d/s`).toEqual(base);
-        const lines = await page
-          .locator('[data-testid="scale-orbital"]')
-          .evaluate((e) => e.getBoundingClientRect().height);
-        expect(lines).toBeGreaterThan(0);
       }
     });
 

@@ -400,20 +400,28 @@ for (const vp of VIEWPORTS) {
       await openSim(page);
       await setSpeed(page, 50);
       await toggle(page).click();
-      const moved = await page.evaluate(
+      // Simulated time per second of frame time, each frame capped as the frame driver caps
+      // it, so that a slow machine does not change the answer.
+      const days = await page.evaluate(
         () =>
           new Promise((resolve) => {
             const c = window.sim001.clock;
-            const from = { time: c.time, at: performance.now() };
-            setTimeout(
-              () => resolve((c.time - from.time) / ((performance.now() - from.at) / 1000)),
-              600,
-            );
+            let first = null;
+            let last = null;
+            let seconds = 0;
+            let frames = 0;
+            const frame = (stamp) => {
+              if (first === null) first = c.time;
+              else seconds += Math.min((stamp - last) / 1000, 0.1);
+              last = stamp;
+              if (++frames <= 40) requestAnimationFrame(frame);
+              else resolve((c.time - first) / seconds / 86400);
+            };
+            requestAnimationFrame(frame);
           }),
       );
-      // Days per real second; frames make the measurement coarse, but 20 and 50 stay apart.
-      expect(moved / DAY).toBeGreaterThan(35);
-      expect(moved / DAY).toBeLessThan(65);
+      expect(days).toBeGreaterThan(45);
+      expect(days).toBeLessThan(55);
     });
 
     test('changing the speed at a fixed date leaves the panel unchanged', async ({ page }) => {
@@ -434,7 +442,10 @@ for (const vp of VIEWPORTS) {
       await openSim(page);
       await holdSignalAt(page, 0.3);
       const signal = (await clock(page)).rate;
-      await setSpeed(page, 50);
+      // A real key press: a slider disabled during the signal would not take it.
+      await expect(tid(page, 'speed')).toBeEnabled();
+      await tid(page, 'speed').focus();
+      await page.keyboard.press('End');
       await shows(page, 50);
       expect((await clock(page)).rate).toBe(signal);
       await expect(tid(page, 'scale-signal')).toHaveAttribute('data-active', 'true');
