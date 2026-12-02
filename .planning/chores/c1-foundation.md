@@ -1,5 +1,7 @@
 # Chore c1: Foundation - tooling, gate, CI and the shared core
 
+Status: Complete - e5cac56, 2026-12-02
+
 Contract status: APPROVED 2026-12-01 (owner: "approved - looks good enough")
 
 ## Scope
@@ -272,4 +274,4 @@ Evidence notes (2026-12-02):
 
 ## Status
 
-<!-- Filled at merge: Status: Complete - <commit>, <date> -->
+Status: Complete - e5cac56, 2026-12-02 (squash merge on the owner's STOP 3 approval; untagged).
