@@ -358,6 +358,24 @@ of the Sun switch.
       end-of-range status; completion audit by a fresh read-only agent; full Slovak string
       list.
 
+Push approval. Owner's reply of 2026-12-02: "Push APPROVED by the owner: git push -u origin
+feature/earth-mars-communication."
+
+- [ ] A24 2026-12-02 CHANGE to the scale statement (supersedes "the Sun and planets are
+      enlarged" and completes A1): orbits and planet positions are to scale; the planets are
+      enlarged; the small bright point in the middle is the Sun at its true scale; the glow
+      around it is enlarged and does not show the Sun's size; top view on the plane of
+      Earth's orbit. The Slovak wording does not call that point the Sun's core, which means
+      the Sun's interior.
+- [x] A25 2026-12-02 The status row with Sun effects off stays as implemented and as approved
+      at STOP 1: "idealised" while idle on a blocked or disrupted date, otherwise "ready" or
+      the signal's progress; the note always says the case is idealised.
+- [ ] A26 2026-12-02 Before the handoff: merge main into the branch, run the gate, push;
+      re-audit the post-audit fixes (F2, F4, F5, F7 to F10) and the partial amendments with a
+      fresh read-only agent; keep the audit reports in the worktree or the handoff message;
+      the git diff is sufficient evidence that the Pages workflow is unchanged. The squash
+      merge is a separate approval at STOP 3.
+
 Checked boxes: verified by the completion audit of 2026-12-02 (fresh read-only agent) and the
 test commits that closed its gaps. Open: A1 (the wording of the scale statement), A15 (the
 page-height report belongs to the handoff), A23 (push, CI result and handoff).
