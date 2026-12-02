@@ -27,7 +27,7 @@
   "sim001.status.blocked": "Cestu signálu zakrýva Slnko",
   "sim001.status.ignored": "Idealizovaný prípad bez vplyvu Slnka",
   "sim001.status.ended": "Koniec časového rozsahu",
-  "sim001.note.switchOff": "Vysielanie je teraz vypnuté. Ak vypneš vplyv Slnka, môžeš signál vyslať ako idealizovaný prípad.",
+  "sim001.note.switchOff": "Signál sa teraz nedá vyslať. Ak vypneš vplyv Slnka, môžeš ho vyslať ako idealizovaný prípad.",
   "sim001.note.idealised": "Idealizovaný prípad: vplyv Slnka sa ignoruje. V skutočnosti môže Slnko spojenie rušiť alebo úplne zakryť.",
   "sim001.note.glow": "Cesta signálu na obrázku vedie cez žiaru okolo Slnka. Žiara neukazuje veľkosť Slnka: skutočné Slnko je oveľa menšie.",
   "sim001.note.planetsMove": "Planéty sa pohybujú aj počas letu signálu, ale v tejto mierke je to primálo na to, aby to bolo vidieť.",
