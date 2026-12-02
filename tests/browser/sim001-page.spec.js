@@ -24,7 +24,7 @@ const REGIONS = [
   'panel',
   'timescales',
 ];
-const NBSP = ' ';
+const NBSP = '\u00a0';
 
 for (const vp of VIEWPORTS) {
   test.describe(`SIM-001 page at ${vp.name}`, () => {
@@ -176,7 +176,7 @@ test('SIM-001: no user-facing literal outside the locale files', async ({ page }
       return { texts, attributes, title: document.title };
     });
   const marker = /^(§[^§]+§)+$/;
-  const number = /^[−\d .]+$/;
+  const number = /^[−\d\u202f.]+$/;
   for (const time of [CLEAR, at(2019, 9, 2), at(2023, 11, 18)]) {
     await scrubTo(page, time);
     const found = await collect();

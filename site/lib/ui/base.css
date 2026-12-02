@@ -170,6 +170,16 @@ input[type='range'] {
   color: var(--color-muted);
 }
 
+/* A text row: label above, words below, with room for two lines kept at all times. */
+.numeric-panel .row-text {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.numeric-panel .row-text .value {
+  white-space: normal;
+  min-height: 3em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -178,4 +188,20 @@ input[type='range'] {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---- Landing page ---- */
+.landing {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.landing h1 {
+  font-size: var(--text-2xl);
+}
+
+a {
+  color: var(--color-link);
 }

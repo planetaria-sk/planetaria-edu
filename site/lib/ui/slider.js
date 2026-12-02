@@ -5,6 +5,7 @@
  *
  * The slider has a POSITION (what the input holds) and a VALUE (what the readout shows). They
  * are the same unless `toValue` maps one to the other, for example a logarithmic scale.
+ * A `format` function replaces the number-and-unit readout, for example with a date.
  */
 
 import { formatNumber } from '../core/format.js';
@@ -20,6 +21,7 @@ import { el } from './dom.js';
  *   decimals: number,
  *   readoutWidth?: number,
  *   toValue?: (position: number) => number,
+ *   format?: (value: number) => string,
  *   onInput?: (value: number, position: number) => void,
  *   t: (key: string) => string,
  * }} options
@@ -36,6 +38,7 @@ export function createLabeledSlider({
   decimals,
   readoutWidth,
   toValue = (p) => p,
+  format,
   onInput,
   t,
 }) {
@@ -57,7 +60,7 @@ export function createLabeledSlider({
     'span',
     { class: 'slider-readout', 'data-testid': testId && `${testId}-readout` },
     // A no-break space joins value and unit (scientific.md section 2, item 3).
-    [value, '\u00A0', unit],
+    format ? [value] : [value, '\u00A0', unit],
   );
   if (readoutWidth) readout.style.setProperty('--readout-width', `${readoutWidth}ch`);
 
@@ -66,10 +69,12 @@ export function createLabeledSlider({
     input,
   ]);
 
-  function refresh() {
-    const text = formatNumber(toValue(Number(input.value)), decimals);
+  /** @param {number} [at] The exact position, when the input has rounded it to a step. */
+  function refresh(at = Number(input.value)) {
+    const shown = toValue(at);
+    const text = format ? format(shown) : formatNumber(shown, decimals);
     value.textContent = text;
-    input.setAttribute('aria-valuetext', unitText ? `${text} ${unitText}` : text);
+    input.setAttribute('aria-valuetext', unitText && !format ? `${text} ${unitText}` : text);
   }
 
   input.addEventListener('input', () => {
@@ -87,7 +92,7 @@ export function createLabeledSlider({
      */
     setPosition(p) {
       input.value = String(p);
-      refresh();
+      refresh(p);
     },
     get position() {
       return Number(input.value);

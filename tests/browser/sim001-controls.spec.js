@@ -95,7 +95,7 @@ for (const vp of VIEWPORTS) {
     test('scrub moves by whole days and shows the date', async ({ page }) => {
       await openSim(page);
       await scrubTo(page, at(2003, 8, 27));
-      await expect(value(page, 'date')).toHaveText(`27. ${SK['date.month.8']} 2003`);
+      await expect(value(page, 'date')).toHaveText(`27.\u00a0${SK['date.month.8']}\u00a02003`);
       await expect(tid(page, 'scrub-readout')).toContainText(SK['date.month.8']);
       await expect(tid(page, 'scrub')).toHaveAttribute('step', String(DAY));
     });
@@ -135,11 +135,11 @@ for (const vp of VIEWPORTS) {
       await openSim(page);
       await tid(page, 'preset-nearest').click();
       await expect(value(page, 'distance')).toHaveText('55.8');
-      await expect(value(page, 'date')).toHaveText(`27. ${SK['date.month.8']} 2003`);
+      await expect(value(page, 'date')).toHaveText(`27.\u00a0${SK['date.month.8']}\u00a02003`);
       await expect(tid(page, 'preset-nearest')).toHaveAttribute('aria-pressed', 'true');
       await tid(page, 'preset-farthest').click();
       await expect(value(page, 'distance')).toHaveText('400.2');
-      await expect(value(page, 'date')).toHaveText(`28. ${SK['date.month.8']} 2019`);
+      await expect(value(page, 'date')).toHaveText(`28.\u00a0${SK['date.month.8']}\u00a02019`);
       await expect(tid(page, 'preset-nearest')).toHaveAttribute('aria-pressed', 'false');
       await expect(value(page, 'status')).toHaveText(SK['sim001.status.disrupted']);
       await expect(tid(page, 'send')).toBeDisabled();

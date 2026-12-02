@@ -23,7 +23,11 @@ for (const vp of VIEWPORTS) {
       await openSim(page);
       const base = await boxes(page);
       expect(Object.keys(base).length).toBeGreaterThan(20);
-      const same = async (what) => expect(await boxes(page), what).toEqual(base);
+      // Boxes are relative to the window, and clicking may scroll it: measure from the top.
+      const same = async (what) => {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        expect(await boxes(page), what).toEqual(base);
+      };
       for (const time of [DISRUPTED, BLOCKED, END, at(2000, 5, 28), CLEAR]) {
         await scrubTo(page, time);
         await same(`date ${time}`);
@@ -59,7 +63,7 @@ for (const vp of VIEWPORTS) {
         expect(await boxes(page), status).toEqual(base);
       }
       await page.evaluate((month) => {
-        window.sim001.panel.setText('date', `28. ${month} 2049`);
+        window.sim001.panel.setText('date', `28.\u00a0${month}\u00a02049`);
         window.sim001.panel.setValue('distance', 401.4);
         window.sim001.panel.setValue('roundTrip', 44.5);
       }, SK['date.month.9']);

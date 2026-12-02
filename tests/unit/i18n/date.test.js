@@ -35,13 +35,15 @@ const GENITIVE = [
 describe('Slovak date from the locale file', () => {
   it('composes day, month name and year, with no thousands separator in the year', async () => {
     const t = await slovak();
-    expect(formatDate({ year: 2027, month: 1, day: 1 }, t)).toBe('1. januára 2027');
+    expect(formatDate({ year: 2027, month: 1, day: 1 }, t)).toBe('1.\u00a0januára\u00a02027');
   });
 
   it('has the right form of all twelve months', async () => {
     const t = await slovak();
     GENITIVE.forEach((name, i) => {
-      expect(formatDate({ year: 2000, month: i + 1, day: 15 }, t)).toBe(`15. ${name} 2000`);
+      expect(formatDate({ year: 2000, month: i + 1, day: 15 }, t)).toBe(
+        `15.\u00a0${name}\u00a02000`,
+      );
     });
   });
 

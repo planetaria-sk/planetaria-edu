@@ -5,6 +5,9 @@
  * The controls only call the clock and show its state; they never touch a model. The button
  * carries `data-state` (stopped, running, paused, finished) and is disabled once the clock has
  * finished, while Reset stays available.
+ *
+ * A page may give the scrub slider its own step and readout (`formatScrub`, for a date), and
+ * handle seeking itself (`onSeek`) when dragging through time also changes page state.
  */
 
 import { createLabeledSlider } from './slider.js';
@@ -17,6 +20,9 @@ import { el } from './dom.js';
  *   onReset?: () => void,
  *   scrubDecimals?: number,
  *   scrubUnitKey?: string,
+ *   scrubStep?: number,
+ *   formatScrub?: (time: number) => string,
+ *   onSeek?: (time: number) => void,
  * }} options
  */
 export function createPlaybackControls({
@@ -25,6 +31,9 @@ export function createPlaybackControls({
   onReset = () => clock.reset(),
   scrubDecimals = 2,
   scrubUnitKey,
+  scrubStep,
+  formatScrub,
+  onSeek = (time) => clock.seek(time),
 }) {
   if (!Number.isFinite(clock.endTime)) {
     throw new RangeError('playback controls need a clock with a finite end time to scrub across');
@@ -41,11 +50,12 @@ export function createPlaybackControls({
     unitKey: scrubUnitKey,
     min: clock.initialTime,
     max: clock.endTime,
-    step: (clock.endTime - clock.initialTime) / 1000,
+    step: scrubStep ?? (clock.endTime - clock.initialTime) / 1000,
     position: clock.time,
     decimals: scrubDecimals,
     readoutWidth: 12,
-    onInput: (_value, position) => clock.seek(position),
+    format: formatScrub,
+    onInput: (_value, position) => onSeek(position),
     t,
   });
 
@@ -67,7 +77,7 @@ export function createPlaybackControls({
     toggle.textContent = t(LABELS[state]);
     toggle.dataset.state = state;
     toggle.disabled = state === 'finished';
-    if (scrub.position !== clock.time) scrub.setPosition(clock.time);
+    scrub.setPosition(clock.time);
   }
 
   toggle.addEventListener('click', () => {

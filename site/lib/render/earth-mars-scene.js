@@ -31,7 +31,7 @@ const COLOURS = {
 };
 
 /** @typedef {{ width: number, height: number }} Size */
-/** @typedef {ReturnType<import('../core/earth-mars-state.js').computeState>} State */
+/** @typedef {ReturnType<typeof import('../core/earth-mars-state.js').computeState>} State */
 
 /** @param {Size} size */
 export function createProjection({ width, height }) {

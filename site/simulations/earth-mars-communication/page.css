@@ -1,0 +1,152 @@
+/* Layout of SIM-001. Component styles live in ../../lib/ui/base.css. */
+.sim {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.sim-header {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.sim-body,
+.sim-side {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.stage-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: start;
+  background: var(--color-stage);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stage-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.body-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--color-stage);
+}
+
+@media (min-width: 1024px) {
+  .sim-body {
+    /* The stage keeps priority: as large as the window height allows, controls beside it. */
+    grid-template-columns: min(100vh - 150px, 100% - 380px - var(--space-4)) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.playback .slider {
+  flex-basis: 100%;
+}
+
+.playback-buttons button {
+  min-width: 13ch;
+}
+
+.slider-readout {
+  --readout-width: 18ch;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+button[aria-pressed='true'] {
+  outline: 2px solid var(--color-text);
+  outline-offset: -4px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* Room for the longest note is kept, so that nothing below ever moves. */
+.note {
+  min-height: 6em;
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+
+.numeric-panel {
+  --value-width: 10ch;
+  --unit-width: 7ch;
+}
+
+.timescale {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  min-height: 3em;
+  align-content: start;
+}
+
+.timescale-active {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.timescale[data-active='false'] {
+  color: var(--color-muted);
+}

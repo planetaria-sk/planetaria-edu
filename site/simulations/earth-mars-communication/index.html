@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../lib/ui/base.css" />
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted"></p>
+      </header>
+      <div class="sim-body">
+        <div class="stage-box" data-region="stage">
+          <canvas data-testid="stage" role="img"></canvas>
+          <span class="body-label" data-testid="label-sun"></span>
+          <span class="body-label" data-testid="label-earth"></span>
+          <span class="body-label" data-testid="label-mars"></span>
+        </div>
+        <div class="sim-side">
+          <div data-region="playback" id="playback"></div>
+          <div data-region="send" class="button-row">
+            <button type="button" data-testid="send"></button>
+            <button type="button" data-testid="step" hidden></button>
+          </div>
+          <div data-region="sun">
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="sun-switch" checked />
+              <span id="sun-label"></span>
+            </label>
+            <p class="note" data-testid="link-note" aria-live="polite"></p>
+            <p class="note" data-testid="glow-note" aria-live="polite"></p>
+          </div>
+          <div data-region="presets" class="button-row" role="group">
+            <button type="button" data-testid="preset-nearest" aria-pressed="false"></button>
+            <button type="button" data-testid="preset-farthest" aria-pressed="false"></button>
+          </div>
+          <section data-region="panel" class="card" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+          </section>
+          <section data-region="timescales" class="card" aria-labelledby="timescale-heading">
+            <h2 id="timescale-heading"></h2>
+            <p class="timescale" data-testid="scale-orbital">
+              <span class="timescale-text"></span>
+              <strong class="timescale-active"></strong>
+            </p>
+            <p class="timescale" data-testid="scale-signal">
+              <span class="timescale-text"></span>
+              <strong class="timescale-active"></strong>
+            </p>
+            <p class="muted" id="planets-move"></p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
