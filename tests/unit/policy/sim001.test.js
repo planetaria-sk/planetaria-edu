@@ -128,3 +128,14 @@ describe('policy: strings of the speed control and the switched-off note', () =>
     );
   });
 });
+
+// scientific.md section 2: a value and its unit are never separated by a line break.
+describe('policy: the time-scale statement keeps each value with its unit', () => {
+  const strings = () => JSON.parse(read(join(ROOT, 'site/locales/sk/sim-001.json')));
+
+  it('joins them with no-break spaces', () => {
+    expect(strings()['sim001.timescale.orbital']).toContain('1\u00a0s = {days}\u00a0d');
+    expect(strings()['sim001.timescale.signal']).toContain('1\u00a0s');
+    expect(strings()['sim001.timescale.signal']).toContain('{minutes}\u00a0min');
+  });
+});
