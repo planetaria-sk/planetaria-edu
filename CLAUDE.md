@@ -33,9 +33,9 @@ step; JSDoc types checked by the TypeScript compiler; scenes on Canvas 2D; all t
 separate DOM layer; Vitest and Playwright as development tools. The published site has
 zero runtime dependencies.
 
-Until chore c1 (foundation) merges, `scripts/gates.sh` is unfilled and
-`scripts/test-all.sh` fails closed on purpose. No dependency is added beyond the list a
-contract approves.
+The gate was filled by chore c1: `scripts/gates.sh`, the "Verify (Full Gate)" section below
+and the CI workflow list the same commands, and `scripts/test-all.sh` still fails closed if
+the list is ever empty. No dependency is added beyond what a contract approves.
 
 Constraints any stack decision must satisfy: static hosting under a GitHub Pages repository
 subpath, no backend, no authentication, no API keys, no mandatory paid service, no tracking,

@@ -42,4 +42,32 @@ A static site published with GitHub Pages from `site/`. No backend, no accounts,
 | `prototypes/` | Frozen, unvalidated early prototypes kept as a reference; not published |
 | `CLAUDE.md` | Engineering rules for AI-assisted development |
 
+### Install, test and serve locally
+
+Requires the Node version in `.nvmrc` (also `engines` in `package.json`).
+
+```
+npm ci                                  # install the development tools
+npx playwright install chromium         # the browser the browser tests run in
+bash scripts/test-all.sh                # the full gate (same commands as CI)
+```
+
+Single steps: `npx vitest run` (unit tests), `npx playwright test` (browser tests),
+`npx eslint .`, `npx prettier --check .`, `npx tsc --noEmit -p tsconfig.json`.
+Screenshots for review are captured on demand with `CAPTURE=1 npx playwright test`; they land
+in `tests/browser/screenshots/` (not tracked).
+
+The site is static: there is no build step. To look at it, serve the repository with the
+test server (Node built-ins only), from the repository root:
+
+| Preview | Command | Open |
+|---|---|---|
+| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
+| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
+
+Ports 4173 and 4174 are for manual preview. The browser tests start their own servers on
+4373 and 4374, so a running preview never collides with the gate. Appending `?end=4` to the
+showcase address shortens its clock to 4 seconds. The showcase is a test fixture: it is not
+part of the published site.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md).
