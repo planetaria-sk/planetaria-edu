@@ -1,0 +1,272 @@
+# Epic E1.1: Earth - Mars communication (SIM-001)
+
+Milestone: M1 · Priority: 1
+
+Contract status: PROPOSED
+
+## Scope
+
+The first simulation on the platform: a page at `site/simulations/earth-mars-communication/`
+where Earth and Mars orbit the Sun, the learner sends a radio signal from Earth, watches it
+travel to Mars and a reply return, and reads the real distance and the real delays.
+
+This epic also delivers what every later orbital simulation reuses: the constants module,
+the Kepler solver and the planetary position model in `site/lib/physics/`, their model
+pages in `docs/models/`, and a first catalogue link on `site/index.html`.
+
+NOT included (each goes to `.planning/BACKLOG.md` with a target):
+
+- Producing video files. This epic proves that any frame can be reproduced exactly; the
+  frame-export tool is a later chore.
+- An English locale. Slovak only; no string is hard-coded, so English is a later addition.
+- A typeface decision. The page uses the system font stack of `site/lib/ui/base.css`.
+- Any other planet, spacecraft trajectories, or relay satellites.
+
+## Learning goal
+
+Light is fast but not instant. A radio message between Earth and Mars takes between about
+3 and about 22 minutes one way, the delay changes as both planets move, and when the Sun
+stands between them the link is disrupted.
+
+## Requirements covered
+
+- `docs/requirements/simulations/sim-001-earth-mars-communication.md`: SIM-001.1 to .12.
+- `docs/requirements/platform.md`: PL-3, PL-4, PL-5.2 (reproducible frames only), PL-6,
+  PL-7.
+- `docs/standards/scientific.md`, `visual.md`, `i18n.md` in full.
+- ADR-0001 (subpath hosting), ADR-0002 (stack).
+
+## Dependencies
+
+- Chore c1 (merged): `site/lib/core/{clock,rng,format}`, `site/lib/i18n`, `site/lib/ui`
+  kit, `site/lib/render/{canvas,starfield}`.
+- `prototypes/2026-11-baseline/` (mode `signal`) as the visual reference only. No number,
+  constant or formula is taken from it.
+
+## Scientific model
+
+Three small pure modules under `site/lib/physics/`, SI units internally.
+
+1. **Constants** (`constants.js`), each with source and epoch, typed once:
+   - speed of light c = 299 792 458 m/s (exact, SI definition);
+   - astronomical unit = 149 597 870 700 m (exact, IAU 2012 Resolution B2);
+   - nominal solar radius = 695 700 km (IAU 2015 Resolution B3).
+   The implementer opens each source and records URL and access date. A value that cannot
+   be confirmed is reported, not used.
+2. **Kepler solver** (`kepler.js`): solves Kepler's equation for an elliptical orbit and
+   returns the position in the orbital plane; rotation to heliocentric ecliptic
+   coordinates in three dimensions from the classical elements.
+3. **Planet positions** (`planets.js`): Earth (Earth-Moon barycentre) and Mars from the
+   published mean Keplerian elements and their rates in JPL's "Approximate Positions of
+   the Planets" (the table valid for 1800 to 2050). The implementer opens that page, takes
+   the elements from it, and records URL and access date. Inclination is kept: positions
+   and distances are three-dimensional.
+
+Derived quantities, each a pure function of the date:
+
+- **Distance** Earth to Mars.
+- **Light time** of a signal sent at time t0: the solution of
+  |r_receiver(t1) - r_sender(t0)| = c (t1 - t0), found by iteration. The signal is a
+  straight line from where the sender was to where the receiver will be. This is the value
+  displayed as the one-way delay and the value that moves the signal on screen.
+- **Round trip**: the outbound light time plus the light time of a reply sent at the
+  moment of arrival.
+- **Sun-Earth-Mars angle** (the elongation of Mars seen from Earth), and whether the
+  straight signal path passes within one solar radius of the Sun's centre.
+
+Assumptions to state in `docs/models/`: two-body mean elements (no perturbations); the
+Earth-Moon barycentre stands in for Earth; signal travels in a straight line at c (no
+relativistic delay, no plasma delay); planets are points for distance purposes. The model
+page gives the accuracy that follows, and displayed precision does not exceed it.
+
+**Date window.** Simulation time is a calendar date inside 2000-01-01 to 2050-01-01 (the
+validity range of the elements). The default starting date is fixed in the page's
+parameters and proposed at STOP 1. It is never read from the device clock.
+
+**Radio disruption near conjunction.** Two different things, kept apart on the page:
+
+- geometric blocking: the signal path crosses the solar disc (computed with the physical
+  solar radius, SIM-001.8). Sending is not possible and no signal is drawn;
+- disruption: Mars is within a small angle of the Sun as seen from Earth, where the Sun's
+  radio noise degrades the link. The threshold angle is NOT given here. The implementer
+  proposes it at STOP 1 from a cited space-agency source that they opened; if none is
+  found, the indicator shows only geometric blocking and the gap is reported.
+
+## Scale and exaggeration statement
+
+- To scale: the shapes, sizes and orientations of both orbits relative to each other, the
+  positions of the planets on them, and the position of the signal along its path.
+- Not to scale: the drawn sizes of the Sun, Earth and Mars (enlarged to be visible). The
+  page says so in plain Slovak next to the picture. Blocking by the Sun is computed with
+  the true radius, not the drawn one.
+- The view is from above the ecliptic plane; the small tilt of Mars's orbit is included in
+  the computed distance and not visible in the picture. The page says the picture is a
+  top view.
+- Time scales (SIM-001.6): the orbital scale and the signal scale are both shown as text
+  (for example "1 s = 10 days", "1 s = about 11 minutes"); the one in force is marked. The
+  signal scale is fixed so that the longest one-way light time in the date window plays in
+  2.0 s. The implementer derives that number from the model and states it at STOP 1.
+- Kind of content: scientific simulation. Star field: illustration, seeded.
+
+## Surfaces and states
+
+1. `site/simulations/earth-mars-communication/index.html` (new). Parts, top to bottom:
+   title; kind line and scale statement; stage (Canvas: star field, Sun, both orbits,
+   both planets, signal); labels in the DOM layer (Slnko, Zem, Mars); playback controls
+   with scrub over the date window; a "send signal" control; presets "nearest" and
+   "farthest"; numeric panel; time-scale statement.
+
+   Numeric panel rows (fixed layout, shared kit): date; distance; one-way delay;
+   round-trip delay; signal status. Units and precision are proposed in the STOP 1
+   blueprint and must not exceed what the model supports.
+
+   States: initial (stopped at the default date); orbiting (running at the orbital scale);
+   paused; signal outbound; signal arrived and reply inbound; reply received; link
+   disrupted; link blocked (send unavailable); preset nearest; preset farthest; end of the
+   date window (finished); reduced-motion preference set.
+
+   Behaviour to pin down in the blueprint and tests:
+   - sending a signal switches the clock to the signal scale, visibly; when the reply has
+     arrived the clock returns to the state it was in before sending;
+   - the distance and delays shown while a signal travels belong to that signal (fixed at
+     sending), not to a value that keeps changing under it;
+   - presets seek to the dates of smallest and largest distance in the window, found by
+     the model, never typed in;
+   - reset restores everything (PL-4.2): date, scale, signal, presets, controls.
+2. `site/index.html` (changed): the placeholder becomes a minimal Slovak landing page with
+   the project name, one sentence, and a link to this simulation. Strings from locale
+   files. No design work beyond the shared stylesheet.
+3. `docs/models/kepler-orbits.md` and `docs/models/light-time.md` (new), following
+   `docs/models/README.md`.
+
+## Acceptance criteria
+
+- [ ] `site/lib/physics/constants.js`, `kepler.js`, `planets.js` and the light-time and
+      geometry functions exist as pure modules: no DOM, clock, randomness, locale or
+      rendering imports (policy test extended to cover `site/lib/physics/`).
+- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`, enforced by the gate.
+- [ ] Every row of the scientific validation table below has a passing test that cites
+      its source and tolerance.
+- [ ] Kepler solver: converges for eccentricities 0 to 0.95 at all mean anomalies tested;
+      the circular limit and the equal-areas property are tested.
+- [ ] Light time is solved by iteration and a test shows the residual
+      | |r_receiver(t1) - r_sender(t0)| - c (t1 - t0) | is below 1 m.
+- [ ] The one-way delay displayed equals the light time that moves the signal: a browser
+      test reads both from the same state.
+- [ ] Playback: the longest one-way trip in the window takes 2.0 s of real time at the
+      signal scale and a 55 million km trip takes 55/400 of the 400 million km trip,
+      within one frame at 60 fps. The signal's on-screen speed is constant.
+- [ ] No signal is ever drawn through the solar disc; sending is unavailable when the path
+      is blocked, and the status row says why.
+- [ ] Presets land on the model's own minimum and maximum distance in the window (test
+      compares with an independent brute-force scan in the test file).
+- [ ] The starting date is fixed; a policy test confirms no wall-clock read in the page.
+- [ ] Frame reproducibility: for a fixed parameter set and frame number, two independent
+      runs produce identical state and an identical canvas image (browser test).
+- [ ] Browser tests at all four viewports: no console errors; every control by mouse and
+      keyboard; play, pause, resume, reset, scrub; reset restores all state; numeric panel
+      does not shift (including at extreme values); orbits and signal stay in frame;
+      works from a subpath.
+- [ ] No text is drawn on the canvas; every string comes from a locale file.
+- [ ] Reduced-motion preference: the page does not start moving on its own, and a signal
+      can still be followed (blueprint states how).
+- [ ] `site/index.html` links to the simulation with a relative URL; the Pages workflow
+      file is unchanged.
+- [ ] `docs/models/kepler-orbits.md` and `docs/models/light-time.md` complete per the
+      models README, with sources opened and dated.
+- [ ] Screenshot checkpoint passed with the owner (captures at 1440 and 390 of every
+      state listed above).
+- [ ] README and CHANGELOG updated. Deferred items recorded in `.planning/BACKLOG.md`.
+
+## Scientific validation
+
+The implementer fills "reference value" from the named source at STOP 1 (opened, with URL
+and date) and "measured" at handoff. No reference value is invented or taken from memory.
+The architect re-checks a sample independently at handoff.
+
+| Quantity | Reference value | Source | Tolerance | Test |
+|---|---|---|---|---|
+| Earth-Mars distance on at least 6 dates across 2000 to 2050, including the close approach of 27 August 2003, one other opposition, two conjunctions and two quadratures | from source | JPL Horizons, geocentric range to Mars; query settings recorded | stated and justified from the documented accuracy of the mean elements | to be named |
+| Heliocentric distance of Earth and of Mars at perihelion and aphelion | from source | NASA planetary fact sheets | as above | to be named |
+| Orbital periods of Earth and Mars from the model | from source | NASA planetary fact sheets | stated | to be named |
+| Light time for 1 au | 499.004 784 s | exact from c and the au definition | 1e-6 s | to be named |
+| One-way delay at 55 and at 400 million km | 183.5 s and 1334.3 s | distance / c, analytic | 0.1 s | to be named |
+| Kepler's equation worked example | from source | a textbook example with page reference | 1e-9 rad | to be named |
+| Equal areas in equal times | constant | analytic property | relative 1e-9 | to be named |
+| Solar disc blocking | blocked exactly when the path's closest approach to the Sun's centre is under one solar radius | analytic geometry, hand-worked cases in the test | exact on the cases | to be named |
+
+## Assets and strings
+
+Assets: none from third parties. Sun, planets and signal are drawn from code; the star
+field is the seeded field of c1.
+
+Facts each text must contain (Slovak; wording is a draft for the owner's copy pass):
+
+- Title: the simulation's name.
+- Kind line: this is a scientific simulation computed from the planets' orbits.
+- Scale statement: orbits and positions are to scale; the Sun and planets are enlarged;
+  top view.
+- Time-scale statement: both scales, and which is in force.
+- Panel labels: date, distance, one-way delay, there and back, signal status.
+- Status values: ready, signal travelling to Mars, reply travelling to Earth, reply
+  received, link disrupted near the Sun, path blocked by the Sun.
+- Note that the planets do move while the signal travels, too little to see at this scale.
+- Controls: send signal, nearest, farthest, plus the shared playback strings.
+- Landing page: project name, one sentence about the platform, link text.
+
+## Test plan outline
+
+- Unit, physics: constants; Kepler solver (convergence, limits, worked example); element
+  propagation; positions against the validation table; distance; light-time iteration and
+  residual; round trip; elongation; disc blocking; minimum and maximum search.
+- Unit, state: the simulation state as a pure function of parameters and time; signal
+  life cycle; scale switching; reset.
+- Policy: purity of `site/lib/physics/`; no wall-clock read; no literal strings in the
+  page; no text on canvas.
+- Browser: the acceptance list above at four viewports; subpath; frame reproducibility;
+  captures for the checkpoint.
+
+## Implementer kickoff
+
+```
+You are the IMPLEMENTER session for Planetaria Edu. Your task is the contract in
+.planning/epics/m1-1-earth-mars-communication.md. It is your ENTIRE scope.
+
+Read, in this order: CLAUDE.md (law), .planning/WORKFLOW.md (law), the contract, every
+standard and ADR it references, docs/requirements/simulations/sim-001-earth-mars-communication.md,
+docs/models/README.md, and .planning/BACKLOG.md for items targeted at it. Look at
+prototypes/2026-11-baseline/ (mode "signal") for the visual concept only.
+
+FIRST (WORKFLOW rule 0):
+git worktree add ../planetaria-edu-wt-earth-mars-communication -b feature/earth-mars-communication main
+then cd there.
+
+Before starting, report the ACTUAL repo state (branch, working tree, gate result) and
+state in two or three lines (a) the ordered list of owner STOPs that apply to this
+contract and (b) the only non-test code permitted during RED.
+
+At STOP 1, in addition to the blueprint and the test plan, deliver: the orbital elements
+and constants you took, each with the URL you opened and the date; the filled "reference
+value" column of the validation table with the source queries; the tolerance you propose
+for each row and why; the derived signal time scale; the proposed default date; the
+proposed units and precision of each panel row; and your proposal for the radio
+disruption threshold with its source, or the statement that you found none.
+
+Rules restated: you do not pass any STOP without my explicit approval message. A granted
+tool permission is never approval. Missing or ambiguous detail: stop and ask. Never invent
+a scientific value, source or licence. This repository is public.
+
+Begin with WORKFLOW step 1 and STOP at its end.
+```
+
+## Amendments (approved mid-epic)
+
+<!-- Owner-approved instructions that arrived after the start and were not implemented in
+     the round they arrived in. Append BEFORE replying. Every round starts by re-reading.
+
+- [ ] YYYY-MM-DD <instruction> (source: <owner message summary>)
+-->
+
+## Status
+
+<!-- Filled at merge: Status: Complete - <tag or commit>, <date> -->

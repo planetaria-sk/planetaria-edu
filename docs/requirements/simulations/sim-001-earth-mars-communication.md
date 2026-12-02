@@ -19,20 +19,25 @@ delay changes as both planets move, and near solar conjunction communication is 
 - SIM-001.3 Signal speed uses c = 299792.458 km/s.
 - SIM-001.4 Displayed: actual distance, one-way delay and round-trip delay. Never the
   playback duration.
-- SIM-001.5 Fixed playback scaling: the longest one-way trip plays in about 2 s and
-  shorter paths are proportionally shorter (about 0.275 s for 55 million km against 2 s
-  for 400 million km).
-- SIM-001.6 During the signal demonstration, either one shared physical time is used, or
-  orbital and signal time scales are clearly separated, so that the receiving planet does
-  not move unrealistically while the signal travels.
+- SIM-001.5 Fixed playback scaling for a travelling signal: the longest one-way trip plays
+  in about 2 s and shorter paths are proportionally shorter (about 0.275 s for 55 million
+  km against 2 s for 400 million km). The signal moves at constant speed on screen.
+- SIM-001.6 One shared physical time drives planets and signal alike. The page has two
+  stated time scales: an orbital scale for the overview (days per second) and a signal
+  scale while a signal travels (minutes per second, fixed by SIM-001.5). The scale in use
+  is always shown, and the switch between them is never silent.
 - SIM-001.7 Presets for nearest and farthest configuration; scrub; reset.
 - SIM-001.8 Solar conjunction: obstruction is computed with the physical solar radius, not
   the enlarged drawn Sun. Radio disruption near conjunction is indicated.
 - SIM-001.9 The visual concept of the baseline is preserved.
 - SIM-001.10 Suitable for deterministic video rendering: available both as the
   interactive page and as standalone footage for video producers.
-- SIM-001.11 Both planets keep moving while a signal travels. A signal is never drawn
-  passing through the Sun.
+- SIM-001.11 Both planets keep moving while a signal travels, by exactly the amount the
+  shared physical time implies (at the signal scale this is too small to see, and the page
+  says so). The signal is aimed at where the receiver will be when it arrives. A signal is
+  never drawn passing through the Sun.
+- SIM-001.12 The simulation time is a calendar date, shown on the page. The starting date
+  is fixed, never taken from the device clock.
 
 ## Reference values for validation
 
@@ -42,9 +47,9 @@ delay changes as both planets move, and near solar conjunction communication is 
 | One-way delay at 400 million km | about 1334 s (22.2 min) | distance / c |
 | Playback ratio | 55/400 of the longest playback | SIM-001.5 |
 
-## Open points
+## Resolved points
 
-- Orbit model: circular orbits give only about 4.4 to 21 minutes one way. The orbits must
-  be elliptical, or taken from ephemerides, so that the extremes of about 3 and about 22
-  minutes (about 55 and about 400 million km) are reached. Which of the two is decided in
-  the epic contract.
+- Orbit model (resolved 2026-12-02, in the epic contract): elliptical Keplerian orbits from
+  published mean orbital elements, not circular orbits and not an ephemeris file. Circular
+  orbits would give only about 4.4 to 21 minutes one way; the elliptical model reaches the
+  real extremes of about 3 and about 22 minutes.
