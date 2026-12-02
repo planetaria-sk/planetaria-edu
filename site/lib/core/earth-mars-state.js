@@ -1,28 +1,355 @@
-// Empty scaffold for the RED phase.
-export const WINDOW_START = undefined;
-export const WINDOW_END = undefined;
-export const DEFAULT_TIME = undefined;
-export const ORBITAL_RATE = undefined;
-export const SIGNAL_PLAY_SECONDS = undefined;
-export const REPLY_HOLD = undefined;
-export const signalRate = () => NaN;
-export const extremes = () => ({ nearest: {}, farthest: {}, longestLightTime: {} });
-export const computeState = () => ({ path: {} });
-export const frameState = () => ({ signal: null });
-export const createSimulationClock = () => ({
-  play() {},
-  pause() {},
-  resume() {},
-  advance() {},
-  seek() {},
-});
-export const createSession = () => ({
-  getState: () => ({}),
-  send: () => undefined,
-  scrub() {},
-  preset() {},
-  setSunEffects() {},
-  step() {},
-  reset() {},
-  subscribe: () => () => {},
-});
+/**
+ * State and time progression of SIM-001, Earth-Mars communication.
+ *
+ * `computeState` is a pure function of parameters and simulation time. A session holds the few
+ * things that are not time (the Sun-effects switch, a travelling signal, a preset marker) and
+ * drives the injected clock between the two stated time scales. Nothing here reads wall-clock
+ * time or touches the page.
+ */
+
+import { SECONDS_PER_DAY } from '../physics/constants.js';
+import { distanceExtrema, longestLightTime } from '../physics/extrema.js';
+import { distanceAt, elongationAt, isDisrupted, isPathBlocked } from '../physics/geometry.js';
+import { roundTrip } from '../physics/light-time.js';
+import { positionAt } from '../physics/planets.js';
+import { dateOfTime, timeOfDate } from './calendar.js';
+import { createClock } from './clock.js';
+
+/** The date window: the validity of the orbital elements used by this page. */
+export const WINDOW_START = timeOfDate(2000, 1, 1);
+export const WINDOW_END = timeOfDate(2050, 1, 1);
+/** The fixed starting date. Never taken from the device. */
+export const DEFAULT_TIME = timeOfDate(2027, 1, 1);
+
+/** Orbital time scale: simulated seconds per real second (1 s = 10 days). */
+export const ORBITAL_RATE = 10 * SECONDS_PER_DAY;
+/** Real seconds in which the longest one-way trip of the window plays (SIM-001.5). */
+export const SIGNAL_PLAY_SECONDS = 2;
+/** How long "reply received" stays while the orbits keep running, simulated seconds. */
+export const REPLY_HOLD = 20 * SECONDS_PER_DAY;
+/** Clock range kept beyond the arrival of a signal that outlasts the window, s. */
+const OVERRUN_MARGIN = 3600;
+
+/**
+ * @typedef {ReturnType<typeof roundTrip>} Trip
+ * @typedef {'clear' | 'disrupted' | 'blocked'} Link
+ * @typedef {{ trip: Trip }} Travelling
+ * @typedef {{ trip: Trip, live: boolean }} Receipt
+ * @typedef {'nearest' | 'farthest'} Preset
+ */
+
+/** @type {{ nearest: { time: number, value: number }, farthest: { time: number, value: number },
+ *   longestLightTime: { time: number, value: number } } | undefined} */
+let found;
+
+/** The extremes of the window, found by the model on first use. */
+export function extremes() {
+  found ??= {
+    ...distanceExtrema(WINDOW_START, WINDOW_END),
+    longestLightTime: longestLightTime(WINDOW_START, WINDOW_END),
+  };
+  return found;
+}
+
+/** Signal time scale: simulated seconds per real second. */
+export function signalRate() {
+  return extremes().longestLightTime.value / SIGNAL_PLAY_SECONDS;
+}
+
+/** @param {Trip} trip */
+const tripBlocked = ({ outbound, reply }) =>
+  isPathBlocked(outbound.sendPosition, outbound.receivePosition) ||
+  isPathBlocked(reply.sendPosition, reply.receivePosition);
+
+/**
+ * The state of the link for a signal and its reply. Disruption is judged from Earth: at
+ * departure for the outbound leg and at arrival for the reply.
+ * @param {Trip} trip
+ * @returns {Link}
+ */
+function linkOf(trip) {
+  if (tripBlocked(trip)) return 'blocked';
+  const disrupted = [trip.outbound.departure, trip.reply.arrival].some((time) =>
+    isDisrupted(elongationAt(time)),
+  );
+  return disrupted ? 'disrupted' : 'clear';
+}
+
+/**
+ * @param {Trip} trip
+ * @param {number} time
+ */
+function signalAt(trip, time) {
+  const outbound = time < trip.outbound.arrival;
+  const leg = outbound ? trip.outbound : trip.reply;
+  const progress = Math.min(1, Math.max(0, (time - leg.departure) / leg.duration));
+  const from = leg.sendPosition;
+  const to = leg.receivePosition;
+  return {
+    leg: /** @type {'outbound' | 'inbound'} */ (outbound ? 'outbound' : 'inbound'),
+    progress,
+    from,
+    to,
+    position: from.map((x, i) => x + progress * (to[i] - x)),
+    departure: trip.outbound.departure,
+    arrival: trip.outbound.arrival,
+    replyArrival: trip.reply.arrival,
+  };
+}
+
+/**
+ * Everything the page shows, from the time and the parameters.
+ *
+ * While a signal travels, distance and delays are those of that signal, fixed at sending. A
+ * receipt that is not live keeps showing them after the reply has arrived.
+ *
+ * @param {{ time: number, sunEffects: boolean, signal?: Travelling | null,
+ *   receipt?: Receipt | null, preset?: Preset | null, reducedMotion?: boolean }} input
+ */
+export function computeState({
+  time,
+  sunEffects,
+  signal = null,
+  receipt = null,
+  preset = null,
+  reducedMotion = false,
+}) {
+  const now = signal ? signal.trip : roundTrip(time);
+  const shown = !signal && receipt && !receipt.live ? receipt.trip : now;
+  const link = linkOf(now);
+  const travelling = signal ? signalAt(signal.trip, time) : null;
+  const finished = !signal && time >= WINDOW_END;
+
+  const phase = travelling ? travelling.leg : receipt ? 'received' : 'idle';
+  const idleStatus = link === 'clear' ? 'ready' : sunEffects ? link : 'ignored';
+  const status = phase === 'idle' ? idleStatus : phase;
+  const switchHint = !signal && link !== 'clear' ? 'switchOff' : null;
+  const note = sunEffects ? switchHint : 'idealised';
+
+  const path = travelling
+    ? { from: travelling.from, to: travelling.to }
+    : { from: now.outbound.sendPosition, to: now.outbound.receivePosition };
+
+  return {
+    time,
+    date: dateOfTime(time),
+    sunEffects,
+    phase,
+    status,
+    link,
+    note,
+    canSend: !signal && !finished && time < WINDOW_END && (!sunEffects || link === 'clear'),
+    canStep: reducedMotion && signal !== null,
+    finished,
+    scale: signal ? 'signal' : 'orbital',
+    preset,
+    distance: distanceAt(shown.outbound.departure),
+    oneWay: shown.outbound.duration,
+    roundTrip: shown.total,
+    positions: { earth: positionAt('earth', time), mars: positionAt('mars', time) },
+    signal: travelling,
+    path: { ...path, blocked: isPathBlocked(path.from, path.to) },
+  };
+}
+
+/**
+ * The state at video frame `n`, computed directly from the parameters (PL-5.2).
+ * @param {{ time: number, sunEffects: boolean, send?: boolean }} parameters
+ * @param {number} n Frame index.
+ * @param {number} fps
+ */
+export function frameState({ time, sunEffects, send = false }, n, fps) {
+  const seconds = n / fps;
+  if (send && computeState({ time, sunEffects }).canSend) {
+    const trip = roundTrip(time);
+    const at = time + seconds * signalRate();
+    if (at < trip.reply.arrival) return computeState({ time: at, sunEffects, signal: { trip } });
+    const receipt = { trip, live: false };
+    return computeState({ time: trip.reply.arrival, sunEffects, receipt });
+  }
+  return computeState({ time: Math.min(time + seconds * ORBITAL_RATE, WINDOW_END), sunEffects });
+}
+
+/** The clock of this page: the date window, starting at the default date, orbital scale. */
+export function createSimulationClock() {
+  return createClock({
+    initialTime: WINDOW_START,
+    startTime: DEFAULT_TIME,
+    endTime: WINDOW_END,
+    rate: ORBITAL_RATE,
+  });
+}
+
+/**
+ * @param {{ clock: import('./clock.js').Clock, reducedMotion?: boolean }} options
+ */
+export function createSession({ clock, reducedMotion = false }) {
+  let sunEffects = true;
+  /** @type {{ trip: Trip, previous: import('./clock.js').ClockState } | null} */
+  let signal = null;
+  /** @type {{ trip: Trip, until: number | null } | null} */
+  let receipt = null;
+  /** @type {{ name: Preset, time: number } | null} */
+  let preset = null;
+  let changing = false;
+  /** @type {Set<() => void>} */
+  const listeners = new Set();
+
+  const emit = () => {
+    for (const listener of [...listeners]) listener();
+  };
+
+  /**
+   * Runs several clock operations as one change: the session ignores the notifications in
+   * between and tells its own subscribers once.
+   * @param {() => void} operations
+   */
+  function change(operations) {
+    changing = true;
+    operations();
+    changing = false;
+    emit();
+  }
+
+  /**
+   * Returns the clock to the orbital scale, in the state it was in before sending.
+   * @param {import('./clock.js').ClockState} previous
+   * @param {number} time
+   */
+  function restore(previous, time) {
+    clock.setRate(ORBITAL_RATE);
+    clock.setEndTime(WINDOW_END);
+    clock.reset();
+    clock.seek(time);
+    if (previous !== 'stopped') clock.play();
+    if (previous === 'paused') clock.pause();
+  }
+
+  /** Ends a travelling signal, if any, at the given time. @param {number} time */
+  function endSignal(time) {
+    if (!signal) return;
+    const { previous } = signal;
+    signal = null;
+    restore(previous, time);
+  }
+
+  /** @param {{ trip: Trip, previous: import('./clock.js').ClockState }} arrived */
+  function complete({ trip, previous }) {
+    change(() => {
+      endSignal(trip.reply.arrival);
+      const keepsRunning = previous === 'running' && !clock.finished;
+      receipt = { trip, until: keepsRunning ? clock.time + REPLY_HOLD : null };
+    });
+  }
+
+  clock.subscribe(() => {
+    if (changing) return;
+    if (signal && clock.time >= signal.trip.reply.arrival) {
+      complete(signal);
+      return;
+    }
+    if (receipt) {
+      const over = receipt.until === null ? clock.running : clock.time > receipt.until;
+      if (over) receipt = null;
+    }
+    if (preset && clock.time !== preset.time) preset = null;
+    emit();
+  });
+
+  const getState = () =>
+    computeState({
+      time: clock.time,
+      sunEffects,
+      signal,
+      receipt: receipt && { trip: receipt.trip, live: receipt.until !== null },
+      preset: preset && preset.name,
+      reducedMotion,
+    });
+
+  return {
+    getState,
+
+    /** Sends a signal now, if the state allows it. @returns {boolean} */
+    send() {
+      if (!getState().canSend) return false;
+      const trip = roundTrip(clock.time);
+      const previous = clock.state;
+      change(() => {
+        receipt = null;
+        preset = null;
+        signal = { trip, previous };
+        if (trip.reply.arrival >= WINDOW_END) {
+          clock.setEndTime(trip.reply.arrival + OVERRUN_MARGIN);
+        }
+        clock.setRate(signalRate());
+        clock.play();
+        clock.resume();
+        if (reducedMotion) clock.pause();
+      });
+      return true;
+    },
+
+    /** The learner drags through time. @param {number} time */
+    scrub(time) {
+      change(() => {
+        receipt = null;
+        preset = null;
+        if (signal) endSignal(time);
+        else clock.seek(time);
+      });
+    },
+
+    /** @param {Preset} name */
+    preset(name) {
+      if (name !== 'nearest' && name !== 'farthest') {
+        throw new RangeError(`unknown preset "${name}"`);
+      }
+      const { time } = extremes()[name];
+      change(() => {
+        receipt = null;
+        endSignal(time);
+        clock.reset();
+        clock.seek(time);
+        clock.play();
+        clock.pause();
+        preset = { name, time };
+      });
+    },
+
+    /** @param {boolean} on */
+    setSunEffects(on) {
+      change(() => {
+        sunEffects = on;
+        receipt = null;
+        if (on && signal && tripBlocked(signal.trip)) endSignal(clock.time);
+      });
+    },
+
+    /** Moves a travelling signal on by a quarter of its leg (reduced motion). */
+    step() {
+      if (!signal) return;
+      const { outbound, reply } = signal.trip;
+      const leg = clock.time < outbound.arrival ? outbound : reply;
+      const quarter = Math.floor(((clock.time - leg.departure) / leg.duration) * 4 + 1e-6) + 1;
+      clock.seek(quarter >= 4 ? leg.arrival : leg.departure + (leg.duration * quarter) / 4);
+    },
+
+    reset() {
+      change(() => {
+        signal = null;
+        receipt = null;
+        preset = null;
+        sunEffects = true;
+        clock.setRate(ORBITAL_RATE);
+        clock.setEndTime(WINDOW_END);
+        clock.reset();
+      });
+    },
+
+    /** @param {() => void} listener @returns {() => void} Unsubscribe. */
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
