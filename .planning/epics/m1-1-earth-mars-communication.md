@@ -326,6 +326,38 @@ five shared-kit changes, the landing page and the test plan (extended for A3 and
       signal scale derived from the model (about 667.5 s per second, shown as about
       11 minutes); panel rows, units and precision as proposed at STOP 1.
 
+STOP 2: APPROVED. Owner's reply of 2026-12-02: "STOP 2 direction check: APPROVED by the
+owner, with the changes below." The visual direction is otherwise approved: Sun as a
+true-size core in a soft glow, signal marker and leg line, two-column layout, checkbox form
+of the Sun switch.
+
+- [ ] A15 2026-12-02 Layout (STOP 2, E1): both notes share one reserved area; the date is a
+      single-line row; the status row is a single line where the longest status fits,
+      otherwise it reserves exactly the height of the longest status; the time-scale
+      statement moves directly under the stage at every width (approved departure from the
+      earlier part order; keyboard order follows the visual order). At 1440x900 the stage,
+      controls, panel and time-scale statement are visible without scrolling. The page
+      height at all four viewports is reported.
+- [ ] A16 2026-12-02 CHANGE (E2, replaces part of A1): no dashed line. The glow note is shown
+      only while a signal leg is drawn and that leg crosses the glow, including with Sun
+      effects off; no glow note on an idle date. The note refers to the signal's path.
+- [ ] A17 2026-12-02 A seventh status for the end of the date range, from the locale file. (E3)
+- [ ] A18 2026-12-02 Switching Sun effects back on cancels a travelling signal if sending
+      would be refused at that moment (blocked or disrupted). (E4)
+- [ ] A19 2026-12-02 The scrub is labelled as the date, from this page's locale file; the
+      shared default string stays for other pages.
+- [ ] A20 2026-12-02 The shared-kit additions beyond the approved five (clock setEndTime,
+      playback onSeek, slider format) are accepted; each has unit tests of its own, and the
+      c1 showcase tests pass unchanged.
+- [ ] A21 2026-12-02 Disruption for the reply is evaluated when the reply reaches Earth; the
+      model page states it.
+- [ ] A22 2026-12-02 The empty inline favicon stays for now; a backlog item asks for a real
+      icon with an asset registry record.
+- [ ] A23 2026-12-02 Before the handoff: ask the owner for permission to push the branch so
+      that CI runs, and include the CI result. Captures of all sixteen states plus the
+      end-of-range status; completion audit by a fresh read-only agent; full Slovak string
+      list.
+
 ## Status
 
 <!-- Filled at merge: Status: Complete - <tag or commit>, <date> -->

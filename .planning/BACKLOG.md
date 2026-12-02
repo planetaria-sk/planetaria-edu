@@ -21,6 +21,9 @@
   not scheduled.
 - **Other planets, spacecraft trajectories and relay satellites for SIM-001 (2026-12-02)** -
   outside E1.1. Target: not scheduled.
+- **Site icon (2026-12-02)** - E1.1 pages carry an empty inline favicon so that no request
+  fails. A real icon is an asset and needs a record in `assets/registry/`. Target: not
+  scheduled.
 - **Tooling hardening candidates (2026-12-02)** - found by the c1 completion audit. Target:
   the next tooling chore.
   - (a) A lint rule that catches `new Date()` and aliasing of `Math.random`, `Date.now` and
