@@ -17,8 +17,12 @@ keep moving, so departure must be timed to where Mars will be on arrival.
 - SIM-002.1 Earth, Mars and the ship all move throughout.
 - SIM-002.2 The ship follows an elliptical transfer orbit with Keplerian (varying) speed
   and arrives at Mars.
-- SIM-002.3 Idealised model: circular, coplanar planetary orbits. Transfer time about
-  259 days, departure phase angle about 44 degrees, launch windows about every 26 months.
+- SIM-002.3 Planets move on the same calendar-date orbit model as SIM-001 (real elliptical
+  orbits). The transfer is the two-body orbit around the Sun that leaves Earth on the
+  departure date and meets Mars on the arrival date. The idealised Hohmann values for
+  circular orbits in one plane (about 259 days, phase angle about 44 degrees, windows about
+  every 26 months) are shown as the textbook reference, next to the values of the transfer
+  actually flown.
 - SIM-002.4 The stale dotted Earth-Mars direct line of the baseline is removed once the
   journey starts. An optional line showing the CURRENT direction must update continuously
   and be visually distinct.
@@ -34,13 +38,19 @@ keep moving, so departure must be timed to where Mars will be on arrival.
 - SIM-002.11 The page states that this is an idealised transfer and that real crewed
   flights may use faster, more energy-intensive trajectories.
 
-## Owner direction, 2026-12-02 (to be turned into numbered requirements in the epic)
+## Launch windows (owner direction, 2026-12-02)
 
-- The simulation runs on the same calendar-date orbit model as SIM-001.
-- A launch is possible only inside a suitable launch window. The page shows the time
-  remaining to the next window.
-- Pressing launch outside a window runs time forward, visibly, until the window opens, and
-  the ship departs only then.
+- SIM-002.12 A launch is possible only inside a launch window. A window is a span of
+  departure dates on which a low-energy transfer to Mars exists; how "low-energy" is
+  measured and where the limit lies is defined in the model page and stated on the page in
+  plain words.
+- SIM-002.13 The page shows the time remaining to the next window, and during a window the
+  time until it closes.
+- SIM-002.14 Pressing launch outside a window runs time forward, visibly and at a stated
+  time scale, until the window opens; the ship departs only then.
+- SIM-002.15 The simulation time is a calendar date, shown on the page. The starting date
+  is fixed, never taken from the device clock.
+- SIM-002.16 The learner can change the orbital time scale in fixed steps, as in SIM-001.
 
 ## Reference values for validation
 
@@ -50,3 +60,5 @@ keep moving, so departure must be timed to where Mars will be on arrival.
 | Phase angle at departure | about 44 degrees | Mars ahead of Earth |
 | Synodic period | about 780 days (about 26 months) | |
 | Arrival | ship position equals Mars position at transfer time | within stated tolerance |
+| Launch windows | fall on the launch periods of real Mars missions | published launch and arrival dates |
+| Circular, coplanar limit | reproduces the three idealised values above | analytic |
