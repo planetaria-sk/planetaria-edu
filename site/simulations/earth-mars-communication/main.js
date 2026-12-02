@@ -2,7 +2,8 @@
 // Every user-facing string comes from a locale file.
 import { dateOfTime } from '../../lib/core/calendar.js';
 import {
-  ORBITAL_RATE,
+  DEFAULT_ORBITAL_DAYS,
+  ORBITAL_STEPS,
   STATUSES,
   createSession,
   createSimulationClock,
@@ -19,6 +20,7 @@ import { generateStars } from '../../lib/render/starfield.js';
 import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
+import { createLabeledSlider } from '../../lib/ui/slider.js';
 
 const STAR_SEED = 20261202;
 const STAR_COUNT = 260;
@@ -95,6 +97,28 @@ const playback = createPlaybackControls({
 });
 find('#playback').append(playback.element);
 
+// The orbital speed: the slider holds the index of a step. It sits beside the playback buttons,
+// ahead of the date scrub, so that the keyboard meets the controls in the order they are seen.
+const speeds = /** @type {readonly number[]} */ (ORBITAL_STEPS);
+const speed = createLabeledSlider({
+  id: 'speed',
+  testId: 'speed',
+  labelKey: 'sim001.speed',
+  unitKey: 'units.dayPerSecond',
+  min: 0,
+  max: speeds.length - 1,
+  step: 1,
+  position: speeds.indexOf(DEFAULT_ORBITAL_DAYS),
+  decimals: 0,
+  readoutWidth: 2,
+  toValue: (position) => speeds[position],
+  onInput: (days) => session.setOrbitalSpeed(days),
+  t,
+});
+speed.element.classList.add('speed');
+speed.element.dataset.region = 'speed';
+playback.element.querySelector('.playback-buttons')?.after(speed.element);
+
 const send = byTestId('send');
 const step = byTestId('step');
 const sunSwitch = byTestId('sun-switch');
@@ -106,17 +130,11 @@ for (const name of /** @type {const} */ (['nearest', 'farthest'])) {
   byTestId(`preset-${name}`).addEventListener('click', () => session.preset(name));
 }
 
-const timescales = {
-  orbital: t('sim001.timescale.orbital', {
-    days: formatNumber(ORBITAL_RATE / SECONDS_PER_DAY, 0),
-  }),
-  signal: t('sim001.timescale.signal', {
-    minutes: formatNumber(signalRate() / SECONDS_PER_MINUTE, 0),
-  }),
-};
-for (const [name, text] of Object.entries(timescales)) {
-  setText(`[data-testid="scale-${name}"] .timescale-text`, text);
-}
+// The signal scale is fixed by the model; the orbital scale is stated from the state.
+setText(
+  '[data-testid="scale-signal"] .timescale-text',
+  t('sim001.timescale.signal', { minutes: formatNumber(signalRate() / SECONDS_PER_MINUTE, 0) }),
+);
 
 // ---- Picture ----
 const canvas = byTestId('stage');
@@ -168,6 +186,11 @@ function show(state) {
   send.disabled = !state.canSend;
   step.disabled = !state.canStep;
   sunSwitch.checked = state.sunEffects;
+  speed.setPosition(speeds.indexOf(state.orbitalDays));
+  setText(
+    '[data-testid="scale-orbital"] .timescale-text',
+    t('sim001.timescale.orbital', { days: formatNumber(state.orbitalDays, 0) }),
+  );
   for (const name of ['nearest', 'farthest']) {
     byTestId(`preset-${name}`).setAttribute('aria-pressed', String(state.preset === name));
   }
@@ -180,7 +203,7 @@ function show(state) {
   ]) {
     if (byTestId(id).textContent !== text) byTestId(id).textContent = text;
   }
-  for (const name of Object.keys(timescales)) {
+  for (const name of ['orbital', 'signal']) {
     const line = byTestId(`scale-${name}`);
     const active = state.scale === name;
     line.dataset.active = String(active);

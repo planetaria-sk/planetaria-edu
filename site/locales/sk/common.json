@@ -8,6 +8,7 @@
   "panel.noValue": "bez hodnoty",
   "units.second": "s",
   "units.secondPerSecond": "s/s",
+  "units.dayPerSecond": "d/s",
   "units.metre": "m",
   "units.minute": "min",
   "units.millionKm": "mil. km",
