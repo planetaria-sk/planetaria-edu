@@ -3,6 +3,7 @@
 import { dateOfTime } from '../../lib/core/calendar.js';
 import {
   ORBITAL_RATE,
+  STATUSES,
   createSession,
   createSimulationClock,
   frameState,
@@ -61,16 +62,6 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const clock = createSimulationClock();
 const session = createSession({ clock, reducedMotion });
 
-const STATUSES = /** @type {const} */ ([
-  'ready',
-  'outbound',
-  'inbound',
-  'received',
-  'disrupted',
-  'blocked',
-  'ignored',
-  'ended',
-]);
 for (const room of document.querySelectorAll('[data-note]')) {
   room.textContent = t(`sim001.note.${room.getAttribute('data-note')}`);
 }

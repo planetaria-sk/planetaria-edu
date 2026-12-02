@@ -38,6 +38,18 @@ const OVERRUN_MARGIN = 3600;
  * @typedef {'nearest' | 'farthest'} Preset
  */
 
+/** Every value the status of the state can take; the page keeps room for the longest. */
+export const STATUSES = /** @type {const} */ ([
+  'ready',
+  'outbound',
+  'inbound',
+  'received',
+  'disrupted',
+  'blocked',
+  'ignored',
+  'ended',
+]);
+
 /** @type {{ nearest: { time: number, value: number }, farthest: { time: number, value: number },
  *   longestLightTime: { time: number, value: number } } | undefined} */
 let found;
@@ -321,13 +333,10 @@ export function createSession({ clock, reducedMotion = false }) {
       change(() => {
         sunEffects = on;
         receipt = null;
-        // A signal that could not be sent with the effects on does not go on flying: neither
-        // one whose own trip would be refused, nor any at a moment when sending is refused.
-        if (
-          on &&
-          signal &&
-          [signal.trip, roundTrip(clock.time)].some((s) => linkOf(s) !== 'clear')
-        ) {
+        // With the effects back on, a signal does not go on flying if its own trip would be
+        // refused, or if sending is refused at this moment.
+        const refused = (/** @type {Trip} */ trip) => linkOf(trip) !== 'clear';
+        if (on && signal && (refused(signal.trip) || refused(roundTrip(clock.time)))) {
           endSignal(clock.time);
         }
       });
