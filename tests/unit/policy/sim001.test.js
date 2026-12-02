@@ -1,0 +1,92 @@
+import { describe, it, expect } from 'vitest';
+import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import {
+  ROOT,
+  listFiles,
+  read,
+  findNondeterminism,
+  findMathRandom,
+  findNonRelativeImports,
+  findEmDash,
+} from '../_helpers/scan.js';
+import config from '../../../vitest.config.js';
+
+const physics = () => listFiles(join(ROOT, 'site/lib/physics'), ['.js']);
+const siteJs = () => listFiles(join(ROOT, 'site'), ['.js']);
+const MODULES = ['constants', 'kepler', 'planets', 'geometry', 'light-time', 'extrema'];
+
+describe('policy: purity of site/lib/physics/', () => {
+  it('holds the planned modules', () => {
+    for (const name of MODULES) {
+      expect(existsSync(join(ROOT, `site/lib/physics/${name}.js`)), name).toBe(true);
+    }
+  });
+
+  it('imports only other physics modules', () => {
+    for (const f of physics()) {
+      const imports = [...read(f).matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+      for (const spec of imports) expect(spec, f).toMatch(/^\.\/[a-z-]+\.js$/);
+      expect(findNonRelativeImports(read(f)), f).toEqual([]);
+    }
+  });
+
+  it('touches no DOM, clock, randomness or locale', () => {
+    expect(physics().length).toBeGreaterThanOrEqual(MODULES.length);
+    for (const f of physics()) {
+      const text = read(f);
+      expect(findNondeterminism(text), f).toEqual([]);
+      expect(findMathRandom(text), f).toEqual([]);
+      expect(text, f).not.toMatch(
+        /\b(document|window|navigator|fetch|requestAnimationFrame|Intl|toLocale\w*|Date)\b\s*[.(]/,
+      );
+    }
+  });
+});
+
+describe('policy: no wall-clock read in the pages or anywhere under site/', () => {
+  it('finds none', () => {
+    expect(existsSync(join(ROOT, 'site/simulations/earth-mars-communication/main.js'))).toBe(true);
+    for (const f of siteJs()) expect(findNondeterminism(read(f)), f).toEqual([]);
+  });
+});
+
+describe('policy: no text on any canvas', () => {
+  it('no fillText or strokeText anywhere under site/', () => {
+    for (const f of siteJs()) expect(read(f), f).not.toMatch(/\b(fillText|strokeText)\b/);
+  });
+});
+
+describe('policy: coverage and documents of E1.1', () => {
+  it('coverage requires 100% lines on site/lib/physics/ and site/lib/core/', () => {
+    expect(config.test.coverage.include).toContain('site/lib/physics/**/*.js');
+    expect(config.test.coverage.include).toContain('site/lib/core/**/*.js');
+    expect(config.test.coverage.thresholds.lines).toBe(100);
+    expect(read(join(ROOT, 'CLAUDE.md'))).toContain(
+      'Vitest enforces 100% line coverage on `site/lib/physics/` and `site/lib/core/`.',
+    );
+  });
+
+  it('both model pages exist, with the required parts and no em dash', () => {
+    for (const name of ['kepler-orbits', 'light-time']) {
+      const path = join(ROOT, `docs/models/${name}.md`);
+      expect(existsSync(path), name).toBe(true);
+      const text = read(path);
+      for (const heading of [
+        'Equations',
+        'Assumptions',
+        'Validity',
+        'Limitations',
+        'References',
+        'Validation',
+      ]) {
+        expect(text, `${name}: ${heading}`).toMatch(new RegExp(`^## .*${heading}`, 'm'));
+      }
+      expect(findEmDash(text), name).toEqual([]);
+    }
+  });
+
+  it('the pages workflow still publishes site/ (unchanged)', () => {
+    expect(read(join(ROOT, '.github/workflows/pages.yml'))).toMatch(/path:\s*site\b/);
+  });
+});

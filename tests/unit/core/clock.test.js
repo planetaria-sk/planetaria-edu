@@ -374,3 +374,69 @@ describe('clock: determinism', () => {
     expect(perf).not.toHaveBeenCalled();
   });
 });
+
+describe('clock: start time inside the range', () => {
+  const make = () => createClock({ initialTime: 0, startTime: 40, endTime: 100, rate: 2 });
+
+  it('starts and resets at the start time', () => {
+    const c = make();
+    expect(c.time).toBe(40);
+    expect(c.startTime).toBe(40);
+    c.play();
+    c.advance(5);
+    c.reset();
+    expect(c.time).toBe(40);
+    expect(c.state).toBe('stopped');
+  });
+
+  it('can still seek before the start time, down to the initial time', () => {
+    const c = make();
+    c.seek(10);
+    expect(c.time).toBe(10);
+    c.seek(-5);
+    expect(c.time).toBe(0);
+  });
+
+  it('counts frames from the start time', () => {
+    expect(make().timeOfFrame(30, 60)).toBe(41);
+  });
+
+  it('defaults to the initial time and rejects a start outside the range', () => {
+    expect(createClock({ initialTime: 5 }).startTime).toBe(5);
+    for (const startTime of [-1, 100, 101, NaN]) {
+      expect(() => createClock({ initialTime: 0, startTime, endTime: 100 })).toThrow(RangeError);
+    }
+  });
+});
+
+describe('clock: moving the end time', () => {
+  it('lets time run past the old end and finishes at the new one', () => {
+    const c = createClock({ endTime: 10 });
+    c.seek(9);
+    c.play();
+    c.setEndTime(20);
+    expect(c.endTime).toBe(20);
+    c.advance(5);
+    expect(c.time).toBe(14);
+    expect(c.finished).toBe(false);
+  });
+
+  it('shortening the end below the current time clamps and finishes', () => {
+    const c = createClock({ endTime: 20 });
+    c.seek(15);
+    c.setEndTime(10);
+    expect(c.time).toBe(10);
+    expect(c.finished).toBe(true);
+    c.setEndTime(30);
+    expect(c.finished).toBe(false);
+  });
+
+  it('notifies subscribers and rejects an end not after the initial time', () => {
+    const c = createClock({ initialTime: 5, endTime: 10 });
+    const seen = vi.fn();
+    c.subscribe(seen);
+    c.setEndTime(12);
+    expect(seen).toHaveBeenCalled();
+    for (const t of [5, 4, NaN]) expect(() => c.setEndTime(t)).toThrow(RangeError);
+  });
+});
