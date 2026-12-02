@@ -381,7 +381,17 @@ describe('session: Sun effects off', () => {
     expect(clock.rate).toBe(ORBITAL_RATE);
   });
 
-  it('switching the effects back on keeps a signal whose path is not blocked', () => {
+  it('switching the effects back on cancels a signal on a disrupted date (A18)', () => {
+    const { clock, session, state } = setup({ time: DISRUPTED });
+    session.setSunEffects(false);
+    session.send();
+    clock.advance(0.2);
+    session.setSunEffects(true);
+    expect(state()).toMatchObject({ phase: 'idle', signal: null, status: 'disrupted' });
+    expect(clock.rate).toBe(ORBITAL_RATE);
+  });
+
+  it('switching the effects back on keeps a signal that could be sent', () => {
     const { session, state } = setup();
     session.setSunEffects(false);
     session.send();
@@ -398,10 +408,13 @@ describe('session: Sun effects off', () => {
 });
 
 describe('session: end of the date window', () => {
-  it('is finished at 2050-01-01: sending is unavailable', () => {
+  it('is finished at 2050-01-01: the status says so and sending is unavailable (A17)', () => {
     const { clock, session, state } = setup({ time: WINDOW_END });
     expect(clock.finished).toBe(true);
-    expect(state()).toMatchObject({ finished: true, canSend: false });
+    expect(state()).toMatchObject({ finished: true, canSend: false, status: 'ended' });
+    session.setSunEffects(false);
+    expect(state().status).toBe('ended');
+    session.setSunEffects(true);
     expect(session.send()).toBe(false);
   });
 

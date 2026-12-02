@@ -179,18 +179,51 @@ for (const vp of VIEWPORTS) {
       });
     }
 
-    test('a note explains a path that crosses the glow but misses the Sun', async ({ page }) => {
+    test('the glow note appears only while a signal leg is drawn across the glow', async ({
+      page,
+    }) => {
       await openSim(page);
-      await expect(tid(page, 'glow-note')).toHaveText('');
-      await scrubTo(page, DISRUPTED);
-      await expect(tid(page, 'glow-note')).toHaveText(SK['sim001.note.glow']);
+      const note = tid(page, 'glow-note');
+      // Idle, even where the line of sight would cross the glow: no line, no note.
+      for (const time of [CLEAR, DISRUPTED, BLOCKED]) {
+        await scrubTo(page, time);
+        await expect(note).toHaveText('');
+      }
+      // A signal clear of the glow.
+      await scrubTo(page, CLEAR);
+      await holdSignalAt(page, 0.5);
+      await expect(note).toHaveText('');
+      // Sun effects on, about 3.3 deg from the Sun: sendable, and across the glow.
+      await scrubTo(page, at(2019, 8, 24));
+      await holdSignalAt(page, 0.5);
+      expect((await state(page)).phase).toBe('outbound');
+      await expect(note).toHaveText(SK['sim001.note.glow']);
+      // The idealised case, through the true disc.
       await scrubTo(page, BLOCKED);
-      await expect(tid(page, 'glow-note')).toHaveText('');
+      await tid(page, 'sun-switch').click();
+      await holdSignalAt(page, 0.5);
+      await expect(note).toHaveText(SK['sim001.note.glow']);
+      await tid(page, 'reset').click();
+      await expect(note).toHaveText('');
     });
 
-    test('end of the window: play and send are unavailable, reset works', async ({ page }) => {
+    test('switching Sun effects on cancels a signal that could not be sent', async ({ page }) => {
+      await openSim(page);
+      await scrubTo(page, DISRUPTED);
+      await tid(page, 'sun-switch').click();
+      await holdSignalAt(page, 0.3);
+      await tid(page, 'sun-switch').click();
+      expect((await state(page)).phase).toBe('idle');
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.disrupted']);
+      expect(await signalPixels(page)).toBe(0);
+    });
+
+    test('end of the window: the status says so, play and send are unavailable', async ({
+      page,
+    }) => {
       await openSim(page);
       await scrubTo(page, END);
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.ended']);
       await expect(toggle(page)).toBeDisabled();
       await expect(tid(page, 'send')).toBeDisabled();
       await tid(page, 'reset').click();

@@ -13,7 +13,16 @@ import {
   at,
 } from './sim001-helpers.js';
 
-const STATUSES = ['ready', 'outbound', 'inbound', 'received', 'disrupted', 'blocked', 'ignored'];
+const STATUSES = [
+  'ready',
+  'outbound',
+  'inbound',
+  'received',
+  'disrupted',
+  'blocked',
+  'ignored',
+  'ended',
+];
 
 for (const vp of VIEWPORTS) {
   test.describe(`SIM-001 numeric panel at ${vp.name}`, () => {
@@ -49,6 +58,56 @@ for (const vp of VIEWPORTS) {
         await page.waitForTimeout(150);
         await same('running');
       }
+    });
+
+    test('the date is one line; the status reserves just its longest text', async ({ page }) => {
+      await openSim(page);
+      const m = await page.evaluate(() => {
+        const row = (name) => document.querySelector(`[data-row="${name}"]`);
+        const height = (el) => el.getBoundingClientRect().height;
+        const value = row('date').querySelector('.value');
+        const label = row('date').querySelector('.label').getBoundingClientRect();
+        const sizers = [...row('status').querySelectorAll('.sizer')];
+        return {
+          line: parseFloat(getComputedStyle(value).lineHeight),
+          date: height(value),
+          sameLine: Math.abs(label.top - value.getBoundingClientRect().top) < 2,
+          reserved: sizers.map((s) => s.textContent),
+          box: height(row('status').querySelector('.value-box')),
+          tallest: Math.max(...sizers.map(height)),
+        };
+      });
+      expect(m.date).toBeCloseTo(m.line, 0);
+      expect(m.sameLine).toBe(true);
+      expect(m.reserved).toEqual(STATUSES.map((s) => SK[`sim001.status.${s}`]));
+      expect(Math.abs(m.box - m.tallest)).toBeLessThan(1);
+      if (vp.width >= 768) expect(m.box).toBeCloseTo(m.line, 0);
+    });
+
+    test('the two notes share one area that holds both without moving anything', async ({
+      page,
+    }) => {
+      await openSim(page);
+      await scrubTo(page, DISRUPTED);
+      await tid(page, 'sun-switch').click();
+      await holdSignalAt(page, 0.5);
+      const m = await page.evaluate(() => {
+        const rect = (id) =>
+          document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect();
+        const area = document.querySelector('.notes').getBoundingClientRect();
+        const link = rect('link-note');
+        const glow = rect('glow-note');
+        return {
+          both: link.height > 0 && glow.height > 0,
+          inside: glow.bottom <= area.bottom + 0.5 && link.top >= area.top - 0.5,
+          gap: glow.top - link.bottom,
+          spare: area.height - (link.height + glow.height),
+        };
+      });
+      expect(m).toMatchObject({ both: true, inside: true });
+      expect(m.gap).toBeLessThanOrEqual(8);
+      // The reserved room is that of the longest pair of notes, with nothing to spare beyond it.
+      expect(m.spare).toBeLessThanOrEqual(8);
     });
 
     test('the longest strings and extreme numbers fit their cells', async ({ page }) => {

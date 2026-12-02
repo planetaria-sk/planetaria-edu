@@ -129,6 +129,11 @@ for (const { w, h } of WIDTHS) {
       await scrubTo(page, BLOCKED);
       await holdSignalAt(page, 0.5);
       await snap('14', 'sun-off-blocked');
+      await reset();
+      await scrubTo(page, at(2049, 11, 25));
+      await tid(page, 'play-toggle').click();
+      await page.waitForFunction(() => window.sim001.clock.finished);
+      await snap('17', 'end-of-range-reached');
       await openSim(page, { reducedMotion: true });
       await tid(page, 'send').click();
       await tid(page, 'step').click();

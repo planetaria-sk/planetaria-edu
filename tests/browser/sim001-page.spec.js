@@ -17,12 +17,12 @@ const REGIONS = [
   'kind',
   'scale',
   'stage',
+  'timescales',
   'playback',
   'send',
   'sun',
   'presets',
   'panel',
-  'timescales',
 ];
 const NBSP = '\u00a0';
 
@@ -55,6 +55,7 @@ for (const vp of VIEWPORTS) {
       await expect(value(page, 'status')).toHaveText(SK['sim001.status.ready']);
       await expect(tid(page, 'sun-switch')).toBeChecked();
       await expect(tid(page, 'step')).toBeHidden();
+      await expect(page.locator('label[for="scrub"]')).toHaveText(SK['sim001.scrub']);
       await page.waitForTimeout(300);
       expect((await clock(page)).time).toBe(CLEAR);
     });
@@ -90,12 +91,21 @@ for (const vp of VIEWPORTS) {
         ),
       );
       expect(Math.abs(r.stage.width - r.stage.height)).toBeLessThan(1);
+      // The time-scale statement sits directly under the stage at every width (A15).
+      expect(r.timescales.top - r.stage.bottom).toBeGreaterThanOrEqual(0);
+      expect(r.timescales.top - r.stage.bottom).toBeLessThanOrEqual(24);
+      expect(Math.abs(r.timescales.left - r.stage.left)).toBeLessThan(1);
       if (vp.width >= 1024) {
         expect(r.playback.left).toBeGreaterThanOrEqual(r.stage.right - 0.5);
         expect(r.stage.bottom).toBeLessThanOrEqual(vp.height);
       } else {
-        expect(r.playback.top).toBeGreaterThanOrEqual(r.stage.bottom - 0.5);
+        expect(r.playback.top).toBeGreaterThanOrEqual(r.timescales.bottom - 0.5);
         expect(r.panel.top).toBeGreaterThanOrEqual(r.presets.bottom - 0.5);
+      }
+      if (vp.width === 1440) {
+        for (const name of REGIONS) expect(r[name].bottom, name).toBeLessThanOrEqual(vp.height);
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        expect(height).toBeLessThanOrEqual(vp.height);
       }
       const { sw, cw } = await page.evaluate(() => ({
         sw: document.documentElement.scrollWidth,

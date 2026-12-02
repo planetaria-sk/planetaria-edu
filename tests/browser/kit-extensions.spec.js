@@ -10,7 +10,12 @@ test.describe('numeric panel: text rows', () => {
       const panel = createNumericPanel({
         t: (k) => k,
         rows: [
-          { key: 'word', labelKey: 'label', type: 'text' },
+          {
+            key: 'word',
+            labelKey: 'label',
+            type: 'text',
+            reserve: ['x', 'a status of about forty characters long'],
+          },
           { key: 'number', labelKey: 'label', decimals: 1 },
         ],
       });
