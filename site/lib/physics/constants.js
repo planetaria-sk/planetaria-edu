@@ -6,7 +6,7 @@
 /** Speed of light in vacuum, m/s. Exact (SI). NIST CODATA, physics.nist.gov/cgi-bin/cuu/Value?c */
 export const SPEED_OF_LIGHT = 299792458;
 
-/** Astronomical unit, m. Exact. IAU 2012 Resolution B2. */
+/** Astronomical unit, m. Exact. IAU 2012 Resolution B2, doi.org/10.1017/S1743921315005463 */
 export const ASTRONOMICAL_UNIT = 149597870700;
 
 /** Nominal solar radius, m. IAU 2015 Resolution B3. */

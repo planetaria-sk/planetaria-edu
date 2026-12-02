@@ -6,8 +6,9 @@
  * time (UTC) is ignored: dates are shown to one day. See docs/models/kepler-orbits.md.
  */
 
-const DAY = 86400;
-const HALF_DAY = 43200; // J2000.0 is noon
+import { SECONDS_PER_DAY as DAY } from '../physics/constants.js';
+
+const HALF_DAY = DAY / 2; // J2000.0 is noon
 const DAYS_1970_TO_2000 = 10957;
 const DAYS_PER_ERA = 146097; // 400 years
 
