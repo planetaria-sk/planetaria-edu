@@ -109,8 +109,9 @@ npx vitest run --coverage
 npx playwright test
 ```
 
-Vitest enforces 100% line coverage on `site/lib/core/`. Playwright runs the browser tests; the
-on-demand screenshot capture is excluded and runs with `CAPTURE=1 npx playwright test`.
+Vitest enforces 100% line coverage on `site/lib/physics/` and `site/lib/core/`. Playwright runs
+the browser tests; the on-demand screenshot capture is excluded and runs with
+`CAPTURE=1 npx playwright test`.
 
 ## Git workflow
 

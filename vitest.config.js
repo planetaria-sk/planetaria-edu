@@ -6,7 +6,7 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['site/lib/core/**/*.js'],
+      include: ['site/lib/core/**/*.js', 'site/lib/physics/**/*.js'],
       reporter: ['text', 'html'],
       thresholds: { lines: 100 },
     },
