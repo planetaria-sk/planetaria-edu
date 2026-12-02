@@ -110,7 +110,8 @@ const speed = createLabeledSlider({
   step: 1,
   position: speeds.indexOf(DEFAULT_ORBITAL_DAYS),
   decimals: 0,
-  readoutWidth: 3,
+  // One character more than "100": digit widths differ between fonts.
+  readoutWidth: 4,
   toValue: (position) => speeds[position],
   onInput: (days) => session.setOrbitalSpeed(days),
   t,
