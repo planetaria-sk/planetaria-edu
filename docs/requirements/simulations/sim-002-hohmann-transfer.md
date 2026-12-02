@@ -34,6 +34,14 @@ keep moving, so departure must be timed to where Mars will be on arrival.
 - SIM-002.11 The page states that this is an idealised transfer and that real crewed
   flights may use faster, more energy-intensive trajectories.
 
+## Owner direction, 2026-12-02 (to be turned into numbered requirements in the epic)
+
+- The simulation runs on the same calendar-date orbit model as SIM-001.
+- A launch is possible only inside a suitable launch window. The page shows the time
+  remaining to the next window.
+- Pressing launch outside a window runs time forward, visibly, until the window opens, and
+  the ship departs only then.
+
 ## Reference values for validation
 
 | Quantity | Expected | Note |

@@ -2,7 +2,7 @@
 
 Milestone: M1 · Priority: 1
 
-Contract status: PROPOSED
+Contract status: APPROVED 2026-12-02 (owner approval, with the Sun-effects switch added)
 
 ## Scope
 
@@ -30,7 +30,7 @@ stands between them the link is disrupted.
 
 ## Requirements covered
 
-- `docs/requirements/simulations/sim-001-earth-mars-communication.md`: SIM-001.1 to .12.
+- `docs/requirements/simulations/sim-001-earth-mars-communication.md`: SIM-001.1 to .13.
 - `docs/requirements/platform.md`: PL-3, PL-4, PL-5.2 (reproducible frames only), PL-6,
   PL-7.
 - `docs/standards/scientific.md`, `visual.md`, `i18n.md` in full.
@@ -92,6 +92,12 @@ parameters and proposed at STOP 1. It is never read from the device clock.
   proposes it at STOP 1 from a cited space-agency source that they opened; if none is
   found, the indicator shows only geometric blocking and the gap is reported.
 
+**Sun-effects switch (SIM-001.13).** A switch, on by default, applies both effects. When
+the learner switches it off, both are ignored: a signal can be sent on any date and is
+drawn along its straight path even where that path crosses the Sun, and the status row and
+a note say that this is an idealised case that ignores the Sun. The computed distance and
+delays are the same in both positions of the switch.
+
 ## Scale and exaggeration statement
 
 - To scale: the shapes, sizes and orientations of both orbits relative to each other, the
@@ -113,7 +119,7 @@ parameters and proposed at STOP 1. It is never read from the device clock.
 1. `site/simulations/earth-mars-communication/index.html` (new). Parts, top to bottom:
    title; kind line and scale statement; stage (Canvas: star field, Sun, both orbits,
    both planets, signal); labels in the DOM layer (Slnko, Zem, Mars); playback controls
-   with scrub over the date window; a "send signal" control; presets "nearest" and
+   with scrub over the date window; a "send signal" control; the Sun-effects switch; presets "nearest" and
    "farthest"; numeric panel; time-scale statement.
 
    Numeric panel rows (fixed layout, shared kit): date; distance; one-way delay;
@@ -123,7 +129,9 @@ parameters and proposed at STOP 1. It is never read from the device clock.
    States: initial (stopped at the default date); orbiting (running at the orbital scale);
    paused; signal outbound; signal arrived and reply inbound; reply received; link
    disrupted; link blocked (send unavailable); preset nearest; preset farthest; end of the
-   date window (finished); reduced-motion preference set.
+   date window (finished); Sun effects switched off (on a date when the link would be
+   disrupted, and on one when it would be blocked, if the window contains one); reduced-motion
+   preference set.
 
    Behaviour to pin down in the blueprint and tests:
    - sending a signal switches the clock to the signal scale, visibly; when the reply has
@@ -156,8 +164,11 @@ parameters and proposed at STOP 1. It is never read from the device clock.
 - [ ] Playback: the longest one-way trip in the window takes 2.0 s of real time at the
       signal scale and a 55 million km trip takes 55/400 of the 400 million km trip,
       within one frame at 60 fps. The signal's on-screen speed is constant.
-- [ ] No signal is ever drawn through the solar disc; sending is unavailable when the path
-      is blocked, and the status row says why.
+- [ ] With Sun effects on (the default), no signal is ever drawn through the solar disc;
+      sending is unavailable when the path is blocked, and the status row says why.
+- [ ] With Sun effects switched off, a signal can be sent on a blocked and on a disrupted
+      date, the status row and note say the Sun is being ignored, and distance and delays
+      are unchanged. The switch is keyboard-operable and reset returns it to on.
 - [ ] Presets land on the model's own minimum and maximum distance in the window (test
       compares with an independent brute-force scan in the test file).
 - [ ] The starting date is fixed; a policy test confirms no wall-clock read in the page.
@@ -211,6 +222,8 @@ Facts each text must contain (Slovak; wording is a draft for the owner's copy pa
 - Status values: ready, signal travelling to Mars, reply travelling to Earth, reply
   received, link disrupted near the Sun, path blocked by the Sun.
 - Note that the planets do move while the signal travels, too little to see at this scale.
+- Sun-effects switch: its label, and the note shown when it is off (an idealised case
+  that ignores the Sun).
 - Controls: send signal, nearest, farthest, plus the shared playback strings.
 - Landing page: project name, one sentence about the platform, link text.
 
