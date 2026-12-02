@@ -93,8 +93,10 @@ function resetAll() {
   clock.reset();
   clock.setRate(INITIAL_RATE);
   rateSlider.setPosition(INITIAL_RATE);
+  magnitudeSlider.setPosition(INITIAL_MAGNITUDE_EXPONENT);
   steps = 0;
   refreshPanel();
+  panel.setValue('magnitude', 10 ** INITIAL_MAGNITUDE_EXPONENT);
 }
 
 const playback = createPlaybackControls({
@@ -106,7 +108,7 @@ const playback = createPlaybackControls({
 document.querySelector('#playback').append(playback.element);
 
 clock.subscribe(refreshPanel);
-panel.setValue('magnitude', magnitudeSlider.position === 0 ? 1 : 10 ** magnitudeSlider.position);
+panel.setValue('magnitude', 10 ** INITIAL_MAGNITUDE_EXPONENT);
 refreshPanel();
 
 // ---- Stage ----
