@@ -280,6 +280,52 @@ Begin with WORKFLOW step 1 and STOP at its end.
 - [ ] YYYY-MM-DD <instruction> (source: <owner message summary>)
 -->
 
+STOP 1: APPROVED. Owner's reply of 2026-12-02: "STOP 1: APPROVED by the owner, with the
+decisions and changes below." The same message approves the constants and elements with
+their sources, the fact-sheet tolerances, the blueprint, layout and behaviour rules, the
+five shared-kit changes, the landing page and the test plan (extended for A3 and A10).
+
+- [ ] A1 2026-12-02 Sun: a true-size core inside a translucent enlarged glow. The signal
+      draws over the glow; "never through the solar disc" means the true disc; a note says
+      so when the path crosses the glow; the scale statement says the glow is not the Sun's
+      size. (STOP 1, D1)
+- [ ] A2 2026-12-02 Disruption threshold: Sun-Earth-Mars angle below 2 degrees, from the
+      sources named at STOP 1. The model page states that it is a planning assumption that
+      depends on the radio band and that the works the paper cites were not opened. (D2)
+- [ ] A3 2026-12-02 CHANGE: with Sun effects on, sending is disabled on a disrupted date as
+      well as on a blocked one. The status row says the link is disrupted near the Sun and a
+      note says that switching Sun effects off allows sending as an idealised case. With
+      Sun effects off, sending is always allowed. Disruption is evaluated at departure for
+      the outbound leg and at arrival for the reply; if either leg is disrupted or blocked,
+      sending is refused. The farthest preset therefore needs the switch off to send; the
+      captures show it in both switch positions. (D3)
+- [ ] A4 2026-12-02 "Reply received" stays until the next user action if the clock was
+      stopped or paused; if it was running, for 20 simulated days, with live values. (D4)
+- [ ] A5 2026-12-02 A signal sent just before the window end is allowed to finish past it,
+      then the page returns to the finished state. (D5)
+- [ ] A6 2026-12-02 Reduced motion: send places the signal paused at departure and a "next
+      step" button, shown only with that preference, advances it a quarter leg. (D6)
+- [ ] A7 2026-12-02 Two columns on wide screens (1440 and 1024), DOM order unchanged. (D7)
+- [ ] A8 2026-12-02 Kepler worked example: R. E. Deakin, Solutions of Kepler's Equation
+      (2017), Example 3, p. 6, cited with its page; state that its attribution to another
+      work was not checked. (D8)
+- [ ] A9 2026-12-02 The page ships with the system font stack; the typeface is a separate
+      backlog item no longer tied to first publication. (D9)
+- [ ] A10 2026-12-02 CHANGE: the date is not formatted with Intl. Month names, in the form
+      the Slovak date needs, come from the locale file; a formatter in site/lib/i18n/
+      composes day, month and year. Calendar conversion from simulation time is a pure,
+      tested function with hand-checked cases including leap years and the window ends.
+- [ ] A11 2026-12-02 The model page states which time scale the simulation date is in and
+      that the displayed precision is one day.
+- [ ] A12 2026-12-02 Distance tolerance 100 000 km. The test and the model page note that it
+      was fixed after the prototype errors were seen, with the worst case over 3 653 samples
+      (75 222 km) as evidence.
+- [ ] A13 2026-12-02 Extra validation row: Sun-Earth-Mars angle against JPL Horizons on four
+      dates, tolerance 0.03 degrees.
+- [ ] A14 2026-12-02 Values approved: default date 2027-01-01; orbital scale 1 s = 10 days;
+      signal scale derived from the model (about 667.5 s per second, shown as about
+      11 minutes); panel rows, units and precision as proposed at STOP 1.
+
 ## Status
 
 <!-- Filled at merge: Status: Complete - <tag or commit>, <date> -->

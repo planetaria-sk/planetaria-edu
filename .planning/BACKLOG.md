@@ -12,8 +12,15 @@
   themselves are in chore c1. Target: chore c2.
 - **Registry validation (2026-12-01)** - a check that every file under `site/assets/` has a
   valid registry record, wired into the gate. Target: chore c2.
-- **Typeface (2026-12-01)** - c1 uses the system font stack. Choosing and self-hosting a
-  typeface is an owner design decision. Target: before the first simulation is published.
+- **Typeface (2026-12-01, retargeted 2026-12-02)** - c1 uses the system font stack, and so
+  does the first simulation (E1.1, owner decision). Choosing and self-hosting a typeface is
+  an owner design decision, no longer tied to the first publication. Target: not scheduled.
+- **Video frame export (2026-12-02)** - E1.1 proves that any frame can be reproduced; the
+  export tool is not part of it. Target: a later chore.
+- **English locale (2026-12-02)** - E1.1 is Slovak only, with no hard-coded string. Target:
+  not scheduled.
+- **Other planets, spacecraft trajectories and relay satellites for SIM-001 (2026-12-02)** -
+  outside E1.1. Target: not scheduled.
 - **Tooling hardening candidates (2026-12-02)** - found by the c1 completion audit. Target:
   the next tooling chore.
   - (a) A lint rule that catches `new Date()` and aliasing of `Math.random`, `Date.now` and
