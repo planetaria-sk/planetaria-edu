@@ -21,8 +21,12 @@ export const WINDOW_END = timeOfDate(2050, 1, 1);
 /** The fixed starting date. Never taken from the device. */
 export const DEFAULT_TIME = timeOfDate(2027, 1, 1);
 
-/** Orbital time scale: simulated seconds per real second (1 s = 10 days). */
-export const ORBITAL_RATE = 10 * SECONDS_PER_DAY;
+/** The orbital time scales the learner can choose, simulated days per real second. */
+export const ORBITAL_STEPS = /** @type {const} */ ([1, 2, 5, 10, 20, 50]);
+/** The orbital time scale the page starts with and reset returns to. */
+export const DEFAULT_ORBITAL_DAYS = 10;
+/** The default orbital time scale as a clock rate: simulated seconds per real second. */
+export const ORBITAL_RATE = DEFAULT_ORBITAL_DAYS * SECONDS_PER_DAY;
 /** Real seconds in which the longest one-way trip of the window plays (SIM-001.5). */
 export const SIGNAL_PLAY_SECONDS = 2;
 /** How long "reply received" stays while the orbits keep running, simulated seconds. */
@@ -49,6 +53,17 @@ export const STATUSES = /** @type {const} */ ([
   'ignored',
   'ended',
 ]);
+
+/**
+ * The clock rate of one of the orbital steps.
+ * @param {number} days Simulated days per real second.
+ */
+function orbitalRate(days) {
+  if (!ORBITAL_STEPS.some((step) => step === days)) {
+    throw new RangeError(`orbital speed must be one of ${ORBITAL_STEPS.join(', ')}, got ${days}`);
+  }
+  return days * SECONDS_PER_DAY;
+}
 
 /** @type {{ nearest: { time: number, value: number }, farthest: { time: number, value: number },
  *   longestLightTime: { time: number, value: number } } | undefined} */
@@ -113,14 +128,16 @@ function signalAt(trip, time) {
  * Everything the page shows, from the time and the parameters.
  *
  * While a signal travels, distance and delays are those of that signal, fixed at sending. A
- * receipt that is not live keeps showing them after the reply has arrived.
+ * receipt that is not live keeps showing them after the reply has arrived. The orbital speed is
+ * carried through so that it can be stated; no other value depends on it.
  *
- * @param {{ time: number, sunEffects: boolean, signal?: Travelling | null,
+ * @param {{ time: number, sunEffects: boolean, orbitalDays?: number, signal?: Travelling | null,
  *   receipt?: Receipt | null, preset?: Preset | null, reducedMotion?: boolean }} input
  */
 export function computeState({
   time,
   sunEffects,
+  orbitalDays = DEFAULT_ORBITAL_DAYS,
   signal = null,
   receipt = null,
   preset = null,
@@ -154,6 +171,7 @@ export function computeState({
     canStep: reducedMotion && signal !== null,
     finished,
     scale: signal ? 'signal' : 'orbital',
+    orbitalDays,
     preset,
     distance: distanceAt(shown.outbound.departure),
     oneWay: shown.outbound.duration,
@@ -166,20 +184,26 @@ export function computeState({
 
 /**
  * The state at video frame `n`, computed directly from the parameters (PL-5.2).
- * @param {{ time: number, sunEffects: boolean, send?: boolean }} parameters
+ * @param {{ time: number, sunEffects: boolean, orbitalDays?: number, send?: boolean }} parameters
  * @param {number} n Frame index.
  * @param {number} fps
  */
-export function frameState({ time, sunEffects, send = false }, n, fps) {
+export function frameState(
+  { time, sunEffects, orbitalDays = DEFAULT_ORBITAL_DAYS, send = false },
+  n,
+  fps,
+) {
   const seconds = n / fps;
-  if (send && computeState({ time, sunEffects }).canSend) {
+  const rate = orbitalRate(orbitalDays);
+  const shared = { sunEffects, orbitalDays };
+  if (send && computeState({ ...shared, time }).canSend) {
     const trip = roundTrip(time);
     const at = time + seconds * signalRate();
-    if (at < trip.reply.arrival) return computeState({ time: at, sunEffects, signal: { trip } });
+    if (at < trip.reply.arrival) return computeState({ ...shared, time: at, signal: { trip } });
     const receipt = { trip, live: false };
-    return computeState({ time: trip.reply.arrival, sunEffects, receipt });
+    return computeState({ ...shared, time: trip.reply.arrival, receipt });
   }
-  return computeState({ time: Math.min(time + seconds * ORBITAL_RATE, WINDOW_END), sunEffects });
+  return computeState({ ...shared, time: Math.min(time + seconds * rate, WINDOW_END) });
 }
 
 /** The clock of this page: the date window, starting at the default date, orbital scale. */
@@ -197,6 +221,7 @@ export function createSimulationClock() {
  */
 export function createSession({ clock, reducedMotion = false }) {
   let sunEffects = true;
+  let orbitalDays = DEFAULT_ORBITAL_DAYS;
   /** @type {{ trip: Trip, previous: import('./clock.js').ClockState } | null} */
   let signal = null;
   /** @type {{ trip: Trip, until: number | null } | null} */
@@ -229,7 +254,7 @@ export function createSession({ clock, reducedMotion = false }) {
    * @param {number} time
    */
   function restore(previous, time) {
-    clock.setRate(ORBITAL_RATE);
+    clock.setRate(orbitalRate(orbitalDays));
     clock.setEndTime(WINDOW_END);
     clock.reset();
     clock.seek(time);
@@ -272,6 +297,7 @@ export function createSession({ clock, reducedMotion = false }) {
     computeState({
       time: clock.time,
       sunEffects,
+      orbitalDays,
       signal,
       receipt: receipt && { trip: receipt.trip, live: receipt.until !== null },
       preset: preset && preset.name,
@@ -342,6 +368,19 @@ export function createSession({ clock, reducedMotion = false }) {
       });
     },
 
+    /**
+     * Sets the orbital time scale. A travelling signal keeps the signal scale; the new
+     * orbital scale takes effect when the clock returns to it.
+     * @param {number} days Simulated days per real second, one of `ORBITAL_STEPS`.
+     */
+    setOrbitalSpeed(days) {
+      const rate = orbitalRate(days);
+      change(() => {
+        orbitalDays = days;
+        if (!signal) clock.setRate(rate);
+      });
+    },
+
     /** Moves a travelling signal on by a quarter of its leg (reduced motion). */
     step() {
       if (!signal) return;
@@ -357,6 +396,7 @@ export function createSession({ clock, reducedMotion = false }) {
         receipt = null;
         preset = null;
         sunEffects = true;
+        orbitalDays = DEFAULT_ORBITAL_DAYS;
         clock.setRate(ORBITAL_RATE);
         clock.setEndTime(WINDOW_END);
         clock.reset();
