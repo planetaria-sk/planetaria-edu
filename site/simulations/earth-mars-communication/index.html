@@ -17,11 +17,25 @@
         <p data-region="scale" class="muted"></p>
       </header>
       <div class="sim-body">
-        <div class="stage-box" data-region="stage">
-          <canvas data-testid="stage" role="img"></canvas>
-          <span class="body-label" data-testid="label-sun"></span>
-          <span class="body-label" data-testid="label-earth"></span>
-          <span class="body-label" data-testid="label-mars"></span>
+        <div class="sim-main">
+          <div class="stage-box" data-region="stage">
+            <canvas data-testid="stage" role="img"></canvas>
+            <span class="body-label" data-testid="label-sun"></span>
+            <span class="body-label" data-testid="label-earth"></span>
+            <span class="body-label" data-testid="label-mars"></span>
+          </div>
+          <section data-region="timescales" class="card" aria-labelledby="timescale-heading">
+            <h2 id="timescale-heading"></h2>
+            <p class="timescale" data-testid="scale-orbital">
+              <span class="timescale-text"></span>
+              <strong class="timescale-active"></strong>
+            </p>
+            <p class="timescale" data-testid="scale-signal">
+              <span class="timescale-text"></span>
+              <strong class="timescale-active"></strong>
+            </p>
+            <p class="muted" id="planets-move"></p>
+          </section>
         </div>
         <div class="sim-side">
           <div data-region="playback" id="playback"></div>
@@ -34,8 +48,20 @@
               <input type="checkbox" role="switch" data-testid="sun-switch" checked />
               <span id="sun-label"></span>
             </label>
-            <p class="note" data-testid="link-note" aria-live="polite"></p>
-            <p class="note" data-testid="glow-note" aria-live="polite"></p>
+            <div class="notes">
+              <div class="notes-live">
+                <p class="note" data-testid="link-note" aria-live="polite"></p>
+                <p class="note" data-testid="glow-note" aria-live="polite"></p>
+              </div>
+              <!-- Hidden copies of the longest pairs of notes reserve exactly their room. -->
+              <div class="notes-room" aria-hidden="true">
+                <p class="note" data-note="idealised"></p>
+                <p class="note" data-note="glow"></p>
+              </div>
+              <div class="notes-room" aria-hidden="true">
+                <p class="note" data-note="switchOff"></p>
+              </div>
+            </div>
           </div>
           <div data-region="presets" class="button-row" role="group">
             <button type="button" data-testid="preset-nearest" aria-pressed="false"></button>
@@ -44,18 +70,6 @@
           <section data-region="panel" class="card" aria-labelledby="panel-heading">
             <h2 id="panel-heading"></h2>
             <div id="panel"></div>
-          </section>
-          <section data-region="timescales" class="card" aria-labelledby="timescale-heading">
-            <h2 id="timescale-heading"></h2>
-            <p class="timescale" data-testid="scale-orbital">
-              <span class="timescale-text"></span>
-              <strong class="timescale-active"></strong>
-            </p>
-            <p class="timescale" data-testid="scale-signal">
-              <span class="timescale-text"></span>
-              <strong class="timescale-active"></strong>
-            </p>
-            <p class="muted" id="planets-move"></p>
           </section>
         </div>
       </div>

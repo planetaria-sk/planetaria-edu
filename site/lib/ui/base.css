@@ -170,14 +170,30 @@ input[type='range'] {
   color: var(--color-muted);
 }
 
-/* A text row: label above, words below, with room for two lines kept at all times. */
+/* A text row: words beside the label. Hidden copies of every possible text share the value's
+   cell, so the row is exactly as tall as the longest of them needs. */
 .numeric-panel .row-text {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.numeric-panel .value-box {
+  display: grid;
+  align-items: start;
+  text-align: right;
+}
+
+.numeric-panel .value-box > * {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 
 .numeric-panel .row-text .value {
+  align-self: stretch;
   white-space: normal;
-  min-height: 3em;
+}
+
+.numeric-panel .sizer {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

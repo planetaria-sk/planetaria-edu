@@ -61,6 +61,20 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const clock = createSimulationClock();
 const session = createSession({ clock, reducedMotion });
 
+const STATUSES = /** @type {const} */ ([
+  'ready',
+  'outbound',
+  'inbound',
+  'received',
+  'disrupted',
+  'blocked',
+  'ignored',
+  'ended',
+]);
+for (const room of document.querySelectorAll('[data-note]')) {
+  room.textContent = t(`sim001.note.${room.getAttribute('data-note')}`);
+}
+
 const panel = createNumericPanel({
   t,
   labelledBy: 'panel-heading',
@@ -69,7 +83,12 @@ const panel = createNumericPanel({
     { key: 'distance', labelKey: 'sim001.panel.distance', unitKey: 'units.millionKm', decimals: 1 },
     { key: 'oneWay', labelKey: 'sim001.panel.oneWay', unitKey: 'units.minute', decimals: 1 },
     { key: 'roundTrip', labelKey: 'sim001.panel.roundTrip', unitKey: 'units.minute', decimals: 1 },
-    { key: 'status', labelKey: 'sim001.panel.status', type: 'text' },
+    {
+      key: 'status',
+      labelKey: 'sim001.panel.status',
+      type: 'text',
+      reserve: STATUSES.map((status) => t(`sim001.status.${status}`)),
+    },
   ],
 });
 find('#panel').append(panel.element);
@@ -80,6 +99,7 @@ const playback = createPlaybackControls({
   onReset: () => session.reset(),
   onSeek: (time) => session.scrub(time),
   scrubStep: SECONDS_PER_DAY,
+  scrubLabelKey: 'sim001.scrub',
   formatScrub: (time) => formatDate(dateOfTime(time), t),
 });
 find('#playback').append(playback.element);
@@ -161,7 +181,7 @@ function show(state) {
     byTestId(`preset-${name}`).setAttribute('aria-pressed', String(state.preset === name));
   }
   const note = state.note ? t(`sim001.note.${state.note}`) : '';
-  const glow = !state.path.blocked && pathCrossesGlow(state.path.from, state.path.to);
+  const glow = state.signal !== null && pathCrossesGlow(state.signal.from, state.signal.to);
   // Written only on change, so that a screen reader hears each note once.
   for (const [id, text] of [
     ['link-note', note],

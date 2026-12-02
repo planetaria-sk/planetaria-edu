@@ -6,8 +6,8 @@
  * carries `data-state` (stopped, running, paused, finished) and is disabled once the clock has
  * finished, while Reset stays available.
  *
- * A page may give the scrub slider its own step and readout (`formatScrub`, for a date), and
- * handle seeking itself (`onSeek`) when dragging through time also changes page state.
+ * A page may give the scrub slider its own label, step and readout (`formatScrub`, for a date),
+ * and handle seeking itself (`onSeek`) when dragging through time also changes page state.
  */
 
 import { createLabeledSlider } from './slider.js';
@@ -21,6 +21,7 @@ import { el } from './dom.js';
  *   scrubDecimals?: number,
  *   scrubUnitKey?: string,
  *   scrubStep?: number,
+ *   scrubLabelKey?: string,
  *   formatScrub?: (time: number) => string,
  *   onSeek?: (time: number) => void,
  * }} options
@@ -32,6 +33,7 @@ export function createPlaybackControls({
   scrubDecimals = 2,
   scrubUnitKey,
   scrubStep,
+  scrubLabelKey = 'controls.scrub',
   formatScrub,
   onSeek = (time) => clock.seek(time),
 }) {
@@ -46,7 +48,7 @@ export function createPlaybackControls({
   const scrub = createLabeledSlider({
     id: 'scrub',
     testId: 'scrub',
-    labelKey: 'controls.scrub',
+    labelKey: scrubLabelKey,
     unitKey: scrubUnitKey,
     min: clock.initialTime,
     max: clock.endTime,

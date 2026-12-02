@@ -9,8 +9,9 @@
  * stated on purpose by passing `null`, which shows the localised "no value" label. NaN and
  * infinities are errors, never shown (the formatter throws).
  *
- * A text row (a date, a status) holds words instead of a number, on its own line with the space
- * for two lines of text reserved, so that changing it moves nothing either.
+ * A text row (a date, a status) holds words instead of a number, beside its label. A row that
+ * lists every text it may show (`reserve`) keeps exactly the room of the longest one, at any
+ * width: hidden copies lie under the value, so that changing it moves nothing either.
  */
 
 import { formatNumber } from '../core/format.js';
@@ -23,6 +24,7 @@ import { el } from './dom.js';
  * @property {string} [unitKey] Locale key of the unit; omit for a dimensionless row.
  * @property {'number' | 'text'} [type] Number is the default.
  * @property {number} [decimals] Digits after the decimal point; required for a number row.
+ * @property {string[]} [reserve] Text rows: every text the row may show.
  */
 
 /**
@@ -46,11 +48,16 @@ export function createNumericPanel({ rows, t, labelledBy }) {
     const value = el('span', { class: 'value' });
     const unit = el('span', { class: 'unit', text: spec.unitKey ? t(spec.unitKey) : '' });
     const label = el('span', { class: 'label', text: t(spec.labelKey) });
+    const sizers = (spec.reserve ?? []).map((text) =>
+      el('span', { class: 'sizer', 'aria-hidden': 'true', text }),
+    );
     element.append(
       el(
         'div',
         { class: isText ? 'row row-text' : 'row', 'data-row': spec.key },
-        isText ? [label, value] : [label, value, unit],
+        isText
+          ? [label, el('span', { class: 'value-box' }, [value, ...sizers])]
+          : [label, value, unit],
       ),
     );
     cells.set(spec.key, { value, unit, spec });

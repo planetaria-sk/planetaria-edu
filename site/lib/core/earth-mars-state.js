@@ -122,7 +122,7 @@ export function computeState({
 
   const phase = travelling ? travelling.leg : receipt ? 'received' : 'idle';
   const idleStatus = link === 'clear' ? 'ready' : sunEffects ? link : 'ignored';
-  const status = phase === 'idle' ? idleStatus : phase;
+  const status = phase !== 'idle' ? phase : finished ? 'ended' : idleStatus;
   const switchHint = !signal && link !== 'clear' ? 'switchOff' : null;
   const note = sunEffects ? switchHint : 'idealised';
 
@@ -321,7 +321,15 @@ export function createSession({ clock, reducedMotion = false }) {
       change(() => {
         sunEffects = on;
         receipt = null;
-        if (on && signal && tripBlocked(signal.trip)) endSignal(clock.time);
+        // A signal that could not be sent with the effects on does not go on flying: neither
+        // one whose own trip would be refused, nor any at a moment when sending is refused.
+        if (
+          on &&
+          signal &&
+          [signal.trip, roundTrip(clock.time)].some((s) => linkOf(s) !== 'clear')
+        ) {
+          endSignal(clock.time);
+        }
       });
     },
 
