@@ -469,9 +469,15 @@ push, as an amendment to the speed control". It carries A32 to A34.
       date passes through them, although they last under two seconds of real time; the clock
       finishes exactly at the end of the date window. SIM-001.14 changes only if it names the
       steps; the values belong here and in the model or page documentation.
-- [ ] A33 2026-12-03 CHANGE to A4 (re-audit finding F1, the owner chose the hold): while the
+      Partial, awaiting the owner: all of it holds except that the blocking of 2038 (about
+      1.08 days) can fall between two frames at 100 days per second (one frame covers 1.67
+      days). Evidence: `earth-mars-state.test.js`, orbital speed and orbits running at 100 d/s;
+      `sim001-controls`, `sim001-panel` and `sim001-frames.spec.js`; `docs/models/light-time.md`,
+      limitations.
+- [x] A33 2026-12-03 CHANGE to A4 (re-audit finding F1, the owner chose the hold): while the
       orbits run, "reply received" stays for the same real time at every speed, about 2 s
       (what 20 simulated days are at 10 days per second), tested at 10, 50 and 100.
+      Evidence: `earth-mars-state.test.js`, "reply received".
 - [ ] A34 2026-12-03 Retake capture 18 at the new maximum and rename it. Push approval, owner:
       "The push approval already given covers the commit that includes this change and the F1
       hold, after a passing full gate."
@@ -479,8 +485,8 @@ push, as an amendment to the speed control". It carries A32 to A34.
 Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
 read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
 the scale-statement test in tests/unit/policy/sim001.test.js. A27 to A30: verified by the
-re-audit of commit 31320c2 (fresh read-only agent). Open: A31, until the push, CI result and
-report are delivered.
+re-audit of commit 31320c2 (fresh read-only agent); A33 by its tests, after that audit. Open:
+A31 and A34, until the push, CI result and report are delivered; A32, see its note.
 
 ## Status
 
