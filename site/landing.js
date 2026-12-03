@@ -15,3 +15,4 @@ document.title = t('landing.title');
 text('h1', 'landing.title');
 text('[data-testid="sentence"]', 'landing.sentence');
 text('[data-testid="link-sim001"]', 'landing.link.sim001');
+text('[data-testid="link-sim002"]', 'landing.link.sim002');

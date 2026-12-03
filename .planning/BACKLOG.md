@@ -31,6 +31,15 @@
   - (b) The browser test of the orbital speed cannot tell a frame driver that uses timestamps
     from one with a fixed step of 1/60 s, because the test browser runs at 60 Hz.
   - (c) The 2 s hold of "reply received" is not tested at 20 days per second.
+- **Communication delay over the journey, SIM-002.10 (2026-12-03)** - the optional graph is not
+  part of E1.2. Target: not scheduled.
+- **Planetary orbits and burns in SIM-002 (2026-12-03)** - parking orbits, planetary gravity,
+  departure and capture burns. Target: not scheduled.
+- **Other transfers (2026-12-03)** - return flights, other planets, gravity assists and faster
+  high-energy crewed trajectories. Target: not scheduled.
+- **Shared simulation layout (2026-12-03)** - the page styles of SIM-001 and SIM-002 repeat each
+  other; moving them into the kit would touch SIM-001, outside E1.2. Target: the next chore or
+  epic that touches SIM-001.
 - **Tooling hardening candidates (2026-12-02)** - found by the c1 completion audit. Target:
   the next tooling chore.
   - (a) A lint rule that catches `new Date()` and aliasing of `Math.random`, `Date.now` and
@@ -40,6 +49,9 @@
     (4373, 4374) differ.
   - (c) A test that the frame driver is the only module touching frame timestamps.
   - (d) A browser test of the formatter under a non-default browser locale.
+- **Disabled buttons are 2 px wider (2026-12-03)** - the kit gives a disabled button a 1 px
+  border that an enabled one has not, so the reduced-motion step button changes width when it
+  is enabled. Nothing else moves. Target: the next chore or epic that touches the kit.
 
 ## Future topics (not scheduled)
 

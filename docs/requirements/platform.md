@@ -49,6 +49,8 @@ are part of the requirements; this file adds what they do not already say.
 - PL-4.4 Supported viewports, each tested: 1440x900, 1024x768, 768x1024, 390x844.
 - PL-4.5 Illustrative star and galaxy fields are seeded pseudorandom, with no diagonal
   lines or repeating patterns. Authentic scientific data is never altered to randomise it.
+- PL-4.6 Every simulation has a control that shows or hides the labels on the stage; labels
+  are shown by default and reset restores them. (Added by owner instruction, 2026-12-03.)
 
 ## PL-5 Output formats
 

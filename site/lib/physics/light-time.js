@@ -1,5 +1,5 @@
 /**
- * Light travel time between the planets: a straight line at c, from where the sender was to
+ * Light travel time between moving bodies: a straight line at c, from where the sender was to
  * where the receiver will be. See docs/models/light-time.md.
  */
 
@@ -14,23 +14,38 @@ export function analyticDelay(metres) {
   return metres / SPEED_OF_LIGHT;
 }
 
+/** @typedef {(time: number) => number[]} Trajectory Heliocentric position at a time, m. */
+
 /**
- * Solves |r_receiver(t1) - r_sender(t0)| = c (t1 - t0) for a signal sent at t0.
- * @param {{ from: import('./planets.js').Planet, to: import('./planets.js').Planet,
- *   departure: number }} signal
+ * Solves |r_receiver(t1) - r_sender(t0)| = c (t1 - t0) for a signal sent at t0, between any two
+ * moving ends.
+ * @param {{ from: Trajectory, to: Trajectory, departure: number }} signal
  */
-export function lightTime({ from, to, departure }) {
-  const sendPosition = positionAt(from, departure);
+export function lightTimeBetween({ from, to, departure }) {
+  const sendPosition = from(departure);
   let duration = 0;
   for (let i = 0; i < MAX_ITERATIONS; i++) {
-    const receiver = positionAt(to, departure + duration);
+    const receiver = to(departure + duration);
     const next = analyticDelay(Math.hypot(...receiver.map((x, k) => x - sendPosition[k])));
     const change = Math.abs(next - duration);
     duration = next;
     if (change < CONVERGED) break;
   }
   const arrival = departure + duration;
-  return { departure, arrival, duration, sendPosition, receivePosition: positionAt(to, arrival) };
+  return { departure, arrival, duration, sendPosition, receivePosition: to(arrival) };
+}
+
+/**
+ * The same between two planets.
+ * @param {{ from: import('./planets.js').Planet, to: import('./planets.js').Planet,
+ *   departure: number }} signal
+ */
+export function lightTime({ from, to, departure }) {
+  return lightTimeBetween({
+    from: (time) => positionAt(from, time),
+    to: (time) => positionAt(to, time),
+    departure,
+  });
 }
 
 /**

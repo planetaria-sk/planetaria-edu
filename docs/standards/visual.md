@@ -16,7 +16,9 @@ The applications should feel like polished scientific teaching tools, not progra
 5. **Layout.** Responsive from a 390 px phone to a wide desktop. The visualisation keeps
    priority; controls never cover the subject.
 6. **Controls.** Every animated simulation offers start, pause, resume and reset. Reset
-   restores the exact initial state. Sliders show their value and unit.
+   restores the exact initial state. Sliders show their value and unit. Every simulation has
+   a control that shows or hides the labels on the stage; they are shown by default and
+   reset restores them.
 7. **Motion.** Smooth and physically meaningful, at a stated time scale.
 8. **Colour.** Colour conventions carry meaning and stay consistent across simulations.
    Information is never conveyed by colour alone.

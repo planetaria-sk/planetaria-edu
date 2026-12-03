@@ -133,6 +133,42 @@ input[type='range'] {
   color: var(--color-muted);
 }
 
+/* ---- Switch ---- */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* A row of a page's own controls, with the label switch at its end. */
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* The page's controls take the rest of the row, so that their box does not follow the width
+   of a button. */
+.control-row > .button-row {
+  flex: 1 1 auto;
+}
+
+/* ---- Stage labels, switched off ---- */
+[data-labels='off'] .body-label {
+  visibility: hidden;
+}
+
 /* ---- Numeric panel ---- */
 .numeric-panel {
   display: grid;

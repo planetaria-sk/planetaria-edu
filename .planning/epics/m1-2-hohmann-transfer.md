@@ -150,50 +150,52 @@ real mission would differ in and why.
 
 ## Acceptance criteria
 
-- [ ] `lambert.js`, `two-body.js`, `launch-windows.js` exist as pure modules; the purity
+- [x] `lambert.js`, `two-body.js`, `launch-windows.js` exist as pure modules; the purity
       policy test covers them; `planets.js` results are unchanged and all SIM-001 tests
       pass untouched.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`.
-- [ ] Every row of the scientific validation table has a passing test citing its source
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`.
+- [x] Every row of the scientific validation table has a passing test citing its source
       and tolerance.
-- [ ] Lambert solver: reproduces the textbook worked example; propagating its departure
+- [x] Lambert solver: reproduces the textbook worked example; propagating its departure
       state for the time of flight returns the arrival position (residual stated and
       tested); singular geometry is refused or flagged, never answered wrongly.
-- [ ] The idealised circular, coplanar case reproduces the textbook transfer time, phase
+- [x] The idealised circular, coplanar case reproduces the textbook transfer time, phase
       angle and synodic period within the stated tolerances.
-- [ ] Arrival: for every window in 2000 to 2050 and for departures at its opening, middle
+- [x] Arrival: for every window in 2000 to 2050 and for departures at its opening, middle
       and closing, the ship's position at the arrival date equals Mars's position within
       the stated tolerance.
-- [ ] Launch windows: the list for 2000 to 2050 is produced by the model; each real
+- [x] Launch windows: the list for 2000 to 2050 is produced by the model; each real
       mission launch date in the validation table falls inside a model window; windows
       recur at about the synodic period; an independent brute-force scan in the test file
       agrees with the search functions.
-- [ ] Launch outside a window: time runs forward at the stated waiting scale, the scale
+- [x] Launch outside a window: time runs forward at the stated waiting scale, the scale
       marker shows it, and departure happens on the opening date exactly; inside a window,
       departure is immediate.
-- [ ] No stale geometry: a browser test changes the date after a flight and after a reset
+- [x] No stale geometry: a browser test changes the date after a flight and after a reset
       and finds no leftover line or orbit from the previous configuration.
-- [ ] Readouts (SIM-002.6) come from the same state that draws the picture; the Earth to
+- [x] Readouts (SIM-002.6) come from the same state that draws the picture; the Earth to
       ship delays use the light-time model; solar blocking uses the true solar radius.
-- [ ] The idealised reference values and the statement of SIM-002.11 are on the page.
-- [ ] The starting date is fixed; no wall-clock read; frame reproducibility test passes
+- [x] The idealised reference values and the statement of SIM-002.11 are on the page.
+- [x] The starting date is fixed; no wall-clock read; frame reproducibility test passes
       for a waiting, an in-flight and an arrived frame.
-- [ ] Browser tests at all four viewports: no console errors; every control by mouse and
+- [x] Browser tests at all four viewports: no console errors; every control by mouse and
       keyboard; play, pause, resume, reset, scrub; reset restores all state; panel does
       not shift, including at extreme values; orbits, transfer and ship stay in frame;
       works from a subpath.
-- [ ] No text on the canvas; every string from a locale file.
-- [ ] Reduced-motion preference: nothing moves on its own; the wait and the flight can be
+- [x] No text on the canvas; every string from a locale file.
+- [x] Reduced-motion preference: nothing moves on its own; the wait and the flight can be
       stepped (blueprint states how).
-- [ ] At 1440x900 and 1024x768 the whole page is visible without scrolling, as in SIM-001.
-- [ ] `site/index.html` links to both simulations with relative URLs; the Pages workflow
+- [x] (amended by A16) At 1440x900 and 1024x768 the module (stage, controls, panel, comparison,
+      time scales) is visible without scrolling; the explanation block below it may be below
+      the fold. SIM-001 still shows its whole page without scrolling at those sizes.
+- [x] `site/index.html` links to both simulations with relative URLs; the Pages workflow
       is unchanged.
-- [ ] Both model pages complete per the models README, sources opened and dated.
-- [ ] Screenshot checkpoint passed with the owner (captures at 1440 and 390 of every
+- [x] Both model pages complete per the models README, sources opened and dated.
+- [x] Screenshot checkpoint passed with the owner (captures at 1440 and 390 of every
       state listed above).
-- [ ] Every commit after RED is green; RED tests fail on assertions wherever the
+- [x] Every commit after RED is green; RED tests fail on assertions wherever the
       interface already exists.
-- [ ] README and CHANGELOG updated; deferred items in `.planning/BACKLOG.md`.
+- [x] README and CHANGELOG updated; deferred items in `.planning/BACKLOG.md`.
 
 ## Scientific validation
 
@@ -201,16 +203,18 @@ The implementer fills "reference value" from the named source at STOP 1 (opened,
 or page and date) and "measured" at handoff. No reference value is invented or taken from
 memory. The architect re-checks a sample independently.
 
-| Quantity | Reference value | Source | Tolerance | Test |
-|---|---|---|---|---|
-| Lambert worked example: departure and arrival velocity | from source | an orbital mechanics textbook example, with page | stated from the printed precision | to be named |
-| Lambert self-consistency: propagate departure state, compare arrival position | 0 | analytic | stated | to be named |
-| Idealised Hohmann transfer time, circular coplanar orbits at the mean distances | from source and analytic formula | textbook formula, with the semi-major axes used | stated | to be named |
-| Idealised departure phase angle | analytic | same | stated | to be named |
-| Synodic period of Earth and Mars | from source | NASA fact sheet | stated | to be named |
-| Launch and arrival dates of at least five real Mars missions across 2000 to 2030 | from source | space-agency mission pages | launch date inside a model window; flight time of the model's transfer between those two dates equals the real one by construction | to be named |
-| Departure energy (C3) for those missions' actual dates | from source where published | agency or launch-provider documents | generous and justified: the model has no planetary gravity and uses mean elements | to be named |
-| Sun's gravitational parameter | from source | cited constant list | exact to the cited digits | to be named |
+| Quantity | Reference value | Measured | Source | Tolerance | Test |
+|---|---|---|---|---|---|
+| Lambert worked example: departure and arrival velocity, m/s | (28 996.2, 15 232.7, 1 289.2); (-21 147.0, 3 994.5, -663.3) | (28 996.23, 15 232.68, 1 289.17); (-21 147.05, 3 994.41, -663.33) | Braeunig, problems 5.3 and 5.4, http://www.braeunig.us/space/problem.htm, opened 2026-12-03 (online reference, A1) | 0.5 m/s | `lambert.test.js` |
+| Lambert self-consistency: propagate departure state, compare arrival position | 0 m | 0.0003 m on the worked example | analytic | 100 m | `two-body.test.js` |
+| Idealised Hohmann transfer time, d | 258.883 | 258.883 | Hohmann formula with the mean distances of the NASA fact sheets | 0.05 d | `launch-windows-ideal.test.js` |
+| Idealised departure phase angle, deg | 44.350 | 44.350 | same | 0.05 deg | `launch-windows-ideal.test.js` |
+| Synodic period of Earth and Mars, d | 779.94 | 779.853 (circular orbits); window openings 779.5 on average, 757 to 822 | NASA Mars fact sheet | 0.15 d; mean opening interval 2 d, each 780 +/- 50 d | `launch-windows-ideal.test.js`, `launch-windows.test.js` |
+| Launch and arrival dates of eleven real Mars missions, 2001 to 2020 | dates in `docs/models/launch-windows.md` | all eleven launches inside a model window | space-agency mission pages, listed on the model page | inside a window (a calibration, A9) | `real-missions.test.js` |
+| Departure energy C3 on actual dates, km^2/s^2 | 12.07, 9.40 (MAVEN), 8.19 (InSight), 14.49 (Perseverance) | 12.21, 9.39, 8.16, 14.39 | NTRS 20160000802; ULA launch booklets | 0.3 | `real-missions.test.js` |
+| Minimum C3 of 22 launch opportunities, km^2/s^2 | NASA/TM-1998-208533 and NASA/TM-2010-216764 | worst difference 0.009 | the two handbooks | 0.05 | `real-missions.test.js` |
+| Arrival at Mars | 0 m | at most 0.25 m for the best flight of a window departure; 0.01 m for the 69 whole-day flights re-measured | analytic | 100 m | `launch-windows.test.js` |
+| Sun's gravitational parameter, m^3/s^2 | 1.32712440041279419e20 | the same digits | JPL astrodynamic parameters, opened 2026-12-03 | exact | `sun-gm.test.js` |
 
 ## Assets and strings
 
@@ -287,6 +291,145 @@ Begin with WORKFLOW step 1 and STOP at its end.
 
 - [ ] YYYY-MM-DD <instruction> (source: <owner message summary>)
 -->
+
+STOP 1: APPROVED. Owner message of 2026-12-03: "STOP 1: APPROVED by the owner, with the
+decisions and the one change below."
+
+- [x] 2026-12-03 A1 (D1) Braeunig, "Orbital Mechanics", worked problems 5.3 and 5.4 is the
+      Lambert worked example, cited as an online reference, not a textbook, with URL and date.
+      The model page says that the handbook energies are the stronger independent check.
+- [x] 2026-12-03 A2 (D2) The window limit is 7.7 km/s (departure plus arrival excess speed).
+- [x] 2026-12-03 A3 (D3) The disruption threshold stays 2 deg. The disruption and blocking
+      indication is implemented and unit-tested with constructed geometry; the model page
+      states that no flight in 2000 to 2050 comes closer than 3.37 deg; those screenshot
+      captures are dropped.
+- [x] 2026-12-03 A4 (D4) No preview of the next transfer before launch.
+- [x] 2026-12-03 A5 (D5) The Lambert solver refuses the half-turn and zero-angle geometry also
+      without a plane change: abs(sin theta) below 1e-8.
+- [x] 2026-12-03 A6 (D6) Approved additions: `lightTimeBetween()` in `light-time.js`, with
+      `lightTime` calling it and identical results; two pure functions in `geometry.js`; the
+      generated window table with its committed generator script and the test that table and
+      model agree.
+- [x] 2026-12-03 A7 (change) The waiting time scale is 100 days per second, so that waiting is
+      never slower than the fastest orbital step. It is stated in the time-scale statement.
+      The longest wait then plays in about 7.2 s.
+- [x] 2026-12-03 A8 (approved as proposed at STOP 1) Universal-variable Lambert formulation with
+      bisection and its stated limits; the Sun's gravitational parameter from JPL; the cost and
+      the 100 to 450 day search; the window list and the date rule (a window runs from 00:00 of
+      its opening date to the end of its closing date); the tolerances; the real-mission table;
+      the blueprint (page order, stage, panel rows and units, comparison table, time scales,
+      states and rules); default date 2026-06-01; the layout plan; the test plan.
+- [x] 2026-12-03 A9 The page and the model page say plainly that these windows are wider than a
+      real mission's launch period (narrowed by the rocket, the landing site and the arrival
+      conditions), and that the limit was set so that the launches of past missions fall
+      inside. The model page states that this is a calibration and names the independent checks.
+- [x] 2026-12-03 A10 Tolerances fixed after seeing prototype results (the 0.05 km2/s2 for the
+      handbook minima and the others) are noted as such in the tests and on the model page.
+- [x] 2026-12-03 A11 One rule for a flight's life, stated in the blueprint and tested: the
+      flight exists while the date is within its departure and arrival dates inclusive; leaving
+      that interval by scrubbing or by playing on removes it for good; scrubbing back inside
+      before that keeps it.
+- [x] 2026-12-03 A12 (met by the proposal at STOP 2, then replaced by A16) If 1024x768 cannot show everything without scrolling, propose at STOP 2
+      what moves or collapses; text is not shrunk below the shared kit's sizes.
+- [x] 2026-12-03 A13 Width reservations get spare-room tests from the start: window-row texts,
+      the longest status, the day counts, the comparison table.
+
+Implementer's reading of A11, confirmed by the owner at STOP 2 (A15): a flight departs at
+00:00 of its departure date (a launch inside a window takes 00:00 of the date shown) and lasts a
+whole number of days (the best flight time rounded), so that it arrives at 00:00 of its arrival
+date. Both dates are then reached exactly by the date scrub.
+
+Correction found during GREEN, accepted by the owner at STOP 2 (A14): the figure of 3.37 deg in
+A3, reported by the implementer at STOP 1, is wrong because that scan left out the arrival day.
+For the flights the page flies (whole days), sampled daily up to and including arrival, the
+closest approach is 3.03 deg (departure 2005-09-13, at arrival); with unrounded flight times it
+is 3.08 deg. Both are above the 2 deg threshold, so the decision itself is unaffected. The model
+page and the test state 3.03 deg.
+
+STOP 2: APPROVED. Owner message of 2026-12-03: "STOP 2 direction check: APPROVED by the owner,
+who tried the page locally ("looks really good"), with the changes below."
+
+- [x] 2026-12-03 A14 (decision 1) The corrected closest approach of 3.03 deg is accepted. The
+      correction note stays in this contract.
+- [x] 2026-12-03 A15 (decision 2) A flight departs at 00:00 of its departure date and lasts a
+      whole number of days.
+- [x] 2026-12-03 A16 (decision 3, layout; replaces the proposal made under A12) No folding. The
+      block "O štartovacích oknách" (window explanation, idealised statement, the "windows are
+      wider" statement) leaves the right column and becomes a full-width block under the whole
+      module, on its own row below "Rýchlosť času". Left column: stage, then "Rýchlosť času".
+      Right column: playback, launch, "Údaje", "Porovnanie". The fold and its tests are
+      removed. The no-scroll criterion at 1440x900 and 1024x768 applies to the module (stage,
+      controls, panel, comparison, time scales); the explanation block may be below the fold.
+      The one-column order below 1024 px is proposed by the implementer (the explanation last or
+      before the time scales) and shown in the captures.
+- [x] 2026-12-03 A17 (decision 4) A ship within 2 deg of the Sun as seen from Earth counts as
+      disrupted whether it is in front of the Sun or behind it. The model page states the reason
+      (the antenna points at the Sun either way).
+- [x] 2026-12-03 A18 (decision 5, labels) A show/hide switch for the stage labels, as a
+      shared-kit control, on every simulation, present and future: one labelled,
+      keyboard-operable switch; default on; reset restores it to on (PL-4.2); strings from the
+      common locale file (draft label "Popisy"). It hides and shows the DOM label layer only,
+      changing no computed value and nothing in the picture. It is a page parameter for frame
+      rendering: the same parameters and frame number give an identical image with labels off,
+      covered by the frame tests. Added to SIM-002 and SIM-001 in this epic. For SIM-001:
+      existing tests stay unchanged; new tests cover the switch; the page still fits without
+      scrolling at 1440x900 and 1024x768; its affected captures are retaken. Requirement text,
+      by owner instruction of 2026-12-03, on the branch: `docs/requirements/platform.md` under
+      PL-4 and a matching line in `docs/standards/visual.md` under Controls.
+- [x] 2026-12-03 A19 (decision 5, placement) When the "Loď" label would touch "Zem" or "Mars", it
+      moves to the free side: a small pure placement function picks, from a fixed set of
+      positions, the first that does not overlap another label or leave the stage; unit-tested;
+      used by SIM-001 too only if SIM-001 needs it.
+- [x] 2026-12-03 A20 (6) "Mars pred Zemou" shows no negative angle: a positive whole number of
+      degrees and words saying whether Mars is ahead of or behind Earth, with the width reserved
+      for the longer wording. The implementer proposes the Slovak (draft for the owner's copy
+      pass). The comparison table keeps "ahead at departure".
+- [x] 2026-12-03 A21 (7) "bez hodnoty" aligns with the right edge of the numbers in the value
+      column.
+- [x] 2026-12-03 A22 (8, 9) The single implementation commit, the tests changed after RED and the
+      tests added during GREEN are accepted for STOP 2 and recorded by the architect; such
+      deviations keep being listed in the handoff. The shortened Slovak strings are accepted as
+      drafts.
+- [ ] 2026-12-03 A23 (towards STOP 3) Refactor; the two model pages; README and CHANGELOG; fresh
+      captures of every state at 1440 and 390 plus the 1024 layout; the full gate; a push
+      request so that CI runs; the completion audit by a fresh read-only agent with no context
+      from this session, asked specifically which new tests could pass with the behaviour
+      broken and to check that SIM-001's results and existing tests are unchanged; the handoff
+      with the validation table measured on the real code, the page heights and the full Slovak
+      string list.
+
+Evidence for the ticks: the completion audit of ac979ba (kept unedited, outside git, in
+`render-out/audit/`) and the commit acdb622 that closes its findings. A23 stays open until the
+push, the CI run and the handoff are done.
+
+STOP 3: accepted by the owner on 2026-12-03 ("STOP 3 of E1.2: ACCEPTED by the owner, subject to
+green CI"), with the merge approved on the condition that CI is green.
+
+- [ ] 2026-12-03 A24 (owner rule, absolute) No link to a session of an AI service in any commit
+      message, branch, tag or tracked file. Commit messages in this repository carry no trailer
+      beyond what `CLAUDE.md` asks. `feature/hohmann-transfer` is never pushed.
+- [x] 2026-12-03 A25 (STOP 3, 1 and 3) The deviations below are accepted; the combined test and
+      implementation commits are logged as a process lapse and are not to recur. The sentence
+      about the limit of a window and the captures taken since STOP 2 are approved as drafts.
+- [x] 2026-12-03 A26 (STOP 3, 2) Month names from the locale file instead of `Intl` are recorded
+      in `.planning/DEVIATIONS.md` as an override for all simulations.
+- [x] 2026-12-03 A27 (STOP 3, 4) The two outdated captures of the folding layout are deleted.
+- [ ] 2026-12-03 A28 (push for CI) From `main`, branch `ci/hohmann-transfer` holds the feature
+      as one squashed commit with the merge message; full gate on it; push only that branch, on
+      the owner's permission; report the CI run. On a failure: fix on the feature branch with a
+      failing test first, then a new squashed branch with a new name, without force-push.
+- [ ] 2026-12-03 A29 (merge, only with CI green) Squash merge into `main` with the same message;
+      Status line in this contract, A23 ticked, milestones, changelog and the status of SIM-002
+      updated; tag `v0.0.2` on the merge commit; `main` and the tag are pushed by the owner; full
+      gate, `git status` and the three pages from a subpath verified on `main`.
+
+Deviations after STOP 2, accepted at STOP 3:
+
+- 4a6df67, adfbb22, 2bca5d4, c9c43fe and acdb622 each hold new tests together with their
+  implementation, with no separate RED commit, since every commit after RED must be green. The
+  A21 alignment test passed on the page as it already was. The tests of acdb622 that guard
+  behaviour already working were each seen to fail under a mutation of the code.
+- A19 is met with two rings of six positions; one ring left some moments with nothing free.
 
 ## Status
 

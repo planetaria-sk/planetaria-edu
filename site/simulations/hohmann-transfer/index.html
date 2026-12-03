@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../lib/ui/base.css" />
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted"></p>
+      </header>
+      <div class="sim-body">
+        <div class="stage-box" data-region="stage">
+          <canvas data-testid="stage" role="img"></canvas>
+          <span class="body-label" data-testid="label-sun"></span>
+          <span class="body-label" data-testid="label-earth"></span>
+          <span class="body-label" data-testid="label-mars"></span>
+          <span class="body-label" data-testid="label-ship" hidden></span>
+        </div>
+        <div class="sim-side">
+          <div class="sim-controls">
+            <div data-region="playback" id="playback"></div>
+            <div class="control-row">
+              <div data-region="launch" class="button-row">
+                <button type="button" data-testid="launch"></button>
+                <button type="button" data-testid="step" hidden></button>
+              </div>
+              <div id="labels"></div>
+            </div>
+            <section data-region="panel" class="card" aria-labelledby="panel-heading">
+              <h2 id="panel-heading"></h2>
+              <div id="panel"></div>
+            </section>
+            <section data-region="comparison" class="card" aria-labelledby="compare-heading">
+              <div class="card-head">
+                <h2 id="compare-heading"></h2>
+                <p class="muted" id="compare-note"></p>
+              </div>
+              <table class="comparison" aria-labelledby="compare-heading">
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col" id="compare-ideal"></th>
+                    <th scope="col" id="compare-flight"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" id="compare-time"></th>
+                    <td data-testid="cmp-time-ideal"></td>
+                    <td data-testid="cmp-time-flight"></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" id="compare-phase"></th>
+                    <td data-testid="cmp-phase-ideal"></td>
+                    <td data-testid="cmp-phase-flight"></td>
+                  </tr>
+                  <tr>
+                    <th scope="row" id="compare-repeat"></th>
+                    <td data-testid="cmp-repeat-ideal"></td>
+                    <td data-testid="cmp-repeat-flight"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+        <section data-region="timescales" class="card" aria-labelledby="timescale-heading">
+          <h2 id="timescale-heading"></h2>
+          <p class="timescale" data-testid="scale-orbital">
+            <span class="timescale-box">
+              <span class="timescale-text"></span>
+              <!-- A hidden copy at the fastest speed reserves the room of the longest line. -->
+              <span class="timescale-room" aria-hidden="true"></span>
+            </span>
+            <strong class="timescale-active"></strong>
+          </p>
+          <p class="timescale" data-testid="scale-waiting">
+            <span class="timescale-text"></span>
+            <strong class="timescale-active"></strong>
+          </p>
+        </section>
+        <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="window-what"></p>
+          <p class="muted" id="idealised"></p>
+          <p class="muted" id="window-limit"></p>
+          <p class="muted" id="window-wider"></p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

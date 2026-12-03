@@ -47,3 +47,34 @@ export function isPathBlocked(from, to) {
 export function isDisrupted(elongation) {
   return elongation < DISRUPTION_ANGLE;
 }
+
+/**
+ * The angle at the observer between the directions to the Sun and to a target, in three
+ * dimensions, rad. Accurate near 0 and near a half turn.
+ * @param {number[]} observer Heliocentric position, m.
+ * @param {number[]} target Heliocentric position, m.
+ */
+export function solarElongation(observer, target) {
+  const toSun = observer.map((x) => -x);
+  const toTarget = subtract(target, observer);
+  const normal = [
+    toSun[1] * toTarget[2] - toSun[2] * toTarget[1],
+    toSun[2] * toTarget[0] - toSun[0] * toTarget[2],
+    toSun[0] * toTarget[1] - toSun[1] * toTarget[0],
+  ];
+  return Math.atan2(Math.hypot(...normal), dot(toSun, toTarget));
+}
+
+/**
+ * How far one body is ahead of another in heliocentric ecliptic longitude: the phase angle
+ * measured at the Sun, rad, in (-pi, pi].
+ * @param {number[]} reference Heliocentric position, m.
+ * @param {number[]} other Heliocentric position, m.
+ */
+export function longitudeAhead(reference, other) {
+  const angle = Math.atan2(
+    reference[0] * other[1] - reference[1] * other[0],
+    reference[0] * other[0] + reference[1] * other[1],
+  );
+  return angle <= -Math.PI ? Math.PI : angle;
+}
