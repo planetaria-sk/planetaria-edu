@@ -80,7 +80,8 @@
   the scan for confidential terms searches in the user's locale, where a byte that is not valid
   UTF-8 can hide the rest of its line. The session-link check reads bytes; the older scan was
   not changed, because reading bytes there would also change how it matches letters with
-  diacritics in another case. Needs a decision. Target: the next tooling chore.
+  diacritics in another case. Target: the next tooling chore (owner decision 2026-12-03: not
+  part of chore c2; the architect writes the contract).
 - **Session-link guard: other forms (2026-12-03)** - also not caught: the host without the
   slash that follows it, with a port or with a trailing dot; a percent-encoded link or one
   split over two lines; a UTF-16 file; the path of an empty file; an author name. Target: the

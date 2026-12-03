@@ -20,6 +20,10 @@ complete 2026-12-03 (v0.0.1). E1.2 Transfer to Mars and launch windows (SIM-002)
 `epics/m1-2-hohmann-transfer.md`,
 complete 2026-12-03 (v0.0.2).
 
+Chore c2, `chores/c2-reserved-pages.md`, complete 2026-12-03 (46609f0, untagged): SIM-003 to
+SIM-007 and M2 items 1 to 4 have their permanent addresses and a page in preparation; the git
+hooks refuse links to AI sessions.
+
 ## M2: Next simulations
 
 Goal: the owner's selection from the later candidates of `docs/requirements/platform.md`

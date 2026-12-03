@@ -1,5 +1,7 @@
 # Chore c2: Reserved pages for the planned simulations, and a guard against session links
 
+Status: Complete - 46609f0, 2026-12-03
+
 Contract status: APPROVED 2026-12-03 (owner: "The owner approves chore c2 as written")
 
 ## Scope
@@ -165,5 +167,21 @@ STOP 2: APPROVED. Owner message of 2026-12-03: "STOP 2 of chore c2: APPROVED by 
       "Pripravujeme".
 - [x] 2026-12-03 A9 One-letter prepositions at line ends are not part of this chore; the backlog
       gets an item for a platform-wide rule.
+
+STOP 3: APPROVED. Owner message of 2026-12-03: permission to run
+`git push origin ci/reserved-pages` (that branch only, commit 71b8886) "GRANTED by the owner.
+The approval to squash merge on green CI stands, including the four commits added after the
+audit." CI run 47191290611 passed on 71b8886. The squash commit 46609f0 was made by the
+architect, with the tree and message of 71b8886, because the implementer's `git commit` on
+`main` was denied by the permission system.
+
+Decisions of the same message:
+
+1. The byte weakness of the confidential-term scan is not part of this chore. The backlog item
+   stays, marked as the next tooling chore; the architect writes the contract.
+2. The local branch `feature/hohmann-transfer` (never pushed) and the merged local branch
+   `ci/hohmann-transfer` are deleted, after showing that their tree is on `main`. Done
+   2026-12-03: both had the tree of eae183c; their worktrees no longer existed; nothing remote
+   was deleted.
 
 ## Status
