@@ -29,7 +29,10 @@ export const DEFAULT_ORBITAL_DAYS = 10;
 export const ORBITAL_RATE = DEFAULT_ORBITAL_DAYS * SECONDS_PER_DAY;
 /** Real seconds in which the longest one-way trip of the window plays (SIM-001.5). */
 export const SIGNAL_PLAY_SECONDS = 2;
-/** How long "reply received" stays while the orbits keep running, real seconds of playing. */
+/**
+ * How long "reply received" stays while the orbits keep running, real seconds of playing. The
+ * hold runs its time out also when the date window ends during it and the clock stops.
+ */
 export const REPLY_HOLD_SECONDS = 2;
 /** Clock range kept beyond the arrival of a signal that outlasts the window, s. */
 const OVERRUN_MARGIN = 3600;
@@ -224,7 +227,12 @@ export function createSession({ clock, reducedMotion = false }) {
   let orbitalDays = DEFAULT_ORBITAL_DAYS;
   /** @type {{ trip: Trip, previous: import('./clock.js').ClockState } | null} */
   let signal = null;
-  /** @type {{ trip: Trip, until: number | null } | null} */
+  /**
+   * A received reply. While the orbits run it is held until the simulated time `until`; when
+   * the date window ends during the hold, the clock stops and `left` counts the rest in real
+   * seconds. With both null it stays until the learner's next action.
+   * @type {{ trip: Trip, until: number | null, left: number | null } | null}
+   */
   let receipt = null;
   /** @type {{ name: Preset, time: number } | null} */
   let preset = null;
@@ -274,10 +282,30 @@ export function createSession({ clock, reducedMotion = false }) {
   function complete({ trip, previous }) {
     change(() => {
       endSignal(trip.reply.arrival);
-      const keepsRunning = previous === 'running' && !clock.finished;
-      const until = keepsRunning ? clock.time + REPLY_HOLD_SECONDS * clock.rate : null;
-      receipt = { trip, until };
+      const held = previous === 'running';
+      const atEnd = held && clock.finished;
+      receipt = {
+        trip,
+        until: held && !atEnd ? clock.time + REPLY_HOLD_SECONDS * clock.rate : null,
+        left: atEnd ? REPLY_HOLD_SECONDS : null,
+      };
     });
+  }
+
+  /**
+   * Keeps a received reply in step with the clock: ends it, or notes that the window ended
+   * while it was being held.
+   * @param {NonNullable<typeof receipt>} held
+   */
+  function followReceipt({ trip, until, left }) {
+    if (until !== null && clock.finished && clock.time <= until) {
+      receipt = { trip, until: null, left: (until - clock.time) / clock.rate };
+      return;
+    }
+    let over = clock.running;
+    if (left !== null) over = !clock.finished;
+    else if (until !== null) over = clock.time > until;
+    if (over) receipt = null;
   }
 
   clock.subscribe(() => {
@@ -286,10 +314,7 @@ export function createSession({ clock, reducedMotion = false }) {
       complete(signal);
       return;
     }
-    if (receipt) {
-      const over = receipt.until === null ? clock.running : clock.time > receipt.until;
-      if (over) receipt = null;
-    }
+    if (receipt) followReceipt(receipt);
     if (preset && clock.time !== preset.time) preset = null;
     emit();
   });
@@ -300,7 +325,10 @@ export function createSession({ clock, reducedMotion = false }) {
       sunEffects,
       orbitalDays,
       signal,
-      receipt: receipt && { trip: receipt.trip, live: receipt.until !== null },
+      receipt: receipt && {
+        trip: receipt.trip,
+        live: receipt.until !== null || receipt.left !== null,
+      },
       preset: preset && preset.name,
       reducedMotion,
     });
@@ -380,16 +408,27 @@ export function createSession({ clock, reducedMotion = false }) {
         // A reply being held keeps the playing time it has left at the new speed.
         if (receipt && receipt.until !== null) {
           const left = ((receipt.until - clock.time) * days) / orbitalDays;
-          receipt = { trip: receipt.trip, until: clock.time + left };
+          receipt = { ...receipt, until: clock.time + left };
         }
         orbitalDays = days;
         if (!signal) clock.setRate(rate);
       });
     },
 
-    /** Moves time on by dt real seconds. @param {number} dt */
+    /**
+     * Moves time on by dt real seconds; the frame driver feeds the page through this. The time
+     * goes to the clock, except while a reply is held at the end of the date window, where the
+     * clock has stopped and the hold is counted down here.
+     * @param {number} dt
+     */
     advance(dt) {
-      clock.advance(dt);
+      if (!receipt || receipt.left === null) {
+        clock.advance(dt);
+        return;
+      }
+      const left = receipt.left - dt;
+      receipt = left > 0 ? { ...receipt, left } : null;
+      if (!receipt) emit();
     },
 
     /** Moves a travelling signal on by a quarter of its leg (reduced motion). */

@@ -31,7 +31,8 @@ All sources on this page were opened on 2026-12-02.
   100 days per second, and no computed value depends on the choice. Signal: the longest one-way
   light time of the window plays in 2.0 s, which gives 667.48 simulated seconds per second
   (shown as about 11 minutes); it is the same at every orbital speed. While the orbits run,
-  "reply received" stays for 2 s of playing time at every orbital speed.
+  "reply received" stays for 2 s of playing time at every orbital speed, also when the date
+  window ends during it; the end of the date range is then shown.
 - Nearest, farthest and longest light time: found by a one-day scan of the window and
   golden-section refinement.
 

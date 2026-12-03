@@ -220,7 +220,8 @@ show(current);
 new ResizeObserver(drawStage).observe(canvas);
 
 // ---- Time: the animation-frame driver is the only thing that touches frame timestamps ----
-createFrameDriver({ clock }).start();
+// It feeds the session, which passes the time on to the clock.
+createFrameDriver({ clock: session }).start();
 
 // Used by the browser tests and by frame capture.
 Object.assign(window, {
