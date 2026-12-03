@@ -1,11 +1,13 @@
-# SIM-003 Keplerov druhý zákon (Kepler's second law)
+# SIM-003 Druhý Keplerov zákon (Kepler's second law)
 
-Status: PROPOSED 2026-12-01 - pending owner approval.
+Status: PROPOSED 2026-12-03 (revision 2) - pending owner approval.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
 
-Slug: `kepler-laws` · Baseline mode: `kepler`
+Slug: `kepler-second-law` (address approved by the owner 2026-12-03) · Baseline mode: `kepler`
+
+Kind of content: Scientific simulation. Every position, sector and area is computed.
 
 ## Learning goal
 
@@ -22,15 +24,22 @@ far from it, and the two swept areas really are equal.
   drawn in the orbit.
 - SIM-003.5 Sector area is A = a b dM / 2. Numerical area agreement is tested across
   eccentricities.
-- SIM-003.6 Comparison of the areas: one sector is transformed into the other, or both
-  into equal rectangles, by an AREA-PRESERVING subdivision or dissection, then moved and
-  overlaid exactly. No arbitrary scaling at any intermediate step. (The baseline's
-  intermediate steps are an illustrative morph that does not preserve area; that is a
-  defect to remove.)
+- SIM-003.6 Comparison of the areas without any step that changes an area. Accepted forms,
+  chosen at the first owner STOP from a sketch: (a) each sector is shown beside a rectangle
+  of the same computed area, both rectangles of one common width, so that equal areas give
+  equal heights; the rectangles appear by cross-fade, not by a morph; or (b) an
+  area-preserving dissection that moves one sector onto the other. A morph that passes
+  through shapes of a different area is not allowed. (The baseline's morph does not
+  preserve area; that is a defect to remove.)
 - SIM-003.7 The eccentricity slider recomputes the geometry and resets the comparison.
 - SIM-003.8 Displayed: time, both areas and their ratio.
 - SIM-003.9 Nothing is clipped at any eccentricity in the slider range.
-- SIM-003.10 If normalised units are used, the page says so and explains them.
+- SIM-003.10 The page states the orbit it shows (semi-major axis and period) and the units
+  of the displayed areas. If normalised units are used, it says so and explains them.
+- SIM-003.11 The length of the equal time interval can be changed, and the two sectors
+  stay equal in area for every setting.
+- SIM-003.12 Playback controls, a stated time scale, the label switch (PL-4.6), and a
+  stepped mode for reduced motion.
 
 ## Reference values for validation
 
