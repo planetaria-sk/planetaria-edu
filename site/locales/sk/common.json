@@ -8,5 +8,21 @@
   "panel.noValue": "bez hodnoty",
   "units.second": "s",
   "units.secondPerSecond": "s/s",
-  "units.metre": "m"
+  "units.dayPerSecond": "d/s",
+  "units.metre": "m",
+  "units.minute": "min",
+  "units.millionKm": "mil. km",
+  "date.long": "{day}.\u00a0{month}\u00a0{year}",
+  "date.month.1": "januára",
+  "date.month.2": "februára",
+  "date.month.3": "marca",
+  "date.month.4": "apríla",
+  "date.month.5": "mája",
+  "date.month.6": "júna",
+  "date.month.7": "júla",
+  "date.month.8": "augusta",
+  "date.month.9": "septembra",
+  "date.month.10": "októbra",
+  "date.month.11": "novembra",
+  "date.month.12": "decembra"
 }

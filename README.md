@@ -16,7 +16,8 @@ Projekt pripravuje občianske združenie Slovenské planetáriá, o. z. (Planeta
 
 ## Stav
 
-Projekt je v príprave. Prvé simulácie pribudnú po dokončení základov platformy.
+Projekt je v príprave. Prvá simulácia: **Komunikácia Zem - Mars**
+(`site/simulations/earth-mars-communication/`). Ďalšie pribudnú postupne.
 
 ## Licencia
 
@@ -62,8 +63,8 @@ test server (Node built-ins only), from the repository root:
 
 | Preview | Command | Open |
 |---|---|---|
-| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
-| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
+| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
+| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
 
 Ports 4173 and 4174 are for manual preview. The browser tests start their own servers on
 4373 and 4374, so a running preview never collides with the gate. Appending `?end=4` to the

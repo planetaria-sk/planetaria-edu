@@ -4,6 +4,17 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync, statSync } from 'node:fs';
 import { SK, openShowcase, setRange, tid } from './helpers.js';
+import {
+  BLOCKED,
+  DISRUPTED,
+  END,
+  openSim,
+  scrubTo,
+  holdSignalAt,
+  waitForPhase,
+  at,
+  setSpeed,
+} from './sim001-helpers.js';
 
 const DIR = new URL('./screenshots/', import.meta.url).pathname;
 const WIDTHS = [
@@ -61,6 +72,89 @@ for (const { w, h } of WIDTHS) {
       await expect(tid(page, 'play-toggle')).toBeFocused();
       await extreme(); // a clock notification must not have overwritten the injected values
       await shot(page, '06', 'focus');
+    });
+
+    test('SIM-001 states and the landing page', async ({ page }) => {
+      mkdirSync(DIR, { recursive: true });
+      const snap = async (order, state) => {
+        const path = `${DIR}${order}-e11-${state}-${w}.png`;
+        await page.screenshot({ path, fullPage: true });
+        expect(statSync(path).size).toBeGreaterThan(5000);
+      };
+      const reset = () => tid(page, 'reset').click();
+      await openSim(page);
+      await snap('01', 'initial');
+      await tid(page, 'play-toggle').click();
+      await page.waitForFunction(
+        () => window.sim001.clock.time > window.sim001.clock.startTime + 30 * 86400,
+      );
+      await snap('02', 'orbiting');
+      await tid(page, 'play-toggle').click();
+      await snap('03', 'paused');
+      await reset();
+      await scrubTo(page, at(2027, 11, 1));
+      await holdSignalAt(page, 0.6);
+      await snap('04', 'signal-outbound');
+      await page.evaluate(() => {
+        const { clock, session } = window.sim001;
+        const s = session.getState();
+        clock.seek(s.signal.arrival + 0.5 * (s.signal.replyArrival - s.signal.arrival));
+      });
+      await snap('05', 'reply-inbound');
+      await tid(page, 'play-toggle').click();
+      await waitForPhase(page, 'received');
+      await snap('06', 'reply-received');
+      await reset();
+      await scrubTo(page, DISRUPTED);
+      await snap('07', 'disrupted');
+      await scrubTo(page, BLOCKED);
+      await snap('08', 'blocked');
+      await reset();
+      await tid(page, 'preset-nearest').click();
+      await snap('09', 'nearest');
+      await tid(page, 'preset-farthest').click();
+      await snap('10', 'farthest-sun-on');
+      await tid(page, 'sun-switch').click();
+      await holdSignalAt(page, 0.5);
+      await snap('11', 'farthest-sun-off-signal');
+      await reset();
+      await scrubTo(page, END);
+      await snap('12', 'finished');
+      await reset();
+      await tid(page, 'sun-switch').click();
+      await scrubTo(page, DISRUPTED);
+      await holdSignalAt(page, 0.5);
+      await snap('13', 'sun-off-disrupted');
+      await reset();
+      await tid(page, 'sun-switch').click();
+      await scrubTo(page, BLOCKED);
+      await holdSignalAt(page, 0.5);
+      await snap('14', 'sun-off-blocked');
+      await reset();
+      await scrubTo(page, at(2049, 11, 25));
+      await tid(page, 'play-toggle').click();
+      await page.waitForFunction(() => window.sim001.clock.finished);
+      await snap('17', 'end-of-range-reached');
+      // The orbital speed control (A27): running at a chosen speed, and moved during a signal.
+      await openSim(page);
+      await setSpeed(page, 100);
+      await tid(page, 'play-toggle').click();
+      await page.waitForFunction(
+        () => window.sim001.clock.time > window.sim001.clock.startTime + 90 * 86400,
+      );
+      await tid(page, 'play-toggle').click();
+      await snap('18', 'orbit-speed-100');
+      await reset();
+      await holdSignalAt(page, 0.5);
+      await setSpeed(page, 50);
+      await snap('19', 'orbit-speed-50-during-signal');
+      await openSim(page, { reducedMotion: true });
+      await tid(page, 'send').click();
+      await tid(page, 'step').click();
+      await snap('15', 'reduced-motion-step');
+      await page.goto('/site/index.html');
+      await expect(page.locator('h1')).toBeVisible();
+      await page.screenshot({ path: `${DIR}16-e11-landing-${w}.png`, fullPage: true });
     });
   });
 }
