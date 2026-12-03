@@ -1000,7 +1000,7 @@ describe('session: "reply received" at the end of the date window (A36a)', () =>
   }
 
   it('a clock moved off the end of the window ends the hold', () => {
-    const { clock, session, state } = sendRunning(10, 300);
+    const { clock, state } = sendRunning(10, 300);
     expect(state().status).toBe('received');
     clock.seek(CLEAR);
     expect(state()).toMatchObject({ status: 'ready', phase: 'idle' });
