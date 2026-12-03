@@ -157,10 +157,11 @@ button[aria-pressed='true'] {
   --unit-width: 7ch;
 }
 
-/* The marker has its own column, so that it moves nothing when it changes sides. */
+/* The marker has its own column, so that it moves nothing when it changes sides. It is wider
+   than the marker needs even in a wide font. */
 .timescale {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 7em;
+  grid-template-columns: minmax(0, 1fr) 7.5em;
   gap: 0 var(--space-1);
   align-items: start;
 }
