@@ -514,32 +514,47 @@ advance, stopping at any failure: full gate; push of the branch and CI; squash m
 full gate on main; the Status line; the local tag v0.0.1 (tag not pushed); removal of the
 worktree (branches kept) after stopping the preview server run from it. main is not pushed.
 
-- [ ] A36 2026-12-03 Fix list from the second audit, test first, every commit after RED green:
-  - [ ] a (finding 2): when the clock reaches the end of the date window during the "reply
+- [x] A36 2026-12-03 Fix list from the second audit, test first, every commit after RED green:
+  - [x] a (finding 2): when the clock reaches the end of the date window during the "reply
         received" hold, the hold still ends after about 2 s of real time and the status then
         shows the end of the date range; tested at 10 and 100 days per second, and with the
         reduced-motion preference, where the message stays until the next user action and the
         end-of-range status follows it.
-  - [ ] b (finding 1): a layout test fails if the date reservation is too narrow for the widest
+        Evidence: commits 7bcf85b (RED), 066e9d3 (fix), 6bb34b5 and 54c2fc3 (one more
+        case; 6bb34b5 fails lint, repaired by 54c2fc3). Tests: `earth-mars-state.test.js`,
+        "reply received" at the end of the date window; `sim001-controls.spec.js`, "a reply held
+        at the end of the window" and "reduced motion at the window end".
+  - [x] b (finding 1): a layout test fails if the date reservation is too narrow for the widest
         date in the window (computed from the locale month names, with real spare room), and
         "stays put at 100 d/s" fails if the orbits are not moving.
-  - [ ] c (finding 3): a spare-room test for the marker column; widen it if the test shows need.
-  - [ ] d (finding 5): the 2038 test asserts that on the frame that skips the blocking the status
+        Evidence: commit 2c1e809; `sim001-panel.spec.js`, "widest date" and "stay put and
+        fit". Both failed with the fault injected (14ch; no frame driver).
+  - [x] c (finding 3): a spare-room test for the marker column; widen it if the test shows need.
+        Evidence: commits 9849ea4 (RED, 0.05 em spare in the wide font), 8bb5d7c (7.5em);
+        `sim001-panel.spec.js`, "marker column".
+  - [x] d (finding 5): the 2038 test asserts that on the frame that skips the blocking the status
         is disrupted and sending is refused; a test that scrubbing to 1 November 2038 shows
         blocked.
-  - [ ] e (finding 7): the model page states that the shortest blocking can also be skipped at
+        Evidence: commit 2c1e809; `earth-mars-state.test.js`, "skips the blocking of 2038"
+        and "scrubs to 1 November"; `sim001-controls.spec.js`, "scrubbing to 1 November 2038".
+        They failed with a hole in the refused period and with the blocking removed.
+  - [x] e (finding 7): the model page states that the shortest blocking can also be skipped at
         50 days per second on a device running below about 46 frames per second.
-  - [ ] f (finding 4): A27 carries a "superseded by A32" note.
-  - [ ] g (finding 8): a browser test that value and unit stay on one line in the rendered
+        Evidence: commit d6dfebe; `docs/models/light-time.md`, limitations.
+  - [x] f (finding 4): A27 carries a "superseded by A32" note.
+        Evidence: commit c74c849, which added the note after the second audit.
+  - [x] g (finding 8): a browser test that value and unit stay on one line in the rendered
         time-scale statement; the other minor gaps of finding 8 go to the backlog.
+        Evidence: commit 2c1e809, `sim001-panel.spec.js`, "never breaks a line" (failed with
+        ordinary spaces in the rendered text); commit d6dfebe, `.planning/BACKLOG.md`.
 
 Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
 read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
 the scale-statement test in tests/unit/policy/sim001.test.js. A23 and A26 by the STOP 3 handoff.
 A27 to A30: verified by the re-audit of commit 31320c2 (fresh read-only agent). A32 by its tests,
 the owner's acceptance and the second audit; A33 by its tests and the second audit, which found
-that the hold does not end when the date window ends during it. A31, A34 and A35: see their
-evidence.
+that the hold does not end when the date window ends during it (fixed by A36a). A31, A34, A35
+and A36: see their evidence.
 
 ## Status
 
