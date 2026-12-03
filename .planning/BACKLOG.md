@@ -7,11 +7,12 @@
 
 - **Branch and worktree wrapper scripts (2026-12-01)** - WORKFLOW currently uses raw git
   commands for worktree start and squash finish. Replace with guarded scripts. Target:
-  chore c2 (c1 is kept to the gate and the shared core).
+  a later tooling chore (retargeted 2026-12-03: not part of chore c2).
 - **Release script (2026-12-01)** - tagging with a gate preflight. The gate and CI
-  themselves are in chore c1. Target: chore c2.
+  themselves are in chore c1. Target: a later tooling chore (retargeted 2026-12-03).
 - **Registry validation (2026-12-01)** - a check that every file under `site/assets/` has a
-  valid registry record, wired into the gate. Target: chore c2.
+  valid registry record, wired into the gate. Target: a later tooling chore (retargeted
+  2026-12-03).
 - **Typeface (2026-12-01, retargeted 2026-12-02)** - c1 uses the system font stack, and so
   does the first simulation (E1.1, owner decision). Choosing and self-hosting a typeface is
   an owner design decision, no longer tied to the first publication. Target: not scheduled.
@@ -38,7 +39,8 @@
 - **Other transfers (2026-12-03)** - return flights, other planets, gravity assists and faster
   high-energy crewed trajectories. Target: not scheduled.
 - **Shared simulation layout (2026-12-03)** - the page styles of SIM-001 and SIM-002 repeat each
-  other; moving them into the kit would touch SIM-001, outside E1.2. Target: the next chore or
+  other (the frame rules are repeated a third time in `site/lib/ui/reserved-page.css`);
+  moving them into the kit would touch SIM-001, outside E1.2. Target: the next chore or
   epic that touches SIM-001.
 - **Tooling hardening candidates (2026-12-02)** - found by the c1 completion audit. Target:
   the next tooling chore.
@@ -51,11 +53,43 @@
   - (d) A browser test of the formatter under a non-default browser locale.
 - **Disabled buttons are 2 px wider (2026-12-03)** - the kit gives a disabled button a 1 px
   border that an enabled one has not, so the reduced-motion step button changes width when it
-  is enabled. Nothing else moves. Target: the next chore or epic that touches the kit.
+  is enabled. Nothing else moves. Target: the next chore or epic that touches the kit and may
+  change the published simulations (retargeted 2026-12-03: chore c2 may not).
 
-- **Reject session links in the git hooks (2026-12-03)** - the commit-msg and pre-push hooks
-  should refuse a link to a session of an AI service (owner rule, A24 of E1.2). Approved in
-  principle by the architect. Target: a chore after E1.2, contract to follow.
+- **Slug lines of two requirement files (2026-12-03)** - SIM-003 says `kepler-laws` and
+  SIM-007 says `cepheid-variables`; the approved addresses are `kepler-second-law` and
+  `cepheids-and-distance`. Requirement files are protected. Target: the architect corrects
+  them.
+- **Session-link guard: identifiers without a link (2026-12-03)** - the hooks look for the
+  link only; a bare session identifier passes. Target: the next tooling chore.
+- **Session-link guard: branch names and tag messages (2026-12-03)** - the hooks read commit
+  messages and added lines, not the name of a pushed ref or the message of a tag. Target: the
+  next tooling chore.
+- **Session-link guard: commits made on GitHub (2026-12-03)** - a commit or merge made in the
+  web interface passes no local hook. A check in CI would see it. Target: the next tooling
+  chore.
+- **Denylist scan and merge commits (2026-12-03)** - the pre-push scan for confidential terms
+  reads `git log -p`, which shows no diff for a merge commit, so a line added only while
+  resolving a merge is not scanned. Merges here are squashed. Target: the next tooling chore.
+
+- **One-letter prepositions at line ends (2026-12-03)** - a platform-wide rule: a no-break
+  space (written as its escape) after one-letter prepositions and conjunctions in locale text,
+  with a test. Target: the next chore that touches the i18n layer.
+
+- **Denylist scan and legacy-encoded text (2026-12-03)** - found by the c2 completion audit:
+  the scan for confidential terms searches in the user's locale, where a byte that is not valid
+  UTF-8 can hide the rest of its line. The session-link check reads bytes; the older scan was
+  not changed, because reading bytes there would also change how it matches letters with
+  diacritics in another case. Needs a decision. Target: the next tooling chore.
+- **Session-link guard: other forms (2026-12-03)** - also not caught: the host without the
+  slash that follows it, with a port or with a trailing dot; a percent-encoded link or one
+  split over two lines; a UTF-16 file; the path of an empty file; an author name. Target: the
+  next tooling chore.
+- **Reserved pages: copy rules that rest on reading (2026-12-03)** - the test of the form of
+  address misses imperatives, the plural and some pronouns, and no test can tell that a
+  description promises a date. Target: the owner's copy pass.
+- **README and the reserved pages (2026-12-03)** - the README describes the two published
+  simulations only. Target: the next documentation chore.
 
 ## Future topics (not scheduled)
 

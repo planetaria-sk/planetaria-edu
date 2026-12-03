@@ -10,6 +10,9 @@
 #             in paths, content, commit messages and pushed history; 2 MB file limit.
 #   private - blocks a push unless the remote is verified private on GitHub; 10 MB file limit.
 #
+# In every repository kind it also refuses a link to an AI session in a commit message or in an
+# added line of a push (owner rule).
+#
 # The guard fails closed: if it cannot check, it blocks. It is a safety net, not a
 # substitute for review. Enable it once per clone with: bash scripts/setup-hooks.sh
 
@@ -63,6 +66,22 @@ scan() {
   return 0
 }
 
+# A link to an AI session never enters the history. The bracket keeps this file free of the very
+# text it rejects.
+SESSION_LINK='claude[.]ai/'
+
+# refuse_session_link <label>: reads text on stdin, blocks when it holds a session link.
+refuse_session_link() {
+  local count
+  # grep -c reads all of its input and prints 0 when nothing matches. Anything else, also no
+  # answer at all, blocks. The C locale reads bytes: in a UTF-8 locale a byte of a legacy
+  # encoding can hide the rest of its line.
+  count="$(LC_ALL=C grep -a -c -i -E "$SESSION_LINK" || true)"
+  [ "$count" = "0" ] && return 0
+  printf 'guard: BLOCKED - session link found in %s\n' "$1" >&2
+  return 1
+}
+
 check_staged_sizes() {
   local path size
   while IFS= read -r -d '' path; do
@@ -91,6 +110,7 @@ case "$MODE" in
     ;;
   message)
     [ -n "${2:-}" ] && [ -f "$2" ] || fail "usage: guard.sh message <file>"
+    refuse_session_link "the commit message" < "$2" || exit 1
     load_denylist
     scan "the commit message" < "$2" || exit 1
     ;;
@@ -108,10 +128,20 @@ case "$MODE" in
         continue # branch deletion, nothing to scan
       fi
       if printf '%s' "$rsha" | grep -q -E '^0+$'; then
-        git log -p --no-color --format='commit %H%n%B' "$lsha" --not --remotes="$REMOTE"
+        range=("$lsha" --not --remotes="$REMOTE")
       else
-        git log -p --no-color --format='commit %H%n%B' "$rsha..$lsha"
-      fi | scan "commits being pushed to $REMOTE ($lref)" || exit 1
+        range=("$rsha..$lsha")
+      fi
+      git rev-list "${range[@]}" > /dev/null 2>&1 || fail "cannot read the commits being pushed ($lref)"
+      git log --no-color --format='%B' "${range[@]}" |
+        refuse_session_link "a commit message being pushed to $REMOTE ($lref)" || exit 1
+      # --text reads binary files too, --root shows what a first commit adds, and a merge is
+      # compared with its first parent.
+      git log -p --root --no-color --no-ext-diff --no-textconv --text --diff-merges=first-parent --format= "${range[@]}" |
+        { LC_ALL=C grep -a '^+' || true; } |
+        refuse_session_link "a line added by the commits being pushed to $REMOTE ($lref)" || exit 1
+      git log -p --no-color --format='commit %H%n%B' "${range[@]}" |
+        scan "commits being pushed to $REMOTE ($lref)" || exit 1
     done
     ;;
   *)

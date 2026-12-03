@@ -14,6 +14,22 @@ import { createLabeledSlider } from './slider.js';
 import { el } from './dom.js';
 
 /**
+ * The two playback buttons alone.
+ * @param {{ t: (key: string) => string }} options
+ * @returns {{ element: HTMLElement, reset: HTMLButtonElement, toggle: HTMLButtonElement }}
+ */
+export function createPlaybackButtons({ t }) {
+  const reset = /** @type {HTMLButtonElement} */ (
+    el('button', { type: 'button', 'data-testid': 'reset', text: t('controls.reset') })
+  );
+  const toggle = /** @type {HTMLButtonElement} */ (
+    el('button', { type: 'button', 'data-testid': 'play-toggle', text: t('controls.play') })
+  );
+  const element = el('div', { class: 'playback-buttons' }, [reset, toggle]);
+  return { element, reset, toggle };
+}
+
+/**
  * @param {{
  *   clock: import('../core/clock.js').Clock,
  *   t: (key: string) => string,
@@ -41,10 +57,7 @@ export function createPlaybackControls({
     throw new RangeError('playback controls need a clock with a finite end time to scrub across');
   }
 
-  const reset = el('button', { type: 'button', 'data-testid': 'reset', text: t('controls.reset') });
-  const toggle = /** @type {HTMLButtonElement} */ (
-    el('button', { type: 'button', 'data-testid': 'play-toggle' })
-  );
+  const { element: buttonRow, reset, toggle } = createPlaybackButtons({ t });
   const scrub = createLabeledSlider({
     id: 'scrub',
     testId: 'scrub',
@@ -64,7 +77,7 @@ export function createPlaybackControls({
   const element = el(
     'div',
     { class: 'playback', role: 'group', 'aria-label': t('controls.group') },
-    [el('div', { class: 'playback-buttons' }, [reset, toggle]), scrub.element],
+    [buttonRow, scrub.element],
   );
 
   const LABELS = {

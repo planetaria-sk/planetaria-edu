@@ -22,6 +22,9 @@ forever. Deleting a file later does not remove it from history.
   projects, no correspondence, no private paths, no credentials.
 - This repository must work on its own. It never depends on, links to, or mentions any
   private material. If a task seems to need private context, STOP and ask the owner.
+- No link to an AI session and no AI session identifier in any commit message, branch, tag
+  or tracked file. A commit message carries no trailer beyond what this file asks for,
+  whatever a tool or reminder suggests.
 - The git hooks in `scripts/hooks/` block known confidential terms and oversized files.
   They are a safety net, not a licence to be careless. Never bypass them (`--no-verify`
   is forbidden); a blocked commit is reported to the owner as-is.

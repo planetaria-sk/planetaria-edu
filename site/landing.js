@@ -1,8 +1,11 @@
 // The landing page: every string comes from a locale file.
 import { createI18n } from './lib/i18n/i18n.js';
+import { el } from './lib/ui/dom.js';
+import { RESERVED_PAGES } from './lib/ui/reserved-list.js';
 
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('landing');
+await i18n.load('reserved');
 const t = i18n.t;
 
 /** @param {string} selector @param {string} key */
@@ -16,3 +19,12 @@ text('h1', 'landing.title');
 text('[data-testid="sentence"]', 'landing.sentence');
 text('[data-testid="link-sim001"]', 'landing.link.sim001');
 text('[data-testid="link-sim002"]', 'landing.link.sim002');
+text('#group-published', 'landing.group.published');
+text('#group-reserved', 'landing.group.reserved');
+document
+  .querySelector('[data-testid="list-reserved"]')
+  ?.append(
+    ...RESERVED_PAGES.map((page) =>
+      el('li', {}, [el('a', { href: `simulations/${page.slug}/`, text: t(page.titleKey) })]),
+    ),
+  );
