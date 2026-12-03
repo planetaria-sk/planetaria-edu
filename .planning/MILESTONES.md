@@ -17,7 +17,8 @@ rebuilt on the platform architecture, validated and published. Epics follow the 
 
 Epics: E1.1 Earth - Mars communication (SIM-001), `epics/m1-1-earth-mars-communication.md`,
 complete 2026-12-03 (v0.0.1). E1.2 Transfer to Mars and launch windows (SIM-002),
-`epics/m1-2-hohmann-transfer.md`, approved 2026-12-03.
+`epics/m1-2-hohmann-transfer.md`,
+complete 2026-12-03 (v0.0.2).
 
 ## M2: Next simulations
 

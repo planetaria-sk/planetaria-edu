@@ -53,6 +53,10 @@
   border that an enabled one has not, so the reduced-motion step button changes width when it
   is enabled. Nothing else moves. Target: the next chore or epic that touches the kit.
 
+- **Reject session links in the git hooks (2026-12-03)** - the commit-msg and pre-push hooks
+  should refuse a link to a session of an AI service (owner rule, A24 of E1.2). Approved in
+  principle by the architect. Target: a chore after E1.2, contract to follow.
+
 ## Future topics (not scheduled)
 
 Candidate subjects for later simulations, animations and articles, recorded 2026-12-01.

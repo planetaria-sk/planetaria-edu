@@ -5,6 +5,27 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-03
+
+### Added
+
+- SIM-002, transfer to Mars and launch windows: a launch inside a window, or a visible wait for
+  the next one; the ship coasts along its transfer orbit and meets Mars; phase angle, distance
+  and light delay on the way; the idealised textbook case beside the flight; the limit of a
+  launch window stated on the page. Slovak only (draft wording).
+- Lambert solver, two-body propagation and the launch-window search with a generated table of
+  the windows from 2000 to 2050, documented in `docs/models/`.
+- A switch that shows or hides the stage labels, in the shared kit and on both simulations;
+  on by default, restored by reset, and a parameter of frame rendering. Added to the platform
+  requirements (PL-4.6) and the visual standard.
+- Placement of a stage label clear of the other labels, used for the ship of SIM-002.
+
+### Changed
+
+- The landing page links to both simulations.
+
+## [0.0.1] - 2026-12-03
+
 ### Added
 
 - Repository conventions, engineering rules, standards (scientific, visual, localisation,
@@ -27,17 +48,7 @@ Versioning: Semantic Versioning.
 - Shared kit: clock start time and movable end, text rows in the numeric panel, scrub label,
   step, formatter and seek handler in the playback controls, slider readout formatter, and a
   Slovak date composed from the locale file.
-- SIM-002, transfer to Mars and launch windows: a launch inside a window, or a visible wait for
-  the next one; the ship coasts along its transfer orbit and meets Mars; phase angle, distance
-  and light delay on the way; the idealised textbook case beside the flight. Slovak only (draft
-  wording).
-- Lambert solver, two-body propagation and the launch-window search with a generated table of
-  the windows from 2000 to 2050, documented in `docs/models/`.
-- A switch that shows or hides the stage labels, in the shared kit and on both simulations;
-  on by default, restored by reset, and a parameter of frame rendering. Added to the platform
-  requirements (PL-4.6) and the visual standard.
-- Placement of a stage label clear of the other labels, used for the ship of SIM-002.
 
 ### Changed
 
-- The placeholder front page is now a Slovak landing page that links to the simulations.
+- The placeholder front page is now a Slovak landing page that links to the first simulation.

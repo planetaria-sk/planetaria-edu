@@ -1,5 +1,7 @@
 # Epic E1.2: Transfer to Mars and launch windows (SIM-002)
 
+Status: Complete - eae183c (v0.0.2), 2026-12-03
+
 Milestone: M1 · Priority: 2
 
 Contract status: APPROVED 2026-12-03 (owner approval)
@@ -390,7 +392,7 @@ who tried the page locally ("looks really good"), with the changes below."
       tests added during GREEN are accepted for STOP 2 and recorded by the architect; such
       deviations keep being listed in the handoff. The shortened Slovak strings are accepted as
       drafts.
-- [ ] 2026-12-03 A23 (towards STOP 3) Refactor; the two model pages; README and CHANGELOG; fresh
+- [x] 2026-12-03 A23 (towards STOP 3) Refactor; the two model pages; README and CHANGELOG; fresh
       captures of every state at 1440 and 390 plus the 1024 layout; the full gate; a push
       request so that CI runs; the completion audit by a fresh read-only agent with no context
       from this session, asked specifically which new tests could pass with the behaviour
@@ -405,7 +407,7 @@ push, the CI run and the handoff are done.
 STOP 3: accepted by the owner on 2026-12-03 ("STOP 3 of E1.2: ACCEPTED by the owner, subject to
 green CI"), with the merge approved on the condition that CI is green.
 
-- [ ] 2026-12-03 A24 (owner rule, absolute) No link to a session of an AI service in any commit
+- [x] 2026-12-03 A24 (owner rule, absolute) No link to a session of an AI service in any commit
       message, branch, tag or tracked file. Commit messages in this repository carry no trailer
       beyond what `CLAUDE.md` asks. `feature/hohmann-transfer` is never pushed.
 - [x] 2026-12-03 A25 (STOP 3, 1 and 3) The deviations below are accepted; the combined test and
@@ -414,11 +416,11 @@ green CI"), with the merge approved on the condition that CI is green.
 - [x] 2026-12-03 A26 (STOP 3, 2) Month names from the locale file instead of `Intl` are recorded
       in `.planning/DEVIATIONS.md` as an override for all simulations.
 - [x] 2026-12-03 A27 (STOP 3, 4) The two outdated captures of the folding layout are deleted.
-- [ ] 2026-12-03 A28 (push for CI) From `main`, branch `ci/hohmann-transfer` holds the feature
+- [x] 2026-12-03 A28 (push for CI) From `main`, branch `ci/hohmann-transfer` holds the feature
       as one squashed commit with the merge message; full gate on it; push only that branch, on
       the owner's permission; report the CI run. On a failure: fix on the feature branch with a
       failing test first, then a new squashed branch with a new name, without force-push.
-- [ ] 2026-12-03 A29 (merge, only with CI green) Squash merge into `main` with the same message;
+- [x] 2026-12-03 A29 (merge, only with CI green) Squash merge into `main` with the same message;
       Status line in this contract, A23 ticked, milestones, changelog and the status of SIM-002
       updated; tag `v0.0.2` on the merge commit; `main` and the tag are pushed by the owner; full
       gate, `git status` and the three pages from a subpath verified on `main`.
@@ -433,4 +435,10 @@ Deviations after STOP 2, accepted at STOP 3:
 
 ## Status
 
-<!-- Filled at merge: Status: Complete - <tag or commit>, <date> -->
+Status: Complete - eae183c (v0.0.2), 2026-12-03 (squash merge on the owner's approval of
+2026-12-03, conditional on green CI).
+
+CI passed on the squashed commit c9e5d59 of branch `ci/hohmann-transfer`, which has the same
+file tree as eae183c: https://github.com/planetaria-sk/planetaria-edu/actions/runs/47105977195.
+Commit ids of the feature branch cited above are of a branch that is not published (A24, A28).
+The requirement file of SIM-002 is unchanged: the workflow asks no status change at completion.
