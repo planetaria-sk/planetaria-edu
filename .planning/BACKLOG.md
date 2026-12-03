@@ -106,3 +106,12 @@ lensing, photometry.
 - Historical models of the universe; spectroscopy; women in astronomy.
 - The distance ladder; the expanding universe; dark matter; space observatories.
 - Geocentric and heliocentric models; galaxy rotation curves.
+
+Later simulation candidates, not scheduled (owner, 2026-12-03):
+
+- Stellar parallax: a split view. On the left the Earth, moved by the learner along its orbit
+  around the Sun, with distant background stars and a nearer star joined to the Earth by a line
+  of sight. On the right the view through a telescope, with the nearer star shifting against the
+  background stars.
+- The cosmic distance ladder as a set of modules or one module, form to be decided; the Cepheid
+  simulation would be one rung.

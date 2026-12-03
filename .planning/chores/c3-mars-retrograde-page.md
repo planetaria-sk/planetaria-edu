@@ -68,4 +68,12 @@ architect checks the chore.
 
 ## Amendments (approved mid-chore)
 
+STOP: APPROVED. Owner message of 2026-12-03: "Chore c3 STOP: APPROVED by the owner." The
+description is approved with one change (A1); the description of "Geocentrický a heliocentrický
+model" stays; the new M2 item is number 7. Permission to run
+`git push origin ci/mars-retrograde-page` was granted for that branch only.
+
+- [x] 2026-12-03 A1 The first sentence of the description reads "Simulácia ukáže, ako Zem a Mars
+      obiehajú okolo Slnka podľa skutočných dátumov." The second sentence stays.
+
 ## Status

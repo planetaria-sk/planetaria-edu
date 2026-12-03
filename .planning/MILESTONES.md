@@ -30,8 +30,12 @@ Goal: the owner's selection from the later candidates of `docs/requirements/plat
 (PL-8.2), chosen 2026-12-02. Requirement files are written when M1 is under way.
 
 1. Gravitational lens with light paths (shares its light-path model with SIM-006).
-2. Geocentric and heliocentric models, with the retrograde loop of Mars.
+2. Geocentric and heliocentric models: how each explains the retrograde motion of Mars.
 3. Jupiter's moons night by night, beside Galileo's published sketches.
 4. Galaxy rotation curves, with the dark halo switched on and off.
 5. Leavitt's stars: plotting period against brightness, as a mode of SIM-007.
 6. Angular size in the distant universe (to be tried; kept only if it teaches clearly).
+7. Apparent retrograde motion of Mars: the two orbits and the path on the sky in step, on real
+   dates, computed from the existing planetary model.
+
+Items 2 and 7 were one item until the owner split it on 2026-12-03.

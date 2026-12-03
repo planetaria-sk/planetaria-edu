@@ -15,15 +15,15 @@ for (const { w, h } of WIDTHS) {
   test.describe(`capture the reserved pages at ${w}`, () => {
     test.use({ viewport: { width: w, height: h } });
 
-    test('the home page and the nine pages', async ({ page }) => {
+    test('the home page and the reserved pages', async ({ page }) => {
       mkdirSync(DIR, { recursive: true });
       const snap = async (order, state) => {
-        const path = `${DIR}${String(order).padStart(2, '0')}-c2-${state}-${w}.png`;
+        const path = `${DIR}${String(order).padStart(2, '0')}-c3-${state}-${w}.png`;
         await page.screenshot({ path, fullPage: true });
         expect(statSync(path).size).toBeGreaterThan(5000);
       };
       await page.goto('/site/index.html');
-      await expect(page.locator('a')).toHaveCount(11);
+      await expect(page.locator('a')).toHaveCount(12);
       await snap(1, 'home');
       for (const [i, { slug }] of RESERVED.entries()) {
         await openReserved(page, slug);
