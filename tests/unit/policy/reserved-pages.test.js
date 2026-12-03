@@ -1,0 +1,114 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, read, findEmDash } from '../_helpers/scan.js';
+import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
+
+// The addresses of all simulations are permanent (chore c2, approved by the owner 2026-12-03):
+// a directory is never renamed or removed. The reserved ones are listed in the order of the
+// contract, with their approved titles.
+const PUBLISHED = ['earth-mars-communication', 'hohmann-transfer'];
+const RESERVED = [
+  ['kepler-second-law', 'Druhý Keplerov zákon'],
+  ['newton-cannon', 'Newtonova hora'],
+  ['planetary-transits', 'Prechody planét'],
+  ['supernova-refsdal', 'Supernova Refsdal'],
+  ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
+  ['gravitational-lens', 'Gravitačná šošovka'],
+  ['geocentric-heliocentric', 'Geocentrický a heliocentrický model'],
+  ['jupiter-moons', 'Jupiterove mesiace'],
+  ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
+];
+const SLUGS = RESERVED.map(([slug]) => slug);
+
+const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
+const strings = (name) => JSON.parse(text(`site/locales/sk/${name}.json`) || '{}');
+const entry = (slug) => RESERVED_PAGES.find((page) => page.slug === slug);
+const description = (slug) => strings('reserved')[`reserved.${slug}.description`] ?? '';
+
+describe('policy: the addresses of the simulations', () => {
+  it('site/simulations/ holds exactly the eleven directories, each with a page', () => {
+    const found = readdirSync(join(ROOT, 'site/simulations')).sort();
+    expect(found).toEqual([...PUBLISHED, ...SLUGS].sort());
+    for (const slug of found) {
+      expect(text(`site/simulations/${slug}/index.html`), slug).not.toBe('');
+    }
+  });
+});
+
+describe('policy: the list of reserved pages', () => {
+  it('has the nine addresses in the order of the contract', () => {
+    expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
+  });
+
+  it('gives every page its own sky, also unlike the published ones', () => {
+    const published = PUBLISHED.map((slug) =>
+      Number(text(`site/simulations/${slug}/main.js`).match(/STAR_SEED = (\d+)/)?.[1]),
+    );
+    expect(published.every(Number.isInteger)).toBe(true);
+    const seeds = RESERVED_PAGES.map((page) => page.seed);
+    expect(seeds).toHaveLength(9);
+    expect(seeds.every(Number.isInteger)).toBe(true);
+    expect(new Set([...seeds, ...published]).size).toBe(11);
+  });
+
+  it.each(SLUGS)('%s has every string it names', (slug) => {
+    expect(entry(slug)?.titleKey).toBe(`reserved.${slug}.title`);
+    expect(entry(slug)?.descriptionKey).toBe(`reserved.${slug}.description`);
+    for (const key of [`reserved.${slug}.title`, `reserved.${slug}.description`]) {
+      expect(strings('reserved')[key], key).toMatch(/\p{L}/u);
+    }
+  });
+});
+
+describe('policy: the approved copy', () => {
+  it.each(RESERVED)('%s is titled as approved', (slug, title) => {
+    expect(strings('reserved')[`reserved.${slug}.title`]).toBe(title);
+  });
+
+  it.each(SLUGS)('%s: two or three sentences, no digit, no em dash', (slug) => {
+    const sentences = description(slug).split(/(?<=\.)\s+/);
+    expect(sentences.length).toBeGreaterThanOrEqual(2);
+    expect(sentences.length).toBeLessThanOrEqual(3);
+    expect(description(slug)).toMatch(/\.$/);
+    expect(description(slug)).not.toMatch(/\d/);
+    expect(findEmDash(description(slug))).toEqual([]);
+  });
+
+  // A5. Slovak second person: a verb ending in -áš, -íš, -ieš or -eš, or a pronoun.
+  it.each(SLUGS)('%s addresses nobody', (slug) => {
+    expect(description(slug)).not.toBe('');
+    expect(description(slug)).not.toMatch(/(?:áš|íš|ieš|eš)(?!\p{L})/u);
+    expect(description(slug)).not.toMatch(
+      /(?<!\p{L})(?:ty|ti|ťa|tvoj\p{L}*|vy|vám|vás)(?!\p{L})/iu,
+    );
+  });
+
+  it('the notice, the headings and the other new strings', () => {
+    expect(strings('reserved')).toMatchObject({
+      'reserved.notice.heading': 'Pripravujeme',
+      'reserved.notice.text': 'Na tejto simulácii ešte pracujeme.',
+      'reserved.stage': 'Ilustračné hviezdne pozadie',
+      'reserved.links': 'Ďalšie stránky',
+      'reserved.link.home': 'Úvodná stránka',
+    });
+    expect(strings('landing')).toMatchObject({
+      'landing.group.published': 'Simulácie',
+      'landing.group.reserved': 'Pripravujeme',
+    });
+  });
+});
+
+describe('policy: each reserved directory', () => {
+  it.each(SLUGS)('%s is one minimal page of the shared module', (slug) => {
+    const dir = join(ROOT, 'site/simulations', slug);
+    expect(existsSync(dir) ? readdirSync(dir) : []).toEqual(['index.html']);
+    const html = text(`site/simulations/${slug}/index.html`);
+    expect(html).toContain(`<main class="sim" data-reserved="${slug}"></main>`);
+    expect(html).toContain('<title></title>');
+    expect(html).toContain('href="../../lib/ui/base.css"');
+    expect(html).toContain('href="../../lib/ui/reserved-page.css"');
+    expect(html).toContain('src="../../lib/ui/reserved-page.js"');
+    expect(html.split('\n').length).toBeLessThanOrEqual(16);
+  });
+});

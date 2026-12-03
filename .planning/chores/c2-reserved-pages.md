@@ -1,6 +1,6 @@
 # Chore c2: Reserved pages for the planned simulations, and a guard against session links
 
-Contract status: PROPOSED 2026-12-03
+Contract status: APPROVED 2026-12-03 (owner: "The owner approves chore c2 as written")
 
 ## Scope
 
@@ -133,5 +133,37 @@ Begin with WORKFLOW step 1 and STOP at its end.
 ````
 
 ## Amendments (approved mid-chore)
+
+STOP 1: APPROVED. Owner message of 2026-12-03: "STOP 1 of chore c2: APPROVED by the owner."
+Blueprint and test plan approved as written; decisions D1 to D6 accepted as recommended;
+titles "Druhý Keplerov zákon", "Newtonova hora", "Prechody planét"; the other new strings
+and the `CLAUDE.md` bullet approved.
+
+- [x] 2026-12-03 A1 (D1) The label-switch policy test skips the slugs of the reserved list. An
+      epic that builds a page removes its entry, and the rule then applies to it.
+- [x] 2026-12-03 A2 (D2, D4, D5, guard gaps) The backlog retargets the wrapper scripts, the
+      release script, registry validation and the width of disabled buttons, and records the
+      Slug lines of the SIM-003 and SIM-007 requirement files (the architect corrects them) and
+      the gaps of the session-link guard. No requirement file is touched.
+- [x] 2026-12-03 A3 (D3) `createPlaybackButtons` is extracted into the shared kit, with no visible
+      change to the published pages.
+- [x] 2026-12-03 A4 (D6) That the stars are an illustration is said in the accessible name of the
+      canvas only.
+- [x] 2026-12-03 A5 The nine descriptions use impersonal wording throughout, with no second
+      person; the final nine are shown at STOP 2, with what `docs/standards/i18n.md` prescribes
+      for the form of address.
+- [x] 2026-12-03 A6 The notice sentence is "Túto simuláciu pripravujeme." (replaced by A8)
+
+STOP 2: APPROVED. Owner message of 2026-12-03: "STOP 2 of chore c2: APPROVED by the owner."
+
+- [x] 2026-12-03 A7 The owner confirms rule 6 of `docs/standards/i18n.md` (tykanie for text that
+      addresses the learner): the words "To be confirmed by the owner" leave that rule, by owner
+      instruction. The nine impersonal descriptions of A5 stay: they address nobody and do not
+      break the rule. The implementer's reading of the rule was right; the architect's
+      instruction at STOP 1 was based on a wrong premise.
+- [x] 2026-12-03 A8 The notice sentence is "Na tejto simulácii ešte pracujeme." The heading stays
+      "Pripravujeme".
+- [x] 2026-12-03 A9 One-letter prepositions at line ends are not part of this chore; the backlog
+      gets an item for a platform-wide rule.
 
 ## Status

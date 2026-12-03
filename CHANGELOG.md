@@ -5,6 +5,23 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Reserved pages for the nine planned simulations, at their permanent addresses under
+  `site/simulations/`: title, description, a star field, disabled playback buttons, a notice
+  that the simulation is still being worked on, and links to the home page and the two
+  published simulations. Slovak only (draft wording). A test fixes the list of all eleven
+  addresses.
+- The git hooks refuse a link to an AI session in a commit message or in an added line of a
+  push; `CLAUDE.md` states the rule.
+- Shared kit: the playback buttons can be built on their own.
+
+### Changed
+
+- The landing page lists all eleven simulations, the published ones apart from those in
+  preparation.
+- The language standard's form of address (informal singular) is confirmed by the owner.
+
 ## [0.0.2] - 2026-12-03
 
 ### Added

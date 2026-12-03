@@ -254,6 +254,19 @@ input[type='range'] {
   font-size: var(--text-2xl);
 }
 
+.landing h2 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.landing ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 a {
   color: var(--color-link);
 }

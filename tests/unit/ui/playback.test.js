@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createClock } from '../../../site/lib/core/clock.js';
-import { createPlaybackControls } from '../../../site/lib/ui/playback.js';
+import { createPlaybackButtons, createPlaybackControls } from '../../../site/lib/ui/playback.js';
 import { byClass, fakeDocument } from '../_helpers/fakeDom.js';
 
 beforeEach(() => vi.stubGlobal('document', fakeDocument));
@@ -45,5 +45,25 @@ describe('playback: scrub options', () => {
   it('labels the scrub with the shared string unless the page names its own', () => {
     expect(make().label.textContent).toBe('controls.scrub');
     expect(make({ scrubLabelKey: 'page.scrub' }).label.textContent).toBe('page.scrub');
+  });
+});
+
+describe('playback: the buttons alone (c2)', () => {
+  it('are Reset and Play, with the shared strings', () => {
+    const { element, reset, toggle } = createPlaybackButtons({ t: (k) => k });
+    expect(element?.getAttribute('class')).toBe('playback-buttons');
+    expect(element?.children).toEqual([reset, toggle]);
+    expect(reset?.getAttribute('data-testid')).toBe('reset');
+    expect(reset?.textContent).toBe('controls.reset');
+    expect(toggle?.getAttribute('data-testid')).toBe('play-toggle');
+    expect(toggle?.textContent).toBe('controls.play');
+  });
+
+  it('are the buttons of the full controls', () => {
+    const [buttons] = byClass(make().controls.element, 'playback-buttons');
+    expect(buttons.children.map((b) => b.getAttribute('data-testid'))).toEqual([
+      'reset',
+      'play-toggle',
+    ]);
   });
 });

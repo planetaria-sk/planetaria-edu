@@ -29,6 +29,7 @@ export const SK = {
   ...readJson('site/locales/sk/sim-001.json'),
   ...readJson('site/locales/sk/sim-002.json'),
   ...readJson('site/locales/sk/landing.json'),
+  ...readJson('site/locales/sk/reserved.json'),
 };
 
 /** Collects everything that must stay empty on a clean page. */
