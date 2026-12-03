@@ -419,7 +419,7 @@ STOP 3: reviewed, NOT merged. Owner's message of 2026-12-02: "STOP 3: the owner 
 the page and it looks good. NOT merging yet: he asks for one addition first." The same message
 asks for the addition and fixes below, then a return for the merge approval.
 
-- [x] A27 2026-12-02 ADDITION, orbital speed control (TDD, failing tests first): a labelled
+- [x] A27 2026-12-02 ADDITION (its speed steps are superseded by A32), orbital speed control (TDD, failing tests first): a labelled
       slider from the shared kit sets the orbital time scale in fixed steps of 1, 2, 5, 10, 20
       and 50 days per second, default 10; keyboard-operable; value and unit shown. The
       time-scale statement shows the current value and updates as the slider moves. Only the
@@ -450,13 +450,16 @@ asks for the addition and fixes below, then a return for the merge approval.
 - [x] A30 2026-12-02 String change: note.switchOff becomes "Signál sa teraz nedá vyslať. Ak
       vypneš vplyv Slnka, môžeš ho vyslať ako idealizovaný prípad."
       Evidence: `sim001.test.js`, the switched-off note.
-- [ ] A31 2026-12-02 Before the merge approval: tick the acceptance criteria with their
+- [x] A31 2026-12-02 Before the merge approval: tick the acceptance criteria with their
       evidence and the amendments as each is proven; full gate; captures retaken, including a
       non-default orbital speed, at 1440 and 390; ask for permission to push so CI covers the
       final commit; report changes, gate counts, CI result, page heights, capture names and how
       to open the page; short re-audit by a fresh read-only agent scoped to the new control and
       N2, N4, N5 and N6, its report unedited. No merge, Status line or tag before the owner's
       approval message after seeing the speed control.
+      Evidence: commits cb4435d and later; gate logs; captures 18 and 19;
+      push approvals up to d1dc56b; CI run 46996575922 on d1dc56b; re-audit of 31320c2; final
+      report of 2026-12-03.
 
 Owner's follow-up of 2026-12-03, before the push: "One more change from the owner before the
 push, as an amendment to the speed control". It carries A32 to A34.
@@ -481,29 +484,35 @@ push, as an amendment to the speed control". It carries A32 to A34.
       orbits run, "reply received" stays for the same real time at every speed, about 2 s
       (what 20 simulated days are at 10 days per second), tested at 10, 50 and 100.
       Evidence: `earth-mars-state.test.js`, "reply received".
-- [ ] A34 2026-12-03 Retake capture 18 at the new maximum and rename it. Push approval, owner:
+- [x] A34 2026-12-03 Retake capture 18 at the new maximum and rename it. Push approval, owner:
       "The push approval already given covers the commit that includes this change and the F1
       hold, after a passing full gate."
+      Evidence: captures 18-e11-orbit-speed-100; pushed 0314086 after a passing local
+      gate (CI run 46993673535 failed on a width reservation); fix pushed up to d1dc56b with a
+      further approval; CI run 46996575922 passed.
 
 Owner's message of 2026-12-03 after the failed CI run on 0314086: push approved for the two
 fix commits (up to d1dc56b); a further CI failure is reported, with no further push without
 asking. The date-readout width fix and the value-and-unit pairing fix are accepted as in scope
 (layout stability, PL-4.3).
 
-- [ ] A35 2026-12-03 Before the merge: after CI passes, a second audit by a fresh read-only
+- [x] A35 2026-12-03 Before the merge: after CI passes, a second audit by a fresh read-only
       agent on the final commit, scoped to everything after 31320c2 (speed steps, 2-second
       reply hold, width reservations and the spare-room test, phone wrapping fixes, A31 and
       A32), asking whether any added test could pass with the behaviour broken; its report
       unedited and kept in render-out/audit/. Then the final report: CI run URL and result,
       gate counts, both audit reports in full, captures, page heights, and every amendment
       ticked or explained. Merge, Status line and v0.0.1 tag wait for a separate approval.
+      Evidence: CI run 46996575922; second audit of 964cb82, kept unedited in
+      render-out/audit/; final report of 2026-12-03.
 
 Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
 read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
-the scale-statement test in tests/unit/policy/sim001.test.js. A27 to A30: verified by the
-re-audit of commit 31320c2 (fresh read-only agent); A33 by its tests, after that audit. Open:
-A32 by its tests and the owner's acceptance. Open: A31, A34 and A35, until CI, the second audit
-and the final report are delivered.
+the scale-statement test in tests/unit/policy/sim001.test.js. A23 and A26 by the STOP 3 handoff.
+A27 to A30: verified by the re-audit of commit 31320c2 (fresh read-only agent). A32 by its tests,
+the owner's acceptance and the second audit; A33 by its tests and the second audit, which found
+that the hold does not end when the date window ends during it. A31, A34 and A35: see their
+evidence.
 
 ## Status
 
