@@ -387,6 +387,11 @@ export function createSession({ clock, reducedMotion = false }) {
       });
     },
 
+    /** Moves time on by dt real seconds. @param {number} dt */
+    advance(dt) {
+      clock.advance(dt);
+    },
+
     /** Moves a travelling signal on by a quarter of its leg (reduced motion). */
     step() {
       if (!signal) return;

@@ -521,6 +521,35 @@ for (const vp of VIEWPORTS) {
       await expect(tid(page, 'send')).toBeDisabled();
     });
 
+    test('a reply held at the end of the window gives way to the end-of-range status', async ({
+      page,
+    }) => {
+      await openSim(page);
+      await scrubTo(page, at(2049, 9, 23));
+      await setSpeed(page, 100);
+      await toggle(page).click();
+      await tid(page, 'send').click();
+      await waitForPhase(page, 'received');
+      const arrived = Date.now();
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.ended'], { timeout: 8000 });
+      expect(Date.now() - arrived).toBeGreaterThan(1500);
+      expect(await clock(page)).toMatchObject({ time: END, finished: true });
+    });
+
+    test('reduced motion at the window end: the reply stays until the next action', async ({
+      page,
+    }) => {
+      await openSim(page, { reducedMotion: true });
+      await page.evaluate((time) => window.sim001.session.scrub(time), END - 300);
+      await tid(page, 'send').click();
+      for (let i = 0; i < 8; i++) await tid(page, 'step').click();
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.received']);
+      await page.waitForTimeout(2600);
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.received']);
+      await tid(page, 'sun-switch').click();
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.ended']);
+    });
+
     test('at 100 d/s the orbits finish exactly at the end of the date window', async ({ page }) => {
       await openSim(page);
       await scrubTo(page, at(2049, 10, 3));

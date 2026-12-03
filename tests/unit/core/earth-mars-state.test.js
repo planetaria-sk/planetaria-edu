@@ -898,3 +898,120 @@ describe('session: orbits running at 100 d/s (A32)', () => {
     expect(state()).toMatchObject({ status: 'ended', date: { year: 2050, month: 1, day: 1 } });
   });
 });
+
+// A36a: the clock stops at the end of the window, but the reply is still held for about 2 s of
+// real time. Time reaches the session through `advance`, as the frame driver feeds it.
+describe('session: "reply received" at the end of the date window (A36a)', () => {
+  /** Feeds 60 fps frames to the session until the predicate holds; returns their number. */
+  function play(session, predicate, limit = 1000) {
+    let frames = 0;
+    while (!predicate() && frames < limit) {
+      session.advance(1 / 60);
+      frames++;
+    }
+    expect(predicate()).toBe(true);
+    return frames;
+  }
+
+  /** Sends with the orbits running at `days` d/s, `before` seconds short of the window end. */
+  function sendRunning(days, before) {
+    const made = setup({ time: WINDOW_END - before });
+    made.session.setOrbitalSpeed(days);
+    made.clock.play();
+    expect(made.session.send()).toBe(true);
+    play(made.session, () => made.state().phase === 'received');
+    return made;
+  }
+
+  for (const days of [10, 100]) {
+    it(`at ${days} d/s, reached during the hold: it ends after about 2 s, then "ended"`, () => {
+      // One second of orbits is left when the reply arrives.
+      const { clock, session, state } = sendRunning(days, days * DAY);
+      expect(clock.finished).toBe(false);
+      const toEnd = play(session, () => clock.finished);
+      expect(state()).toMatchObject({ status: 'received', finished: true });
+      expect(state().distance).toBe(distanceAt(WINDOW_END));
+      const rest = play(session, () => state().status !== 'received');
+      expect(Math.abs(toEnd + rest - 120)).toBeLessThanOrEqual(2);
+      expect(state()).toMatchObject({ status: 'ended', phase: 'idle', canSend: false });
+      expect(clock.time).toBe(WINDOW_END);
+    });
+
+    it(`at ${days} d/s, a reply arriving past the end is held about 2 s, then "ended"`, () => {
+      const { clock, session, state } = sendRunning(days, 300);
+      expect(clock).toMatchObject({ time: WINDOW_END, finished: true });
+      expect(state().status).toBe('received');
+      const frames = play(session, () => state().status !== 'received');
+      expect(Math.abs(frames - 120)).toBeLessThanOrEqual(2);
+      expect(state().status).toBe('ended');
+    });
+  }
+
+  for (const before of ['stopped', 'paused']) {
+    it(`sent while ${before}, it stays until the next user action, then "ended"`, () => {
+      const { clock, session, state } = setup({ time: WINDOW_END - 300 });
+      if (before === 'paused') {
+        clock.play();
+        clock.pause();
+      }
+      session.send();
+      play(session, () => state().phase === 'received');
+      for (let i = 0; i < 600; i++) session.advance(1 / 60);
+      expect(state().status).toBe('received');
+      session.setSunEffects(false);
+      expect(state().status).toBe('ended');
+    });
+  }
+
+  it('with reduced motion it stays until the next user action, then "ended"', () => {
+    const { session, state } = setup({ time: WINDOW_END - 300, reducedMotion: true });
+    session.send();
+    for (let i = 0; i < 8; i++) session.step();
+    expect(state()).toMatchObject({ status: 'received', finished: true });
+    for (let i = 0; i < 600; i++) session.advance(1 / 60);
+    expect(state().status).toBe('received');
+    session.setSunEffects(false);
+    expect(state().status).toBe('ended');
+  });
+
+  it('the time left to hold is real time: changing the speed does not change it', () => {
+    const { session, state } = sendRunning(10, 300);
+    session.advance(1);
+    session.setOrbitalSpeed(100);
+    session.advance(0.9);
+    expect(state().status).toBe('received');
+    session.advance(0.2);
+    expect(state().status).toBe('ended');
+  });
+
+  for (const [name, act, expected] of [
+    ['scrub', (s) => s.scrub(CLEAR), 'ready'],
+    ['reset', (s) => s.reset(), 'ready'],
+    ['the Sun switch', (s) => s.setSunEffects(false), 'ended'],
+  ]) {
+    it(`${name} ends the hold at once, and nothing of it comes back`, () => {
+      const { session, state } = sendRunning(10, 300);
+      session.advance(0.5);
+      act(session);
+      expect(state().status).toBe(expected);
+      for (let i = 0; i < 300; i++) session.advance(1 / 60);
+      expect(state().status).toBe(expected);
+    });
+  }
+
+  it('tells subscribers once, when the hold ends', () => {
+    const { session, state } = sendRunning(10, 300);
+    let calls = 0;
+    session.subscribe(() => calls++);
+    play(session, () => state().status === 'ended');
+    session.advance(1);
+    expect(calls).toBe(1);
+  });
+
+  it('otherwise passes time to the clock', () => {
+    const { clock, session } = setup();
+    clock.play();
+    session.advance(0.05);
+    expect(clock.time).toBe(CLEAR + 0.05 * ORBITAL_RATE);
+  });
+});
