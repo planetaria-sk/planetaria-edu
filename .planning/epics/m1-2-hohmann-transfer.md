@@ -2,7 +2,7 @@
 
 Milestone: M1 · Priority: 2
 
-Contract status: PROPOSED
+Contract status: APPROVED 2026-12-03 (owner approval)
 
 ## Scope
 

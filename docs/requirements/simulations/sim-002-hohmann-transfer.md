@@ -1,6 +1,6 @@
 # SIM-002 Hohmannov transfer (Hohmann transfer)
 
-Status: PROPOSED 2026-12-01 - pending owner approval.
+Status: Accepted 2026-12-03 - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.

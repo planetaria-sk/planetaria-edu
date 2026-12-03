@@ -16,8 +16,8 @@ Goal: the seven simulations of `docs/requirements/simulations/` (SIM-001 to SIM-
 rebuilt on the platform architecture, validated and published. Epics follow the stack ADR.
 
 Epics: E1.1 Earth - Mars communication (SIM-001), `epics/m1-1-earth-mars-communication.md`,
-approved 2026-12-02. E1.2 Transfer to Mars and launch windows (SIM-002),
-`epics/m1-2-hohmann-transfer.md`, proposed 2026-12-03.
+complete 2026-12-03 (v0.0.1). E1.2 Transfer to Mars and launch windows (SIM-002),
+`epics/m1-2-hohmann-transfer.md`, approved 2026-12-03.
 
 ## M2: Next simulations
 
