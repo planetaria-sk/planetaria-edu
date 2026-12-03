@@ -24,6 +24,13 @@
 - **Site icon (2026-12-02)** - E1.1 pages carry an empty inline favicon so that no request
   fails. A real icon is an asset and needs a record in `assets/registry/`. Target: not
   scheduled.
+- **SIM-001 test gaps (2026-12-03)** - minor gaps from the second audit of E1.1; the page
+  behaves correctly today. Target: the next chore or epic that touches SIM-001.
+  - (a) No test fails if the hidden copy that reserves the room of the orbital time-scale line
+    becomes visible or is read by a screen reader.
+  - (b) The browser test of the orbital speed cannot tell a frame driver that uses timestamps
+    from one with a fixed step of 1/60 s, because the test browser runs at 60 Hz.
+  - (c) The 2 s hold of "reply received" is not tested at 20 days per second.
 - **Tooling hardening candidates (2026-12-02)** - found by the c1 completion audit. Target:
   the next tooling chore.
   - (a) A lint rule that catches `new Date()` and aliasing of `Math.random`, `Date.now` and

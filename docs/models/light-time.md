@@ -72,6 +72,8 @@ blocked (2023-11, 2038-10/11, 2045-05; about 1 to 2 days each).
   1.08 days (2038), 1.67 days (2023) and 1.97 days (2045), under 0.2 s of playing time even at
   10 days per second. At 100 days per second one frame at 60 per second covers 1.67 days, so
   the blocking of 2038 can fall between two frames; at a lower frame rate the others can too.
+  The shortest blocking, that of 2038, can also be skipped at 50 days per second on a device
+  running below about 46 frames per second.
   The disrupted periods around them last at least 10 days and are shown, with sending refused.
   Every date reached by scrubbing shows its own state.
 - The drawing is a top view. The tilt of Mars's orbit is in the numbers but not visible, so a
