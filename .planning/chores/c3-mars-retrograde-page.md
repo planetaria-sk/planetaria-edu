@@ -1,5 +1,7 @@
 # Chore c3: A reserved page for the apparent retrograde motion of Mars
 
+Status: Complete - 78b2a30, 2026-12-03
+
 Contract status: APPROVED 2026-12-03 (owner instruction relayed by the architect)
 
 ## Scope
