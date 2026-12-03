@@ -803,12 +803,16 @@ describe('session: orbits running at 100 d/s (A32)', () => {
     const { clock, session, state } = setup({ time: from });
     session.setOrbitalSpeed(100);
     clock.play();
-    const seen = [state().status];
+    const moment = () => {
+      const { time, status, canSend } = state();
+      return { time, status, canSend };
+    };
+    const shown = [moment()];
     for (let i = 0; i < frames && !clock.finished; i++) {
       clock.advance(1 / 60);
-      seen.push(state().status);
+      shown.push(moment());
     }
-    return { seen, clock, state };
+    return { seen: shown.map((f) => f.status), shown, clock, state };
   }
   const refused = (status) => status === 'disrupted' || status === 'blocked';
 
@@ -840,14 +844,52 @@ describe('session: orbits running at 100 d/s (A32)', () => {
     });
   }
 
-  it('can pass the shorter blocking of 2038 between two frames, still shown as disrupted', () => {
-    const outcomes = new Set();
-    for (let k = 0; k < 10; k++) {
-      const { seen } = statuses(at(2038, 10, 20) + (k / 10) * (100 / 60) * DAY, 20);
-      expect(seen).toContain('disrupted');
-      outcomes.add(seen.includes('blocked'));
+  const blockedAt = (time) => computeState({ time, sunEffects: true }).link === 'blocked';
+  /** The instant after `from` at which the path becomes, or stops being, blocked. */
+  function blockingEdge(from) {
+    const before = blockedAt(from);
+    let hi = from;
+    while (blockedAt(hi) === before) hi += 600;
+    let lo = hi - 600;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) / 2;
+      if (blockedAt(mid) === before) lo = mid;
+      else hi = mid;
     }
-    expect([...outcomes].sort()).toEqual([false, true]);
+    return hi;
+  }
+
+  it('on a frame that skips the blocking of 2038, says disrupted and refuses sending', () => {
+    const begins = blockingEdge(at(2038, 10, 30));
+    const ends = blockingEdge(at(2038, 11, 1));
+    expect((ends - begins) / DAY).toBeCloseTo(1.08, 2);
+    const outcomes = { met: 0, skipped: 0 };
+    for (let k = 0; k < 20; k++) {
+      const { shown } = statuses(at(2038, 10, 20) + (k / 20) * (100 / 60) * DAY, 20);
+      // One unbroken refused period, and sending is refused on every frame of it.
+      const inside = shown.map((f, i) => (refused(f.status) ? i : -1)).filter((i) => i >= 0);
+      expect(inside.at(-1) - inside[0], `phase ${k}`).toBe(inside.length - 1);
+      for (const i of inside) expect(shown[i].canSend).toBe(false);
+      if (shown.some((f) => f.status === 'blocked')) {
+        outcomes.met++;
+        continue;
+      }
+      outcomes.skipped++;
+      // The two frames on either side of the blocking.
+      const after = shown.findIndex((f) => f.time >= ends);
+      expect(shown[after - 1].time).toBeLessThan(begins);
+      for (const frame of [shown[after - 1], shown[after]]) {
+        expect(frame, `phase ${k}`).toMatchObject({ status: 'disrupted', canSend: false });
+      }
+    }
+    expect(outcomes.met).toBeGreaterThan(0);
+    expect(outcomes.skipped).toBeGreaterThan(0);
+  });
+
+  it('shows the blocking of 2038 when the learner scrubs to 1 November', () => {
+    const { session, state } = setup();
+    session.scrub(at(2038, 11, 1));
+    expect(state()).toMatchObject({ status: 'blocked', link: 'blocked', canSend: false });
   });
 
   it('finishes exactly at the end of the date window', () => {

@@ -97,12 +97,86 @@ for (const vp of VIEWPORTS) {
       expect(base.fixed.length).toBe(5);
       await setSpeed(page, 100);
       await tid(page, 'play-toggle').click();
+      const moment = () =>
+        page.evaluate(() => ({
+          time: window.sim001.clock.time,
+          date: document.querySelector('[data-row="date"] .value').textContent,
+        }));
+      const seen = [await moment()];
       for (let i = 0; i < 8; i++) {
         await page.waitForTimeout(120);
         const now = await measure();
         expect(now.fixed).toEqual(base.fixed);
         expect(now.clipped).toBe(0);
         expect(await boxes(page)).toEqual(base.boxes);
+        seen.push(await moment());
+      }
+      // The orbits were really moving while the page was measured.
+      seen.slice(1).forEach((m, i) => expect(m.time).toBeGreaterThan(seen[i].time));
+      expect(seen.at(-1).time - seen[0].time).toBeGreaterThan(40 * 86400);
+      expect(new Set(seen.map((m) => m.date)).size).toBeGreaterThan(4);
+    });
+
+    test('the date readout reserves room to spare beyond the widest date of the window', async ({
+      page,
+    }) => {
+      await openSim(page);
+      // Digits are tabular, so a two-digit day with each month name covers every date.
+      const dates = Array.from({ length: 12 }, (_, i) =>
+        SK['date.long']
+          .replace('{day}', '28')
+          .replace('{month}', SK[`date.month.${i + 1}`])
+          .replace('{year}', '2049'),
+      );
+      const spare = await page.evaluate((texts) => {
+        const value = document.querySelector('[data-testid="scrub-readout"] .value');
+        const widest = Math.max(
+          ...texts.map((text) => {
+            const probe = document.createElement('span');
+            probe.textContent = text;
+            probe.style.cssText = 'position: absolute; white-space: nowrap';
+            value.append(probe);
+            const { width } = probe.getBoundingClientRect();
+            probe.remove();
+            return width;
+          }),
+        );
+        const style = getComputedStyle(value);
+        return (parseFloat(style.minWidth) - widest) / parseFloat(style.fontSize);
+      }, dates);
+      expect(spare).toBeGreaterThan(0.3);
+    });
+
+    test('the time-scale statement never breaks a line between a value and its unit', async ({
+      page,
+    }) => {
+      await openSim(page);
+      // As narrow as can be: the text breaks at every place where it is allowed to.
+      await page.addStyleTag({ content: '.timescale-box, .timescale-text { width: 1px; }' });
+      for (const days of SPEEDS) {
+        await setSpeed(page, days);
+        const found = await page.evaluate(() => {
+          const pairs = [];
+          let lines = 0;
+          for (const element of document.querySelectorAll('.timescale-text')) {
+            const node = element.firstChild;
+            const all = document.createRange();
+            all.selectNodeContents(element);
+            lines += all.getClientRects().length;
+            for (const match of node.textContent.matchAll(/\d+\s+(?:min|s|d)(?!\p{L})/gu)) {
+              const range = document.createRange();
+              range.setStart(node, match.index);
+              range.setEnd(node, match.index + match[0].length);
+              const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+              pairs.push({ text: match[0].replace(/\s+/g, ' '), lines: tops.size });
+            }
+          }
+          return { pairs, lines };
+        });
+        expect(found.lines, 'the text did wrap').toBeGreaterThan(6);
+        expect(found.pairs).toEqual(
+          ['1 s', `${days} d`, '1 s', '11 min'].map((text) => ({ text, lines: 1 })),
+        );
       }
     });
 

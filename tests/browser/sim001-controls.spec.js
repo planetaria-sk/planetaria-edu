@@ -511,6 +511,16 @@ for (const vp of VIEWPORTS) {
       expect(new Set(seen.map((f) => f.date)).size).toBe(seen.length);
     });
 
+    test('scrubbing to 1 November 2038 shows the blocking and refuses sending', async ({
+      page,
+    }) => {
+      await openSim(page);
+      await scrubTo(page, at(2038, 11, 1));
+      await expect(value(page, 'date')).toHaveText(`1.\u00a0${SK['date.month.11']}\u00a02038`);
+      await expect(value(page, 'status')).toHaveText(SK['sim001.status.blocked']);
+      await expect(tid(page, 'send')).toBeDisabled();
+    });
+
     test('at 100 d/s the orbits finish exactly at the end of the date window', async ({ page }) => {
       await openSim(page);
       await scrubTo(page, at(2049, 10, 3));
