@@ -506,6 +506,33 @@ asking. The date-readout width fix and the value-and-unit pairing fix are accept
       Evidence: CI run 46996575922; second audit of 964cb82, kept unedited in
       render-out/audit/; final report of 2026-12-03.
 
+Owner's message of 2026-12-03 after the second audit: both reports received, CI on d1dc56b
+confirmed, the speed control seen live and publishing approved. "One real defect and several
+weak tests remain from the second audit: fix this fixed list, then merge. No further audit
+round; the architect verifies the result on main." After the fixes the same message approves in
+advance, stopping at any failure: full gate; push of the branch and CI; squash merge to main;
+full gate on main; the Status line; the local tag v0.0.1 (tag not pushed); removal of the
+worktree (branches kept) after stopping the preview server run from it. main is not pushed.
+
+- [ ] A36 2026-12-03 Fix list from the second audit, test first, every commit after RED green:
+  - [ ] a (finding 2): when the clock reaches the end of the date window during the "reply
+        received" hold, the hold still ends after about 2 s of real time and the status then
+        shows the end of the date range; tested at 10 and 100 days per second, and with the
+        reduced-motion preference, where the message stays until the next user action and the
+        end-of-range status follows it.
+  - [ ] b (finding 1): a layout test fails if the date reservation is too narrow for the widest
+        date in the window (computed from the locale month names, with real spare room), and
+        "stays put at 100 d/s" fails if the orbits are not moving.
+  - [ ] c (finding 3): a spare-room test for the marker column; widen it if the test shows need.
+  - [ ] d (finding 5): the 2038 test asserts that on the frame that skips the blocking the status
+        is disrupted and sending is refused; a test that scrubbing to 1 November 2038 shows
+        blocked.
+  - [ ] e (finding 7): the model page states that the shortest blocking can also be skipped at
+        50 days per second on a device running below about 46 frames per second.
+  - [ ] f (finding 4): A27 carries a "superseded by A32" note.
+  - [ ] g (finding 8): a browser test that value and unit stay on one line in the rendered
+        time-scale statement; the other minor gaps of finding 8 go to the backlog.
+
 Checked boxes A1 to A22, A24 and A25: verified by the completion audit of 2026-12-02 (fresh
 read-only agent) and the test commits that closed its gaps (A15 with the handoff); A1 and A24 by
 the scale-statement test in tests/unit/policy/sim001.test.js. A23 and A26 by the STOP 3 handoff.
