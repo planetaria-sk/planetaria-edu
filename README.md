@@ -16,8 +16,9 @@ Projekt pripravuje občianske združenie Slovenské planetáriá, o. z. (Planeta
 
 ## Stav
 
-Projekt je v príprave. Prvá simulácia: **Komunikácia Zem - Mars**
-(`site/simulations/earth-mars-communication/`). Ďalšie pribudnú postupne.
+Projekt je v príprave. Simulácie: **Komunikácia Zem - Mars**
+(`site/simulations/earth-mars-communication/`) a **Cesta na Mars a štartovacie okná**
+(`site/simulations/hohmann-transfer/`). Ďalšie pribudnú postupne.
 
 ## Licencia
 
@@ -55,6 +56,7 @@ bash scripts/test-all.sh                # the full gate (same commands as CI)
 
 Single steps: `npx vitest run` (unit tests), `npx playwright test` (browser tests),
 `npx eslint .`, `npx prettier --check .`, `npx tsc --noEmit -p tsconfig.json`.
+The launch-window table the page reads is regenerated with `node scripts/generate-launch-windows.js`.
 Screenshots for review are captured on demand with `CAPTURE=1 npx playwright test`; they land
 in `tests/browser/screenshots/` (not tracked).
 
@@ -63,8 +65,8 @@ test server (Node built-ins only), from the repository root:
 
 | Preview | Command | Open |
 |---|---|---|
-| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
-| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
+| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
+| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
 
 Ports 4173 and 4174 are for manual preview. The browser tests start their own servers on
 4373 and 4374, so a running preview never collides with the gate. Appending `?end=4` to the

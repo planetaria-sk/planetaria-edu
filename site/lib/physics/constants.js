@@ -1,6 +1,6 @@
 /**
  * Physical constants and reference values, each with its source (docs/standards/scientific.md).
- * SI units. All sources were opened on 2026-12-02.
+ * SI units. Sources were opened on 2026-12-02 unless a constant states its own date.
  */
 
 /** Speed of light in vacuum, m/s. Exact (SI). NIST CODATA, physics.nist.gov/cgi-bin/cuu/Value?c */
@@ -27,3 +27,17 @@ export const SECONDS_PER_DAY = 86400;
 
 /** Days in a Julian century. */
 export const DAYS_PER_JULIAN_CENTURY = 36525;
+
+/**
+ * Gravitational parameter of the Sun, m^3/s^2. JPL Solar System Dynamics, "Astrodynamic
+ * Parameters" (the value of ephemeris DE440), https://ssd.jpl.nasa.gov/astro_par.html,
+ * opened 2026-12-03.
+ */
+export const SUN_GM = Number('1.32712440041279419e20'); // the cited digits
+
+/**
+ * Mean distances (semi-major axes) of the Earth and Mars, m, for the idealised textbook case
+ * only. NASA planetary fact sheets, opened 2026-12-03:
+ * https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html and .../marsfact.html
+ */
+export const MEAN_ORBIT_RADIUS = Object.freeze({ earth: 149.598e9, mars: 227.956e9 });

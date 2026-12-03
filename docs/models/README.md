@@ -8,3 +8,5 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 |---|---|
 | `kepler-orbits.md` | constants, Kepler's equation, Earth and Mars positions, simulation date |
 | `light-time.md` | light time, distance, the Sun's effect on the link, time scales, drawing scale |
+| `lambert-transfer.md` | Lambert's problem and motion around the Sun from a position and velocity |
+| `launch-windows.md` | transfers to Mars, launch windows, the idealised case, validation against missions |

@@ -1,0 +1,51 @@
+// What the label switch tests need to know about each simulation. A new simulation is added
+// here; tests/unit/policy/labels.test.js fails until it is.
+import { tid } from './helpers.js';
+import * as sim001 from './sim001-helpers.js';
+import * as sim002 from './sim002-helpers.js';
+
+export const SIMS = [
+  {
+    name: 'SIM-001',
+    slug: 'earth-mars-communication',
+    global: 'sim001',
+    open: sim001.openSim,
+    /** What must stay visible without scrolling on the wide windows. */
+    module: null,
+    /** The control the switch follows in the keyboard order. */
+    after: 'preset-farthest',
+    /** Puts something of every kind on the stage. */
+    busy: (page) => sim001.holdSignalAt(page, 0.5),
+    frame: [{ time: sim001.CLEAR, sunEffects: true, send: true }, 37],
+  },
+  {
+    name: 'SIM-002',
+    slug: 'hohmann-transfer',
+    global: 'sim002',
+    open: sim002.openSim,
+    module: [
+      'title',
+      'kind',
+      'scale',
+      'stage',
+      'playback',
+      'launch',
+      'panel',
+      'comparison',
+      'timescales',
+    ],
+    after: 'launch',
+    busy: (page) => sim002.holdFlightAt(page, 100),
+    frame: [{ time: sim002.INSIDE, launch: true }, 600],
+  },
+];
+
+export const labelsSwitch = (page) => tid(page, 'labels-switch');
+
+/** How many labels of the stage a learner can see. */
+export const shownLabels = (page) =>
+  page
+    .locator('.body-label')
+    .evaluateAll(
+      (labels) => labels.filter((e) => e.checkVisibility({ visibilityProperty: true })).length,
+    );

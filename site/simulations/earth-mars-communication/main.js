@@ -18,6 +18,7 @@ import { fitCanvas } from '../../lib/render/canvas.js';
 import { drawScene, pathCrossesGlow, sceneLayout } from '../../lib/render/earth-mars-scene.js';
 import { generateStars } from '../../lib/render/starfield.js';
 import { createFrameDriver } from '../../lib/ui/frame-driver.js';
+import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
@@ -86,10 +87,16 @@ const panel = createNumericPanel({
 });
 find('#panel').append(panel.element);
 
+const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
+find('#labels').append(labels.element);
+
 const playback = createPlaybackControls({
   clock,
   t,
-  onReset: () => session.reset(),
+  onReset: () => {
+    labels.reset();
+    session.reset();
+  },
   onSeek: (time) => session.scrub(time),
   scrubStep: SECONDS_PER_DAY,
   scrubLabelKey: 'sim001.scrub',
@@ -231,13 +238,15 @@ Object.assign(window, {
     panel,
     layout: () => sceneLayout(current, size),
     /**
-     * Shows video frame n for a set of parameters, independently of the live clock.
-     * @param {Parameters<typeof frameState>[0]} parameters
+     * Shows video frame n for a set of parameters, independently of the live clock and of
+     * the label switch: labels are shown unless the parameters say otherwise.
+     * @param {Parameters<typeof frameState>[0] & { labels?: boolean }} parameters
      * @param {number} n
      * @param {number} fps
      */
     renderFrame(parameters, n, fps) {
       const state = frameState(parameters, n, fps);
+      labels.set(parameters.labels ?? true);
       show(state);
       return state;
     },
