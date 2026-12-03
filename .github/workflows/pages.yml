@@ -28,5 +28,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # The artifact listing can lag behind the upload; without this wait the deploy finds no
+      # artifact.
+      - name: Wait for the artifact to be listed
+        run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v5
