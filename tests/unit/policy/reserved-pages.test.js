@@ -5,8 +5,8 @@ import { ROOT, read, findEmDash } from '../_helpers/scan.js';
 import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 
 // The addresses of all simulations are permanent (chore c2, approved by the owner 2026-12-03):
-// a directory is never renamed or removed. The reserved ones are listed in the order of the
-// contract, with their approved titles.
+// a directory is never renamed or removed. The reserved ones are listed in the order the home
+// page shows them, with their approved titles; chore c3 added the page on the motion of Mars.
 const PUBLISHED = ['earth-mars-communication', 'hohmann-transfer'];
 const RESERVED = [
   ['kepler-second-law', 'Druhý Keplerov zákon'],
@@ -16,6 +16,7 @@ const RESERVED = [
   ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
   ['gravitational-lens', 'Gravitačná šošovka'],
   ['geocentric-heliocentric', 'Geocentrický a heliocentrický model'],
+  ['mars-retrograde-motion', 'Zdanlivý spätný pohyb Marsu'],
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
 ];
@@ -27,7 +28,7 @@ const entry = (slug) => RESERVED_PAGES.find((page) => page.slug === slug);
 const description = (slug) => strings('reserved')[`reserved.${slug}.description`] ?? '';
 
 describe('policy: the addresses of the simulations', () => {
-  it('site/simulations/ holds exactly the eleven directories, each with a page', () => {
+  it('site/simulations/ holds exactly the twelve directories, each with a page', () => {
     const found = readdirSync(join(ROOT, 'site/simulations')).sort();
     expect(found).toEqual([...PUBLISHED, ...SLUGS].sort());
     for (const slug of found) {
@@ -37,7 +38,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the nine addresses in the order of the contract', () => {
+  it('has the ten addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -47,9 +48,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(9);
+    expect(seeds).toHaveLength(10);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(11);
+    expect(new Set([...seeds, ...published]).size).toBe(12);
   });
 
   it.each(SLUGS)('%s has every string it names', (slug) => {
