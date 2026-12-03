@@ -1,5 +1,7 @@
 # Epic E1.1: Earth - Mars communication (SIM-001)
 
+Status: Complete - 2de985d, 2026-12-03
+
 Milestone: M1 · Priority: 1
 
 Contract status: APPROVED 2026-12-02 (owner approval, with the Sun-effects switch added)
@@ -558,4 +560,4 @@ and A36: see their evidence.
 
 ## Status
 
-<!-- Filled at merge: Status: Complete - <tag or commit>, <date> -->
+Status: Complete - 2de985d, 2026-12-03 (squash merge on the owner's approval of 2026-12-03).
