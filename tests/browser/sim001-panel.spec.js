@@ -147,6 +147,31 @@ for (const vp of VIEWPORTS) {
       expect(spare).toBeGreaterThan(0.3);
     });
 
+    // This machine's font, and a wide one (Verdana, or DejaVu Sans where it stands in).
+    for (const [name, family] of [
+      ['the system font', null],
+      ['a wide font', "Verdana, 'DejaVu Sans', sans-serif"],
+    ]) {
+      test(`the marker column keeps room to spare in ${name}`, async ({ page }) => {
+        await openSim(page);
+        if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
+        const spare = await page.evaluate((text) => {
+          const cell = document.querySelector('[data-testid="scale-orbital"] .timescale-active');
+          const probe = document.createElement('span');
+          probe.textContent = text;
+          probe.style.cssText = 'position: absolute; white-space: nowrap';
+          cell.append(probe);
+          const { width } = probe.getBoundingClientRect();
+          probe.remove();
+          return (
+            (cell.getBoundingClientRect().width - width) /
+            parseFloat(getComputedStyle(cell).fontSize)
+          );
+        }, SK['sim001.timescale.active']);
+        expect(spare).toBeGreaterThan(0.3);
+      });
+    }
+
     test('the time-scale statement never breaks a line between a value and its unit', async ({
       page,
     }) => {
