@@ -1,6 +1,7 @@
 # Chore c5: Read-only CI status commands run without a prompt
 
-Contract status: PROPOSED 2026-12-04
+Contract status: APPROVED 2026-12-04 (owner, in the kickoff message: "The owner approves it
+as written")
 
 ## Scope
 
