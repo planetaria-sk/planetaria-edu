@@ -243,6 +243,31 @@ Target of each: a test chore on SIM-015, not scheduled.
 - The test that the page is ready soon allows 8000 ms at a processor slowed four times, which does
   not show the absence of a noticeable wait.
 
+## From epic E2.9, transits in a star field (SIM-016)
+
+- A browser test that can pass its 5 s on a busy machine: in one full gate of E2.9 (load average
+  about 14) the SIM-001 page was not ready in time in `sim001-controls.spec.js` ("a labelled
+  slider, 10 d/s at first"); the next full gate passed. Why: not part of E2.9. Target: a test
+  chore.
+
+Not included in E2.9 (contract, owner 2026-12-04):
+
+- Real planet-hosting stars of the field with their published periods. Target: a later version of
+  SIM-016.
+- A realistic transit shape with limb darkening, noise in the curves, a search algorithm that
+  finds the periods, any machine learning. Target: a later version of SIM-016.
+- Video files of the demonstration. Target: the video output work (PL-5.2).
+- An English locale of SIM-016. Target: the English locale of the platform.
+
+Noted at the second review of E2.9 (owner, 2026-12-04):
+
+- The shared playback controls leave the start button greyed at the end of a run, and it reads
+  as "start" after the time slider was moved without starting. Left as they are in SIM-016.
+  Target: a change of the shared kit, not scheduled.
+- The colours of the three states of a star and of the symbol on their marks are defined in the
+  stylesheet of SIM-016, as the shared styles have none suitable. Target: the shared colour
+  variables, when another page needs state colours.
+
 ## From chore c6 (labels keep a fixed position)
 
 - Remove `site/lib/render/fixed-label.js` (2026-12-04): it only re-exports `labels.js`. Why it

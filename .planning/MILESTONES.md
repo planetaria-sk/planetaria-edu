@@ -43,6 +43,8 @@ Goal: the owner's selection from the later candidates of `docs/requirements/plat
 8. From an image to a library of objects: the objects a brightness threshold finds on a real
    deep-field image, cut out into a library (SIM-015). Added by the owner 2026-12-04, with
    priority over the others.
+9. From a star field to an exoplanet: stars of a real TESS image that dim in an illustration,
+   each recorded as a light curve (SIM-016). Added by the owner 2026-12-04, with priority.
 
 Items 2 and 7 were one item until the owner split it on 2026-12-03.
 
@@ -50,4 +52,5 @@ Epics: E2.7 Apparent retrograde motion of Mars (SIM-010, item 7),
 `epics/m2-7-mars-retrograde-motion.md`, complete 2026-12-04 (v0.0.5). E2.8 From an image to a
 library of objects (SIM-015), `epics/m2-8-image-cutouts.md`, complete 2026-12-04 (v0.0.6). E2.2
 Geocentric and heliocentric models (SIM-009, item 2), `epics/m2-2-geocentric-heliocentric.md`,
-complete 2026-12-04 (v0.0.8).
+complete 2026-12-04 (v0.0.8). E2.9 From a star field to an exoplanet (SIM-016),
+`epics/m2-9-star-field-transits.md`, in progress.

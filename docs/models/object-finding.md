@@ -1,6 +1,7 @@
 # Finding objects on an image
 
-Code: `site/lib/core/find-objects.js`. Used by SIM-015 (image cut-outs). This is not a model of
+Code: `site/lib/core/find-objects.js`. Used by SIM-015 (image cut-outs) and, with other values,
+by SIM-016 (transits in a star field, see below). This is not a model of
 a physical quantity: it is a simple, stated computation on the pixels of a picture.
 
 ## Method
@@ -24,6 +25,28 @@ objects, and draws around each its bounding box with a margin of 4 pixels.
 The page says this in Slovak: "Pozadie sa odhaduje z mediánov v štvorcoch 64 x 64 bodov a
 medzi ich stredmi sa plynulo mení." and "Oblasti menšie ako 40 bodov a oblasti, ktoré sa
 dotýkajú okraja snímky, sa vynechajú."
+
+## The star field of SIM-016
+
+SIM-016 calls the same function, unchanged, on its picture, a window of 500 x 500 pixels of the
+first science image of TESS, with its own values: tiles of 64 pixels, a threshold of 110 and a
+minimum area of 8 pixels. A star's position is the middle of its object's box. Which objects may
+be chosen for the illustrated dimming is decided in `site/lib/core/star-field-state.js`: among
+the first 40 by brightness, no other object of at least 25 % of their brightness closer than
+8 pixels, at least 45 pixels from the edge, and the longer side of the box at most 9 pixels. Six
+stars are chosen, at least 75 pixels apart.
+
+The window and these values were chosen by looking at the results, not fixed beforehand: calm
+areas of the image were found with a script that is not part of the repository, windows of
+several sizes were rendered with the stars each would give, and the owner picked one by eye. The
+number of ranks was left at 40 while the window grew, which favours brighter stars. The check
+that a star is isolated sees only the objects found: fainter neighbours below the threshold are
+not seen by it, and a close pair that the detection joins into a short box may pass as one star.
+The second chosen star is a bright patch slightly drawn out to one side; enlarged it shows one
+peak, and the picture does not show whether it is one star or a close blend. The page says that
+the stars were picked for the demonstration and that nothing is claimed about them. A browser
+test records the number of objects (211), of eligible ones (20) and the six chosen stars; it is
+a regression check, not an independent validation.
 
 ## Assumptions and simplifications
 

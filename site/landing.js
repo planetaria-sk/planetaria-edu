@@ -24,6 +24,7 @@ text('[data-testid="link-sim006"]', 'landing.link.sim006');
 text('[data-testid="link-sim009"]', 'landing.link.sim009');
 text('[data-testid="link-sim010"]', 'landing.link.sim010');
 text('[data-testid="link-sim015"]', 'landing.link.sim015');
+text('[data-testid="link-sim016"]', 'landing.link.sim016');
 text('#group-published', 'landing.group.published');
 text('#group-reserved', 'landing.group.reserved');
 document

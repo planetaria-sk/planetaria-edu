@@ -10,7 +10,6 @@ export const RESERVED = [
   ['gravitational-lens', 20261209],
   ['jupiter-moons', 20261211],
   ['galaxy-rotation-curves', 20261212],
-  ['star-field-transits', 20261217],
 ].map(([slug, seed]) => ({ slug, seed }));
 
 export const STAR_COUNT = 260;
