@@ -16,7 +16,7 @@ import { createI18n } from '../../lib/i18n/i18n.js';
 import { SECONDS_PER_DAY } from '../../lib/physics/constants.js';
 import { WINDOW_LIMIT, idealHohmann } from '../../lib/physics/launch-windows.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
-import { placeLabel } from '../../lib/render/labels.js';
+import { LABEL_GAP, placeFixed } from '../../lib/render/labels.js';
 import { generateStars } from '../../lib/render/starfield.js';
 import { drawScene, sceneLayout } from '../../lib/render/transfer-scene.js';
 import { createFrameDriver } from '../../lib/ui/frame-driver.js';
@@ -205,16 +205,15 @@ let size = { width: 0, height: 0 };
 let stars = [];
 
 /**
- * Puts a label at a point, kept inside the stage.
+ * Shows a label at its one fixed offset from what it names.
  * @param {string} name
- * @param {number} x
- * @param {number} y
+ * @param {import('../../lib/render/labels.js').Anchor} anchor
  */
-function putLabel(name, x, y) {
+function putLabel(name, anchor) {
   const label = byTestId(`label-${name}`);
-  const left = Math.min(Math.max(x, 2), size.width - label.offsetWidth - 2);
-  const top = Math.min(Math.max(y, 2), size.height - label.offsetHeight - 2);
-  label.style.transform = `translate(${left}px, ${top}px)`;
+  const extent = { width: label.offsetWidth, height: label.offsetHeight };
+  const { x, y } = placeFixed(anchor, extent, size);
+  label.style.transform = `translate(${x}px, ${y}px)`;
 }
 
 function drawStage() {
@@ -226,33 +225,13 @@ function drawStage() {
   const ctx = fitCanvas(canvas, { ...size, dpr: window.devicePixelRatio });
   drawScene(ctx, current, size, stars);
   const { sun, earth, mars, ship } = sceneLayout(current, size);
-  const sunLabel = byTestId('label-sun');
-  putLabel('sun', sun.x - sunLabel.offsetWidth / 2, sun.y + sun.glowRadius);
-  putLabel('earth', earth.x + earth.radius + 2, earth.y - earth.radius - 14);
-  putLabel('mars', mars.x + mars.radius + 2, mars.y + mars.radius);
+  // The Sun's label starts at the edge of the glow, without the gap of the other labels.
+  putLabel('sun', { ...sun, radius: sun.glowRadius - LABEL_GAP, side: 'below' });
+  // The label of Mars stands above, so that on arrival it is clear of the ship's below.
+  putLabel('earth', { ...earth, side: 'upperRight' });
+  putLabel('mars', { ...mars, side: 'upperRight' });
   byTestId('label-ship').hidden = ship === null;
-  if (ship) placeShipLabel(ship);
-}
-
-/**
- * The ship passes close to the planets: its label takes the first position beside it that keeps
- * clear of the labels already placed.
- * @param {{ x: number, y: number, radius: number }} ship
- */
-function placeShipLabel(ship) {
-  const stage = byTestId('stage').getBoundingClientRect();
-  const taken = ['sun', 'earth', 'mars'].map((name) => {
-    const r = byTestId(`label-${name}`).getBoundingClientRect();
-    return { x: r.x - stage.x, y: r.y - stage.y, width: r.width, height: r.height };
-  });
-  const label = byTestId('label-ship');
-  const { x, y } = placeLabel({
-    anchor: ship,
-    size: { width: label.offsetWidth, height: label.offsetHeight },
-    stage: size,
-    taken,
-  });
-  label.style.transform = `translate(${x}px, ${y}px)`;
+  if (ship) putLabel('ship', { ...ship, side: 'lowerRight' });
 }
 
 /**

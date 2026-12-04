@@ -26,7 +26,8 @@
   fails. A real icon is an asset and needs a record in `assets/registry/`. Target: not
   scheduled.
 - **SIM-001 test gaps (2026-12-03)** - minor gaps from the second audit of E1.1; the page
-  behaves correctly today. Target: the next chore or epic that touches SIM-001.
+  behaves correctly today. Target: a later chore on shared page layout
+  (retargeted 2026-12-04, owner decision in chore c6).
   - (a) No test fails if the hidden copy that reserves the room of the orbital time-scale line
     becomes visible or is read by a screen reader.
   - (b) The browser test of the orbital speed cannot tell a frame driver that uses timestamps
@@ -40,8 +41,8 @@
   high-energy crewed trajectories. Target: not scheduled.
 - **Shared simulation layout (2026-12-03)** - the page styles of SIM-001 and SIM-002 repeat each
   other (the frame rules are repeated a third time in `site/lib/ui/reserved-page.css`);
-  moving them into the kit would touch SIM-001, outside E1.2. Target: the next chore or
-  epic that touches SIM-001.
+  moving them into the kit would touch SIM-001, outside E1.2. Target: a later chore on shared
+  page layout (retargeted 2026-12-04, owner decision in chore c6).
 - **Tooling hardening candidates (2026-12-02)** - found by the c1 completion audit. Target:
   the next tooling chore.
   - (a) A lint rule that catches `new Date()` and aliasing of `Math.random`, `Date.now` and
@@ -53,8 +54,8 @@
   - (d) A browser test of the formatter under a non-default browser locale.
 - **Disabled buttons are 2 px wider (2026-12-03)** - the kit gives a disabled button a 1 px
   border that an enabled one has not, so the reduced-motion step button changes width when it
-  is enabled. Nothing else moves. Target: the next chore or epic that touches the kit and may
-  change the published simulations (retargeted 2026-12-03: chore c2 may not).
+  is enabled. Nothing else moves. Target: a later chore on shared page layout
+  (retargeted 2026-12-04, owner decision in chore c6).
 
 - **Slug lines of two requirement files (2026-12-03)** - SIM-003 says `kepler-laws` and
   SIM-007 says `cepheid-variables`; the approved addresses are `kepler-second-law` and
@@ -110,11 +111,6 @@
 - **Reserved pages and SIM-003 (2026-12-03)** - the reserved pages link to the two earlier
   simulations only, not to Kepler's second law (owner decision, E1.4). Target: the next chore
   that touches the reserved pages.
-- **Unused line-avoiding option of the label placement (2026-12-04)** - `placeLabel` in
-  `site/lib/render/labels.js` can keep a label clear of drawn lines (`lines`), added in E1.4 for a
-  rule the owner has since withdrawn; no page uses it. Remove it with its tests. Target: chore c6.
-- **CHANGELOG line of 0.0.4 on label placement (2026-12-04)** - "Shared kit: label placement can
-  keep a label clear of drawn lines." names that unused option; correct it. Target: chore c6.
 
 ## Future topics (not scheduled)
 
@@ -245,3 +241,9 @@ Target of each: a test chore on SIM-015, not scheduled.
   SIM-015, which starts with none.
 - The test that the page is ready soon allows 8000 ms at a processor slowed four times, which does
   not show the absence of a noticeable wait.
+
+## From chore c6 (labels keep a fixed position)
+
+- Remove `site/lib/render/fixed-label.js` (2026-12-04): it only re-exports `labels.js`. Why it
+  stayed: SIM-010 and pages being built beside the chore import it. Then the policy test of
+  SIM-010 can again name the module itself. Target: a chore after those pages are merged.
