@@ -1,5 +1,7 @@
 # Epic E1.3: Supernova Refsdal (SIM-006)
 
+Status: Complete - cc959af (v0.0.3), 2026-12-04
+
 Milestone: M1 · Priority: 3 (moved ahead of SIM-003 to SIM-005 by the owner, 2026-12-03)
 
 Contract status: APPROVED 2026-12-03 (owner approval)
@@ -301,3 +303,15 @@ this page (anything wider than the window, labels out of frame or on each other,
 slider name in a wide font) has tests of its own there.
 
 ## Status
+
+Status: Complete - cc959af (v0.0.3), 2026-12-04 (squash merge on the owner's approval of
+STOP 3 of 2026-12-04, with CI green).
+
+CI passed on the squashed commit 4c35f10 of branch `ci/supernova-refsdal`:
+https://github.com/planetaria-sk/planetaria-edu/actions/runs/47245734927. The tree of the
+merge commit cc959af differs from the tree CI tested in two documents:
+`docs/requirements/simulations/sim-014-angles-on-the-sky.md`, which `main` gained after the
+CI branch was made, and the ticked CI box of this contract. By owner decision of 2026-12-04
+there was no second CI run; the full gate passed on `main` with the merge staged.
+Commit ids of the feature branch cited in this contract are of a branch that is not published.
+The requirement file of SIM-006 is unchanged: the workflow asks no status change at completion.

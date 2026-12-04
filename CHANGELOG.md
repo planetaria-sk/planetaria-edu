@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-04
+
 ### Added
 
 - SIM-006, Supernova Refsdal, a labelled illustration: a side view of five lights on drawn
