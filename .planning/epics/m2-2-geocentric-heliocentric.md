@@ -1,5 +1,7 @@
 # Epic E2.2: Geocentric and heliocentric models (SIM-009)
 
+Status: Complete - 5a12fc8 (v0.0.8), 2026-12-04
+
 Milestone: M2 · Item 2
 
 Contract status: APPROVED 2026-12-04 (owner approval)
@@ -137,9 +139,11 @@ motion (stepped through the named moments of each scene).
       start/pause/resume/reset, the scene switch, panels do not shift layout, everything
       stays in frame, subpath, four viewports, label switch, reduced motion.
       Proof: sim009-page, -controls, -panel, -venus, -subpath and -frames specs at the four viewports.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
       every commit except RED; CI green on one squashed commit; completion audit by a fresh
       read-only agent.
+      Proof: CI run 47357511149; the audit of 2026-12-04. From the second screenshot checkpoint
+      on, A19 replaced the local full gate.
 
 ## Working beside other sessions
 
@@ -224,8 +228,10 @@ Where an item below differs from the text above, the item holds.
       model formulation, the other validation rows and tolerances, the historical statements
       with their sentences (no claim beyond them), test plan, Slovak strings as drafts.
       Proof: the tests and the page as built; label positions of the Venus scene replaced by A21.
-- [ ] 2026-12-04 A14 Before asking for the CI push, every commit it would make public is
+- [x] 2026-12-04 A14 Before asking for the CI push, every commit it would make public is
       listed, including 6e52c2e while it is unpublished.
+      Proof: listed in the handoff of STOP 3 (6e52c2e was published by then); before
+      the push, `origin/main..ci/geocentric-heliocentric` held 7f63da5 alone.
 - [x] 2026-12-04 A15 (owner decision on the layout, after viewing the Mars scene; it replaces
       every earlier layout instruction for this page, and the arrangement of the approved
       blueprint). At 1024 px and wider, three columns: (1) the heading "Slnko v strede", the
@@ -267,7 +273,7 @@ Second screenshot checkpoint: APPROVED. Owner message of 2026-12-04: "Second scr
 checkpoint of epic E2.2: APPROVED by the owner, who viewed both scenes locally".
       Proof: captures of 2026-12-04 (states 09 and 10 with one model); second checkpoint held.
 
-- [ ] 2026-12-04 A19 (owner instruction on checks, from this message on; it replaces the local
+- [x] 2026-12-04 A19 (owner instruction on checks, from this message on; it replaces the local
       full gate of the criteria above for this epic) The full gate and the whole Playwright suite
       are not run on the owner's machine. Before each commit, as separate commands:
       `npx prettier --check .`, `npx eslint .`, `npx tsc --noEmit -p tsconfig.json`,
@@ -277,6 +283,8 @@ checkpoint of epic E2.2: APPROVED by the owner, who viewed both scenes locally".
       in CI, on the squashed commit before the merge; nothing merges without it; if CI fails on a
       page not tested locally, stop and report, and push no second CI branch without the owner's
       word. Captures only where asked for. Each report says which checks were run.
+      Proof: followed on every later commit; the complete gate ran in CI run
+      47357511149.
 - [x] 2026-12-04 A20 (owner decision on the height at 1024x768) The block "Čo sa pozorovalo"
       leaves column 3 for the full width, directly above the explanation, separated like the other
       blocks. Column 3 holds the scene switch, the controls, the notes and the panel. The module
@@ -329,13 +337,28 @@ by the owner. The architect read the whole report."
       file: SIM-009.14 says again that the disc is computed from the positions of the Sun, Venus
       and the Earth in that model, and SIM-009.4 and .5 speak of one sky chart per model.
       Proof: the requirement file and BACKLOG.md, in the commit that records this item.
-- [ ] 2026-12-04 A30 The merge: current main into the branch (a merge commit) with the local
+- [x] 2026-12-04 A30 The merge: current main into the branch (a merge commit) with the local
       checks repeated; one squashed commit on `ci/geocentric-heliocentric`, listed and searched
       for links and session text; the push of that branch granted; CI is the complete gate; on a
       red run, stop and report. Before the merge, if main has changed in code, bring it in, repeat
       the checks, rebuild the commit as `ci/geocentric-heliocentric-2` and push it (granted), and
       merge only on a green run of the tree merged. Then the status commit and the next free PATCH
       tag; no full gate on main; main and the tag are not pushed.
+      Proof: 5a12fc8, the tree CI tested (7858a2c); tag v0.0.8 on it, made after the
+      status commit; the record below.
+
+Merged 2026-12-04 as 5a12fc8, tag v0.0.8. Chore c6 landed on `main` while the squashed commit was
+being built; `main` was merged into the branch, the local checks repeated (1279 unit tests; 578
+browser tests of this page, the home page, the labels and the reserved pages passed, 20 skipped),
+and the squashed commit 7f63da5 built on it. CI run 47357511149 on `ci/geocentric-heliocentric`
+passed the complete gate (1279 unit tests; 1353 browser tests passed, 24 skipped). The tree of
+5a12fc8 is the tree CI tested (7858a2c).
+
+The squash was first staged while the primary checkout held uncommitted edits to other files,
+made after it had been found clean: the second check and the merge had been one command. Nothing
+was committed until the owner decided (2026-12-04: commit the staged squash, after those edits
+had been withdrawn); status and staged tree were then checked again on their own. Owner
+instruction: a check and the action it guards are always separate commands.
 
 ## Scientific validation (approved at STOP 1; sources opened 2026-12-04)
 

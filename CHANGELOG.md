@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-04
+
 ### Added
 
 - SIM-009, geocentric and heliocentric models: idealised circular orbits, in two scenes. Mars:
