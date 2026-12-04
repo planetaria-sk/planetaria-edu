@@ -1,0 +1,62 @@
+# Finding objects on an image
+
+Code: `site/lib/core/find-objects.js`. Used by SIM-015 (image cut-outs). This is not a model of
+a physical quantity: it is a simple, stated computation on the pixels of a picture.
+
+## Method
+
+1. **Brightness** of a pixel: the mean of its three colour channels, `(R + G + B) / 3`, from 0
+   to 255, taken from the pixels as the browser decodes them (the file carries an sRGB profile).
+2. **Local background:** the median brightness of each tile of 64 x 64 pixels (the last tile of
+   a row or column may be narrower), interpolated bilinearly between the tile centres; outside
+   the outermost centres the nearest tile holds. The median of an even number of values is the
+   mean of the two middle ones.
+3. **Object pixel:** brightness minus background is greater than the threshold of 25.
+4. **Regions:** object pixels that touch by a side or a corner (8-connected). A region smaller
+   than the minimum area of 40 pixels is dropped; so is a region that touches the edge of the
+   image, since part of it may lie outside.
+5. **Rank:** the sum over the region of the brightness above the background, highest first;
+   ties by the top row, then the left column of the bounding box.
+
+The page searches the displayed file at its full size of 1280 x 1280, shows the first 24
+objects, and draws around each its bounding box with a margin of 4 pixels.
+
+The page says this in Slovak: "Pozadie sa odhaduje z mediánov v štvorcoch 64 x 64 bodov a
+medzi ich stredmi sa plynulo mení." and "Oblasti menšie ako 40 bodov a oblasti, ktoré sa
+dotýkajú okraja snímky, sa vynechajú."
+
+## Assumptions and simplifications
+
+- The background changes little within a tile and objects cover less than half of a tile.
+- Colour channels weigh equally. The picture is a processed colour composite, so "brightness"
+  here is not a measured flux, magnitude or any other physical quantity.
+
+## Limitations
+
+- Neighbouring objects whose light overlaps above the threshold become one object.
+- Faint and small objects are missed; the count depends on the threshold and the minimum area.
+- A foreground star is not told apart from a galaxy; its diffraction spikes enlarge its box.
+- One object with faint outer parts or separate bright knots may be cut small or split.
+- The ranking favours large and bright regions and says nothing about distance or real size.
+- JPEG compression changes pixel values slightly, and another decoder may give boxes that
+  differ by a few pixels or a different count.
+- Real surveys use far more elaborate methods (for example a model of the point spread
+  function, noise estimates and the separation of blended objects).
+
+## Validation
+
+Unit tests on synthetic images whose content is known by construction: patches on a flat and
+on a gradient background, patches below the minimum size or at the threshold, regions at the
+edge, connectivity (side, corner, a gap of one pixel), the order and its ties, determinism.
+For the real image a browser test records the number of objects and the first boxes, so that a
+change of the image, of a parameter or of the decoding fails the gate. That record is a
+regression check, not an independent validation.
+
+## References
+
+None: the method is elementary and is stated here in full.
+
+## Slovak terminology
+
+výrez (cut-out), knižnica výrezov (library of cut-outs), medián (median), súhvezdie Pec
+(Fornax), Hubblovo ultrahlboké pole (Hubble Ultra Deep Field).

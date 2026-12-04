@@ -40,8 +40,13 @@ Goal: the owner's selection from the later candidates of `docs/requirements/plat
 6. Angular size in the distant universe (to be tried; kept only if it teaches clearly).
 7. Apparent retrograde motion of Mars: the two orbits and the path on the sky in step, on real
    dates, computed from the existing planetary model.
+8. From an image to a library of objects: the objects a brightness threshold finds on a real
+   deep-field image, cut out into a library (SIM-015). Added by the owner 2026-12-04, with
+   priority over the others.
 
 Items 2 and 7 were one item until the owner split it on 2026-12-03.
 
 Epics: E2.7 Apparent retrograde motion of Mars (SIM-010, item 7),
-`epics/m2-7-mars-retrograde-motion.md`, complete 2026-12-04 (v0.0.5).
+`epics/m2-7-mars-retrograde-motion.md`, complete 2026-12-04 (v0.0.5). E2.8 From an image to a
+library of objects (SIM-015), `epics/m2-8-image-cutouts.md`: step A, the reserved page, merged
+2026-12-04 (1022d2f); step B, the simulation, in review.

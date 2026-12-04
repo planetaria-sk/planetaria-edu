@@ -12,3 +12,4 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `lambert-transfer.md` | Lambert's problem and motion around the Sun from a position and velocity |
 | `launch-windows.md` | transfers to Mars, launch windows, the idealised case, validation against missions |
 | `geocentric-directions.md` | directions of planets seen from the Earth, oppositions of Mars, stationary points and the backward motion |
+| `object-finding.md` | objects on an image by a brightness threshold above the local background |

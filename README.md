@@ -20,8 +20,9 @@ Projekt je v príprave. Simulácie: **Komunikácia Zem - Mars**
 (`site/simulations/earth-mars-communication/`), **Cesta na Mars a štartovacie okná**
 (`site/simulations/hohmann-transfer/`), **Druhý Keplerov zákon**
 (`site/simulations/kepler-second-law/`), **Supernova Refsdal**
-(`site/simulations/supernova-refsdal/`), ktorá je označená ako ilustrácia, a **Zdanlivý spätný
-pohyb Marsu** (`site/simulations/mars-retrograde-motion/`). Ďalšie pribudnú postupne.
+(`site/simulations/supernova-refsdal/`), ktorá je označená ako ilustrácia, **Zdanlivý spätný
+pohyb Marsu** (`site/simulations/mars-retrograde-motion/`) a **Od snímky ku knižnici
+objektov** (`site/simulations/image-cutouts/`). Ďalšie pribudnú postupne.
 
 ## Licencia
 
@@ -68,8 +69,8 @@ test server (Node built-ins only), from the repository root:
 
 | Preview | Command | Open |
 |---|---|---|
-| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4173/site/simulations/kepler-second-law/`, `http://127.0.0.1:4173/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4173/site/simulations/mars-retrograde-motion/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
-| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4174/sub/path/site/simulations/kepler-second-law/`, `http://127.0.0.1:4174/sub/path/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4174/sub/path/site/simulations/mars-retrograde-motion/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
+| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4173/site/simulations/kepler-second-law/`, `http://127.0.0.1:4173/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4173/site/simulations/mars-retrograde-motion/`, `http://127.0.0.1:4173/site/simulations/image-cutouts/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
+| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4174/sub/path/site/simulations/kepler-second-law/`, `http://127.0.0.1:4174/sub/path/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4174/sub/path/site/simulations/mars-retrograde-motion/`, `http://127.0.0.1:4174/sub/path/site/simulations/image-cutouts/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
 
 Ports 4173 and 4174 are for manual preview. The browser tests start their own servers, so a
 running preview never collides with the gate: on 4373 and 4374 in a checkout in a directory

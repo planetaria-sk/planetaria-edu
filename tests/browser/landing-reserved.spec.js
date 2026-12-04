@@ -8,6 +8,7 @@ const PUBLISHED = [
   'kepler-second-law',
   'supernova-refsdal',
   'mars-retrograde-motion',
+  'image-cutouts',
 ];
 const hrefs = (links) => links.evaluateAll((all) => all.map((a) => a.getAttribute('href')));
 
@@ -23,7 +24,7 @@ for (const vp of VIEWPORTS) {
         const problems = watch(page);
         await page.goto(`${base}site/index.html`);
         const reserved = tid(page, 'list-reserved').locator('a');
-        await expect(reserved).toHaveCount(9, { timeout: 2000 });
+        await expect(reserved).toHaveCount(8, { timeout: 2000 });
         await expect(page.locator('h2')).toHaveText([
           SK['landing.group.published'],
           SK['landing.group.reserved'],
@@ -55,7 +56,7 @@ for (const vp of VIEWPORTS) {
       test(`${name}: every reserved link reaches its page`, async ({ page }) => {
         const problems = watch(page);
         await page.goto(`${base}site/index.html`);
-        await expect(tid(page, 'list-reserved').locator('a')).toHaveCount(9, { timeout: 2000 });
+        await expect(tid(page, 'list-reserved').locator('a')).toHaveCount(8, { timeout: 2000 });
         for (const { slug } of RESERVED) {
           await page.goto(`${base}site/index.html`);
           await page.locator(`a[href="simulations/${slug}/"]`).press('Enter');

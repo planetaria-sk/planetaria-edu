@@ -80,7 +80,6 @@ classify. This is the step that turns a picture into data.
 
 ## Open points
 
-- The address `image-cutouts` and the title need the owner's approval.
 - The exact image, the threshold, the minimum size and the number of objects shown.
   Proposed at the first owner STOP, with a capture of the result.
 - A later step that sorts the library into groups (for example by size or colour) is not

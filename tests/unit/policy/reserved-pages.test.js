@@ -8,17 +8,18 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // a directory is never renamed or removed. The reserved ones are listed in the order the home
 // page shows them, with their approved titles; chore c3 added the page on the motion of Mars.
 // Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law,
-// epic E2.7 the one on the motion of Mars;
-// epic E2.8 reserved the one on image cut-outs (approved by the owner 2026-12-04, with its title
-// and description). Epic E2.9 reserved the one on transits in a star field (approved by the owner
-// 2026-12-04, with its title and description).
-const PUBLISHED = [
+// epic E2.7 the one on the motion of Mars; epic E2.8 added the address on image cut-outs
+// (approved by the owner 2026-12-04) and published it. Epic E2.9 reserved the one on transits in
+// a star field (approved by the owner 2026-12-04, with its title and description).
+const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
   'kepler-second-law',
   'supernova-refsdal',
   'mars-retrograde-motion',
 ];
+// The page on image cut-outs shows a real picture: it has no star field and so no seed.
+const PUBLISHED = [...WITH_SKY, 'image-cutouts'];
 const RESERVED = [
   ['newton-cannon', 'Newtonova hora'],
   ['planetary-transits', 'Prechody planét'],
@@ -27,7 +28,6 @@ const RESERVED = [
   ['geocentric-heliocentric', 'Geocentrický a heliocentrický model'],
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
-  ['image-cutouts', 'Od snímky ku knižnici objektov'],
   ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
@@ -48,19 +48,19 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the nine addresses in the order of the home page', () => {
+  it('has the eight addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
   it('gives every page its own sky, also unlike the published ones', () => {
-    const published = PUBLISHED.map((slug) =>
+    const published = WITH_SKY.map((slug) =>
       Number(text(`site/simulations/${slug}/main.js`).match(/STAR_SEED = (\d+)/)?.[1]),
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(9);
+    expect(seeds).toHaveLength(8);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(14);
+    expect(new Set([...seeds, ...published]).size).toBe(13);
   });
 
   it('keeps strings for the reserved pages only', () => {
@@ -99,15 +99,6 @@ describe('policy: the approved copy', () => {
     expect(description(slug)).not.toMatch(/(?:áš|íš|ieš|eš)(?!\p{L})/u);
     expect(description(slug)).not.toMatch(
       /(?<!\p{L})(?:ty|ti|ťa|tvoj\p{L}*|vy|vám|vás)(?!\p{L})/iu,
-    );
-  });
-
-  it('image-cutouts is described in the approved words', () => {
-    expect(description('image-cutouts')).toBe(
-      'Jedna hlboká snímka oblohy zachytáva tisíce galaxií. Simulácia ukáže, ako sa na ' +
-        'skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich ' +
-        'vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať ' +
-        'a triediť.',
     );
   });
 
