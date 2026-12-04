@@ -2,7 +2,10 @@
 
 Milestone: M2 · Item 9 (added by the owner, 2026-12-04, with priority)
 
-Contract status: PROPOSED 2026-12-04
+Contract status: APPROVED 2026-12-04 (owner: "The owner APPROVES this contract and the
+requirement file docs/requirements/simulations/sim-016-star-field-transits.md as written,
+including the address star-field-transits, the title \"Od hviezdneho poľa k exoplanéte\" and
+the reserved-page description given in the contract.")
 
 This epic runs in its own implementer session, in parallel with other epics. Read the
 section "Working beside other sessions" before anything else. The owner wants it published

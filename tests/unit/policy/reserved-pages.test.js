@@ -9,7 +9,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // page shows them, with their approved titles; chore c3 added the page on the motion of Mars.
 // Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law;
 // epic E2.8 reserved the one on image cut-outs (approved by the owner 2026-12-04, with its title
-// and description).
+// and description). Epic E2.9 reserved the one on transits in a star field (approved by the owner
+// 2026-12-04, with its title and description).
 const PUBLISHED = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -26,6 +27,7 @@ const RESERVED = [
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
   ['image-cutouts', 'Od snímky ku knižnici objektov'],
+  ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
@@ -35,7 +37,7 @@ const entry = (slug) => RESERVED_PAGES.find((page) => page.slug === slug);
 const description = (slug) => strings('reserved')[`reserved.${slug}.description`] ?? '';
 
 describe('policy: the addresses of the simulations', () => {
-  it('site/simulations/ holds exactly the thirteen directories, each with a page', () => {
+  it('site/simulations/ holds exactly the fourteen directories, each with a page', () => {
     const found = readdirSync(join(ROOT, 'site/simulations')).sort();
     expect(found).toEqual([...PUBLISHED, ...SLUGS].sort());
     for (const slug of found) {
@@ -45,7 +47,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the nine addresses in the order of the home page', () => {
+  it('has the ten addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -55,9 +57,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(9);
+    expect(seeds).toHaveLength(10);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(13);
+    expect(new Set([...seeds, ...published]).size).toBe(14);
   });
 
   it('keeps strings for the reserved pages only', () => {
@@ -105,6 +107,15 @@ describe('policy: the approved copy', () => {
         'skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich ' +
         'vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať ' +
         'a triediť.',
+    );
+  });
+
+  it('star-field-transits is described in the approved words', () => {
+    expect(description('star-field-transits')).toBe(
+      'Ďalekohľad TESS sleduje naraz tisíce hviezd. Simulácia ukáže na skutočnej snímke ' +
+        'hviezdneho poľa, ako sa hľadajú hviezdy, ktorých jas opakovane nepatrne klesne, a ako ' +
+        'sa ich jasnosť zaznamenáva do svetelnej krivky. Pravidelne sa opakujúce poklesy môžu ' +
+        'prezradiť planétu.',
     );
   });
 

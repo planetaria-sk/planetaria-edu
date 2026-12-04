@@ -21,5 +21,7 @@
   "reserved.galaxy-rotation-curves.title": "Rotačné krivky galaxií",
   "reserved.galaxy-rotation-curves.description": "Rotačná krivka ukazuje, ako rýchlo obiehajú hviezdy a plyn v rôznych vzdialenostiach od stredu galaxie. V simulácii sa bude dať zapnúť a vypnúť halo tmavej hmoty a sledovať, ako sa krivka zmení.",
   "reserved.image-cutouts.title": "Od snímky ku knižnici objektov",
-  "reserved.image-cutouts.description": "Jedna hlboká snímka oblohy zachytáva tisíce galaxií. Simulácia ukáže, ako sa na skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať a triediť."
+  "reserved.image-cutouts.description": "Jedna hlboká snímka oblohy zachytáva tisíce galaxií. Simulácia ukáže, ako sa na skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať a triediť.",
+  "reserved.star-field-transits.title": "Od hviezdneho poľa k exoplanéte",
+  "reserved.star-field-transits.description": "Ďalekohľad TESS sleduje naraz tisíce hviezd. Simulácia ukáže na skutočnej snímke hviezdneho poľa, ako sa hľadajú hviezdy, ktorých jas opakovane nepatrne klesne, a ako sa ich jasnosť zaznamenáva do svetelnej krivky. Pravidelne sa opakujúce poklesy môžu prezradiť planétu."
 }

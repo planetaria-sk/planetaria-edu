@@ -5,6 +5,12 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- A reserved page for the coming simulation "Od hviezdneho poľa k exoplanéte" (SIM-016), at its
+  permanent address `site/simulations/star-field-transits/`, listed on the home page among those
+  in preparation. Slovak only.
+
 ## [0.0.4] - 2026-12-04
 
 ### Added
