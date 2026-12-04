@@ -6,10 +6,130 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="jupiter-moons"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted">
+          <span id="scale"></span> <span id="assumptions"></span>
+        </p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="stage">
+          <section data-region="view-telescope" class="card" aria-labelledby="telescope-heading">
+            <h2 id="telescope-heading"></h2>
+            <div class="view-box view-telescope">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="side side-east" id="side-east"></span>
+              <span class="side side-west" id="side-west"></span>
+              <span class="body-label" data-testid="label-tel-jupiter"></span>
+              <span class="body-label" data-testid="label-tel-io" hidden></span>
+              <span class="body-label" data-testid="label-tel-europa" hidden></span>
+              <span class="body-label" data-testid="label-tel-ganymede" hidden></span>
+              <span class="body-label" data-testid="label-tel-callisto" hidden></span>
+            </div>
+            <p class="muted" id="telescope-note"></p>
+          </section>
+          <section data-region="view-above" class="card" aria-labelledby="above-heading">
+            <h2 id="above-heading"></h2>
+            <div class="view-box view-above">
+              <canvas data-testid="above" role="img"></canvas>
+              <span class="body-label" data-testid="label-top-jupiter"></span>
+              <span class="body-label" data-testid="label-top-earth"></span>
+              <span class="body-label" data-testid="label-top-io" hidden></span>
+              <span class="body-label" data-testid="label-top-europa" hidden></span>
+              <span class="body-label" data-testid="label-top-ganymede" hidden></span>
+              <span class="body-label" data-testid="label-top-callisto" hidden></span>
+            </div>
+            <p class="muted" id="above-note"></p>
+          </section>
+          <section data-region="notebook" class="card" aria-labelledby="notebook-heading">
+            <h2 id="notebook-heading"></h2>
+            <ol id="rows" class="rows"></ol>
+            <div data-region="record" class="record" id="record" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="sim-side card">
+          <div data-region="dates" class="dates">
+            <div class="parts" role="group" id="parts">
+              <button type="button" data-testid="part-galileo"></button>
+              <button type="button" data-testid="part-modern"></button>
+            </div>
+            <div class="stack">
+              <div class="when" id="when-galileo">
+                <label class="field"
+                  ><span id="night-label"></span>
+                  <select data-testid="night"></select
+                ></label>
+              </div>
+              <div class="when" id="when-modern">
+                <label class="field"
+                  ><span id="day-label"></span>
+                  <select data-testid="day"></select
+                ></label>
+                <label class="field"
+                  ><span id="month-label"></span>
+                  <select data-testid="month"></select
+                ></label>
+                <label class="field"
+                  ><span id="year-label"></span>
+                  <select data-testid="year"></select
+                ></label>
+              </div>
+            </div>
+            <div class="stack muted">
+              <p id="partnote-galileo"></p>
+              <p id="partnote-modern"></p>
+            </div>
+          </div>
+          <div data-region="playback" id="playback"></div>
+          <div data-region="controls" class="own-controls">
+            <button type="button" data-testid="previous-night"></button>
+            <button type="button" data-testid="next-night"></button>
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="names-switch" />
+              <span id="names-label"></span>
+            </label>
+            <div id="labels"></div>
+            <p class="muted" id="stepped" hidden></p>
+          </div>
+          <section data-region="panel" class="panel" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+            <table data-region="moons" class="moons">
+              <caption id="table-caption"></caption>
+              <thead>
+                <tr id="table-head"></tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </section>
+        </div>
+        <section
+          data-region="explanation"
+          class="explanation card"
+          aria-labelledby="explain-heading"
+        >
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-what"></p>
+          <p class="muted" id="explain-galileo"></p>
+          <p class="muted" id="explain-differences"></p>
+          <p class="muted" id="explain-time"></p>
+          <p class="muted" id="explain-accuracy"></p>
+          <p class="links">
+            <a data-testid="link-drawings"></a>
+            <a href="../mars-retrograde-motion/" data-testid="link-mars"></a>
+          </p>
+          <div class="sources">
+            <h3 id="sources-heading"></h3>
+            <ul id="sources"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

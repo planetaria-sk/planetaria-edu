@@ -7,6 +7,7 @@ import * as sim003 from './sim003-helpers.js';
 import * as sim006 from './sim006-helpers.js';
 import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
+import * as sim011 from './sim011-helpers.js';
 import * as sim015 from './sim015-helpers.js';
 
 export const SIMS = [
@@ -93,6 +94,16 @@ export const SIMS = [
     after: 'lines-switch',
     busy: (page) => sim010.scrubTo(page, 130 * sim010.DAY),
     frame: [{ offset: 100 * sim010.DAY, lines: true }, 120],
+  },
+  {
+    name: 'SIM-011',
+    slug: 'jupiter-moons',
+    global: 'sim011',
+    open: sim011.openSim,
+    module: sim011.MODULE,
+    after: 'names-switch',
+    busy: (page) => sim011.scrubTo(page, 3 * sim011.DAY),
+    frame: [{ offset: 2 * sim011.DAY, names: true }, 120],
   },
   {
     name: 'SIM-015',
