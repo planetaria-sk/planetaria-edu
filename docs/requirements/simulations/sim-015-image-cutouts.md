@@ -1,11 +1,11 @@
 # SIM-015 Od snímky ku knižnici objektov (From an image to a library of objects)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: APPROVED 2026-12-04 by the owner, as written.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
 
-Slug: `image-cutouts` (proposed; an address is permanent once the owner approves it) ·
+Slug: `image-cutouts` (address approved by the owner 2026-12-04; permanent) ·
 Baseline mode: none
 
 Kind of content: Authentic observation with a computed selection. The picture is a real
