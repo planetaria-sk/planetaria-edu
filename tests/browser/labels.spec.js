@@ -26,7 +26,7 @@ for (const sim of SIMS) {
         await expect(control).toHaveCount(1);
         await expect(control).toBeChecked();
         await expect(control).toHaveAttribute('data-testid', 'labels-switch');
-        expect(await shownLabels(page)).toBeGreaterThanOrEqual(3);
+        expect(await shownLabels(page)).toBeGreaterThanOrEqual(sim.atStart ?? 3);
       });
 
       test('hides and shows the labels and changes nothing else', async ({ page }) => {
@@ -49,19 +49,20 @@ for (const sim of SIMS) {
         await sim.open(page);
         const initial = await page.evaluate(() => document.body.innerText);
         await labelsSwitch(page).click();
-        await sim.busy(page);
-        await tid(page, 'play-toggle').click();
+        if (!sim.start) await sim.busy(page);
+        await tid(page, sim.start ?? 'play-toggle').click();
         await page.waitForTimeout(150);
         await expect(labelsSwitch(page)).not.toBeChecked();
         expect(await shownLabels(page)).toBe(0);
         await tid(page, 'reset').click();
         await expect(labelsSwitch(page)).toBeChecked();
-        expect(await shownLabels(page)).toBeGreaterThanOrEqual(3);
+        expect(await shownLabels(page)).toBeGreaterThanOrEqual(sim.atStart ?? 3);
         expect(await page.evaluate(() => document.body.innerText)).toBe(initial);
       });
 
       test('is reached and operated by keyboard, after the other controls', async ({ page }) => {
         await sim.open(page);
+        if (sim.atStart === 0) await sim.busy(page);
         await tid(page, sim.after).focus();
         await page.keyboard.press('Tab');
         await expect(labelsSwitch(page)).toBeFocused();

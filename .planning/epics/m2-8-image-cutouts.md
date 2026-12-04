@@ -210,6 +210,113 @@ that push, list every commit it would make public. This repository is public.
 Begin with WORKFLOW step 1 and STOP at its end.
 ```
 
+## STOP 1 of step B
+
+APPROVED by the owner, 2026-12-04: "STOP 1 of step B, epic E2.8: APPROVED by the owner."
+Confirmed with it: the image ESA/Hubble heic0406a (Screensize JPEG, unmodified); the detection
+(mean brightness, 64 px median tiles, threshold 25, 8-connected, minimum 40 px, edge regions
+dropped, ranked by summed brightness), 24 objects shown; foreground stars and merged neighbours
+stay and the explanation says both; layout, states, durations, choosing by pointer and keyboard,
+the test plan and the Slovak strings as drafts.
+
+## STOP 2 of step B
+
+APPROVED by the owner, 2026-12-04: "STOP 2 of step B, epic E2.8: APPROVED by the owner."
+Decided with it: option A for the numbers (A4). Accepted: the test correction `8db9455`; the
+change to the shared label test for a page that starts without labels and has no play button;
+one `feat` commit for the page (recorded in `.planning/DEVIATIONS.md`); the body of the merge
+commit as it is.
+
+## STOP 3 of step B
+
+APPROVED by the owner, 2026-12-04: "STOP 3 of step B, epic E2.8: APPROVED by the owner, with the
+two fixes below made first." Decided with it: A6 to A8; the test corrections `c870141` and
+`abb47b1` accepted, with the intermediate commits that were not green because of them (recorded in
+`.planning/DEVIATIONS.md`); the edit of the requirement file in `90fb4c5` accepted; the other weak
+tests of the completion audit go to the backlog, each as its own line.
+
+## Edit of the requirement file
+
+`90fb4c5` removed one open point from the protected file
+`docs/requirements/simulations/sim-015-image-cutouts.md`, on the owner's instruction given with
+the approval of the step A handoff, 2026-12-04: "In SIM-015 the open point about the address and
+the title is settled: remove that bullet in your next docs commit on the step B branch (owner
+instruction for that line only)."
+
+## Measured time
+
+Measured 2026-12-04 on the owner's computer, headless Chromium, 390 x 844, local server, five
+loads each. Processor throttling is an emulation; no real phone was measured.
+
+| Processor slowed | Page ready, ms from navigation | `findObjects` alone, ms |
+|---|---|---|
+| not slowed | 95 to 106 | 55 to 62 |
+| 4 times | 350 to 374 | 225 to 228 |
+| 6 times | 545 to 568 | 338 to 345 |
+
+The first button responds from the moment the page is ready.
+
+## Facts table
+
+Each figure in the explanation, the sentence it rests on, the address and the date opened. A
+figure that cannot be quoted is not on the page.
+
+| Figure | Sentence it rests on | Address, opened |
+|---|---|---|
+| Nearly 10 000 galaxies | "This view of nearly 10,000 galaxies is the deepest visible-light image of the cosmos." | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| In the constellation Fornax; a handful of stars of our Galaxy | "Located in the constellation Fornax, the region is so empty that only a handful of stars within the Milky Way galaxy can be seen in the image." | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| A small patch of sky | "In ground-based photographs, the patch of sky in which the galaxies reside (just one-tenth the diameter of the full Moon) is largely empty." | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| 800 exposures, 11.3 days in total | "The image required 800 exposures taken over the course of 400 Hubble orbits around Earth. The total amount of exposure time was 11.3 days, taken between Sept. 24, 2003 and Jan. 16, 2004." | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| Colours: red is near-infrared | "In this image, blue and green correspond to colours that can be seen by the human eye" and "Red represents near-infrared light, which is invisible to the human eye" | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| Galaxy Zoo: nearly one million galaxies from the SDSS | "This paper introduces a project, Galaxy Zoo, which provides visual morphological classifications for nearly one million galaxies, extracted from the Sloan Digital Sky Survey (SDSS)." | https://arxiv.org/abs/0804.4483 (abstract), 2026-12-04 |
+| About 100 000 participants, more than 40 000 000 classifications | "The project has obtained more than 40,000,000 individual classifications made by ~100,000 participants." | https://arxiv.org/abs/0804.4483 (abstract), 2026-12-04 |
+| AnomalyMatch is a neural network | "The team developed what's called a neural network, an AI tool" | https://esahubble.org/news/heic2603/, 2026-12-04 |
+| Nearly 100 000 000 cut-outs in two and a half days | "The team used AnomalyMatch to search through nearly 100 million image cutouts from the Hubble Legacy Archive" and "In just two and a half days, AnomalyMatch completed its search of the archive and returned a list of likely anomalies." | https://esahubble.org/news/heic2603/, 2026-12-04 |
+| More than 1 300 anomalous objects, confirmed by astronomers | "O'Ryan and Gómez personally inspected the sources rated by their algorithm as most likely to be anomalous. Of these, more than 1300 were true anomalies" | https://esahubble.org/news/heic2603/, 2026-12-04 |
+
+Names, titles and statements that are not figures:
+
+| On the page | What it rests on | Address, opened |
+|---|---|---|
+| "Hubblovo ultrahlboké pole" as the name of this picture | "Called the Hubble Ultra Deep Field, this galaxy-studded view represents a "deep" core sample of the universe, cutting across billions of light-years." | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| Source [1], "ESA/Hubble: Hubble sees galaxies galore" | Heading of the page: "Hubble sees galaxies galore" | https://esahubble.org/images/heic0406a/, 2026-12-04 |
+| Source [2], "Lintott a kol. (2008): Galaxy Zoo" | Title: "Galaxy Zoo : Morphologies derived from visual inspection of galaxies from the Sloan Digital Sky Survey"; first author Chris J. Lintott; "[Submitted on 29 Apr 2008]" | https://arxiv.org/abs/0804.4483, 2026-12-04 |
+| Source [3], "ESA/Hubble (2026): Researchers discover hundreds of cosmic anomalies with help from AI" | Heading of the release: "Researchers discover hundreds of cosmic anomalies with help from AI", dated "27 January 2026" | https://esahubble.org/news/heic2603/, 2026-12-04 |
+| "Skutočné prehliadky oblohy používajú zložitejšie metódy a oveľa väčšie archívy." | Not a cited figure: SIM-015.8 requires the statement ("real surveys use more elaborate methods and far larger archives") | `docs/requirements/simulations/sim-015-image-cutouts.md` |
+
 ## Amendments (approved mid-epic)
+
+Owner, 2026-12-04, with the approval of STOP 1:
+
+- [x] A1. The rectangles are red, in a red that reads clearly on the image; the number of each
+      rectangle stays on its dark tag. A chosen pair differs from an unchosen red rectangle
+      also without colour (thickness or a double outline).
+- [x] A2. For each fact of the explanation (galaxy count and exposure of the deep field, the
+      Galaxy Zoo figures, the AnomalyMatch figures) the contract records the sentence it rests
+      on, with address and date; a figure that cannot be quoted is left out.
+- [x] A3. The regression record of the real image (count and first boxes) is exact. If CI
+      decodes the picture differently, stop and report both sets of numbers; the test is not
+      loosened without the owner. (The record is exact and passes on the owner's machine;
+      the comparison with CI is made when the squashed commit runs there.)
+
+Owner, 2026-12-04, with the approval of STOP 2:
+
+- [x] A4. Every number sits above the top right corner of its rectangle, always; the number of
+      the chosen object is drawn on top of the others. The remaining overlaps (21/23, and 3/18
+      at 390 px) are accepted: the positions are fixed and a number never moves to avoid
+      another. The test proves that the offset is the same for all 24 at the four viewports and
+      that the chosen number is on top.
+- [x] A5. The three tests that failed once under load and passed unchanged on the rerun are
+      noted in the backlog as flaky under load, with the timeout they hit. No timeout is raised
+      in this epic.
+
+Owner, 2026-12-04, with the approval of STOP 3:
+
+- [x] A6. Pressing "Uložiť výrezy do knižnice" clears any chosen object, so that the status line
+      shows the saving and then the filled message.
+- [x] A7. The method text says: "Pozadie sa odhaduje z mediánov v štvorcoch {tile} x {tile}
+      bodov a medzi ich stredmi sa plynulo mení." and names "oblasti, ktoré sa dotýkajú okraja
+      snímky" in place of "oblasti pri okraji snímky". The model page says the same.
+- [x] A8. A test: slot i of the library shows the number i and the cut-out of rectangle i.
 
 ## Status

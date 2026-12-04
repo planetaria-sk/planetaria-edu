@@ -1,0 +1,32 @@
+{
+  "id": "esahubble-heic0406a",
+  "title": "Hubble sees galaxies galore (Hubble Ultra Deep Field)",
+  "class": "third-party-authentic",
+  "kind": "image",
+  "institution": "ESA/Hubble",
+  "source_url": "https://esahubble.org/images/heic0406a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/screen/heic0406a.jpg",
+  "attribution": "NASA, ESA, and S. Beckwith (STScI) and the HUDF Team",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "yes",
+    "redistribution": "yes"
+  },
+  "restrictions": "The file is the published Screensize JPEG (1280 x 1280), unmodified; the page draws rectangles over it and shows parts cut out of it, and says so after the credit. Credit shown in full, unaltered, next to the image. No use that states or implies endorsement by ESA/Hubble or its employees. The ESA/Hubble logos are not covered by the licence. Usage terms (https://esahubble.org/copyright/): 'ESA/Hubble images, videos and web texts are released under the Creative Commons Attribution 4.0 International license and may on a non-exclusive basis be reproduced without fee provided they are clearly and visibly credited.' A note beside the downloads on the image page: 'Crediting this image with the full credit line, in a visible way is MANDATORY, if you want to use it without paying a fee.'",
+  "verified": {
+    "date": "2026-12-04",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/esahubble-heic0406a.jpg",
+    "tier": "repository",
+    "sha256": "ef641d530d0aafd2c711030d538e75eceed86bc78a38313d492ee5121b2ccba5"
+  }
+}

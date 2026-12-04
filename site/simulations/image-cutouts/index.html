@@ -6,10 +6,55 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="image-cutouts"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="statement" class="muted"></p>
+      </header>
+      <div class="work" data-region="work">
+        <figure class="picture">
+          <div class="stage-box" data-region="stage">
+            <canvas data-testid="stage" role="img"></canvas>
+            <div id="rects" role="group"></div>
+          </div>
+          <figcaption data-region="credit" class="muted"></figcaption>
+        </figure>
+        <div class="control-row" data-region="controls" role="group" id="controls">
+          <div class="button-row">
+            <button type="button" data-testid="find" disabled></button>
+            <button type="button" data-testid="save" disabled></button>
+            <button type="button" data-testid="reset"></button>
+          </div>
+          <div id="labels"></div>
+        </div>
+        <div class="status" data-region="status">
+          <p data-testid="status" aria-live="polite"></p>
+        </div>
+        <section class="library" data-region="library" aria-labelledby="library-heading">
+          <h2 id="library-heading"></h2>
+          <p class="muted" data-testid="empty"></p>
+          <div id="slots" role="group"></div>
+          <p class="muted" data-testid="note"></p>
+        </section>
+      </div>
+      <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+        <h2 id="explain-heading"></h2>
+        <p class="muted" id="explain-image"></p>
+        <p class="muted" id="explain-cutout"></p>
+        <p class="muted" id="explain-method"></p>
+        <p class="muted" id="explain-limits"></p>
+        <p class="muted" id="explain-library"></p>
+        <p class="muted" id="explain-anomaly"></p>
+      </section>
+      <section data-region="sources" class="explanation" aria-labelledby="sources-heading">
+        <h2 id="sources-heading"></h2>
+        <ol id="sources" class="muted"></ol>
+      </section>
+    </main>
   </body>
 </html>

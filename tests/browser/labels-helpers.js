@@ -6,6 +6,7 @@ import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
 import * as sim006 from './sim006-helpers.js';
 import * as sim010 from './sim010-helpers.js';
+import * as sim015 from './sim015-helpers.js';
 
 export const SIMS = [
   {
@@ -81,6 +82,20 @@ export const SIMS = [
     after: 'lines-switch',
     busy: (page) => sim010.scrubTo(page, 130 * sim010.DAY),
     frame: [{ offset: 100 * sim010.DAY, lines: true }, 120],
+  },
+  {
+    name: 'SIM-015',
+    slug: 'image-cutouts',
+    global: 'sim015',
+    open: sim015.openSim,
+    module: ['title', 'kind', 'statement', 'stage', 'credit', 'controls', 'status', 'library'],
+    after: 'reset',
+    busy: (page) => sim015.toFilled(page),
+    frame: [{ step: 'save' }, 100],
+    /** The plain image has no label until the objects are marked. */
+    atStart: 0,
+    /** The button that sets something in motion; the playback pages have play. */
+    start: 'find',
   },
 ];
 

@@ -202,3 +202,46 @@ yet; every number below is to be taken from a source when a requirement is writt
   stage") timed out while browser tests ran beside them, and passed alone. Why: neither belongs
   to E2.7. Target: a test chore.
 
+## From epic E2.8, image cut-outs (SIM-015), not scheduled (owner, 2026-12-04)
+
+- Sorting or classifying the cut-outs, any machine learning, any second image. Target: a later
+  version of SIM-015, which needs its own requirement.
+- A choice of threshold by the learner. Target: a later version of SIM-015.
+- Video files of the demonstration. Target: the video output work (PL-5.2).
+- An English locale of SIM-015. Target: the English locale of the platform.
+
+## Tests flaky under load (noted in epic E2.8, 2026-12-04)
+
+In one run of the gate on a loaded machine (load average about 15, other gates running) these
+three unit tests hit Vitest's default timeout of 5000 ms; the unchanged rerun passed. No timeout
+was raised. Target: a chore on test speed or timeouts, not scheduled.
+
+- `tests/unit/physics/extrema.test.js`: "longest one-way light time agrees with a brute-force
+  scan".
+- `tests/unit/physics/kepler.test.js`: "equal steps of mean anomaly sweep equal areas".
+- `tests/unit/render/transfer-scene.test.js`: "keeps both orbits and every transfer ellipse
+  inside the stage".
+
+## Weak tests of SIM-015, found by the completion audit of epic E2.8 (owner, 2026-12-04)
+
+Target of each: a test chore on SIM-015, not scheduled.
+
+- No browser test ties the rectangles drawn on the canvas to their positions; it checks only that
+  the canvas changed.
+- The start of the flight is checked in the browser for the first cut-out only.
+- The border width of the chosen slot is collected by the highlight test and never asserted.
+- Reset is reached by the Tab key in a test and never activated by keyboard.
+- The subpath test of the page runs at one viewport only.
+- The pixel test compares the canvases themselves, so a CSS filter on a cut-out would pass.
+- The test that nothing claims machine learning matches only two Slovak word stems, not for
+  example "neurónová sieť" or "AI".
+- The test that no figure is typed by hand sees digits in a few files only, not figures written in
+  words ("takmer milióna", "dva a pol dňa").
+- The policy test of the facts checks only some of the quoted sentences of the facts table.
+- No test asserts the wording on cut-outs and their purpose, or that the source markers [1] to [3]
+  stand with the right statements.
+- No test asserts the dark tag behind a number.
+- In the shared label test the two assertions on the number of labels shown cannot fail for
+  SIM-015, which starts with none.
+- The test that the page is ready soon allows 8000 ms at a processor slowed four times, which does
+  not show the absence of a noticeable wait.

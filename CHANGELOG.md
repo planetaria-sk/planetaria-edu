@@ -22,6 +22,11 @@ Versioning: Semantic Versioning.
 - A reserved page for the coming simulation "Od hviezdneho poľa k exoplanéte" (SIM-016), at its
   permanent address `site/simulations/star-field-transits/`, listed on the home page among those
   in preparation. Slovak only.
+- SIM-015, from an image to a library of objects: the Hubble Ultra Deep Field as published by
+  ESA/Hubble (CC BY 4.0, recorded in the registry); a button that marks the first 24 of the
+  objects a documented brightness threshold finds on it, and one that sends a cut-out of each to
+  a library; choosing by pointer and keyboard. No machine learning. It replaces the reserved
+  page at the same address. Slovak only (draft wording).
 
 ## [0.0.4] - 2026-12-04
 
