@@ -2,7 +2,7 @@
 
 Milestone: M1 · Priority: 4
 
-Contract status: PROPOSED 2026-12-03
+Contract status: APPROVED 2026-12-03
 
 This epic runs in a SECOND implementer session, in parallel with epic E1.3. Read the
 section "Working beside another session" before anything else.
@@ -109,14 +109,19 @@ at both ends of its range; shortest and longest interval; labels off; reduced mo
 
 ## Scientific validation (reference values filled at STOP 1, with sources)
 
+Sources opened 2026-12-03. [1] https://orbital-mechanics.space/time-since-periapsis-and-keplers-equation/elliptical-orbits/
+[2] https://science.nasa.gov/solar-system/orbits-and-keplers-laws/ [3] https://mathworld.wolfram.com/Ellipse.html
+[4] https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html and .../mercuryfact.html
+[5] https://en.wikipedia.org/wiki/Vis-viva_equation. Tests: `tests/unit/physics/sectors.test.js`.
+
 | Quantity | Reference | Tolerance |
 |---|---|---|
-| Sector area, analytic against a numerically integrated polygon, for several e | A = a b dM / 2 | |
-| Ratio of the two sector areas, for every e tested and several intervals | 1 | |
-| Sum of sectors over one period | area of the ellipse, pi a b | |
-| Speed at perihelion and aphelion for a real orbit (for example the Earth) | published values | |
-| Ratio of perihelion to aphelion speed | (1 + e) / (1 - e) | |
-| Circular limit, e = 0: both sectors congruent | exact | |
+| Sector area, analytic against a numerically integrated polygon, for several e | A = a b dM / 2 [1] | relative 1e-9; drawn boundary of 720 chords, relative 1e-5 |
+| Ratio of the two sector areas, for every e tested and several intervals | 1 [2] | relative 1e-9, on the integrated areas |
+| Sum of sectors over one period | area of the ellipse, pi a b [3] | relative 1e-9 |
+| Speed at perihelion and aphelion for a real orbit (for example the Earth) | Earth 30.29 and 29.29 km/s, Mercury 58.97 and 38.86 km/s [4]; vis-viva [5] | 0.01 km/s |
+| Ratio of perihelion to aphelion speed | (1 + e) / (1 - e), derived from angular momentum at the apsides (`docs/models/kepler-second-law.md`) | relative 1e-12 |
+| Circular limit, e = 0: both sectors congruent | exact | 1e-12 au (floating point) |
 
 ## Working beside another session
 
@@ -181,5 +186,97 @@ Begin with WORKFLOW step 1 and STOP at its end.
 ```
 
 ## Amendments (approved mid-epic)
+
+Approved by the owner at STOP 1 ("STOP 1 of epic E1.4: APPROVED by the owner"). The blueprint,
+states, model formulation, validation table with its tolerances, test plan and draft strings
+were approved there.
+
+- [x] A1 Scrub slider (PL-4.1); the control list above omitted it by mistake.
+- [x] A2 Orbit: semi-major axis 1 au, period computed from the Sun's gravitational parameter.
+      Eccentricity 0 to 0.80, step 0.01, default 0.50. Interval 15 to 90 d, step 5, default
+      60 d. Time scale 10, 20, 40 or 80 d per second, default 20. The run is one period and
+      starts a quarter period before perihelion.
+- [x] A3 Area comparison in form (a). Form (b) goes to the backlog.
+- [x] A4 The panel's area rows show the area swept so far.
+- [x] A5 Reduced motion behaves exactly as on the two published simulations.
+- [x] A6 The README preview table lists the new page. Links from the reserved pages go to the
+      backlog.
+- [x] A7 The unit symbol is "au", kept in the page's locale file only.
+
+Approved by the owner at STOP 2 ("STOP 2 of epic E1.4: APPROVED by the owner, with the fixes
+below", 2026-12-04). The differences from the blueprint reported there, the two new strings, the
+reduced-motion behaviour with its seven steps and the frame rendering pausing the live clock were
+accepted.
+
+- [x] A8 Deviation, accepted this once: one implementation commit (`bcc99ba`) followed one RED
+      commit. From STOP 2 on, one commit per logical unit.
+- [x] A9 Framing: a unit test on the computed bounds of the orbit, the sectors and the labels
+      across the whole eccentricity range in small steps and at both interval ends, and a browser
+      check at several eccentricities including both ends. The handoff says what is checked where.
+- [x] A10 Comparison: before the first sweep it shows the two faint outlines, computed from the
+      same boundary as the stage. No large empty gap between the shapes and the rectangles at any
+      viewport. Shapes and rectangles keep one common scale at every eccentricity.
+- [x] A11 Time-scale card: no empty space, and the circle note at e = 0 does not shift the layout.
+- [x] A12 At 390 px the two orbit sliders are stacked, with their labels on one line.
+- [x] A13 The reduced-motion layout is measured and tested to fit at 1024 x 768 like the normal one.
+- [x] A14 The Sun's label stands clear of the planet's spoke and of the line of apsides where
+      possible, through the shared label placement.
+- [x] A15 The handoff lists the skipped browser tests by name, each with its reason.
+
+Owner change to the area comparison, 2026-12-04, before the squash ("Owner change to the area
+comparison of SIM-003, to be done in epic E1.4 before the squash"), with the owner's instruction
+to amend SIM-003.6 of the requirement. Forms (a) and (b) of SIM-003.6 are superseded by form (c);
+this supersedes A3 and the parts of A10 about the gap between the shapes and the rectangles.
+
+- [x] A16 Comparison in form (c). The box shows the two sectors (faint outlines before a sweep,
+      filled once swept) and under them one button, "Porovnať", enabled once both areas are
+      swept. On press the button goes; a copy of each sector moves down to its place while it
+      turns into a rectangle; the sectors stay. Both rectangles have one width, so equal areas
+      give equal heights, on one baseline. At the end an equals sign appears between them.
+- [x] A17 No visible heading and no paragraphs in the box, which keeps an accessible name. The
+      labels A and B and the two area values stay under the rectangles.
+- [x] A18 Reset, a change of eccentricity or interval, and scrubbing back before the end of a
+      sweep return the box to its first state. With reduced motion there is no transformation:
+      the rectangles and the equals sign appear at once.
+- [x] A19 The freed room goes to the drawing; the module still fits at 1024 x 768 with and
+      without reduced motion, and nothing shifts when the button goes.
+- [x] A20 The transformation is a pure function of the sector's boundary, the target rectangle
+      and a progress from 0 to 1: matched boundary points are interpolated and the outline is
+      scaled about its centroid to the exact area. Progress 0 is the computed boundary, 1 the
+      rectangle. Unit tests: area at many progress values over the whole eccentricity range and
+      both interval ends with a stated tolerance, no self-intersection, exact end points, equal
+      widths and heights. The progress is part of the state, advances by an injected clock and
+      takes 1.5 s.
+- [x] A21 Browser tests of the button's states, the end state, reset and parameter changes,
+      reduced motion, layout stability and the four viewports; captures of the button state,
+      mid-transformation and the end state at 1440 and 390. The strings of the removed heading
+      and paragraphs go; new drafts: the button, the name of the box, the text of the equals sign.
+- [x] A22 The owner sees the three new captures and the method before the squash.
+
+STOP 3 approved by the owner, with the comparison on request and the changes below ("This single
+message carries the owner's STOP 3 approval, the approval of the new comparison with one change,
+and a new label rule", 2026-12-04). Accepted: the method, duration, strings and the brief overlap
+of a copy with its original; the step button beside the time slider; the sentence sim003.apsides.
+No second audit is needed for the comparison.
+
+- [x] A23 Deviations, accepted and recorded: two tests of `3652b52` were corrected inside the
+      `feat:` commit `fb30d55`; the tests of `3ec9f97` were turned green by a commit labelled
+      refactor.
+- [x] A24 The area values under the comparison appear only when it has ended, together with the
+      equals sign; before the press and on the way the captions show the letters A and B. Their
+      room is reserved. With reduced motion they appear with the rectangles. Reset and parameter
+      changes hide them. The panel is unchanged. This changes A17.
+- [x] A25 At e = 0 the two area rows of the panel read "Plocha A" and "Plocha B", with no layout
+      shift. The sentence sim003.explain.speed begins "Na eliptickej dráhe", so that it is true
+      at every setting. Draft strings.
+- [x] A26 A label keeps one fixed position relative to the thing it names for the whole run; it
+      never changes sides or moves to avoid a label, a line or a body. Labels may overlap for a
+      moment. Every stage label has one fixed offset from its anchor, the ready state at the
+      default settings reading clearly; every label stays inside the stage at the four viewports.
+      Tests prove both over a full period, at several eccentricities and both interval ends. The
+      shared file `site/lib/render/labels.js` is not changed here. This withdraws A14 and, in A9,
+      nothing but the labels' staying clear of each other.
+- [x] A27 One capture where two labels overlap, the worst case found. The affected screenshots
+      are recaptured.
 
 ## Status

@@ -19,6 +19,7 @@ text('h1', 'landing.title');
 text('[data-testid="sentence"]', 'landing.sentence');
 text('[data-testid="link-sim001"]', 'landing.link.sim001');
 text('[data-testid="link-sim002"]', 'landing.link.sim002');
+text('[data-testid="link-sim003"]', 'landing.link.sim003');
 text('[data-testid="link-sim006"]', 'landing.link.sim006');
 text('#group-published', 'landing.group.published');
 text('#group-reserved', 'landing.group.reserved');

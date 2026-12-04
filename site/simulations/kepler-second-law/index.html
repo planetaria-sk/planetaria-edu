@@ -6,10 +6,70 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="kepler-second-law"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted"></p>
+        <p data-region="orbit" class="muted"></p>
+      </header>
+      <div class="sim-body">
+        <div class="stage-box" data-region="stage">
+          <canvas data-testid="stage" role="img"></canvas>
+          <span class="body-label" data-testid="label-sun"></span>
+          <span class="body-label" data-testid="label-planet"></span>
+          <span class="body-label" data-testid="label-perihelion"></span>
+          <span class="body-label" data-testid="label-aphelion"></span>
+          <span class="body-label sector-label" data-testid="label-a"></span>
+          <span class="body-label sector-label" data-testid="label-b"></span>
+        </div>
+        <div class="sim-side">
+          <div data-region="playback" id="playback">
+            <button type="button" data-testid="step" hidden></button>
+          </div>
+          <div data-region="params" id="params">
+            <div id="labels"></div>
+          </div>
+          <section data-region="panel" class="card" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+          </section>
+          <section data-region="comparison" class="card">
+            <div class="compare-drawing">
+              <canvas data-testid="comparison-canvas" aria-hidden="true"></canvas>
+              <button type="button" data-testid="compare"></button>
+              <span class="compare-equals" data-testid="comparison-equals" role="img"></span>
+            </div>
+            <div class="compare-captions">
+              <p data-column="a">
+                <strong id="caption-a"></strong>
+                <span data-testid="cmp-area-a"></span>
+              </p>
+              <p data-column="b">
+                <strong id="caption-b"></strong>
+                <span data-testid="cmp-area-b"></span>
+              </p>
+            </div>
+          </section>
+        </div>
+        <section data-region="timescale" class="card">
+          <p data-testid="scale-time"></p>
+          <div class="orbit-notes">
+            <p class="muted" data-testid="apsides-note"></p>
+            <p class="muted" data-testid="circle-note"></p>
+          </div>
+        </section>
+        <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-law"></p>
+          <p class="muted" id="explain-speed"></p>
+          <p class="muted" id="explain-model"></p>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

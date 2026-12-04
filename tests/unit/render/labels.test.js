@@ -110,3 +110,39 @@ describe('label placement', () => {
     });
   });
 });
+
+// Amendment A14 of epic E1.4: a label that belongs to a body with lines through it keeps clear
+// of them where it can.
+describe('label placement beside drawn lines', () => {
+  /** A line from the middle of the body down to the left, through the first position. */
+  const downLeft = { from: { x: 200, y: 200 }, to: { x: 100, y: 300 } };
+  const downRight = { from: { x: 200, y: 200 }, to: { x: 300, y: 300 } };
+  const with_ = (lines, taken = []) => placeLabel({ anchor, size, stage, taken, lines });
+
+  it('takes the first position that no line crosses', () => {
+    expect(with_([]).position).toBe('lowerLeft');
+    expect(with_([downLeft]).position).toBe('lowerRight');
+    expect(with_([downLeft, downRight]).position).toBe('upperLeft');
+  });
+
+  it('does not take a position that another label holds for being clear of lines', () => {
+    expect(with_([downLeft], [speck(234, 214)]).position).toBe('upperLeft');
+  });
+
+  it('is crossed by a line before it meets a label or leaves the stage', () => {
+    // Lines through every position: the order without lines decides.
+    const everywhere = Array.from({ length: 81 }, (_, i) => ({
+      from: { x: 0, y: i * 5 },
+      to: { x: 400, y: i * 5 },
+    }));
+    expect(with_(everywhere).position).toBe('lowerLeft');
+    expect(with_(everywhere, [speck(164, 214)]).position).toBe('lowerRight');
+  });
+
+  it('sees a line that only passes through, and none that ends short', () => {
+    const through = { from: { x: 150, y: 214 }, to: { x: 195, y: 214 } };
+    const short = { from: { x: 100, y: 214 }, to: { x: 150, y: 214 } };
+    expect(with_([through]).position).toBe('lowerRight');
+    expect(with_([short]).position).toBe('lowerLeft');
+  });
+});

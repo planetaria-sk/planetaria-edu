@@ -7,10 +7,14 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // The addresses of all simulations are permanent (chore c2, approved by the owner 2026-12-03):
 // a directory is never renamed or removed. The reserved ones are listed in the order the home
 // page shows them, with their approved titles; chore c3 added the page on the motion of Mars.
-// Epic E1.3 published the page on Supernova Refsdal.
-const PUBLISHED = ['earth-mars-communication', 'hohmann-transfer', 'supernova-refsdal'];
+// Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law.
+const PUBLISHED = [
+  'earth-mars-communication',
+  'hohmann-transfer',
+  'kepler-second-law',
+  'supernova-refsdal',
+];
 const RESERVED = [
-  ['kepler-second-law', 'Druhý Keplerov zákon'],
   ['newton-cannon', 'Newtonova hora'],
   ['planetary-transits', 'Prechody planét'],
   ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
@@ -38,7 +42,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the nine addresses in the order of the home page', () => {
+  it('has the eight addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -48,9 +52,16 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(9);
+    expect(seeds).toHaveLength(8);
     expect(seeds.every(Number.isInteger)).toBe(true);
     expect(new Set([...seeds, ...published]).size).toBe(12);
+  });
+
+  it('keeps strings for the reserved pages only', () => {
+    const named = Object.keys(strings('reserved'))
+      .map((key) => key.match(/^reserved\.(.+)\.(title|description)$/)?.[1])
+      .filter(Boolean);
+    expect([...new Set(named)].sort()).toEqual([...SLUGS].sort());
   });
 
   it.each(SLUGS)('%s has every string it names', (slug) => {

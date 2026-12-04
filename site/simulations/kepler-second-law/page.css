@@ -1,0 +1,320 @@
+/* Layout of SIM-003, kept consistent with SIM-001 and SIM-002. Component styles live in
+   ../../lib/ui/base.css. */
+.sim {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.sim-header {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.sim-body,
+.sim-side,
+.sim-controls {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.stage-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: start;
+  background: var(--color-stage);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stage-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.body-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--color-stage);
+}
+
+.sector-label {
+  font-weight: bold;
+}
+
+/* The words of a label of the panel lie over a hidden copy of their longer wording. */
+.numeric-panel .label[data-reserve] {
+  display: grid;
+}
+
+.numeric-panel .label[data-reserve] > span,
+.numeric-panel .label[data-reserve]::after {
+  grid-area: 1 / 1;
+}
+
+.numeric-panel .label[data-reserve]::after {
+  content: attr(data-reserve);
+  visibility: hidden;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.playback .slider {
+  flex-basis: 100%;
+}
+
+/* The time-scale slider shares the row of the buttons where there is room. */
+.playback .speed {
+  flex: 1 1 11rem;
+  gap: 0;
+}
+
+.playback-buttons button {
+  min-width: 13ch;
+}
+
+[data-testid='scrub-readout'] .value {
+  min-width: 6ch;
+}
+
+/* With reduced motion the step button shares the row of the time scrub, so that the page is
+   no taller than without it. */
+.playback.stepping .time {
+  flex: 1 1 calc(100% - 14ch - var(--space-4));
+}
+
+/* The two sliders of the orbit, with the label switch at their end. */
+#params {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+#params > .slider {
+  flex: 1 1 10rem;
+}
+
+/* On the phone each of the two has a row of its own, which keeps its label on one line. */
+@media (max-width: 599px) {
+  #params > .slider {
+    flex-basis: 100%;
+  }
+}
+
+/* The eccentricity has no unit, so its readout keeps no room for one. */
+[data-testid='eccentricity-readout'] .unit {
+  min-width: 0;
+}
+
+[data-testid='interval-readout'] .unit {
+  min-width: 2ch;
+}
+
+#params .slider-head {
+  gap: var(--space-2);
+}
+
+/* One width, enabled or not. */
+[data-testid='step'] {
+  flex: none;
+  width: 14ch;
+  padding-inline: var(--space-2);
+}
+
+.numeric-panel {
+  --value-width: 9ch;
+  --unit-width: 5ch;
+}
+
+[data-region='comparison'] {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* The button and the equals sign lie over the drawing, so that nothing moves when they go or
+   come. */
+.compare-drawing,
+.compare-captions {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  justify-self: center;
+}
+
+/* The shape of COMPARISON_VIEW in the renderer. */
+.compare-drawing canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 320 / 280;
+  background: var(--color-stage);
+  border-radius: var(--space-2);
+}
+
+/* In the middle of the row where the rectangles come to lie. */
+[data-testid='compare'] {
+  position: absolute;
+  left: 50%;
+  top: 82%;
+  transform: translate(-50%, -50%);
+  min-width: 12ch;
+}
+
+.compare-equals {
+  position: absolute;
+  font-size: var(--text-xl);
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Each caption under its column of the drawing, which the script finds. */
+.compare-captions {
+  height: 1.5em;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-captions p {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* The sentences under the stage, of which one shows, lie in one place, which keeps the room of
+   the longer one. */
+.orbit-notes {
+  display: grid;
+  /* A measure at which both sentences break into the same number of lines. */
+  max-width: 34rem;
+}
+
+.orbit-notes > * {
+  grid-area: 1 / 1;
+}
+
+.explanation {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.explanation h2 {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .sim-body {
+    /* The stage keeps priority: as large as the window height allows, controls beside it. The
+       explanation has a row of its own under both. */
+    grid-template-columns: min(100vh - 300px, 100% - 440px - var(--space-3)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+  }
+
+  .stage-box {
+    grid-area: 1 / 1;
+  }
+
+  [data-region='timescale'] {
+    grid-area: 2 / 1;
+  }
+
+  .sim-side {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .explanation {
+    grid-area: 3 / 1 / auto / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .explanation h2 {
+    grid-column: 1 / -1;
+  }
+
+  /* Tight rows and lines, so that the module fits without scrolling on a wide window. */
+  body {
+    line-height: 1.35;
+  }
+
+  .sim-header {
+    gap: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  .sim-body,
+  .sim-side {
+    row-gap: var(--space-2);
+  }
+
+  .card {
+    padding: var(--space-1) var(--space-3);
+  }
+
+  h2 {
+    margin-bottom: 0;
+  }
+
+  .numeric-panel {
+    gap: 0;
+  }
+
+  .numeric-panel .row {
+    padding: 1px 0;
+  }
+
+  .numeric-panel .label,
+  .numeric-panel .value,
+  .numeric-panel .unit {
+    min-height: 1.35em;
+  }
+
+  /* The drawing takes the whole width, and the height the window leaves for it. */
+  .compare-drawing,
+  .compare-captions {
+    max-width: none;
+  }
+
+  .compare-drawing canvas {
+    aspect-ratio: auto;
+    height: clamp(11rem, 100vh - 560px, 23rem);
+  }
+}
