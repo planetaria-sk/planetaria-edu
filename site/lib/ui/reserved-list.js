@@ -33,4 +33,5 @@ export const RESERVED_PAGES = [
   page('jupiter-moons', 20261211),
   page('galaxy-rotation-curves', 20261212),
   page('image-cutouts', 20261216),
+  page('star-field-transits', 20261217),
 ];

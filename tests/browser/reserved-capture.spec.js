@@ -23,7 +23,7 @@ for (const { w, h } of WIDTHS) {
         expect(statSync(path).size).toBeGreaterThan(5000);
       };
       await page.goto('/site/index.html');
-      await expect(page.locator('a')).toHaveCount(13);
+      await expect(page.locator('a')).toHaveCount(14);
       await snap(1, 'home');
       for (const [i, { slug }] of RESERVED.entries()) {
         await openReserved(page, slug);

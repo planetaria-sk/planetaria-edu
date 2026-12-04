@@ -1,6 +1,6 @@
 # SIM-016 Od hviezdneho poľa k exoplanéte (From a star field to an exoplanet)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: APPROVED 2026-12-04 by the owner, as written.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -79,7 +79,6 @@ the repeating dips are the signal astronomers and computer programs look for.
 
 ## Open points
 
-- The address `star-field-transits` and the title need the owner's approval.
 - The exact TESS image and its licence wording; the number of stars; the time scale; the
   depth of the drawn dimming. Proposed at the first owner STOP.
 - A later version could use real planet-hosting stars of the field with their published
