@@ -113,5 +113,18 @@ Later simulation candidates, not scheduled (owner, 2026-12-03):
   around the Sun, with distant background stars and a nearer star joined to the Earth by a line
   of sight. On the right the view through a telescope, with the nearer star shifting against the
   background stars.
+  Requirement drafted 2026-12-04 as SIM-013 (`docs/requirements/simulations/`), PROPOSED.
 - The cosmic distance ladder as a set of modules or one module, form to be decided; the Cepheid
   simulation would be one rung.
+- Solar eclipses and lunar eclipses, as two separate simulations (owner, 2026-12-04). Wanted
+  precise, on real dates:
+  - the regression of the nodes of the Moon's orbit, and the Saros cycle;
+  - the eccentricities of both orbits, so that the apparent sizes of the Sun and the Moon
+    change and a solar eclipse comes out total or annular as it really does;
+  - several views at the same time, driven by one state: the orbits from above (flat); the
+    orbits seen obliquely, at about 45 degrees, so that the tilt of the Moon's orbit and the
+    moment it crosses the plane of the Earth's orbit (the node) are obvious; and the view from
+    behind the Earth towards the Sun or the Moon, showing the Moon passing the node.
+  Expected to be the hardest page to design: the layout of the view panels needs its own
+  blueprint round before a requirement is written. Needs a lunar position model of documented
+  accuracy, validated against published eclipse catalogues.
