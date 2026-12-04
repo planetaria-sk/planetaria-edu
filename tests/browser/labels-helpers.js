@@ -4,6 +4,7 @@ import { tid } from './helpers.js';
 import * as sim001 from './sim001-helpers.js';
 import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
+import * as sim004 from './sim004-helpers.js';
 import * as sim006 from './sim006-helpers.js';
 import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
@@ -63,6 +64,19 @@ export const SIMS = [
     after: 'interval',
     busy: (page) => sim003.scrubTo(page, 0.8 * sim003.PERIOD),
     frame: [{ eccentricity: 0.5, intervalDays: 60, daysPerSecond: 20 }, 840],
+  },
+  {
+    name: 'SIM-004',
+    slug: 'newton-cannon',
+    global: 'sim004',
+    open: sim004.openSim,
+    module: sim004.MODULE,
+    after: 'preset-escape',
+    busy: async (page) => {
+      await sim004.fireAll(page, 'circular');
+      await sim004.scrubShare(page, 0.8);
+    },
+    frame: [{ preset: 'car', fired: ['tenKm'] }, 240],
   },
   {
     name: 'SIM-006',

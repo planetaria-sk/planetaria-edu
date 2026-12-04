@@ -29,6 +29,7 @@ export const SK = {
   ...readJson('site/locales/sk/sim-001.json'),
   ...readJson('site/locales/sk/sim-002.json'),
   ...readJson('site/locales/sk/sim-003.json'),
+  ...readJson('site/locales/sk/sim-004.json'),
   ...readJson('site/locales/sk/sim-006.json'),
   ...readJson('site/locales/sk/sim-009.json'),
   ...readJson('site/locales/sk/sim-010.json'),

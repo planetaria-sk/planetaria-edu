@@ -6,10 +6,89 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="newton-cannon"></main>
+    <main class="sim">
+      <div class="module">
+        <header class="sim-header">
+          <h1 data-region="title"></h1>
+          <p data-region="kind" class="muted"></p>
+          <p data-region="scale" class="muted"></p>
+          <p data-region="assumptions" class="muted"></p>
+        </header>
+        <div class="sim-body">
+          <div class="stage-box" data-region="stage">
+            <canvas data-testid="stage" role="img"></canvas>
+            <span class="body-label" data-testid="label-earth"></span>
+            <span class="body-label" data-testid="label-mountain"></span>
+            <span class="body-label" data-testid="label-cannon"></span>
+            <span class="stage-note" data-testid="label-closeup"></span>
+            <span class="stage-note" data-testid="label-scale"></span>
+            <span class="body-label" data-testid="label-continues"></span>
+            <span class="body-label" data-testid="label-shot-car"></span>
+            <span class="body-label" data-testid="label-shot-plane"></span>
+            <span class="body-label" data-testid="label-shot-mach1"></span>
+            <span class="body-label" data-testid="label-shot-mach5"></span>
+            <span class="body-label" data-testid="label-shot-circular"></span>
+            <span class="body-label" data-testid="label-shot-tenKm"></span>
+            <span class="body-label" data-testid="label-shot-escape"></span>
+          </div>
+          <div class="sim-side">
+            <div data-region="playback" id="playback">
+              <button type="button" data-testid="step" hidden></button>
+            </div>
+            <div data-region="timescale" class="timescale">
+              <p data-testid="scale-time"></p>
+              <p data-testid="escape-note" class="muted"></p>
+            </div>
+            <div data-region="presets" class="presets">
+              <p id="presets-heading"></p>
+              <div class="preset-grid" role="group" aria-labelledby="presets-heading">
+                <p class="muted" data-testid="moon-note"></p>
+              </div>
+            </div>
+            <div data-region="params" class="control-row" id="params">
+              <button type="button" data-testid="clear"></button>
+              <div id="labels"></div>
+            </div>
+            <section data-region="panel" class="card" aria-labelledby="panel-heading">
+              <h2 id="panel-heading"></h2>
+              <div id="panel"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+        <h2 id="explain-heading"></h2>
+        <p class="muted" id="explain-idea"></p>
+        <p class="muted" id="explain-speeds"></p>
+        <p class="muted" id="explain-model"></p>
+        <p class="muted" id="explain-drawing"></p>
+        <div class="sources">
+          <h3 id="sources-heading"></h3>
+          <ul>
+            <li>
+              <a
+                id="source-earth"
+                class="muted"
+                href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+              ></a>
+            </li>
+            <li>
+              <a id="source-gm" class="muted" href="https://ssd.jpl.nasa.gov/astro_par.html"></a>
+            </li>
+            <li>
+              <a
+                id="source-sound"
+                class="muted"
+                href="https://ntrs.nasa.gov/citations/19770009539"
+              ></a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

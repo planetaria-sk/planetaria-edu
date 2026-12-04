@@ -60,3 +60,23 @@ export const SIDEREAL_PERIOD = Object.freeze({
   venus: 224.701 * SECONDS_PER_DAY,
   mars: 686.98 * SECONDS_PER_DAY,
 });
+
+/**
+ * Gravitational parameter of the Earth alone, without the Moon, m^3/s^2: 398600.435507 km^3/s^2.
+ * JPL Solar System Dynamics, "Astrodynamic Parameters" (planetary masses of ephemeris DE440),
+ * https://ssd.jpl.nasa.gov/astro_par.html, opened 2026-12-04.
+ */
+export const EARTH_GM = 3.98600435507e14;
+
+/**
+ * Volumetric mean radius of the Earth, m: 6371.000 km. NASA Earth Fact Sheet,
+ * https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html, opened 2026-12-04.
+ */
+export const EARTH_MEAN_RADIUS = 6371000;
+
+/**
+ * Speed of sound at sea level in the standard atmosphere, m/s. U.S. Standard Atmosphere, 1976
+ * (NOAA, NASA, USAF; NASA-TM-X-74335), Table III, p. 100, altitude 0 m: 340.29 m/s.
+ * https://ntrs.nasa.gov/citations/19770009539, opened 2026-12-04.
+ */
+export const SEA_LEVEL_SPEED_OF_SOUND = 340.29;

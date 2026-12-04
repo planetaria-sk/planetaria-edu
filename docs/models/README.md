@@ -14,3 +14,4 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `geocentric-directions.md` | directions of planets seen from the Earth, oppositions of Mars, stationary points and the backward motion |
 | `circular-models.md` | idealised circular orbits, the models with the Sun and with the Earth in the middle, the backward motion |
 | `object-finding.md` | objects on an image by a brightness threshold above the local background |
+| `newton-cannon.md` | a shot fired horizontally from near the surface: fall, circle, ellipse, escape, and its drawing |
