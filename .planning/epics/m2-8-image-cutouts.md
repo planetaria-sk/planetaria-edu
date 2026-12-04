@@ -1,5 +1,8 @@
 # Epic E2.8: From an image to a library of objects (SIM-015)
 
+Step A status: merged - 1022d2f, 2026-12-04 (untagged; CI green on 1c26cfd, the same tree).
+Step B is open: the epic is not complete.
+
 Milestone: M2 · Item 8 (added by the owner, 2026-12-04, with priority over the others)
 
 Contract status: APPROVED 2026-12-04 (owner: "The owner APPROVES this contract and the
