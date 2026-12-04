@@ -5,6 +5,16 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-011, Jupiter's moons: Jupiter and its four large moons on real dates, as seen from the
+  Earth and from above, with a notebook of one row per night; the nights of Galileo's record of
+  January 1610 beside what he wrote, and dates from 2000 to 2050. It replaces the reserved page
+  at the same address. Slovak only (draft wording).
+- Model: the four large moons on circles with the IAU rotation rates and poles, validated
+  against JPL Horizons, and the long-range elements of the Earth and Jupiter for 1610
+  (`docs/models/jupiter-moons.md`).
+
 ## [0.0.8] - 2026-12-04
 
 ### Added

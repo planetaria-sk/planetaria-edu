@@ -79,4 +79,56 @@ sets the checks, the layout and the label rule, and says when to stop early.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
 
+All decided 2026-12-04 by the implementer under rule 1 of the batch rules.
+
+- Method: circular orbits in the planes of the moons' equators, with the IAU rotation rates and
+  poles (`pck00011.tpc`) and JPL's mean orbit radii. The epoch longitudes are derived from JPL
+  Horizons over 2000-02-01 to 2001-02-01: with the prime meridians of the report as
+  published, the error reached 0.68 radius on the test dates and 0.82 over 2000 to 2050, and
+  moons changed order on two test dates.
+- Tolerance 0.5 radius of Jupiter. Measured: 0.13 on Galileo's nights, 0.35 on the test dates,
+  0.44 over 2000 to 2050; the circles set it (the eccentricity of Callisto alone gives 0.37).
+  On Galileo's nights every moon is on the correct side and in the correct order, so the stop
+  condition is not met.
+- Nights offered: 7 to 15 January 1610, the first nine of the record; Galileo had clouds on 9
+  and 14. Gregorian calendar, UT. Source: the Smithsonian Libraries copy, read in Latin.
+- A row of the notebook is computed at 17:00 UT, its scale limited by its height: an early evening hour in Padua, one for all
+  nights. The notebook has nine places and keeps the last nine nights.
+- The linked copy: Smithsonian Libraries (CC0); nothing is embedded.
+- The travel time of light is included (33 to 54 minutes).
+- The table: offset in radii to one decimal, side, and place (beside, in front, behind).
+- Second part: a chosen date opens a window of 30 nights inside 2000 to 2050; it opens first on
+  2027-01-01, never on the date of the device.
+- Time scales 2, 6 (first), 12 and 24 hours in a second; with reduced motion whole nights, one
+  in a second.
+- Both views show north of Jupiter up or on top and east to the left. The telescope view shows 28 radii either side;
+  the view from above and the rows have their own, smaller scales, and the page says so.
+- The record: Galileo's words are summarised beside a sentence on the computed row. Why a moon
+  was not recorded is given only as a possibility.
+- No star field on this page: a drawn star beside the planet would pass for a moon.
+- Jupiter is drawn with the existing symbol of the Mars page, flattened; that file is unchanged.
+- UT: the difference to the model's time is neglected (NASA: about two minutes or
+  less).
+
+### Validation, with its sources (all opened 2026-12-04)
+
+- Periods and orbit radii: NASA NSSDC,
+  https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html; JPL mean elements,
+  https://ssd.jpl.nasa.gov/sats/elem/.
+- Offsets and positions: JPL Horizons, https://ssd.jpl.nasa.gov/api/horizons.api (queries in
+  `docs/models/jupiter-moons.md`, values in `tests/unit/_helpers/jupiterReference.js`).
+- The planetary elements for 1610: https://ssd.jpl.nasa.gov/planets/approx_pos.html.
+
+| Quantity | Tolerance | Measured |
+|---|---|---|
+| Periods of the four moons | 2e-6 d (last printed decimal) | within it |
+| Largest offsets | 0.02 radius (printed to 0.01) | within it |
+| Offsets, 20 dates of the tests | 0.5 radius (circles) | east 0.35 at most |
+| Offsets, 7 to 15 January 1610 | 0.5 radius | 0.13 at most |
+| Side and order on Galileo's nights | exact | all as in the ephemeris |
+| Distance of Jupiter | 0.01 au | 0.006 au |
+| Earth and Jupiter in 1610 | nominal errors of Table 2a | within them |
+
 ## Status
+
+Kickoff received 2026-12-04 (implementer, branch `feature/jupiter-moons`).

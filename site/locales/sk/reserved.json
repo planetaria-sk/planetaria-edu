@@ -12,8 +12,6 @@
   "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru.",
   "reserved.gravitational-lens.title": "Gravitačná šošovka",
   "reserved.gravitational-lens.description": "Simulácia ukáže, ako gravitácia hmotného telesa ohýba dráhy svetla. Bude vidno, po akých cestách sa svetlo dostane k pozorovateľovi a ako sa pritom mení obraz vzdialeného zdroja.",
-  "reserved.jupiter-moons.title": "Jupiterove mesiace",
-  "reserved.jupiter-moons.description": "Simulácia ukáže, ako sa z noci na noc menia polohy veľkých Jupiterových mesiacov. Pohľad bude možné porovnať s kresbami, ktoré uverejnil Galileo Galilei.",
   "reserved.galaxy-rotation-curves.title": "Rotačné krivky galaxií",
   "reserved.galaxy-rotation-curves.description": "Rotačná krivka ukazuje, ako rýchlo obiehajú hviezdy a plyn v rôznych vzdialenostiach od stredu galaxie. V simulácii sa bude dať zapnúť a vypnúť halo tmavej hmoty a sledovať, ako sa krivka zmení.",
   "reserved.star-field-transits.title": "Od hviezdneho poľa k exoplanéte",
