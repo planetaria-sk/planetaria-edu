@@ -1,11 +1,14 @@
-# SIM-005 Tranzity planét (Planetary transits)
+# SIM-005 Prechody planét (Planetary transits)
 
-Status: PROPOSED 2026-12-01 - pending owner approval.
+Status: PROPOSED 2026-12-04 (revision 2) - pending owner approval.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
 
-Slug: `planetary-transits` · Baseline mode: `transit`
+Slug: `planetary-transits` (address approved by the owner 2026-12-03) · Baseline mode: `transit`
+
+Kind of content: Scientific simulation. The light curve is computed from the overlap of
+the drawn discs. Systems that are not real objects are labelled as illustrative models.
 
 ## Learning goal
 
@@ -14,40 +17,55 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 
 ## Requirements
 
-- SIM-005.1 Planet selector: Mars, Earth, Neptune, Jupiter, a documented hot Jupiter, a
-  documented super-Earth or mini-Neptune, and two ILLUSTRATIVE systems, one with a moon
-  and one with a ring, clearly labelled as not confirmed objects.
-- SIM-005.2 Default host star is Sun-like. All radii are documented with sources.
+- SIM-005.1 Planet selector, in three labelled groups:
+  1. Solar System planets in front of the Sun as seen from far away: Mars, Earth,
+     Neptune, Saturn (with its rings) and Jupiter.
+  2. Known exoplanets: one hot Jupiter and one super-Earth or mini-Neptune, each a named,
+     confirmed planet with its radius, its star's radius and the source of both.
+  3. Illustrative models, clearly labelled as not real objects: a planet with a moon and
+     a planet with a ring.
+- SIM-005.2 The default host star is Sun-like. All radii are documented with sources. For
+  a named exoplanet the star is its own star, with its own radius.
 - SIM-005.3 Central transit depth for a uniform disc is (Rp/Rs)^2.
 - SIM-005.4 The light curve uses ONE common scale across all options, so that depths can
   be compared: the dip is smallest for Mars, a little larger for Earth, and much larger
   for the bigger planets. The scale need not be exactly proportional (owner, 2026-12-01),
   but it must be the same for every option, monotonic, and honestly labelled. The chart
   never auto-normalises each curve to fill the plot (the baseline does; that is a defect).
-- SIM-005.5 The light-curve axis carries percent values; depths are also shown in ppm.
+- SIM-005.5 The light-curve axis carries percent values; depths are also shown in ppm
+  (parts per million), with the term explained on the page.
 - SIM-005.6 The planet can be dragged or moved by a slider across the star, and animated.
   The light curve is computed from the actual overlap of the discs, including ingress and
-  egress.
+  egress. The marker on the light curve and the planet on the star move in step.
 - SIM-005.7 Moon and ring: projected blocking area including overlaps; ring tilt and
-  transparency.
+  transparency. Saturn's rings use documented dimensions; their tilt and transparency are
+  stated as chosen values, not measurements.
 - SIM-005.8 Displayed: both radii, their ratio, maximum and current depth, relative
   brightness.
-- SIM-005.9 Limb darkening, noise and impact parameter are optional and come only after
+- SIM-005.9 The star and the planet are drawn to scale with each other. Anything that is
+  not (the distance between them, the duration of the transit) is stated near the picture.
+- SIM-005.10 Limb darkening, noise and impact parameter are optional and come only after
   the basics are correct.
+- SIM-005.11 Playback controls, the label switch (PL-4.6), and a stepped mode for reduced
+  motion.
 
 ## Reference values for validation
 
 | Planet (Sun-like star) | Central depth | Note |
 |---|---|---|
 | Mars | about 0.0024 % | (Rp/Rs)^2 |
-| Earth | about 0.0084 % | |
+| Earth | about 0.0084 % (84 ppm) | |
 | Neptune | about 0.125 % | |
+| Saturn, disc without rings | about 0.7 % | |
 | Jupiter | about 1 % | |
+| Each named exoplanet | published depth | source and tolerance recorded in the contract |
 | Disc overlap during ingress and egress | analytic two-circle overlap area | against numerical integration |
+| Ring and moon blocking area | numerical integration of the projected shapes | including overlaps with the planet and the limb |
 
 ## Open points
 
 - The common scale of SIM-005.4. On a strictly linear scale that shows Jupiter's 1 % dip,
   the dip of Mars is about 400 times smaller and invisible. Candidates for the epic's
   blueprint: a logarithmic depth axis with percent ticks; or a fixed set of labelled zoom
-  levels. The owner chooses at the blueprint STOP.
+  levels. The owner chooses at the first owner STOP.
+- Which two named exoplanets. Proposed at the first owner STOP with their sources.
