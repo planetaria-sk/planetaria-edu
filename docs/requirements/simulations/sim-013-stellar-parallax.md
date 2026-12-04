@@ -55,19 +55,24 @@ universe.
 - SIM-013.11 The explanation says, with sources: when a stellar parallax was first
   measured and by whom; why it could not be measured earlier; how far this method reaches
   today; and that the parsec is defined by it.
-- SIM-013.12 The page links to the Cepheid page (SIM-007) as the next step in measuring
-  distances.
+- SIM-013.12 The page links to the page on angles (SIM-014), which explains arcseconds
+  and milliarcseconds and comes before this one, and to the Cepheid page (SIM-007) as the
+  next step in measuring distances.
 - SIM-013.13 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
-- SIM-013.14 Range of distances. The slider starts at the nearest star, about 4 light
-  years, and reaches the practical limit of parallax measurement of each of four kinds of
-  instrument, in this order: telescopes on the ground, the Hipparcos satellite, the Hubble
-  Space Telescope, and the Gaia satellite. Each limit is marked on the slider with its
-  name, and choosing it shows the size of the shift at that distance and the precision the
-  instrument reaches. Each limit and precision is a published value with its source, and
-  the page says what "limit" means here (for example the distance at which the
-  uncertainty reaches a stated fraction of the parallax). The slider is logarithmic so
-  that the whole range is usable.
+- SIM-013.14 Range of distances and limits of measurement. The distance slider starts at
+  the nearest star, about 4 light years, and is logarithmic so that the whole range is
+  usable. Four presets choose the instrument that measures: telescopes on the ground, the
+  Hipparcos satellite, the Hubble Space Telescope, and the Gaia satellite. For the chosen
+  instrument the page shows the smallest parallax it can measure and the distance that
+  this corresponds to, marked on the distance slider. Combined with the distance of the
+  star, the page shows whether the shift of that star is larger or smaller than what the
+  instrument can measure: in the telescope view the measurement uncertainty is drawn to
+  the same scale as the shift, and the table says in words whether the distance can be
+  measured. All four limits can be shown on the slider together for comparison. Each
+  limit is a published value with its source, and the page says what "limit" means here
+  (for example the distance at which the uncertainty reaches a stated fraction of the
+  parallax).
 
 ## Reference values for validation
 
