@@ -1,6 +1,6 @@
 # SIM-009 Geocentrický a heliocentrický model (Geocentric and heliocentric models)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: PROPOSED 2026-12-04 (revision 2, with the Venus scene) - pending owner approval.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -15,7 +15,9 @@ reconstruction of the historical tables of Ptolemy or Copernicus, and says so.
 
 Mars sometimes appears to stop and move backwards on the sky. A model with the Earth in
 the middle explains this with a circle carried on a circle. A model with the Sun in the
-middle explains it simply: the faster Earth overtakes Mars.
+middle explains it simply: the faster Earth overtakes Mars. Both explain what is seen of
+Mars. What told the old arrangement apart from the new one was something else: the phases
+of Venus, seen through a telescope.
 
 ## Requirements
 
@@ -52,6 +54,46 @@ middle explains it simply: the faster Earth overtakes Mars.
 - SIM-009.11 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
 
+### Second scene: the phases of Venus (owner decision, 2026-12-04)
+
+The loop of Mars does not decide between the two models. This scene shows an observation
+that did tell two arrangements apart.
+
+- SIM-009.12 The page has two scenes, chosen by a clearly labelled switch: "Mars: the loop"
+  (requirements .1 to .10) and "Venus: the phases". Reset returns to the first scene.
+- SIM-009.13 The Venus scene shows two model views side by side on one clock.
+  Heliocentric: the Sun in the middle, Venus and the Earth on circular orbits, Venus inside
+  the Earth's orbit. Geocentric, in the arrangement of Ptolemy: the Earth in the middle,
+  the Sun on a circle around it, and Venus on an epicycle whose centre always lies on the
+  line from the Earth to the Sun, between them.
+- SIM-009.14 A third view, the telescope view, shows the disc of Venus as each model
+  predicts it at that moment, the two discs side by side: the lit part (the phase) and the
+  apparent size, both computed from the positions of the Sun, Venus and the Earth in that
+  model. The lit fraction is (1 + cos of the angle Sun - Venus - Earth) / 2 and the
+  apparent size is inversely proportional to the distance from the Earth. The two discs
+  share one size scale.
+- SIM-009.15 The geometry of both models is computed from the same two radii and two
+  periods, with their sources. In the geocentric view the ratio of the epicycle to its
+  deferent equals the ratio of the two orbital radii, so that both models keep Venus within
+  the same greatest angle from the Sun; a test proves that this greatest angle is the same
+  in both. The absolute size of the deferent is not fixed by that; the page states the
+  value used and that Ptolemy's arrangement only requires Venus to stay below the Sun.
+- SIM-009.16 The page shows what follows: in the heliocentric model Venus goes through
+  every phase, small and nearly full on the far side of the Sun, large and a thin crescent
+  on the near side. In Ptolemy's arrangement Venus is never more than a crescent. The
+  phases reached in each model over one cycle are shown as a strip of discs, computed.
+- SIM-009.17 Beside the two predictions the page states what was observed, as a cited
+  fact: Galileo's observations of the phases of Venus in 1610, with the source. If a
+  reproduction of his drawings with a verified licence is available it is shown (asset
+  standard); otherwise the page links to an institution's copy.
+- SIM-009.18 The explanation says, with sources, what the observation did and did not
+  settle: it ruled out Ptolemy's arrangement of Venus; it did not by itself prove that the
+  Earth moves, because the model of Tycho Brahe, in which the planets circle the Sun and
+  the Sun circles the Earth, gives the same phases. No stronger claim is made.
+- SIM-009.19 Scale honesty near the picture in the Venus scene: circular orbits in one
+  plane; the bodies enlarged; the discs in the telescope view drawn far larger than they
+  appear, on one common scale.
+
 ## Reference values for validation
 
 | Quantity | Expected | Note |
@@ -61,15 +103,13 @@ middle explains it simply: the faster Earth overtakes Mars.
 | Stationary points | where the rate of change of the direction is zero | analytic condition for circular coplanar orbits |
 | Length of the backward interval and of the backward arc | analytic values for circular coplanar orbits | compared with published typical values for Mars; source and tolerance recorded in the contract, with the reason for the difference (real orbits are ellipses) |
 | Opposition | lies in the middle of the backward interval | symmetry of the idealised model |
+| Greatest angle of Venus from the Sun | asin(r_Venus / r_Earth), about 46 degrees, identical in both models | compared with the published greatest elongation of Venus; source and tolerance recorded in the contract |
+| Lit fraction of Venus, heliocentric | from nearly 0 at inferior conjunction to nearly 1 at superior conjunction | analytic limits |
+| Lit fraction of Venus, Ptolemy's arrangement | never above one half | analytic bound for an epicycle wholly between the Earth and the Sun |
+| Apparent size of Venus, near side against far side, heliocentric | (r_Earth + r_Venus) / (r_Earth - r_Venus), about 6.2 | compared with published largest and smallest apparent diameters; source recorded in the contract |
 
 ## Open points
 
-- What decided between the two models. In this simplified form both models match what is
-  seen of Mars, as the historical models did to the accuracy of their time: the backward
-  motion of Mars did not refute the geocentric model. An observation that did tell them
-  apart was the full set of phases of Venus, seen by Galileo in 1610. A second scene
-  showing the phases of Venus as each model predicts them would let the learner see a
-  real difference. Proposed as part of this page, or as a page of its own; the owner
-  decides before approval.
 - Whether a second planet (for example Jupiter, with smaller and more frequent loops) can
-  be chosen. Not part of this requirement unless the owner asks at the first owner STOP.
+  be chosen in the first scene. Not part of this requirement unless the owner asks at the
+  first owner STOP.
