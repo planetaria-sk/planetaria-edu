@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-04
+
 ### Added
 
 - SIM-010, the apparent retrograde motion of Mars: the orbits of the Earth and Mars seen from

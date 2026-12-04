@@ -1,5 +1,7 @@
 # Epic E2.7: Apparent retrograde motion of Mars (SIM-010)
 
+Status: Complete - 35055ce (v0.0.5), 2026-12-04
+
 Milestone: M2 · Item 7
 
 Contract status: APPROVED 2026-12-04 (owner approval)
@@ -141,9 +143,10 @@ opposition and the ends of the window).
 - [x] Standard browser tests: no console errors, controls and sliders work,
       start/pause/resume/reset, panels do not shift layout, both views stay in frame for
       every opposition in the list, subpath, four viewports, label switch, reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
       every commit except RED; CI green on one squashed commit; completion audit by a fresh
-      read-only agent.
+      read-only agent. (One documents commit is the exception: see
+      Deviations.)
 
 ## Scientific validation (reference values filled at STOP 1, with sources)
 
@@ -326,3 +329,13 @@ audit without a second audit.
   owner at STOP 3. From then on a commit is never chained after a gate in the same command.
 
 ## Status
+
+Status: Complete - 35055ce (v0.0.5), 2026-12-04 (squash merge on the owner's approval of
+2026-12-04, with CI green on the squashed branch commit).
+
+CI passed on the squashed commit acc24e9 of branch `ci/mars-retrograde-motion` (run
+47310268403). The tree of the merge commit 35055ce differs from the tree CI tested by what `main`
+gained after the CI branch was made: the reserved page of SIM-016 (5a9c5e8, 1c2c2e6) and the
+resolution that keeps both sets of entries. CI has not run on that combination. The full gate
+passed on it on the feature branch before the merge, on a tree identical to that of 35055ce, and
+passed again on `main` before this record was committed.
