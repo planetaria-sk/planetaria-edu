@@ -185,13 +185,72 @@ const BEFORE = {
   ],
 };
 
+// Chore c5: the read-only CI status commands run without a prompt. Every other `gh` command
+// group asks, one rule each, because an ask rule beats an allow rule.
+const BROAD_GH_ASK = 'Bash(gh *)';
+const CI_STATUS_ALLOW = ['Bash(gh run watch *)', 'Bash(gh run view *)', 'Bash(gh run list*)'];
+const CI_STATUS_COMMANDS = [
+  'gh run watch 123',
+  'gh run watch 123 --exit-status',
+  'gh run view 123',
+  'gh run view 123 --log-failed',
+  'gh run list',
+  'gh run list --branch main --limit 5',
+];
+const GH_ASK_GROUPS = [
+  'run rerun',
+  'run cancel',
+  'run delete',
+  'run download',
+  'workflow',
+  'api',
+  'pr',
+  'issue',
+  'release',
+  'repo',
+  'secret',
+  'variable',
+  'auth',
+  'config',
+  'cache',
+  'gist',
+  'label',
+  'ruleset',
+  'project',
+  'search',
+  'browse',
+  'extension',
+  'alias',
+  'codespace',
+  'org',
+  'ssh-key',
+  'gpg-key',
+  'attestation',
+  'status',
+];
+
+// Whether a Bash permission rule covers a command: `*` stands for any text, and a rule that
+// ends in ` *` also covers the command without arguments.
+function covers(rule, command) {
+  const pattern = rule.match(/^Bash\((.*)\)$/)?.[1];
+  if (pattern === undefined) return false;
+  const source = pattern
+    .split('*')
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*')
+    .replace(/ \.\*$/, '( .*)?');
+  return new RegExp(`^${source}$`).test(command);
+}
+
 describe('settings: .claude/settings.json', () => {
   const settings = JSON.parse(read(join(ROOT, '.claude/settings.json')));
   const perms = settings.permissions;
+  const covering = (tier, command) => perms[tier].filter((rule) => covers(rule, command));
 
-  it('keeps every allow, ask and deny entry it had before this chore', () => {
+  it('keeps every earlier allow, ask and deny entry except the broad gh ask', () => {
     for (const tier of ['allow', 'ask', 'deny']) {
-      for (const rule of BEFORE[tier]) expect(perms[tier], `${tier}: ${rule}`).toContain(rule);
+      for (const rule of BEFORE[tier].filter((r) => r !== BROAD_GH_ASK))
+        expect(perms[tier], `${tier}: ${rule}`).toContain(rule);
     }
     expect(perms.defaultMode).toBe('default');
   });
@@ -205,9 +264,40 @@ describe('settings: .claude/settings.json', () => {
         'Bash(npx prettier --check*)',
         'Bash(npx tsc --noEmit*)',
         'Bash(npx vitest*)',
+        ...CI_STATUS_ALLOW,
       ].sort(),
     );
-    expect(perms.ask).toEqual(BEFORE.ask);
+  });
+
+  it('allows exactly the three read-only CI status commands of gh', () => {
+    const gh = perms.allow.filter((r) => r.startsWith('Bash(gh'));
+    expect(gh.sort()).toEqual([...CI_STATUS_ALLOW].sort());
+  });
+
+  it('runs the CI status commands without a prompt: allowed, never asked or denied', () => {
+    for (const command of CI_STATUS_COMMANDS) {
+      expect(covering('allow', command), command).not.toEqual([]);
+      expect(covering('ask', command), command).toEqual([]);
+      expect(covering('deny', command), command).toEqual([]);
+    }
+  });
+
+  it('asks for every other gh command group, one rule each, with no broad gh ask', () => {
+    expect(perms.ask).not.toContain(BROAD_GH_ASK);
+    expect(perms.ask.sort()).toEqual(
+      [
+        ...BEFORE.ask.filter((r) => r !== BROAD_GH_ASK),
+        ...GH_ASK_GROUPS.map((group) => `Bash(gh ${group}*)`),
+      ].sort(),
+    );
+    for (const group of GH_ASK_GROUPS) {
+      const command = `gh ${group} something`;
+      expect(covering('ask', command), command).not.toEqual([]);
+      expect(covering('allow', command), command).toEqual([]);
+    }
+  });
+
+  it('leaves the deny list unchanged', () => {
     expect(perms.deny).toEqual(BEFORE.deny);
   });
 });

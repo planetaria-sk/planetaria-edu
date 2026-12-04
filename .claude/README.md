@@ -8,7 +8,9 @@ permission prompt. That prompt is the manual audit stop, so `defaultMode` stays 
 Precedence is deny, then ask, then allow; a deny at any scope wins.
 
 - **Ask tier** - operations a session legitimately runs but only with the owner's approval
-  in place: `git push`, `git merge`, `git tag`, branch and worktree removal, any `gh` call.
+  in place: `git push`, `git merge`, `git tag`, branch and worktree removal, and the `gh`
+  command groups listed there. The read-only CI status commands `gh run watch`,
+  `gh run view` and `gh run list` are allowed; a `gh` command on no list still prompts.
 - **Deny tier** - never-do operations: force-push, history rewriting, hard reset, discard
   forms of checkout and restore, `rm -rf`, bypassing or reconfiguring the commit guard
   (`--no-verify`, `core.hooksPath`), changing or deleting the repository on GitHub.
