@@ -10,8 +10,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law,
 // epic E2.7 the one on the motion of Mars; epic E2.8 added the address on image cut-outs
 // (approved by the owner 2026-12-04) and published it. Epic E2.9 reserved the one on transits in
-// a star field (approved by the owner 2026-12-04, with its title and description). Epic E2.2
-// published the page on the two models.
+// a star field (approved by the owner 2026-12-04, with its title and description) and published
+// it. Epic E2.2 published the page on the two models.
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -20,8 +20,9 @@ const WITH_SKY = [
   'geocentric-heliocentric',
   'mars-retrograde-motion',
 ];
-// The page on image cut-outs shows a real picture: it has no star field and so no seed.
-const PUBLISHED = [...WITH_SKY, 'image-cutouts'];
+// The pages on image cut-outs and on transits in a star field show a real picture: they have no
+// drawn sky and so no seed of one.
+const PUBLISHED = [...WITH_SKY, 'image-cutouts', 'star-field-transits'];
 const RESERVED = [
   ['newton-cannon', 'Newtonova hora'],
   ['planetary-transits', 'Prechody planét'],
@@ -29,7 +30,6 @@ const RESERVED = [
   ['gravitational-lens', 'Gravitačná šošovka'],
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
-  ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
@@ -49,7 +49,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the seven addresses in the order of the home page', () => {
+  it('has the six addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -59,9 +59,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(7);
+    expect(seeds).toHaveLength(6);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(13);
+    expect(new Set([...seeds, ...published]).size).toBe(12);
   });
 
   it('keeps strings for the reserved pages only', () => {
@@ -100,15 +100,6 @@ describe('policy: the approved copy', () => {
     expect(description(slug)).not.toMatch(/(?:áš|íš|ieš|eš)(?!\p{L})/u);
     expect(description(slug)).not.toMatch(
       /(?<!\p{L})(?:ty|ti|ťa|tvoj\p{L}*|vy|vám|vás)(?!\p{L})/iu,
-    );
-  });
-
-  it('star-field-transits is described in the approved words', () => {
-    expect(description('star-field-transits')).toBe(
-      'Ďalekohľad TESS sleduje naraz tisíce hviezd. Simulácia ukáže na skutočnej snímke ' +
-        'hviezdneho poľa, ako sa hľadajú hviezdy, ktorých jas opakovane nepatrne klesne, a ako ' +
-        'sa ich jasnosť zaznamenáva do svetelnej krivky. Pravidelne sa opakujúce poklesy môžu ' +
-        'prezradiť planétu.',
     );
   });
 

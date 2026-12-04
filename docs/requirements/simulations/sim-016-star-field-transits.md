@@ -1,11 +1,25 @@
 # SIM-016 Od hviezdneho poľa k exoplanéte (From a star field to an exoplanet)
 
 Status: APPROVED 2026-12-04 by the owner, as written.
+Amended 2026-12-04 by owner instruction after the second review of the page: SIM-016.2, .3, .6,
+.10, .11 and the reference values.
+Amended 2026-12-04 by owner instruction on the larger window: SIM-016.3 (short periods, no
+flicker); and on the choice of the window: SIM-016.3 (the source for hot Jupiters).
+Amended 2026-12-04 by owner instruction, recorded afterwards (epic E2.9, A41): SIM-016.1 (the
+sentence that left the image to the first owner STOP removed), SIM-016.4 (cites the real figure),
+SIM-016.6 (the symbol beside each circle) and the open points; and (A40) the drawn depths raised
+so that every dip was seen on a phone, since replaced.
+Amended 2026-12-04 by owner instruction after the third review (epic E2.9, A43 to A47):
+SIM-016.3 (seven stars, varied lengths of the dips, moderate depths, the planet with a large moon,
+the variable star), .4, .7, .8 (the scatter of the curves), .10, the reference values and the open
+points.
+Amended 2026-12-04 by owner instruction after the checkpoint (epic E2.9, A50 to A52): SIM-016.3
+(a plain star dips first), .7, .9 and .10 (the catalogue as an accordion).
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
 
-Slug: `star-field-transits` (proposed; an address is permanent once the owner approves it) ·
+Slug: `star-field-transits` (address approved by the owner 2026-12-04; permanent) ·
 Baseline mode: none
 
 Kind of content: Authentic observation with an illustration on top. The star field is a
@@ -25,16 +39,31 @@ the repeating dips are the signal astronomers and computer programs look for.
 
 - SIM-016.1 The stage shows one authentic TESS image of a star field, at a magnification
   at which single stars are seen, with its credit and licence beside it and a registry
-  record (asset standard). The exact image is confirmed at the first owner STOP.
+  record (asset standard).
 - SIM-016.2 A button, "Začať pozorovanie", starts the run. Time runs on the injected
-  clock at a stated, illustrative time scale.
-- SIM-016.3 A small number of stars (proposed: 5 or 6) dim briefly and repeatedly. Each
-  has its own period and its own first moment of dimming, taken from a seeded generator,
-  so that every run is identical. Each of them dims at least three times within the run.
-- SIM-016.4 The dimming is drawn on the image as a partly transparent dark disc over the
-  star for the length of the dip. The page says that this is an exaggeration: a real
-  transit dims a star by about one percent or less, far too little to see in a picture.
-  The real figure is a cited fact.
+  clock at a stated, illustrative time scale. The run covers about one year of observation,
+  by default at 1 s = 20 days.
+- SIM-016.3 Seven stars dim. Each has its own period, its own first moment of dimming and its own
+  length of dip, taken from a seeded generator, so that every run is identical. Their periods
+  differ widely: two short ones of 30 to 36 days, standing for hot Jupiters, of which some
+  complete an orbit "in as little as a few Earth days" (NASA Science, Exoplanet Watch glossary,
+  https://science.nasa.gov/citizen-science/exoplanet-watch/exoplanet-watch-glossary/, opened
+  2026-12-04), drawn far longer here so that their dips can be seen and do not flicker; one of 52
+  to 68 days (a super-Earth or a giant planet farther out); one of 76 to 100 days, a planet with
+  a large moon, each of whose transits shows the full dip, then a step at about a third of its
+  depth, then the level; one variable star, whose brightness varies smoothly and regularly on a
+  period of its own and, in addition, dips by a planet of 38 to 46 days; one that dips exactly
+  twice in the run; one of about a year (an Earth-like planet) that dips exactly once. A dip has
+  sloping sides and a flat bottom, and dips differ in length. The first star to dip is a plain
+  one, neither the variable star nor the one with the moon. No two first dips coincide, no dip
+  overlaps the end of the run and every star ends it at normal brightness. The drawn depth
+  follows the size of the planet in order, all exaggerated, but moderate: about half the light.
+  No star flickers: at the default speed none is in a dip for more than a quarter of the time,
+  and none dips more than twice a second.
+- SIM-016.4 The dimming is drawn on the image as a partly transparent dark disc over the star, as
+  opaque as the share of light the star lacks at that moment, by a dip and, for the variable star,
+  by its own variation. The page says that this is an exaggeration: a real transit dims a star by
+  about one percent or less, and cites that figure.
 - SIM-016.5 The stars that dim are real stars of the image: their positions come from a
   computation on the image's pixels (the object detection of SIM-015), never typed by
   hand. Which of the detected stars are chosen is decided by the seeded generator. The
@@ -42,27 +71,45 @@ the repeating dips are the signal astronomers and computer programs look for.
   is claimed about them.
 - SIM-016.6 When a star dims for the first time, a circle marks it on the image and a row
   for it appears in a library panel beside the image. The marking does not rely on colour
-  alone: each circle and each row carries a number.
+  alone: each circle and each row carries a number. A star has three states, shown by the
+  circle and by a mark in its row, which the page draws itself: after the first dip red with a
+  cross, "jeden pokles, nepotvrdené"; after the second amber with a question mark,
+  "kandidát"; after the third green with a tick, "opakovanie potvrdené". The green state
+  confirms that the signal repeats regularly, not that there is a planet. Beside each circle
+  stands the same symbol as in its row, also with labels off.
 - SIM-016.7 Each library row shows, on its left, a small enlarged cut-out of the star
   (the real pixels, with the same dimming drawn on it at the same moments) and, on its
   right, the star's light curve being recorded live from the moment the row appears. When
   the star dims again, the dip appears in the curve at that moment.
 - SIM-016.8 The light curve and the dimming on the image come from one state: a dip is in
-  the curve exactly while the star is dimmed on the image. The curve's vertical axis is
+  the curve exactly while the star is dimmed on the image. The recorded curve carries in addition
+  a small illustrative scatter, seeded and the same on every run, clearly smaller than the
+  shallowest dip; the picture and the cut-outs do not flicker with it, and the page says that it
+  is illustrative. The curve's vertical axis is
   labelled as relative brightness with the exaggeration stated; the horizontal axis is
   time on the stated scale. All rows share one time axis so that the different periods
   can be compared.
-- SIM-016.9 Choosing a row highlights its star on the image, and choosing a marked star
-  highlights its row, by pointer and by keyboard.
-- SIM-016.10 The explanation says in plain words: why a regular repetition matters; that
-  the period of the dips is the planet's year; that the depth tells the size of the
-  planet compared with its star; and that other things can also dim a star, so a
-  candidate must be confirmed. Statements about TESS and real discoveries carry sources.
-  The page links to the page on planetary transits (SIM-005) and to the page on cut-outs
-  (SIM-015).
+- SIM-016.9 Choosing a star, by its row or by its marked circle, by pointer and by keyboard,
+  highlights it on the image and opens its row where it stands; the rows are an accordion with a
+  button for each and keep their order. At most one row is open; choosing it again, or the reset,
+  closes it. The open row draws its light curve taller on the common time axis, still recorded
+  live, and says in two or three sentences what the case of its star is, following its kind (an
+  ordinary planet, the planet with a large moon and its step, the variable star and its two
+  rhythms) and its state; after one dip or two it says what is still missing. From 1024 px up the
+  catalogue keeps its height: the other rows become slimmer and the controls do not move. Below
+  that the open row makes the page longer. Nothing else shifts during a run.
+- SIM-016.10 The page says that both the depth and the duration of the drawn dips are strongly
+  exaggerated, and does not suggest that the run is one of the 27-day strips of TESS. The
+  explanation says in plain words: why a regular repetition matters; that the period of the dips
+  is the planet's year; that the depth tells the size of the planet compared with its star; and
+  that other things can also dim a star, so a candidate must be confirmed. What the step of the
+  planet with a large moon is, and that a star's own variation and a planet's dips can be told
+  apart because they repeat differently, is said in the open rows (SIM-016.9). Statements about
+  TESS and real discoveries carry sources. The page links to the page on planetary transits
+  (SIM-005) and to the page on cut-outs (SIM-015).
 - SIM-016.11 Playback controls (start, pause, resume, reset), the stated time scale, the
   label switch (PL-4.6) for the numbers on the image, and a stepped mode for reduced
-  motion in which each step goes to the next dip.
+  motion in which each step goes to the next change of state of any star, then to the end.
 - SIM-016.12 Labels keep a fixed position relative to the thing they name.
 - SIM-016.13 The image file respects the repository's size limit.
 
@@ -70,7 +117,8 @@ the repeating dips are the signal astronomers and computer programs look for.
 
 | Quantity | Expected | Note |
 |---|---|---|
-| Dips of each star within the run | at least 3, at t0 + n P | from the seeded parameters |
+| Dips within the run | each star its class: many (short), at least 3 (with the moon, middle, variable), exactly 2, exactly 1 | from the seeded parameters |
+| Scatter of a curve | the same on every run, at most 0.03 of the brightness, none on the picture | seeded |
 | Curve against image | a dip in the curve if and only if the star is dimmed on the image at that time | one state |
 | Same seed | identical stars, periods, first moments and frames on every run | determinism |
 | Chosen stars | each is one of the objects the detection returns for this image | no typed position |
@@ -79,7 +127,7 @@ the repeating dips are the signal astronomers and computer programs look for.
 
 ## Open points
 
-- The exact TESS image and its licence wording; the number of stars; the time scale; the
-  depth of the drawn dimming. Proposed at the first owner STOP.
+- The image, the seven stars, the time scale (400 days at 1 s = 20 days) and the drawn depths
+  are decided; see epic E2.9, A15, A28 to A30, A32 and A43 to A47.
 - A later version could use real planet-hosting stars of the field with their published
   periods. Not part of this requirement.
