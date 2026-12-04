@@ -1,6 +1,6 @@
 # SIM-005 Prechody planét (Planetary transits)
 
-Status: PROPOSED 2026-12-04 (revision 2) - pending owner approval.
+Status: Accepted 2026-12-04 (revision 3) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -32,7 +32,8 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 - SIM-005.2 The default host star is Sun-like. All radii are documented with sources. For
   a named exoplanet the star is its own star, with its own radius.
 - SIM-005.3 Central transit depth for a uniform disc is (Rp/Rs)^2.
-- SIM-005.4 The light curve uses ONE common scale across all options, so that depths can
+- SIM-005.4 The light curve uses ONE common scale across all options: a logarithmic
+  depth axis with percent labels (owner, 2026-12-04), so that depths can
   be compared: the dip is smallest for Mars, a little larger for Earth, and much larger
   for the bigger planets. The scale need not be exactly proportional (owner, 2026-12-01),
   but it must be the same for every option, monotonic, and honestly labelled. The chart
@@ -51,7 +52,13 @@ measurable fraction of the light, and the size of the dip tells us the size of t
   Saturn's rings use documented dimensions; their tilt and transparency are stated as
   chosen values, not measurements.
 - SIM-005.8 Displayed: both radii, their ratio, maximum and current depth, relative
-  brightness.
+  brightness, and the duration of the transit in hours.
+- SIM-005.12 The duration of a central transit is computed for each real planet from the
+  diameter of its star and the planet's orbital speed at its documented distance, and is
+  shown in hours. The time axis of the light curve is in hours and is the same for every
+  option of a group, so that the different durations can be compared. For the
+  illustrative models the duration follows from stated, chosen orbits and is labelled as
+  such.
 - SIM-005.9 The star and the planet are drawn to scale with each other. Anything that is
   not (the distance between them, the duration of the transit) is stated near the picture.
 - SIM-005.10 Limb darkening, noise and impact parameter are optional and come only after
@@ -68,6 +75,8 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 | Neptune | about 0.125 % | |
 | Saturn, disc without rings | about 0.7 % | |
 | Jupiter | about 1 % | |
+| Duration of a central transit of the Earth across the Sun | about 13 hours | 2 R_Sun / orbital speed; compared with a published value |
+| Duration of a central transit of Jupiter across the Sun | about 30 hours | as above |
 | Earth with the Moon, both fully on the disc | depth of the Earth times 1 + (R_Moon/R_Earth)^2, about 1.074 | published radii |
 | Each named exoplanet | published depth | source and tolerance recorded in the contract |
 | Disc overlap during ingress and egress | analytic two-circle overlap area | against numerical integration |
@@ -75,8 +84,5 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 
 ## Open points
 
-- The common scale of SIM-005.4. On a strictly linear scale that shows Jupiter's 1 % dip,
-  the dip of Mars is about 400 times smaller and invisible. Candidates for the epic's
-  blueprint: a logarithmic depth axis with percent ticks; or a fixed set of labelled zoom
-  levels. The owner chooses at the first owner STOP.
-- Which two named exoplanets. Proposed at the first owner STOP with their sources.
+- Which named exoplanets. The implementer chooses confirmed planets whose radii and whose
+  stars' radii it can open in a source; a group for which no source opens is left out.

@@ -1,6 +1,6 @@
 # SIM-007 Cefeidy a vzdialenosť (Cepheids and distance)
 
-Status: PROPOSED 2026-12-04 (revision 2) - pending owner approval.
+Status: Accepted 2026-12-04 (revision 2) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.

@@ -1,6 +1,6 @@
 # SIM-011 Jupiterove mesiace (Jupiter's moons)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: Accepted 2026-12-04 (revision 2) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -32,17 +32,22 @@ shows that they circle Jupiter, not the Earth. This is what Galileo recorded in 
 - SIM-011.5 A record of nights: stepping through consecutive nights builds a column of
   rows, one row per night, each showing Jupiter and the moons as computed for that night,
   in the manner of an observing notebook.
-- SIM-011.6 Dates of January 1610 can be chosen, including the nights of Galileo's first
-  observations. The calendar used for those dates is stated on the page.
+- SIM-011.6 The date control has two parts. It starts with the nights of Galileo's first
+  observations in January 1610, and continues with dates from 2000 to 2050. The learner
+  sees clearly where one part ends and the other begins. The calendar used for the 1610
+  dates is stated on the page.
+- SIM-011.15 The platform's planetary model is valid from 1800 to 2050. For 1610 this
+  simulation adds the long-range elements of the Earth and Jupiter from the same published
+  source, as new data beside the existing model, which stays unchanged. The model page
+  states the accuracy reached for 1610, measured against an ephemeris.
 - SIM-011.7 A moon that is in front of Jupiter or behind it is shown as such in the view
   from above and is not drawn as a separate point in the telescope view. The page says
   that two moons close together could look like one in a small telescope.
 - SIM-011.8 The moons can be shown without names, as Galileo saw them, and with names and
   one colour each, so that each can be followed. This is a control of its own, separate
   from the label switch.
-- SIM-011.9 Galileo's published drawings for the same nights are shown beside the computed
-  rows if a reproduction with a verified licence is available (asset standard). Otherwise
-  the page links to an institution's own copy. Differences between a drawing and the
+- SIM-011.9 The page links to an institution's copy of Galileo's published drawings for
+  those nights; no reproduction is embedded. Differences between a drawing and the
   computed row are explained, not hidden.
 - SIM-011.10 Historical statements (the dates, what Galileo saw and concluded, where he
   published it) carry sources.
@@ -73,7 +78,6 @@ memory.
 
 ## Open points
 
-- Which reproduction of the drawings, and its licence. Proposed at the first owner STOP
-  with the wording read on the reproduction's own page.
-- The accuracy needed over four centuries decides the method. If a simple model drifts too
-  far by 1610, the implementer proposes a better documented one at the first owner STOP.
+- If the accuracy for 1610 is not good enough to show the moons on the right sides of
+  Jupiter on Galileo's nights, the implementer stops and reports; the 1610 part is not
+  shown with wrong positions.

@@ -1,6 +1,6 @@
 # SIM-004 Newtonova hora (Newton's cannon)
 
-Status: PROPOSED 2026-12-04 (revision 2) - pending owner approval.
+Status: Accepted 2026-12-04 (revision 3) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -25,7 +25,7 @@ cannonball goes around the Earth, and faster still it escapes.
   visually starts at the cannon.
 - SIM-004.3 The gravitational parameter and the radius of the Earth come from the shared
   constants module, each with its source. Circular speed vc = sqrt(mu/r), escape speed
-  ve = sqrt(2 mu/r). If altitude is adjustable, both are recalculated.
+  ve = sqrt(2 mu/r). The launch altitude is fixed near the surface and stated on the page.
 - SIM-004.4 The trajectory is physical, with varying speed along it, and ends at the
   collision with the Earth when there is one.
 - SIM-004.5 Outcomes covered: suborbital (impact), circular, elliptical, parabolic,
@@ -36,12 +36,15 @@ cannonball goes around the Earth, and faster still it escapes.
   takes the full height of the module, so that every elliptical orbit in the range of
   the speed slider below escape speed is shown whole, at a size at which the Earth and
   the cannon stay readable.
-- SIM-004.7 Presets: car 130 km/h; aeroplane 900 km/h; Mach 3, about 3700 km/h (state the
-  reference speed of sound); exact circular speed; 10 km/s; exact escape speed. Next to
-  the escape preset the page clarifies that reaching the Moon does not require escape
-  speed.
-- SIM-004.8 The speed slider includes the low speeds of the first presets, so that a short
-  fall near the cannon is visible and readable.
+- SIM-004.7 The speed is chosen by presets only; there is no speed slider. The presets, in
+  this order: a car, 120 km/h; an aeroplane, 900 km/h; Mach 1 and Mach 5, both shown in
+  km/h and computed from one stated reference speed of sound with its source; the
+  circular speed, computed and shown in km/s (about 7.9); 10 km/s; the escape speed,
+  computed and shown in km/s (about 11.2). Next to the escape preset the page clarifies
+  that reaching the Moon does not require escape speed.
+- SIM-004.8 The slow presets give a short fall near the cannon that is visible and
+  readable: the stage offers a labelled close-up of the cannon and the ground beside it
+  whenever the whole path is too small to see at the scale of the Earth.
 - SIM-004.9 Displayed: initial, circular and escape speeds; trajectory type; eccentricity;
   perigee, apogee and period where meaningful. No finite apogee or period is shown for
   escape trajectories.
@@ -68,7 +71,5 @@ cannonball goes around the Earth, and faster still it escapes.
 
 ## Open points
 
-- Whether the launch altitude is adjustable, or fixed near the surface. Decided at the
-  first owner STOP.
-- Whether the Moon's orbit is shown as a last, distant example of the same fall. If so it
-  is a separate, clearly scaled view; decided at the first owner STOP.
+None. The launch altitude is fixed, the Moon is not shown, and the speed is chosen by
+presets (owner, 2026-12-04).

@@ -1,6 +1,6 @@
 # SIM-008 Gravitačná šošovka (Gravitational lens)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: Accepted 2026-12-04 (revision 2) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -31,8 +31,8 @@ turns them into a ring.
   through the lens equation, so that they are stretched and curved as the model requires,
   not drawn by hand. With the source exactly behind the lens the images join into a ring.
 - SIM-008.5 The side view shows exactly the paths that belong to the images in the
-  observer's view: two paths for a point lens, one on each side. Each path is drawn as a smooth curve that
-  bends most strongly where it passes the lens and is nearly straight far from it. Its
+  observer's view: two paths for a point lens, one on each side. Each path is drawn as a
+  smooth curve that bends most strongly where it passes the lens and is nearly straight far from it. Its
   directions far from the lens, at the source and at the observer, are those the lens
   equation gives. The page says that the region of bending is drawn wider than it
   really is.
@@ -51,10 +51,13 @@ turns them into a ring.
   schematic, not a telescope image.
 - SIM-008.10 The page links to the Supernova Refsdal page as a real example. Drawing parts
   are shared with that page where they fit.
-- SIM-008.11 The label switch (PL-4.6), reset, and keyboard operation of every control.
-  The page has no running clock unless the blueprint adds an optional sweep of the source
-  across the lens; if it does, playback controls and a stepped mode for reduced motion
-  apply.
+- SIM-008.11 A sweep: on request the source moves at a steady rate across the line of
+  sight, from one side of the lens to the other, passing exactly behind it, so that the
+  two images stretch into arcs, join into the ring and separate again. The sweep runs on
+  the injected clock and a frame is reproducible. Playback controls (play, pause, resume,
+  reset, scrub), the label switch (PL-4.6), keyboard operation of every control, and a
+  stepped mode for reduced motion.
+- SIM-008.12 The side view is flat.
 
 ## Reference values for validation
 
@@ -70,8 +73,4 @@ turns them into a ring.
 
 ## Open points
 
-- Whether the side view is flat or an oblique, three-dimensional looking projection. The
-  flat view is simpler and exact; the oblique view shows better that the paths surround
-  the lens. Sketches of both at the first owner STOP.
-- Whether a second lens type (an extended galaxy, giving four images) is added. Not part
-  of this requirement unless the owner asks at the first owner STOP.
+None. The side view is flat and there is no second lens type (owner, 2026-12-04).

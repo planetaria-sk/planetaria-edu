@@ -1,6 +1,6 @@
 # SIM-012 Rotačné krivky galaxií (Galaxy rotation curves)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: Accepted 2026-12-04 (revision 2) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -27,20 +27,27 @@ alone cannot hold them, which is strong evidence for dark matter.
   their sources in `docs/models/`: the visible matter (a disc, and a central bulge if
   used) and a dark halo. The circular speed is v(r) = sqrt(G M(<r) / r) for the spherical
   parts, with the documented formula for the disc.
-- SIM-012.3 The dark halo can be switched on and off. The chart shows the curve of the
-  visible matter alone, the curve of the halo alone and the total, each labelled. The
-  markers in the galaxy view follow the total that is switched on.
+- SIM-012.3 The amount of dark matter is set by a slider, from none upwards. The readout
+  beside it gives the share of dark matter in the total mass inside a stated radius, in
+  percent. The chart shows, for the chosen amount, the curve of the visible matter alone,
+  the curve of the halo alone and the total, each labelled. The markers in the galaxy
+  view follow the total. The amount documented for the chosen galaxy is marked on the
+  slider and is the default.
 - SIM-012.4 A comparison with the Solar System is available on the same page: the speeds
   of the planets against their distances from the Sun, falling as 1 / sqrt(r). It is a
   separate chart with its own axes, never drawn on the galaxy's axes.
-- SIM-012.5 Measured points of one real, named galaxy are shown on the chart with their
-  uncertainties if the data and its terms of use permit, with the source cited. The model
-  parameters are those documented for that galaxy. Without usable data the page shows no
-  points at all: measurements are never invented or drawn by hand.
+- SIM-012.5 The observed rotation curve of one real, named galaxy stays on the chart for
+  comparison at every setting of the slider, so that the learner sees which amount of dark
+  matter the observations require. It is shown as measured points with their
+  uncertainties, with the source cited, if the data and its terms of use permit. If they
+  do not, the chart shows instead the curve of the published model fitted to those
+  observations, labelled plainly as a published fit and not as measurements, with its
+  source. Measurements are never invented or drawn by hand.
 - SIM-012.6 The chart axes are fixed for all settings and labelled with units (kpc and
   km/s). They do not rescale when the halo is switched.
-- SIM-012.7 The learner can change the mass of the halo within a documented range and see
-  the total curve respond, with the documented value marked.
+- SIM-012.7 With the slider at none, the total equals the visible matter and falls away
+  from the observed curve at large distances; at the documented amount it follows it. A
+  test proves both.
 - SIM-012.8 A marker at a chosen distance can be selected. The page shows its distance,
   its speed with and without the halo, its orbital period, and the mass inside its orbit
   with and without the halo.
@@ -67,6 +74,7 @@ alone cannot hold them, which is strong evidence for dark matter.
 
 ## Open points
 
-- Which galaxy, which published mass model and which data set. Proposed at the first
-  owner STOP, with the terms of use of the data read on its own page.
-- Which halo profile. The simplest profile that the cited source uses for that galaxy.
+- Which galaxy, which published mass model and which data set. The implementer looks first
+  at published collections of rotation curves that are offered for reuse, reads the terms
+  on the collection's own page, and falls back to the published fit (SIM-012.5).
+- Which halo profile: the simplest one the cited source uses for that galaxy.
