@@ -5,6 +5,16 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-012, galaxy rotation curves: the rotation curve of the galaxy NGC 3198 from a published
+  model of a disc and a dark halo, with a slider for the amount of dark matter, the published fit
+  to the observations for comparison, the galaxy seen from above with markers that orbit at those
+  speeds, the planets of the Solar System as a comparison, and the values at a chosen distance.
+  It replaces the reserved page at the same address. Slovak only (draft wording).
+- Model: circular speed, enclosed mass and orbital period for a thin exponential disc and a
+  spherical halo, validated and documented in `docs/models/galaxy-rotation.md`.
+
 ## [0.0.9] - 2026-12-04
 
 ### Changed

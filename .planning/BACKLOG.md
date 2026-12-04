@@ -285,3 +285,11 @@ Target of each: a test chore on SIM-015, not scheduled.
   the image cut-outs page at 1024 px and wider; below that width it remains there, and other pages
   with buttons that become disabled were not checked. Why: outside the chore. Target: a chore on
   the shared kit.
+
+## From epic E2.4 (SIM-012, galaxy rotation curves)
+
+- SIM-012, what epic E2.4 leaves out (2026-12-04): other galaxies; alternative theories of
+  gravity beside dark matter; the gas as a separate part of the mass model; video files; an
+  English locale. Target: not scheduled.
+- SIM-012: show the measured points of the rotation curve with their uncertainties, if a data
+  set can be had whose terms plainly permit it (2026-12-04). Target: not scheduled.
