@@ -60,10 +60,11 @@ export function drawDisc(ctx, { x, y }, radius, fill) {
  * @param {'station1' | 'opposition' | 'station2'} kind
  * @param {Point} centre
  * @param {number} radius
+ * @param {number} [width] Of its line.
  */
-export function drawMarker(ctx, kind, { x, y }, radius) {
+export function drawMarker(ctx, kind, { x, y }, radius, width = 2) {
   ctx.strokeStyle = STYLE.marker;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = width;
   ctx.beginPath();
   if (kind === 'opposition') ctx.arc(x, y, radius, 0, 2 * Math.PI);
   else {

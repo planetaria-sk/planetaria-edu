@@ -1,6 +1,11 @@
 # SIM-009 Geocentrický a heliocentrický model (Geocentric and heliocentric models)
 
-Status: PROPOSED 2026-12-04 (revision 2, with the Venus scene) - pending owner approval.
+Status: APPROVED by the owner, 2026-12-04 (revision 2, with the Venus scene). Amended by owner
+instruction the same day (STOP 1 of epic E2.2): SIM-009.10, .14, .15 and the validation row of
+the lit fraction in Ptolemy's arrangement. Amended by owner instruction at the second screenshot
+checkpoint, 2026-12-04: SIM-009.2 and the first sentence of SIM-009.14. Amended by owner
+instruction at the review handoff, 2026-12-04: SIM-009.4, .5 and the first sentence of
+SIM-009.14.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -24,18 +29,19 @@ of Venus, seen through a telescope.
 - SIM-009.1 Two model views side by side on one clock. Heliocentric: the Sun in the
   middle, the Earth and Mars on circular orbits. Geocentric: the Earth in the middle, the
   Sun on a circle around it, and Mars on an epicycle whose centre moves along a deferent.
-- SIM-009.2 A third view, shared by both models: the direction of Mars among the stars as
-  seen from the Earth, drawn as a moving point with its trail along a strip of sky.
+- SIM-009.2 Under each model view, the direction of Mars among the stars as that model gives
+  it, computed from that model's own positions: a moving point with its trail along a strip of
+  sky.
 - SIM-009.3 Both models are computed from the same two radii and two periods, taken from
   the shared constants with their sources. In the geocentric view the deferent turns with
   the period of Mars and the epicycle with the period of the Earth, and the ratio of the
   epicycle to the deferent equals the ratio of the two orbital radii.
 - SIM-009.4 The line of sight from the Earth to Mars is drawn in both model views. The two
-  lines stay parallel at every moment, and both agree with the point in the sky view. A
-  test fails if the two models give different directions.
+  lines stay parallel at every moment, and each agrees with the point in the sky chart under
+  its model. A test fails if the two models give different directions.
 - SIM-009.5 The interval in which Mars moves backwards is marked in the same way in all
-  three views: on the sky trail, on the loop of the geocentric path, and on the parts of
-  the two orbits in the heliocentric view where the Earth is overtaking Mars.
+  views: on the sky trail under each model, on the loop of the geocentric path, and on the
+  parts of the two orbits in the heliocentric view where the Earth is overtaking Mars.
 - SIM-009.6 The path of Mars in the geocentric view can be traced, so that its loops are
   visible. The trace is the computed path, cleared by reset.
 - SIM-009.7 Each model view can be shown alone and enlarged, and the two can be shown
@@ -49,8 +55,9 @@ of Venus, seen through a telescope.
   the difference lies in what they say is really moving. No historical claim is made
   without a source.
 - SIM-009.10 Displayed: the time since the start in days, the angle between the Sun and
-  Mars as seen from the Earth, and whether Mars is moving forwards or backwards. No
-  calendar date is shown, because the model is idealised.
+  Mars as seen from the Earth, and whether Mars is moving forwards, moving backwards, or is
+  stationary (within 0.5 days of a stationary point). No calendar date is shown, because the
+  model is idealised.
 - SIM-009.11 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
 
@@ -66,18 +73,21 @@ that did tell two arrangements apart.
   the Earth's orbit. Geocentric, in the arrangement of Ptolemy: the Earth in the middle,
   the Sun on a circle around it, and Venus on an epicycle whose centre always lies on the
   line from the Earth to the Sun, between them.
-- SIM-009.14 A third view, the telescope view, shows the disc of Venus as each model
-  predicts it at that moment, the two discs side by side: the lit part (the phase) and the
-  apparent size, both computed from the positions of the Sun, Venus and the Earth in that
-  model. The lit fraction is (1 + cos of the angle Sun - Venus - Earth) / 2 and the
-  apparent size is inversely proportional to the distance from the Earth. The two discs
-  share one size scale.
+- SIM-009.14 Under each model view, the disc of Venus as that model predicts it at that
+  moment: the lit part (the phase) and the apparent size, both computed from the positions
+  of the Sun, Venus and the Earth in that model. The lit fraction is (1 + cos of the angle
+  Sun - Venus - Earth) / 2 and the apparent size is inversely proportional to the distance
+  from the Earth. The two discs share one size scale. The apparent size relative to each
+  model's largest is the same in both models: it is displayed as one value, with the note
+  that the difference lies in the phases.
 - SIM-009.15 The geometry of both models is computed from the same two radii and two
   periods, with their sources. In the geocentric view the ratio of the epicycle to its
   deferent equals the ratio of the two orbital radii, so that both models keep Venus within
   the same greatest angle from the Sun; a test proves that this greatest angle is the same
-  in both. The absolute size of the deferent is not fixed by that; the page states the
-  value used and that Ptolemy's arrangement only requires Venus to stay below the Sun.
+  in both. The absolute size of the deferent is not fixed by the arrangement, which only
+  requires Venus to stay below the Sun. The lit fraction in Ptolemy's arrangement depends on
+  that size; for every admissible size it stays below one half. The page states the value
+  used.
 - SIM-009.16 The page shows what follows: in the heliocentric model Venus goes through
   every phase, small and nearly full on the far side of the Sun, large and a thin crescent
   on the near side. In Ptolemy's arrangement Venus is never more than a crescent. The
@@ -105,7 +115,7 @@ that did tell two arrangements apart.
 | Opposition | lies in the middle of the backward interval | symmetry of the idealised model |
 | Greatest angle of Venus from the Sun | asin(r_Venus / r_Earth), about 46 degrees, identical in both models | compared with the published greatest elongation of Venus; source and tolerance recorded in the contract |
 | Lit fraction of Venus, heliocentric | from nearly 0 at inferior conjunction to nearly 1 at superior conjunction | analytic limits |
-| Lit fraction of Venus, Ptolemy's arrangement | never above one half | analytic bound for an epicycle wholly between the Earth and the Sun |
+| Lit fraction of Venus, Ptolemy's arrangement | never above one half | analytic bound for an epicycle wholly between the Earth and the Sun, tested for several admissible sizes of the deferent |
 | Apparent size of Venus, near side against far side, heliocentric | (r_Earth + r_Venus) / (r_Earth - r_Venus), about 6.2 | compared with published largest and smallest apparent diameters; source recorded in the contract |
 
 ## Open points

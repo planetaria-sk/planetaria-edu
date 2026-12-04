@@ -12,8 +12,6 @@
   "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru.",
   "reserved.gravitational-lens.title": "Gravitačná šošovka",
   "reserved.gravitational-lens.description": "Simulácia ukáže, ako gravitácia hmotného telesa ohýba dráhy svetla. Bude vidno, po akých cestách sa svetlo dostane k pozorovateľovi a ako sa pritom mení obraz vzdialeného zdroja.",
-  "reserved.geocentric-heliocentric.title": "Geocentrický a heliocentrický model",
-  "reserved.geocentric-heliocentric.description": "Simulácia porovná model so Zemou v strede a model so Slnkom v strede. Ukáže, ako každý z nich vysvetľuje slučku, ktorú Mars opisuje na oblohe, keď sa zdanlivo pohybuje späť.",
   "reserved.jupiter-moons.title": "Jupiterove mesiace",
   "reserved.jupiter-moons.description": "Simulácia ukáže, ako sa z noci na noc menia polohy veľkých Jupiterových mesiacov. Pohľad bude možné porovnať s kresbami, ktoré uverejnil Galileo Galilei.",
   "reserved.galaxy-rotation-curves.title": "Rotačné krivky galaxií",

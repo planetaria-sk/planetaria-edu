@@ -5,6 +5,7 @@ import * as sim001 from './sim001-helpers.js';
 import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
 import * as sim006 from './sim006-helpers.js';
+import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
 import * as sim015 from './sim015-helpers.js';
 
@@ -72,6 +73,16 @@ export const SIMS = [
     after: 'scrub',
     busy: (page) => sim006.holdAt(page, 0.93),
     frame: [{ progress: 0.5 }, 480],
+  },
+  {
+    name: 'SIM-009',
+    slug: 'geocentric-heliocentric',
+    global: 'sim009',
+    open: sim009.openSim,
+    module: sim009.MODULE,
+    after: 'trace-switch',
+    busy: (page) => sim009.scrubTo(page, 200 * sim009.DAY),
+    frame: [{ offset: 100 * sim009.DAY, trace: true }, 120],
   },
   {
     name: 'SIM-010',

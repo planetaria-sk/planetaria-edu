@@ -28,7 +28,6 @@ export const RESERVED_PAGES = [
   page('planetary-transits', 20261206),
   page('cepheids-and-distance', 20261208),
   page('gravitational-lens', 20261209),
-  page('geocentric-heliocentric', 20261210),
   page('jupiter-moons', 20261211),
   page('galaxy-rotation-curves', 20261212),
   page('star-field-transits', 20261217),
