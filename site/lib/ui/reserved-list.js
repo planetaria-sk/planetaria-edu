@@ -27,7 +27,6 @@ export const RESERVED_PAGES = [
   page('kepler-second-law', 20261204),
   page('newton-cannon', 20261205),
   page('planetary-transits', 20261206),
-  page('supernova-refsdal', 20261207),
   page('cepheids-and-distance', 20261208),
   page('gravitational-lens', 20261209),
   page('geocentric-heliocentric', 20261210),

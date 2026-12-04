@@ -73,7 +73,8 @@ export function createLabeledSlider({
   function refresh(at = Number(input.value)) {
     const shown = toValue(at);
     const text = format ? format(shown) : formatNumber(shown, decimals);
-    value.textContent = text;
+    // Written only when it differs, so that a readout that is a live region repeats nothing.
+    if (value.textContent !== text) value.textContent = text;
     input.setAttribute('aria-valuetext', unitText && !format ? `${text} ${unitText}` : text);
   }
 

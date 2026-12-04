@@ -7,7 +7,6 @@ export const RESERVED = [
   ['kepler-second-law', 20261204],
   ['newton-cannon', 20261205],
   ['planetary-transits', 20261206],
-  ['supernova-refsdal', 20261207],
   ['cepheids-and-distance', 20261208],
   ['gravitational-lens', 20261209],
   ['geocentric-heliocentric', 20261210],

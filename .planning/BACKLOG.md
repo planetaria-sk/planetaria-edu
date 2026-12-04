@@ -89,8 +89,20 @@
 - **Reserved pages: copy rules that rest on reading (2026-12-03)** - the test of the form of
   address misses imperatives, the plural and some pronouns, and no test can tell that a
   description promises a date. Target: the owner's copy pass.
-- **README and the reserved pages (2026-12-03)** - the README describes the two published
-  simulations only. Target: the next documentation chore.
+- **Reserved pages link to two of three published simulations (2026-12-04)** - each reserved
+  page links to the home page, SIM-001 and SIM-002, not to the Supernova Refsdal illustration
+  published by epic E1.3. Target: the next epic or chore that touches the reserved pages.
+
+- **Supernova Refsdal, computed version, and the move of the illustration (2026-12-03)** - a
+  later version computes the images and delays from a documented simple lens model (kind:
+  Scientific simulation) and takes over `site/simulations/supernova-refsdal/`; the
+  illustration of epic E1.3 then moves unchanged to
+  `site/simulations/supernova-refsdal-illustration/`, and each page links to the other
+  (SIM-006, planned successor). Needs its own requirement. Target: not scheduled.
+- **The page "Gravitačná šošovka" (2026-12-03)** - not part of E1.3; it can reuse the drawing
+  parts of the Refsdal page. Target: its own requirement and epic (milestone M2, item 1).
+- **Video files and an English locale of SIM-006 (2026-12-03)** - not part of E1.3. Target:
+  with the video frame export and the English locale above.
 
 ## Future topics (not scheduled)
 
