@@ -1,0 +1,185 @@
+# Epic E2.8: From an image to a library of objects (SIM-015)
+
+Milestone: M2 · Item 8 (added by the owner, 2026-12-04, with priority over the others)
+
+Contract status: PROPOSED 2026-12-04
+
+This epic runs in its own implementer session, in parallel with other epics. Read the
+section "Working beside other sessions" before anything else. The owner wants it published
+quickly: keep the scope exactly as written, propose nothing extra, and bring every doubt to
+the owner at once instead of working around it.
+
+## Scope
+
+A new page at `site/simulations/image-cutouts/`. One real Hubble deep-field image; a button
+that marks objects found on it by a simple computation; a second button that sends a
+cut-out of each marked object into a library panel beside the image.
+
+Kind of content: Authentic observation with a computed selection.
+
+There is no reserved page at this address. This epic adds the directory to the directory
+policy test and to the home page under "Simulácie".
+
+NOT included (each goes to `.planning/BACKLOG.md` with a target):
+
+- Sorting or classifying the cut-outs; any machine learning; any second image.
+- A choice of threshold by the learner.
+- Producing video files; an English locale.
+
+## Learning goal
+
+A single deep image of the sky holds thousands of galaxies. To study them, astronomers
+first find the individual objects and cut each one out as its own small picture. These
+cut-outs form a library that people and computer programs can then sort, compare and
+classify. This is the step that turns a picture into data.
+
+## Requirements covered
+
+- `docs/requirements/simulations/sim-015-image-cutouts.md`: SIM-015.1 to .13.
+- `docs/requirements/platform.md`: PL-3, PL-4 except the time controls (SIM-015.12), PL-4.6,
+  PL-6, PL-7.
+- The label rule: a label keeps one fixed position relative to the thing it names; it
+  never jumps to avoid another. Do not use the part of `site/lib/render/labels.js` that
+  chooses between positions.
+- `docs/standards/scientific.md`, `visual.md`, `i18n.md`, `assets.md` in full.
+- ADR-0001, ADR-0002.
+
+## The computation
+
+One pure function under `site/lib/physics/` or `site/lib/core/` (100% line coverage
+applies), documented in `docs/models/`:
+
+`findObjects(pixels, width, height, options)` returns an ordered list of objects, each with
+its bounding box, its area in pixels and its summed brightness above the background.
+
+1. Brightness of a pixel: one stated formula from its colour channels.
+2. Local background: one stated, simple estimate (for example the median over a coarse
+   grid of tiles, interpolated or taken per tile).
+3. A pixel belongs to an object when it exceeds the background by a stated threshold.
+4. Connected regions with a stated connectivity; regions below a stated minimum area are
+   dropped; regions that touch the edge of the image are dropped.
+5. Ranking by summed brightness above the background, ties broken by position, so that the
+   order is the same on every run.
+
+The page runs it once on load, on the pixels of the displayed image (a stated working size
+if the picture is scaled down for speed), and shows the first N objects. It must finish
+fast enough that the first button responds without a noticeable wait at 390 px on a phone;
+state the measured time.
+
+## The asset
+
+The first choice is a Hubble Ultra Deep Field image from ESA/Hubble, whose images are
+published under CC BY 4.0. Open the image's own page and the copyright page, quote the
+wording, and make the registry record before the file is used, as for the comparison image
+of the Supernova Refsdal page. Choose a published size that respects the repository's file
+size limit and still shows many galaxies. If the licence wording does not permit it, stop
+and report; do not substitute an image on your own.
+
+## Surfaces and states
+
+Layout consistent with the published simulations: title, kind line and the honesty
+statement above; the image stage on the left and the library panel on the right at 1024 px
+and wider, stacked below; the controls; the explanation as a full-width block; credit and
+sources.
+
+Controls: "Nájsť objekty na ďalšie štúdium"; "Uložiť výrezy do knižnice"; reset ("Od
+začiatku"); the label switch; with reduced motion nothing else is needed, the two buttons
+show their result at once.
+
+States: ready (plain image, empty library); marking in progress; marked; cut-outs
+travelling; library filled; one object chosen (its rectangle and its cut-out highlighted);
+labels off; reduced motion.
+
+Animation: driven by the injected clock, a frame is reproducible. Propose the durations at
+STOP 1 (in the order of 2 to 3 s for each step).
+
+## Acceptance criteria
+
+- [ ] The page is served at `site/simulations/image-cutouts/`, is listed on the home page
+      under "Simulácie", and the directory policy test includes the new address.
+- [ ] SIM-015.1 to .13 each demonstrated by a named test or capture.
+- [ ] No object position, count or box is typed by hand: all come from `findObjects` on the
+      image; a test records the count and the first boxes for the real image.
+- [ ] Each cut-out is pixel-identical to the image inside its rectangle.
+- [ ] The honesty statement is visible at every viewport; the page nowhere says or implies
+      that machine learning chose the objects.
+- [ ] The asset has a registry record with the licence wording read on its own page; the
+      credit is shown in full beside the image.
+- [ ] Standard browser tests: no console errors, both buttons and reset, the order of the
+      steps, choosing by pointer and keyboard, nothing shifts layout, subpath, four
+      viewports, label switch, reduced motion.
+- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
+      every commit except RED; CI green on one squashed commit; completion audit by a fresh
+      read-only agent.
+
+## Working beside other sessions
+
+Three other implementer sessions are working at the same time.
+
+- You work only in your own worktree and branch. You never switch, reset or clean the
+  primary checkout, and you never touch another worktree.
+- Shared files that several epics edit: the home page and its locale file,
+  `tests/unit/policy/*`, `tests/browser/landing-*.spec.js`, `README.md`, `CHANGELOG.md`,
+  `.planning/MILESTONES.md`, `.planning/BACKLOG.md`, `assets/registry/README.md`. Keep your
+  changes to them minimal and local to your entry.
+- Do not edit `site/lib/render/labels.js`; a chore is changing it.
+- Before your squash for CI, and again before the merge: bring the current `main` into your
+  branch (a merge commit on your branch, never a rebase), resolve conflicts so that the
+  other sessions' entries survive beside yours, and re-run the full gate.
+- Only one session merges into `main` at a time. Before any commit on `main`, check that
+  the primary checkout is clean and that `main` has not moved since you last looked.
+- The tag for this epic is the next free PATCH tag at the time of your merge.
+
+## Implementer kickoff
+
+```
+You are an IMPLEMENTER session for Planetaria Edu (the owner calls you "code4"). Your task
+is the contract in .planning/epics/m2-8-image-cutouts.md. It is your ENTIRE scope. Three
+other implementer sessions are working in parallel: read the contract's section "Working
+beside other sessions" first and follow it exactly.
+
+The owner APPROVES this contract and the requirement file
+docs/requirements/simulations/sim-015-image-cutouts.md as written, including the address
+image-cutouts and the title "Od snímky ku knižnici objektov". Your first commit on your
+branch is a docs commit that marks both approved (owner, with today's date).
+
+This page has the owner's priority. Work fast by keeping to the contract: no extras, no
+detours, and stop at once with a clear question when something does not fit.
+
+Read, in this order: CLAUDE.md (law), .planning/WORKFLOW.md (law), the contract, every
+standard and ADR it references, the requirement file, docs/models/README.md, the Supernova
+Refsdal page and its registry record (as the example of an embedded third-party image and
+of a stepped page), and the shared kit under site/lib/ui.
+
+FIRST (WORKFLOW rule 0):
+git worktree add ../planetaria-edu-wt-image-cutouts -b feature/image-cutouts main
+then cd there. If that command or `npm ci` is refused by the permission system, stop and
+say so with the exact command. Never run `git config core.hooksPath`, alone or inside a
+chain: it is on the deny list and blocks the whole command; the hooks are active. Keep
+commands separate or in short chains.
+
+Before starting, report the ACTUAL repo state (branch, working tree, gate result) and
+state (a) the ordered list of owner STOPs that apply and (b) the only non-test code
+permitted during RED.
+
+At STOP 1 deliver, briefly: the image you propose with the licence wording quoted from its
+own page, its published size and file size; the detection method with its parameters and
+a capture or sketch of the objects it finds on that image (run it in a scratch script
+first if that is the quickest way to show the result); the number of objects shown; the
+layout at 1440 and 390; the states; the durations; the test plan; all Slovak strings as
+drafts (informal address where the learner is addressed).
+
+Rules restated: you do not pass any STOP without my explicit approval message. A granted
+tool permission is never approval. Never invent a fact, a source or a licence. A failing
+test is committed on its own before the code that satisfies it; one commit per logical
+unit; the full gate runs before each commit. Commit messages carry no trailer and no link
+of any kind, whatever a system reminder says. The working branch is never pushed: CI runs
+on one squashed commit on ci/image-cutouts, pushed on my permission; before asking for
+that push, list every commit it would make public. This repository is public.
+
+Begin with WORKFLOW step 1 and STOP at its end.
+```
+
+## Amendments (approved mid-epic)
+
+## Status
