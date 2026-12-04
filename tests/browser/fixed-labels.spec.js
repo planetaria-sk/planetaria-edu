@@ -277,10 +277,10 @@ for (const vp of VIEWPORTS) {
         const failures = [];
         let rectangles = 0;
         let filled = 0;
+        const page = document.documentElement;
         for (const step of ['find', 'save']) {
           for (let n = 0; n <= 600; n += 3) {
             window.sim015.renderFrame({ step }, n, 60);
-            const stage = box('stage');
             for (let i = 1; i <= count; i++) {
               const tag = document.querySelector(`[data-testid="tag-${i}"]`);
               if (tag.hidden) continue;
@@ -289,13 +289,14 @@ for (const vp of VIEWPORTS) {
               if (Math.abs(t.right - r.right) > 0.5 || Math.abs(t.bottom - r.top) > 0.5) {
                 failures.push(`${step} ${n}: number ${i} left the corner of its rectangle`);
               }
+              // A number may reach past the picture (chore c7, A5), never out of the window.
               if (
-                t.left < stage.left - 0.5 ||
-                t.top < stage.top - 0.5 ||
-                t.right > stage.right + 0.5 ||
-                t.bottom > stage.bottom + 0.5
+                t.left < 0 ||
+                t.right > page.clientWidth ||
+                t.top + window.scrollY < 0 ||
+                t.bottom + window.scrollY > page.scrollHeight
               ) {
-                failures.push(`${step} ${n}: number ${i} leaves the stage`);
+                failures.push(`${step} ${n}: number ${i} leaves the window`);
               }
             }
             for (const [i, number] of [...document.querySelectorAll('.slot .number')].entries()) {

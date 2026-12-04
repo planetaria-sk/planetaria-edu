@@ -31,7 +31,7 @@ test('every rectangle shown is the box of a computed object with the margin', as
     const { objects, rectangles } = window.sim015;
     return {
       shown: rectangles,
-      expected: objects.slice(0, 24).map((object) => rectangleOf(object, 1280, 1280)),
+      expected: objects.slice(0, 35).map((object) => rectangleOf(object, 1280, 1280)),
     };
   });
   expect(shown).toHaveLength(SHOWN);

@@ -28,8 +28,7 @@ import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { IMAGE, OPENED, SOURCES, VALUES } from './facts.js';
 
-/** The side of the square a cut-out is fitted into, and its inset in a slot of the library. */
-const FIT = 72;
+/** The room between the border of a slot of the library and the square a cut-out is fitted into. */
 const INSET = 2;
 
 const i18n = createI18n({ lang: document.documentElement.lang });
@@ -312,12 +311,13 @@ function draw() {
     place(rects[i], box);
     placeNumber(tags[i], box);
     const slot = slots[i].getBoundingClientRect();
+    const border = slots[i].clientLeft;
     const from = {
       ...box,
-      x: size.left + box.x - slot.left - slots[i].clientLeft,
+      x: size.left + box.x - slot.left - border,
       y: size.top + box.y - slot.top - slots[i].clientTop,
     };
-    const fitted = fitBox(rectangles[i], FIT);
+    const fitted = fitBox(rectangles[i], slot.width - 2 * (border + INSET));
     const to = { ...fitted, x: fitted.x + INSET, y: fitted.y + INSET };
     place(cutouts[i], flightBox(from, to, shown.flights[i]));
   }

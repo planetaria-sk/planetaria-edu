@@ -8,7 +8,7 @@
 import { createClock } from './clock.js';
 
 /** How many of the highest-ranked objects are shown. */
-export const SHOWN = 24;
+export const SHOWN = 35;
 /** Margin of a rectangle around the bounding box of its object, in image pixels. */
 export const MARGIN = 4;
 /** A tap this near the centre of a rectangle takes it, in pixels of the screen. */

@@ -3,7 +3,7 @@ import { tid } from './helpers.js';
 
 export const SLUG = 'image-cutouts';
 export const SIM = `site/simulations/${SLUG}/`;
-export const SHOWN = 24;
+export const SHOWN = 35;
 
 /** Opens the page and waits until the image is loaded and searched. */
 export async function openSim(page, { base = '/', reducedMotion = false } = {}) {

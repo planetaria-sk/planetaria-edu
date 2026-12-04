@@ -277,3 +277,11 @@ Target of each: a test chore on SIM-015, not scheduled.
   strings and cannot show that they match the pages. Target: the same chore.
 - SIM-009, missing test (audit of E2.2): the text of the link to Galileo's book is not pinned by
   a policy test. Target: the same chore.
+
+## From chore c7, image cut-outs layout (2026-12-04)
+
+- A disabled button of the shared kit gains a 1 px border (`site/lib/ui/base.css`), so a button
+  grows by 2 px when it is disabled and what follows it in its row moves. Chore c7 removed this on
+  the image cut-outs page at 1024 px and wider; below that width it remains there, and other pages
+  with buttons that become disabled were not checked. Why: outside the chore. Target: a chore on
+  the shared kit.

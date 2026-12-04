@@ -205,6 +205,19 @@ describe('policy SIM-015: the image', () => {
   });
 });
 
+describe('policy SIM-015: the number of objects shown (chore c7)', () => {
+  const flat = (path) => text(path).replace(/\s+/g, ' ');
+
+  it('is stated the same in the requirement and on the model page as in the code', async () => {
+    const { SHOWN } = await import('../../../site/lib/core/cutouts-scene.js');
+    expect(SHOWN).toBe(35);
+    expect(flat('docs/requirements/simulations/sim-015-image-cutouts.md')).toContain(
+      `highest-ranked objects (${SHOWN})`,
+    );
+    expect(flat('docs/models/object-finding.md')).toContain(`shows the first ${SHOWN} objects`);
+  });
+});
+
 describe('policy SIM-015: the model page', () => {
   it('documents the method with the parameters the code uses', async () => {
     const { DETECTION } = await import('../../../site/lib/core/find-objects.js');
