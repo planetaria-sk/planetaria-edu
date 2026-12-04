@@ -19,22 +19,29 @@ Kind of content: Scientific simulation. Background stars are an illustration.
 
 NOT included (each goes to `.planning/BACKLOG.md` with a target):
 
-- A real star catalogue in the sky view, unless approved at STOP 1 with a verified licence.
-- Other planets; the comparison of the geocentric and heliocentric models (SIM-009, its own
-  epic, which will link here).
-- Any change to `site/lib/physics/planets.js` or `kepler.js`. If the model's accuracy is not
-  enough for a requirement, stop and report; do not improve the model inside this epic.
+- A real star catalogue in the sky view. That is version two of this page (see the
+  requirement's "Planned successor"); add a backlog item for it. Version one uses the
+  seeded illustrative star field.
+- The moons of Jupiter, and choosing another planet as the one whose loop is followed.
+- The comparison of the geocentric and heliocentric models (SIM-009, its own epic, which
+  will link here).
+- Any change to the method of `site/lib/physics/planets.js` or to `kepler.js`. The one
+  change allowed is the data described under "Scientific model", item 5. If the model's
+  accuracy is not enough for a requirement, stop and report; do not improve the model
+  inside this epic.
 - Producing video files; an English locale.
 
 ## Learning goal
 
 Mars does not really turn back. Seen from the faster Earth as it overtakes Mars, the
 direction to Mars swings backwards for a few weeks, and its path among the stars makes a
-loop or a zigzag.
+loop or a zigzag. For centuries this motion was one of the main things any model of the
+planets had to explain: with the Earth in the middle it needed an extra circle for every
+planet, while with the Sun in the middle it follows from the Earth's own motion.
 
 ## Requirements covered
 
-- `docs/requirements/simulations/sim-010-mars-retrograde-motion.md`: SIM-010.1 to .10.
+- `docs/requirements/simulations/sim-010-mars-retrograde-motion.md`: SIM-010.1 to .12.
 - `docs/requirements/platform.md`: PL-3, PL-4 (including PL-4.6), PL-5.2 (reproducible
   frames only), PL-6, PL-7.
 - The label rule below (it becomes PL-4.7 by a separate chore).
@@ -61,7 +68,7 @@ removes it. Place each label at one fixed offset from its anchor.
 
 ## Scientific model
 
-Reuse `planets.js` unchanged; its tests stay green untouched. Its elements are valid from
+Reuse the method of `planets.js` unchanged; its tests stay green untouched. Its elements are valid from
 1800 to 2050; the date control stays inside that range. New pure code under
 `site/lib/physics/` (SI units internally), with a model page in `docs/models/`:
 
@@ -74,6 +81,13 @@ Reuse `planets.js` unchanged; its tests stay green untouched. Its elements are v
    precision. Reuse `extrema.js` where it fits.
 3. **The backward interval and arc**: its length in days and in degrees of longitude.
 4. **The list of oppositions** inside the validity range, computed, not typed.
+5. **The other planets** (SIM-010.11). `planets.js` gains the elements of Mercury, Venus,
+   Jupiter and Saturn from the same published table as the Earth and Mars (Table 1 of the
+   source it already cites), opened again and recorded with the date. Data only: the
+   method is unchanged, the existing tests stay green untouched, and each new planet is
+   validated against ephemeris values. Their geocentric directions come from item 1. Build
+   this as the last slice of the epic, after Mars alone works, so that the page is whole
+   at every commit.
 
 State the accuracy of the directions in degrees, measured against the ephemeris values of
 the validation table, on the model page and on the page.
@@ -94,6 +108,10 @@ explanation as a full-width block under the module.
 Controls: play, pause, resume, reset; date scrub; speed of time; choice of opposition from
 the computed list; a switch for the kept lines of sight (SIM-010.6); the label switch.
 
+Other planets in the sky view: small symbols in the usual colours, Jupiter with bands and
+Saturn with rings, drawn by the renderer (no image assets), each with its fixed label. They
+are enlarged enormously and the page says so. Propose their size and look at STOP 1.
+
 Panel rows (units and precision proposed at STOP 1): date; distance between the Earth and
 Mars; ecliptic longitude of Mars; forwards or backwards; and for the chosen opposition the
 dates of both stationary points, the length of the backward interval in days and of the
@@ -113,7 +131,7 @@ opposition and the ends of the window).
 - [ ] The page is served at `site/simulations/mars-retrograde-motion/`; the entry is removed
       from the reserved list; the directory policy test lists the same addresses; the home
       page moves the link from "Pripravujeme" to "Simulácie".
-- [ ] SIM-010.1 to .10 each demonstrated by a named test or capture.
+- [ ] SIM-010.1 to .12 each demonstrated by a named test or capture.
 - [ ] The backward interval is marked identically in both views from one computed state; a
       test fails if the two disagree.
 - [ ] The label rule holds: a test proves each label's offset from its anchor is constant
@@ -140,6 +158,7 @@ Nothing is typed from memory.
 | Ecliptic longitude and latitude of Mars on several dates across one loop | | |
 | Length of the backward interval and arc for at least two oppositions | | |
 | The opposition lies inside the backward interval | always | exact |
+| Ecliptic longitude and latitude of Mercury, Venus, Jupiter and Saturn on several dates | | |
 | Direction with the Earth and Mars swapped in the code path (Mars seen from the Earth against the Earth seen from Mars) | 180 degrees apart in longitude, opposite latitude | numerical |
 
 ## Working beside other sessions
@@ -197,9 +216,9 @@ formulation with its sources; the filled reference column of the validation tabl
 source you opened (URL and date) and the tolerance you propose with its reason; the measured
 accuracy of the existing planetary model against those references; the window of time and
 the axis scales of the sky view; units and precision of each panel row; the fixed position
-you propose for each label; whether you propose a real star catalogue, with its licence
-wording read on its own page, or the illustration; all Slovak strings as drafts (informal
-address where the learner is addressed).
+you propose for each label; the look and size of the symbols of the other planets; all
+Slovak strings as drafts (informal address where the learner is addressed). The star field
+is the seeded illustration; real stars are version two and not part of this epic.
 
 Rules restated: you do not pass any STOP without my explicit approval message. A granted
 tool permission is never approval. Missing or ambiguous detail: stop and ask. Never invent

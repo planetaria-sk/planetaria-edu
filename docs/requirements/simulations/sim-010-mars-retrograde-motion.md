@@ -8,14 +8,15 @@ requirements (`../platform.md`) and the standards in `docs/standards/` apply in 
 Slug: `mars-retrograde-motion` (address approved by the owner 2026-12-03) · Baseline mode: none
 
 Kind of content: Scientific simulation on real dates, computed from the platform's
-existing planetary model. Background stars are an illustration unless a real star
-catalogue is added under the asset standard.
+existing planetary model. Background stars are an illustration in version one.
 
 ## Learning goal
 
 Mars does not really turn back. Seen from the faster Earth as it overtakes Mars, the
 direction to Mars swings backwards for a few weeks, and its path among the stars makes a
-loop or a zigzag.
+loop or a zigzag. For centuries this motion was one of the main things any model of the
+planets had to explain: with the Earth in the middle it needed an extra circle for every
+planet, while with the Sun in the middle it follows from the Earth's own motion.
 
 ## Requirements
 
@@ -48,6 +49,15 @@ loop or a zigzag.
 - SIM-010.9 The page links to the comparison of the two historical models (SIM-009).
 - SIM-010.10 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
+- SIM-010.11 Other planets in the sky view. Mercury, Venus, Jupiter and Saturn are shown
+  at their computed positions whenever they lie inside the field of the sky view, moving
+  in step with the date. Each is a small symbol in its usual colour that is recognised at
+  once: Jupiter with its bands, Saturn with its rings. The symbols are enlarged
+  enormously: at the scale of the chart every planet would be a point, and the page says
+  so. Their elements come from the same published table as those of the Earth and Mars.
+  The moons of Jupiter are not drawn; the page on them (SIM-011) is linked instead.
+- SIM-010.12 The explanation says, with sources, why this motion mattered historically:
+  how the geocentric model accounted for it and how the heliocentric model does.
 
 ## Reference values for validation
 
@@ -62,11 +72,20 @@ is typed from memory.
 | Ecliptic longitude and latitude of Mars on several dates across one loop | ephemeris values | tolerance in degrees stated with its reason |
 | Length of the backward interval and arc for at least two oppositions | published values | shows that they differ from one opposition to the next |
 | The opposition lies inside the backward interval | always | |
+| Ecliptic longitude and latitude of Mercury, Venus, Jupiter and Saturn on several dates | ephemeris values | tolerance in degrees stated with its reason |
+
+## Planned successor (owner decision, 2026-12-04)
+
+Version one uses an illustrative star field. Version two replaces it with real stars from
+a published catalogue, down to about magnitude 4, so that the learner recognises the
+constellations Mars is crossing. The brightest stars carry a label on two lines: the
+designation, and under it the proper name in brackets, for example "α Leo" and under it
+"(Regulus)". The magnitude down to which stars are labelled is set when version two is
+contracted: Regulus, the owner's example, is fainter than magnitude 1, so the limit will
+lie nearer 1.5. The catalogue needs a registry record and a licence read on its own page
+(asset standard). Version two gets its own contract; nothing of it is built now.
 
 ## Open points
 
-- Real stars in the sky view. A real catalogue of bright stars would let the learner
-  recognise the constellation Mars is crossing. It needs a registry record and a licence
-  read on the catalogue's own page (asset standard). Proposed at the first owner STOP;
-  without it the star field is a labelled illustration.
-- Whether other planets can be chosen later. Not part of this requirement.
+- Whether a planet other than Mars can be chosen as the one whose loop is followed. Not
+  part of this requirement.
