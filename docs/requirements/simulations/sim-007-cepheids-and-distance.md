@@ -24,8 +24,11 @@ distance. This is how the scale of the universe was first measured.
   with a fixed graphical size (point spread function); only their brightness varies.
   Right: an observer and two independently movable stars with distance sliders (pc and
   kpc, logarithmic if useful).
-- SIM-007.3 Independent periods of about 2 to 60 days on one common clock, with plausible
-  pulsation light curves. No per-star brightness normalisation.
+- SIM-007.3 Independent periods of about 2 to 60 days on one common clock. The light
+  curves are smooth and have the real asymmetric shape of a classical Cepheid, a fast
+  rise and a slower decline, taken from a published description of that shape (for
+  example its Fourier coefficients), with the source cited. The page says that one shape
+  is used for all periods if that is the case. No per-star brightness normalisation.
 - SIM-007.4 A published classical Cepheid period-luminosity calibration of the form
   M = a log10(P) + b. The page documents the band, the coefficients, the scatter, the
   population and metallicity, and that extinction is neglected.

@@ -51,6 +51,9 @@ shows that they circle Jupiter, not the Earth. This is what Galileo recorded in 
   orientation of the view (which side is east) is stated.
 - SIM-011.12 Displayed, in a stable table: for each moon its offset in radii of Jupiter
   and its side, and whether it is in front of or behind the planet.
+- SIM-011.14 Jupiter is drawn so that it is recognised at once: its cloud bands and the
+  Great Red Spot. This drawing is an illustration: the page does not claim that the
+  bands or the position of the spot are computed for the date.
 - SIM-011.13 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
 

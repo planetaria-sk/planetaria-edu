@@ -27,7 +27,8 @@ loop or a zigzag.
   simulations (`site/lib/physics/planets.js`), unchanged. The page states its accuracy.
 - SIM-010.3 The sky view plots ecliptic longitude and latitude of Mars as seen from the
   Earth, so that the loop or zigzag has its real shape. The two axes may use different
-  scales; if they do, the page says so near the picture.
+  scales; if they do, the page says so near the picture. The whole path for the chosen
+  opposition lies inside the sky view with padding, at every viewport.
 - SIM-010.4 The current date is shown and can be changed by playback, by scrubbing and by
   choosing an opposition from a list. The list covers several past and coming oppositions
   and is computed by the model, not typed.

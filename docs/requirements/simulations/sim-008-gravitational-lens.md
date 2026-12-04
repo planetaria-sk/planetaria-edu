@@ -31,9 +31,11 @@ turns them into a ring.
   through the lens equation, so that they are stretched and curved as the model requires,
   not drawn by hand. With the source exactly behind the lens the images join into a ring.
 - SIM-008.5 The side view shows exactly the paths that belong to the images in the
-  observer's view: two paths for a point lens, one on each side. Each path is drawn as two
-  straight parts with one bend at the lens plane, and the page says that this is the
-  thin-lens simplification.
+  observer's view: two paths for a point lens, one on each side. Each path is drawn as a smooth curve that
+  bends most strongly where it passes the lens and is nearly straight far from it. Its
+  directions far from the lens, at the source and at the observer, are those the lens
+  equation gives. The page says that the region of bending is drawn wider than it
+  really is.
 - SIM-008.6 The undeflected position of the source can be shown in the observer's view, so
   that the learner sees where the source would appear without the lens.
 - SIM-008.7 Displayed: the Einstein radius in arcseconds for the stated mass and

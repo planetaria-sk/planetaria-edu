@@ -64,5 +64,12 @@ middle explains it simply: the faster Earth overtakes Mars.
 
 ## Open points
 
+- What decided between the two models. In this simplified form both models match what is
+  seen of Mars, as the historical models did to the accuracy of their time: the backward
+  motion of Mars did not refute the geocentric model. An observation that did tell them
+  apart was the full set of phases of Venus, seen by Galileo in 1610. A second scene
+  showing the phases of Venus as each model predicts them would let the learner see a
+  real difference. Proposed as part of this page, or as a page of its own; the owner
+  decides before approval.
 - Whether a second planet (for example Jupiter, with smaller and more frequent loops) can
   be chosen. Not part of this requirement unless the owner asks at the first owner STOP.
