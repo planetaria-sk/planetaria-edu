@@ -59,6 +59,15 @@ universe.
   distances.
 - SIM-013.13 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
+- SIM-013.14 Range of distances. The slider starts at the nearest star, about 4 light
+  years, and reaches the practical limit of parallax measurement of each of four kinds of
+  instrument, in this order: telescopes on the ground, the Hipparcos satellite, the Hubble
+  Space Telescope, and the Gaia satellite. Each limit is marked on the slider with its
+  name, and choosing it shows the size of the shift at that distance and the precision the
+  instrument reaches. Each limit and precision is a published value with its source, and
+  the page says what "limit" means here (for example the distance at which the
+  uncertainty reaches a stated fraction of the parallax). The slider is logarithmic so
+  that the whole range is usable.
 
 ## Reference values for validation
 
@@ -70,6 +79,7 @@ universe.
 | Angle between the two lines of sight six months apart | 2 p | for a star in the direction perpendicular to that baseline |
 | Shape of the yearly path | line, ellipse, circle | axis ratio equals the sine of the star's ecliptic latitude |
 | Parallax of each preset star | published value | source and tolerance recorded in the contract |
+| Limit and precision of each of the four instruments | published values | source recorded in the contract; nothing typed from memory |
 
 ## Open points
 
