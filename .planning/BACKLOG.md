@@ -114,8 +114,8 @@ Later simulation candidates, not scheduled (owner, 2026-12-03):
   of sight. On the right the view through a telescope, with the nearer star shifting against the
   background stars.
   Requirement drafted 2026-12-04 as SIM-013 (`docs/requirements/simulations/`), PROPOSED.
-- The cosmic distance ladder as a set of modules or one module, form to be decided; the Cepheid
-  simulation would be one rung.
+- The cosmic distance ladder as a set of modules or one module, form to be decided (one module
+  for the whole ladder, or one per rung); the parallax and Cepheid simulations would be rungs.
 - Solar eclipses and lunar eclipses, as two separate simulations (owner, 2026-12-04). Wanted
   precise, on real dates:
   - the regression of the nodes of the Moon's orbit, and the Saros cycle;
@@ -128,3 +128,23 @@ Later simulation candidates, not scheduled (owner, 2026-12-03):
   Expected to be the hardest page to design: the layout of the view panels needs its own
   blueprint round before a requirement is written. Needs a lunar position model of documented
   accuracy, validated against published eclipse catalogues.
+
+Further candidates, parked only (owner, 2026-12-04). No requirement, no address and no order
+yet; every number below is to be taken from a source when a requirement is written.
+
+- Cosmological redshift.
+- The metric expansion of space.
+- The cosmic microwave background and reionisation.
+- The turnover of the angular diameter distance: beyond a certain distance, objects of the
+  same size look larger again (relates to M2 item 6, angular size in the distant universe).
+- Transits of Mercury and Venus across the Sun.
+- Launch windows to the International Space Station, as orbital mechanics: why a launch is
+  possible only for a short time each day, when the plane of the station's orbit passes over
+  the launch site and lines up with the launch direction. The length of the Space Shuttle's
+  daily window is to be checked in a source.
+- Orbital inclination and the latitude of the launch site: why a direct launch cannot reach an
+  inclination lower than the site's latitude without a costly change of plane.
+- Meteors, three linked ideas: the physical size of the particle against the brightness of the
+  meteor (a speck of dust, a pebble, a stone, a boulder); why meteors of different showers
+  have different colours; and the radiant, why meteors of one shower appear to come from one
+  point in the sky.
