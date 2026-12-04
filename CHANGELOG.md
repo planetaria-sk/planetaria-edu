@@ -5,6 +5,15 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Stage labels keep one fixed position; on the transfer to Mars the ship's label no longer
+  changes sides, and the label of Mars stands above right.
+
+### Removed
+
+- The shared code that chose between label positions.
+
 ## [0.0.6] - 2026-12-04
 
 ### Added
@@ -44,7 +53,8 @@ Versioning: Semantic Versioning.
   days, play, pause, scrub and a stepped mode for reduced motion. Slovak only (draft wording).
 - Swept sectors of an ellipse, the speed along an orbit and the area-preserving transformation
   of a sector into a rectangle in `site/lib/physics/`, documented in `docs/models/`.
-- Shared kit: label placement can keep a label clear of drawn lines.
+- Shared kit: label placement gained an option to keep a label clear of drawn lines; no page
+  used it.
 - A reserved page for the coming simulation "Od snímky ku knižnici objektov" (SIM-015), at its
   permanent address `site/simulations/image-cutouts/`, listed on the home page among those in
   preparation. Slovak only.

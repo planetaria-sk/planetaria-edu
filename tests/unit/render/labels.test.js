@@ -1,148 +1,108 @@
 import { describe, it, expect } from 'vitest';
-import {
-  LABEL_POSITIONS,
-  LABEL_GAP,
-  LABEL_REACH,
-  placeLabel,
-} from '../../../site/lib/render/labels.js';
+import * as labels from '../../../site/lib/render/labels.js';
+import * as alias from '../../../site/lib/render/fixed-label.js';
 
-// Amendment A19: the first of a fixed set of positions that neither meets another label nor
-// leaves the stage.
-const stage = { width: 400, height: 400 };
+// PL-4.7, chore c6: a label stands at one named offset from the thing it names, for the whole
+// run. Nothing chooses between places.
+const { placeFixed } = labels;
+
 const anchor = { x: 200, y: 200, radius: 6 };
 const size = { width: 30, height: 16 };
+const stage = { width: 400, height: 300 };
 
-const box = (p) => ({ x: p.x, y: p.y, ...size });
-const meets = (a, b) =>
-  a.x < b.x + b.width + LABEL_GAP &&
-  b.x < a.x + a.width + LABEL_GAP &&
-  a.y < b.y + b.height + LABEL_GAP &&
-  b.y < a.y + a.height + LABEL_GAP;
-const place = (taken = [], at = anchor) => placeLabel({ anchor: at, size, stage, taken });
-/** A speck in the outer end of each corner position, and one in the middle below the body. */
-const speck = (x, y) => ({ x, y, width: 2, height: 2 });
-const SPECKS = [
-  speck(164, 214), // lower left
-  speck(234, 214), // lower right
-  speck(164, 184), // upper left
-  speck(234, 184), // upper right
-  speck(199, 218), // below
-];
-/** The position chosen with the first n specks in the way. */
-const after = (n) => place(SPECKS.slice(0, n));
-const all = () => LABEL_POSITIONS.slice(0, 6).map((_, n) => after(n));
+/** Where the top left corner of the label lies for each named offset, worked out by hand. */
+const CORNERS = {
+  above: { x: 185, y: 176 },
+  below: { x: 185, y: 208 },
+  left: { x: 162, y: 192 },
+  right: { x: 208, y: 192 },
+  aboveEnd: { x: 168, y: 182 },
+  upperRight: { x: 208, y: 181 },
+  lowerRight: { x: 208, y: 206 },
+};
+const SIDES = Object.keys(CORNERS);
 
-describe('label placement', () => {
-  it('has a fixed order of positions: six beside the body, then the same six farther out', () => {
-    const near = ['lowerLeft', 'lowerRight', 'upperLeft', 'upperRight', 'below', 'above'];
-    const far = near.map((name) => `far${name[0].toUpperCase()}${name.slice(1)}`);
-    expect(LABEL_POSITIONS).toEqual([...near, ...far]);
-    expect(place()).toEqual({ x: 200 - 6 - 30 - 2, y: 206, position: 'lowerLeft' });
+const place = (side, at = anchor, within) => placeFixed({ ...at, side }, size, within);
+
+describe('fixed label placement', () => {
+  it.each(Object.entries(CORNERS))('places the offset %s', (side, corner) => {
+    expect(place(side)).toEqual(corner);
   });
 
-  it('goes farther out only when all six beside the body are taken', () => {
-    // A speck in the corner of each of the six that reaches nearest to the body, or in the
-    // middle of it: none of them lies where the first farther position does.
-    const near = [
-      speck(188, 208),
-      speck(209, 208),
-      speck(188, 191),
-      speck(209, 191),
-      speck(199, 218),
-      speck(199, 178),
-    ];
-    expect(place(near)).toEqual({
-      x: 200 - 6 - LABEL_REACH - 30 - 2,
-      y: 200 + 6 + LABEL_REACH,
-      position: 'farLowerLeft',
-    });
+  it('offers nothing that chooses between places', () => {
+    expect(Object.keys(labels).sort()).toEqual(['LABEL_GAP', 'placeFixed']);
   });
 
-  it('moves to the next free position, one after another', () => {
-    expect(all().map((p) => p.position)).toEqual(LABEL_POSITIONS.slice(0, 6));
-  });
-
-  it('never lies on the body it names', () => {
-    for (const p of all()) {
-      const nearestX = Math.min(Math.max(anchor.x, p.x), p.x + size.width);
-      const nearestY = Math.min(Math.max(anchor.y, p.y), p.y + size.height);
-      expect(
-        Math.hypot(nearestX - anchor.x, nearestY - anchor.y),
-        p.position,
-      ).toBeGreaterThanOrEqual(anchor.radius);
+  it.each(SIDES)('keeps the offset %s wherever the anchor is', (side) => {
+    for (const at of [
+      { x: 60, y: 60 },
+      { x: 140.25, y: 233.5 },
+      { x: 340, y: 120 },
+    ]) {
+      const p = place(side, { ...anchor, ...at }, stage);
+      expect(p.x - at.x).toBeCloseTo(CORNERS[side].x - anchor.x, 9);
+      expect(p.y - at.y).toBeCloseTo(CORNERS[side].y - anchor.y, 9);
     }
   });
 
-  it('counts touching as meeting: a label closer than the gap is avoided', () => {
-    const preferred = box(place());
-    const beside = { ...preferred, x: preferred.x - size.width - LABEL_GAP + 0.5 };
-    expect(place([beside]).position).toBe('lowerRight');
-    const clear = { ...preferred, x: preferred.x - size.width - LABEL_GAP };
-    expect(place([clear]).position).toBe('lowerLeft');
+  it('looks at the anchor, the size and the stage only', () => {
+    const everywhere = {
+      taken: [{ x: 0, y: 0, ...stage }],
+      lines: [{ from: { x: 0, y: 200 }, to: { x: 400, y: 200 } }],
+    };
+    for (const side of SIDES) {
+      expect(placeFixed({ ...anchor, side }, { ...size, ...everywhere }, stage)).toEqual(
+        CORNERS[side],
+      );
+    }
   });
 
-  it('keeps clear of every label given', () => {
-    const taken = [box(place()), { x: 208, y: 208, width: 40, height: 16 }];
-    const chosen = place(taken);
-    expect(chosen.position).toBe('upperLeft');
-    for (const other of taken) expect(meets(box(chosen), other)).toBe(false);
+  it('leaves a label past the edge where no stage is given', () => {
+    expect(place('left', { x: 5, y: 5, radius: 6 })).toEqual({ x: -33, y: -3 });
   });
 
-  it.each([
-    ['the left edge', { x: 12, y: 200, radius: 6 }, 'lowerRight'],
-    ['the bottom edge', { x: 200, y: 392, radius: 6 }, 'upperLeft'],
-    ['the lower left corner', { x: 12, y: 392, radius: 6 }, 'upperRight'],
-  ])('does not leave the stage at %s', (_name, at, position) => {
-    const p = place([], at);
-    expect(p.position).toBe(position);
-    expect(p.x).toBeGreaterThanOrEqual(LABEL_GAP);
-    expect(p.y).toBeGreaterThanOrEqual(LABEL_GAP);
-    expect(p.x + size.width).toBeLessThanOrEqual(stage.width - LABEL_GAP);
-    expect(p.y + size.height).toBeLessThanOrEqual(stage.height - LABEL_GAP);
+  // The safeguard: a label slides along an edge of the stage. It never changes sides.
+  it.each(SIDES)('slides the offset %s along every edge, without a jump', (side) => {
+    const STEP = 0.5;
+    for (const [from, run] of [
+      [
+        { x: 200, y: 150 },
+        { x: -STEP, y: 0 },
+      ],
+      [
+        { x: 200, y: 150 },
+        { x: STEP, y: 0 },
+      ],
+      [
+        { x: 200, y: 150 },
+        { x: 0, y: -STEP },
+      ],
+      [
+        { x: 200, y: 150 },
+        { x: 0, y: STEP },
+      ],
+    ]) {
+      let before = place(side, { ...from, radius: 6 }, stage);
+      for (let k = 1; k <= 600; k++) {
+        const at = { x: from.x + k * run.x, y: from.y + k * run.y, radius: 6 };
+        if (at.x < 0 || at.y < 0 || at.x > stage.width || at.y > stage.height) break;
+        const now = place(side, at, stage);
+        const free = place(side, at);
+        const held = (value, room) => Math.min(Math.max(value, labels.LABEL_GAP), room);
+        expect(now.x).toBeCloseTo(held(free.x, stage.width - size.width - labels.LABEL_GAP), 9);
+        expect(now.y).toBeCloseTo(held(free.y, stage.height - size.height - labels.LABEL_GAP), 9);
+        expect(Math.hypot(now.x - before.x, now.y - before.y)).toBeLessThanOrEqual(STEP + 1e-9);
+        before = now;
+      }
+    }
   });
 
-  it('with no free position keeps the first one, pulled inside the stage', () => {
-    const wall = [{ x: 0, y: 0, width: 400, height: 400 }];
-    expect(place(wall, { x: 5, y: 399, radius: 6 })).toEqual({
-      x: LABEL_GAP,
-      y: 400 - 16 - LABEL_GAP,
-      position: 'lowerLeft',
-    });
-  });
-});
-
-// Amendment A14 of epic E1.4: a label that belongs to a body with lines through it keeps clear
-// of them where it can.
-describe('label placement beside drawn lines', () => {
-  /** A line from the middle of the body down to the left, through the first position. */
-  const downLeft = { from: { x: 200, y: 200 }, to: { x: 100, y: 300 } };
-  const downRight = { from: { x: 200, y: 200 }, to: { x: 300, y: 300 } };
-  const with_ = (lines, taken = []) => placeLabel({ anchor, size, stage, taken, lines });
-
-  it('takes the first position that no line crosses', () => {
-    expect(with_([]).position).toBe('lowerLeft');
-    expect(with_([downLeft]).position).toBe('lowerRight');
-    expect(with_([downLeft, downRight]).position).toBe('upperLeft');
+  it('refuses an offset it has no name for', () => {
+    expect(() => place('north')).toThrow(RangeError);
   });
 
-  it('does not take a position that another label holds for being clear of lines', () => {
-    expect(with_([downLeft], [speck(234, 214)]).position).toBe('upperLeft');
-  });
-
-  it('is crossed by a line before it meets a label or leaves the stage', () => {
-    // Lines through every position: the order without lines decides.
-    const everywhere = Array.from({ length: 81 }, (_, i) => ({
-      from: { x: 0, y: i * 5 },
-      to: { x: 400, y: i * 5 },
-    }));
-    expect(with_(everywhere).position).toBe('lowerLeft');
-    expect(with_(everywhere, [speck(164, 214)]).position).toBe('lowerRight');
-  });
-
-  it('sees a line that only passes through, and none that ends short', () => {
-    const through = { from: { x: 150, y: 214 }, to: { x: 195, y: 214 } };
-    const short = { from: { x: 100, y: 214 }, to: { x: 150, y: 214 } };
-    expect(with_([through]).position).toBe('lowerRight');
-    expect(with_([short]).position).toBe('lowerLeft');
+  it('is the same function under the earlier name of the module', () => {
+    expect(alias.placeFixed).toBe(labels.placeFixed);
+    expect(alias.LABEL_GAP).toBe(labels.LABEL_GAP);
   });
 });

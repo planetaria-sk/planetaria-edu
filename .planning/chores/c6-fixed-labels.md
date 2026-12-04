@@ -1,6 +1,7 @@
 # Chore c6: Labels keep a fixed position
 
-Contract status: PROPOSED 2026-12-04
+Contract status: APPROVED 2026-12-04 (owner, in the kickoff message: "The owner approves it as
+written")
 
 This chore changes what a learner sees on published pages, so it merges as a fix with the
 next free PATCH tag (branch `fix/fixed-labels`).
@@ -99,4 +100,60 @@ Begin with WORKFLOW step 1 and STOP at its end.
 
 ## Amendments (approved mid-chore)
 
+- [x] 2026-12-04 A1 (owner instruction on resuming the chore) The list of pages is extended to
+      all six published simulations: SIM-001, SIM-002, SIM-003, SIM-006, SIM-010 and SIM-015.
+      SIM-003, SIM-010 and SIM-015 were built with fixed labels: each is verified, and nothing
+      is changed there if it holds.
+- [x] 2026-12-04 A2 (STOP 1, question 1) SIM-002: the ship's label stands at the lower right for
+      the whole flight and the label of Mars at the upper right. That the label of Mars stands
+      differently on SIM-001 and SIM-002 is accepted.
+- [x] 2026-12-04 A3 (STOP 1, question 2) Kepler's unit test of the ready state loses only its
+      label-against-label part; label-against-body stays.
+- [x] 2026-12-04 A4 (STOP 1, question 3) Stated exception to "every label stays inside the
+      stage": on SIM-010 the names of Jupiter and Saturn are clipped with their planet at the edge
+      of the sky view (amendment A15 of epic E2.7).
+- [x] 2026-12-04 A5 (STOP 1, question 4) The older backlog items aimed at the next chore that
+      touches SIM-001 or the kit are retargeted to a later chore on shared page layout.
+- [x] 2026-12-04 A6 (STOP 1) `placeFixed` is the only implementation, in `labels.js`;
+      `fixed-label.js` stays as a re-export and its removal goes to the backlog. The continuous
+      edge slide is a safeguard only.
+- [x] 2026-12-04 A7 (STOP 1) Screenshot checkpoint: the ready state and the worst overlap of each
+      of the six pages at 1440 and 390, and for SIM-002 also departure and arrival.
+- [x] 2026-12-04 A8 (STOP 1) The handoff says which tests passed at once because the behaviour
+      already held.
+- [x] 2026-12-04 A9 (found while implementing A6, not in the approved test plan; confirmed by the
+      owner at STOP 2) The policy test of SIM-010 forbade `fixed-label.js` to import `labels.js`.
+      The re-export of A6 needs that import, so `fixed-label.js` is taken out of that test's
+      list; the page and its renderers stay under the same check.
+- [x] 2026-12-04 A10 (owner instruction, STOP 2; for the rest of this chore and for chore c7
+      after it) The full gate and the whole browser suite are not run on the owner's machine,
+      which is saturated by sessions running it at once. Before each commit, each as its own
+      command: `npx prettier --check .`, `npx eslint .`, `npx tsc --noEmit -p tsconfig.json`,
+      `npx vitest run --coverage`, and the browser tests of the pages and files touched (here
+      `fixed-labels.spec`, `sim001-page.spec`, `sim002-page.spec`). A commit follows only checks
+      that passed and is never chained after them. Failing tests are still committed on their own.
+      The complete gate runs once, in CI, on the squashed commit before the merge; nothing is
+      merged without it, and that run is still to come. If CI fails on a page not tested locally,
+      stop and report; no second CI branch is pushed without the owner's word. Only the captures
+      asked for are taken. Each report says which checks were run.
+- [x] 2026-12-04 A11 (owner decision, STOP 2) The 2 px move of the Sun label in the blueprint is
+      withdrawn on SIM-001 and SIM-002; the label returns to its old height, the browser test
+      changed first. Why: on SIM-001 at 1440 the move put the label onto a background star, which
+      then read as a mark under a letter. Captures 01 and 03 are taken again at 1440.
+- [x] 2026-12-04 A12 (owner decision, STOP 2) The overlaps listed at STOP 2 are accepted under
+      PL-4.7. The one commit for `placeFixed` with SIM-001 and SIM-002 is accepted and recorded
+      as a deviation.
+
+STOP 2: APPROVED by the owner. Owner message of 2026-12-04: "Chore c6, STOP 2: APPROVED by the
+owner."
+
+STOP 1: APPROVED by the owner. Owner message of 2026-12-04: "Chore c6, STOP 1: APPROVED by the
+owner, all recommendations." The same message approves the blueprint table of fixed offsets,
+PL-4.7 as written above, the sentence for `docs/standards/visual.md`, the CHANGELOG lines and the
+test plan.
+
 ## Status
+
+2026-12-04: STOP 1 and STOP 2 approved. Completion audit by a fresh read-only agent done; the
+test gaps it found (last date of the slider on SIM-001 and SIM-002; labels of SIM-010 not
+framed, and anchored on the page's own list) are closed. Next: the handoff.

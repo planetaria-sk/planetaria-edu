@@ -1,108 +1,56 @@
-/** Placement of the text labels of a stage. A pure function of boxes: no DOM, no state. */
+/**
+ * Labels of a stage, each at one named offset from the thing it names for the whole run (PL-4.7):
+ * a label never changes sides and never moves out of the way of anything. Labels may overlap for
+ * a moment. A pure function of boxes: no DOM, no state.
+ */
 
-/** @typedef {{ x: number, y: number, width: number, height: number }} Box */
-/** @typedef {{ width: number, height: number }} Size */
-/** @typedef {{ x: number, y: number, radius: number }} Body */
-/** @typedef {{ from: { x: number, y: number }, to: { x: number, y: number } }} Line */
-
-/** How far the corners of a ship's diamond reach beyond its radius, up and down. */
-const TALL = 1.3;
-/** The room kept between a label and another one, its body at the side, and the stage edge. */
+/** The room between a label and what it names, and between a label and an edge, logical pixels. */
 export const LABEL_GAP = 2;
-/** How much farther out the second set of positions lies. */
-export const LABEL_REACH = 8;
+/** How far the lower edge of an `upperRight` label reaches below the top of what it names. */
+const UPPER_DIP = 3;
 
-/** @typedef {(body: Body, size: Size) => { x: number, y: number }} Position */
+/** @typedef {{ width: number, height: number }} Size */
 
 /**
- * The positions a label may take beside its body, in the order of preference: where the top
- * left corner of the label comes to lie.
- * @type {Record<string, Position>}
+ * `above` and `below` centre the label over or under the anchor, `left` and `right` beside it.
+ * `upperRight` and `lowerRight` put it off the right side, at the top or the bottom. `aboveEnd`
+ * puts it above the anchor, ending at it (for the right end of a line, which has no radius).
+ * @typedef {'above' | 'below' | 'left' | 'right' | 'upperRight' | 'lowerRight' | 'aboveEnd'} Side
+ * @typedef {{ x: number, y: number, radius: number, side: Side }} Anchor
  */
-const BESIDE = {
-  lowerLeft: (b, s) => ({ x: b.x - b.radius - LABEL_GAP - s.width, y: b.y + b.radius }),
-  lowerRight: (b) => ({ x: b.x + b.radius + LABEL_GAP, y: b.y + b.radius }),
-  upperLeft: (b, s) => ({
-    x: b.x - b.radius - LABEL_GAP - s.width,
-    y: b.y - b.radius - s.height,
+
+/**
+ * Where the top left corner of a label comes to lie.
+ * @type {Record<Side, (anchor: Anchor, size: Size) => { x: number, y: number }>}
+ */
+const CORNER = {
+  above: ({ x, y, radius }, s) => ({ x: x - s.width / 2, y: y - radius - LABEL_GAP - s.height }),
+  below: ({ x, y, radius }, s) => ({ x: x - s.width / 2, y: y + radius + LABEL_GAP }),
+  left: ({ x, y, radius }, s) => ({ x: x - radius - LABEL_GAP - s.width, y: y - s.height / 2 }),
+  right: ({ x, y, radius }, s) => ({ x: x + radius + LABEL_GAP, y: y - s.height / 2 }),
+  upperRight: ({ x, y, radius }, s) => ({
+    x: x + radius + LABEL_GAP,
+    y: y - radius - s.height + UPPER_DIP,
   }),
-  upperRight: (b, s) => ({ x: b.x + b.radius + LABEL_GAP, y: b.y - b.radius - s.height }),
-  below: (b, s) => ({ x: b.x - s.width / 2, y: b.y + TALL * b.radius + LABEL_GAP }),
-  above: (b, s) => ({ x: b.x - s.width / 2, y: b.y - TALL * b.radius - LABEL_GAP - s.height }),
+  lowerRight: ({ x, y, radius }) => ({ x: x + radius + LABEL_GAP, y: y + radius }),
+  aboveEnd: ({ x, y }, s) => ({ x: x - LABEL_GAP - s.width, y: y - LABEL_GAP - s.height }),
 };
 
-/**
- * The same positions around a body made wider, for a crowd that leaves nothing free beside it.
- * @type {[string, Position][]}
- */
-const FARTHER = Object.entries(BESIDE).map(([name, at]) => [
-  `far${name[0].toUpperCase()}${name.slice(1)}`,
-  (b, s) => at({ ...b, radius: b.radius + LABEL_REACH }, s),
-]);
-
-const POSITIONS = [...Object.entries(BESIDE), ...FARTHER];
-
-export const LABEL_POSITIONS = Object.freeze(POSITIONS.map(([name]) => name));
+/** @param {number} value @param {number} room */
+const held = (value, room) => Math.min(Math.max(value, LABEL_GAP), room - LABEL_GAP);
 
 /**
- * @param {Box} a
- * @param {Box} b
+ * @param {Anchor} anchor The thing named: its centre and radius, and the offset of its label.
+ * @param {Size} size Of the label.
+ * @param {Size} [stage] Where given, a label that would leave it slides along its edge instead. It
+ *   keeps its side: this is a safeguard, and the offset is chosen so that it is not needed.
+ * @returns {{ x: number, y: number }} The top left corner of the label.
  */
-const meet = (a, b) =>
-  a.x < b.x + b.width + LABEL_GAP &&
-  b.x < a.x + a.width + LABEL_GAP &&
-  a.y < b.y + b.height + LABEL_GAP &&
-  b.y < a.y + a.height + LABEL_GAP;
-
-/**
- * Whether a straight line passes through a box, or closer to it than the gap: the part of the
- * line within the box's range in x must overlap the part within its range in y.
- * @param {Box} box
- * @param {Line} line
- */
-function crosses(box, { from, to }) {
-  let [enter, leave] = [0, 1];
-  for (const [start, run, low, high] of [
-    [from.x, to.x - from.x, box.x - LABEL_GAP, box.x + box.width + LABEL_GAP],
-    [from.y, to.y - from.y, box.y - LABEL_GAP, box.y + box.height + LABEL_GAP],
-  ]) {
-    if (run === 0) {
-      if (start <= low || start >= high) return false;
-      continue;
-    }
-    const [a, b] = [(low - start) / run, (high - start) / run];
-    enter = Math.max(enter, Math.min(a, b));
-    leave = Math.min(leave, Math.max(a, b));
+export function placeFixed(anchor, size, stage) {
+  if (!Object.hasOwn(CORNER, anchor.side)) {
+    throw new RangeError(`no label offset named "${anchor.side}"`);
   }
-  return enter < leave;
-}
-
-/**
- * The first position at which the label stays on the stage, meets no other label and is crossed
- * by none of the given lines. Where every such position has a line through it, the lines give
- * way. With none free it takes the first one, pulled inside the stage.
- * @param {{ anchor: Body, size: Size, stage: Size, taken: Box[], lines?: Line[] }} options
- * @returns {{ x: number, y: number, position: string }}
- */
-export function placeLabel({ anchor, size, stage, taken, lines = [] }) {
-  const inside = (/** @type {number} */ value, /** @type {number} */ room) =>
-    Math.min(Math.max(value, LABEL_GAP), room - LABEL_GAP);
-  const candidates = POSITIONS.map(([position, at]) => ({
-    ...at(anchor, size),
-    position,
-  }));
-  const free = candidates.filter(
-    (c) =>
-      c.x === inside(c.x, stage.width - size.width) &&
-      c.y === inside(c.y, stage.height - size.height) &&
-      !taken.some((other) => meet({ ...c, ...size }, other)),
-  );
-  const clear = free.find((c) => !lines.some((line) => crosses({ ...c, ...size }, line)));
-  if (free.length > 0) return clear ?? free[0];
-  const [first] = candidates;
-  return {
-    x: inside(first.x, stage.width - size.width),
-    y: inside(first.y, stage.height - size.height),
-    position: first.position,
-  };
+  const at = CORNER[anchor.side](anchor, size);
+  if (!stage) return at;
+  return { x: held(at.x, stage.width - size.width), y: held(at.y, stage.height - size.height) };
 }

@@ -296,7 +296,7 @@ describe('framing across the whole range', () => {
     60000,
   );
 
-  it('reads clearly when ready at the default settings: no label meets another or a body', () => {
+  it('reads clearly when ready at the default settings: no label meets a body', () => {
     const meet = (a, b) =>
       a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     for (const size of SIZES) {
@@ -307,10 +307,9 @@ describe('framing across the whole range', () => {
         width: 2 * b.radius,
         height: 2 * b.radius,
       }));
-      const boxes = Object.values(placed);
-      for (const [i, a] of boxes.entries()) {
-        for (const b of [...boxes.slice(i + 1), ...bodies]) {
-          expect(meet(a, b), `${size.width}: ${Object.keys(placed)[i]}`).toBe(false);
+      for (const [name, label] of Object.entries(placed)) {
+        for (const body of bodies) {
+          expect(meet(label, body), `${size.width}: ${name}`).toBe(false);
         }
       }
     }

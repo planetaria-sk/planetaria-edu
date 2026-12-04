@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { LAUNCH_WINDOWS } from '../../site/lib/physics/launch-window-table.js';
 import { WINDOW_LIMIT } from '../../site/lib/physics/launch-windows.js';
 import { VIEWPORTS, SK, watch, tid } from './helpers.js';
 import {
@@ -176,60 +175,6 @@ for (const vp of VIEWPORTS) {
         SK['sim002.explain.heading'],
       );
       await expect(page.locator('details, summary')).toHaveCount(0);
-    });
-
-    // A19: the label of the ship keeps clear of every other label, in every flight.
-    test('the label of the ship never touches another label, and never leaves the stage', async ({
-      page,
-    }) => {
-      await openSim(page);
-      const found = await page.evaluate((windows) => {
-        const { clock: c, session } = window.sim002;
-        const rect = (id) =>
-          document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect();
-        const touching = [];
-        let moments = 0;
-        let preferred = 0;
-        for (const { opens, closes } of windows) {
-          for (const departure of [opens, (opens + closes) / 2, closes]) {
-            session.reset();
-            session.scrub(departure);
-            session.launch();
-            c.pause();
-            const start = window.sim002.session.getState().time;
-            const days = window.sim002.session.getState().total / 86400;
-            for (let day = 0; day <= days; day += 5) {
-              session.scrub(start + day * 86400);
-              const stage = rect('stage');
-              const ship = rect('label-ship');
-              moments++;
-              const at = window.sim002.layout().ship;
-              if (ship.right <= stage.left + at.x && ship.top >= stage.top + at.y) preferred++;
-              const out =
-                ship.left < stage.left - 0.5 ||
-                ship.right > stage.right + 0.5 ||
-                ship.top < stage.top - 0.5 ||
-                ship.bottom > stage.bottom + 0.5;
-              const near = ['label-sun', 'label-earth', 'label-mars'].filter((id) => {
-                const o = rect(id);
-                const gap = Math.max(
-                  o.left - ship.right,
-                  ship.left - o.right,
-                  o.top - ship.bottom,
-                  ship.top - o.bottom,
-                );
-                return gap < 1.5;
-              });
-              if (out || near.length) touching.push(`${departure} day ${day}: ${near} ${out}`);
-            }
-          }
-        }
-        return { moments, preferred, count: touching.length, first: touching.slice(0, 5) };
-      }, LAUNCH_WINDOWS);
-      expect(found.moments).toBeGreaterThan(2000);
-      expect(found).toMatchObject({ count: 0, first: [] });
-      // It stays below left of the ship unless something is in the way.
-      expect(found.preferred / found.moments).toBeGreaterThan(0.6);
     });
 
     test('keeps orbits, transfer ellipse, ship and labels inside the stage', async ({ page }) => {

@@ -16,6 +16,7 @@ import { createI18n } from '../../lib/i18n/i18n.js';
 import { SECONDS_PER_DAY } from '../../lib/physics/constants.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
 import { drawScene, pathCrossesGlow, sceneLayout } from '../../lib/render/earth-mars-scene.js';
+import { LABEL_GAP, placeFixed } from '../../lib/render/labels.js';
 import { generateStars } from '../../lib/render/starfield.js';
 import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
@@ -155,16 +156,15 @@ let size = { width: 0, height: 0 };
 let stars = [];
 
 /**
- * Places a body's label beside it, kept inside the stage.
+ * Shows a body's label at its one fixed offset from it.
  * @param {string} name
- * @param {number} x
- * @param {number} y
+ * @param {import('../../lib/render/labels.js').Anchor} anchor
  */
-function placeLabel(name, x, y) {
+function putLabel(name, anchor) {
   const label = byTestId(`label-${name}`);
-  const left = Math.min(Math.max(x, 2), size.width - label.offsetWidth - 2);
-  const top = Math.min(Math.max(y, 2), size.height - label.offsetHeight - 2);
-  label.style.transform = `translate(${left}px, ${top}px)`;
+  const extent = { width: label.offsetWidth, height: label.offsetHeight };
+  const { x, y } = placeFixed(anchor, extent, size);
+  label.style.transform = `translate(${x}px, ${y}px)`;
 }
 
 function drawStage() {
@@ -176,10 +176,10 @@ function drawStage() {
   const ctx = fitCanvas(canvas, { ...size, dpr: window.devicePixelRatio });
   drawScene(ctx, current, size, stars);
   const { sun, earth, mars } = sceneLayout(current, size);
-  const sunLabel = byTestId('label-sun');
-  placeLabel('sun', sun.x - sunLabel.offsetWidth / 2, sun.y + sun.glowRadius);
-  placeLabel('earth', earth.x + earth.radius + 2, earth.y - earth.radius - 14);
-  placeLabel('mars', mars.x + mars.radius + 2, mars.y + mars.radius);
+  // The Sun's label starts at the edge of the glow, without the gap of the other labels.
+  putLabel('sun', { ...sun, radius: sun.glowRadius - LABEL_GAP, side: 'below' });
+  putLabel('earth', { ...earth, side: 'upperRight' });
+  putLabel('mars', { ...mars, side: 'lowerRight' });
 }
 
 /**

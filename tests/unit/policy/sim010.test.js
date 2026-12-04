@@ -32,7 +32,8 @@ describe('policy SIM-010: the page', () => {
     const render = ['top-scene', 'sky-scene', 'style'].map(
       (name) => `site/lib/render/retrograde-${name}.js`,
     );
-    for (const path of [`${PAGE}/main.js`, 'site/lib/render/fixed-label.js', ...render]) {
+    // `fixed-label.js` re-exports `labels.js`, which since chore c6 holds fixed placement only.
+    for (const path of [`${PAGE}/main.js`, ...render]) {
       expect(text(path), path).not.toBe('');
       expect(text(path), path).not.toMatch(/from '[^']*\/labels\.js'/);
     }

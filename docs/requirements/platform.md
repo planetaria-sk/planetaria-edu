@@ -51,6 +51,11 @@ are part of the requirements; this file adds what they do not already say.
   lines or repeating patterns. Authentic scientific data is never altered to randomise it.
 - PL-4.6 Every simulation has a control that shows or hides the labels on the stage; labels
   are shown by default and reset restores them. (Added by owner instruction, 2026-12-03.)
+- PL-4.7 A label keeps one fixed position relative to the thing it names for the whole
+  run. It never changes sides or jumps to avoid another label, a line or a body. Labels
+  may overlap for a moment; the label switch (PL-4.6) lets the learner hide them. The
+  fixed position of each label is chosen in the blueprint so that the default state
+  reads clearly. (Added by owner instruction, 2026-12-04.)
 
 ## PL-5 Output formats
 
