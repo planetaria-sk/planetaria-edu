@@ -2,7 +2,10 @@
 
 Milestone: M2 · Item 8 (added by the owner, 2026-12-04, with priority over the others)
 
-Contract status: PROPOSED 2026-12-04
+Contract status: APPROVED 2026-12-04 (owner: "The owner APPROVES this contract and the
+requirement file docs/requirements/simulations/sim-015-image-cutouts.md as written, including
+the address image-cutouts, the title \"Od snímky ku knižnici objektov\" and the reserved-page
+description given in the contract.")
 
 This epic runs in its own implementer session, in parallel with other epics. Read the
 section "Working beside other sessions" before anything else. The owner wants it published

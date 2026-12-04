@@ -21,5 +21,7 @@
   "reserved.jupiter-moons.title": "Jupiterove mesiace",
   "reserved.jupiter-moons.description": "Simulácia ukáže, ako sa z noci na noc menia polohy veľkých Jupiterových mesiacov. Pohľad bude možné porovnať s kresbami, ktoré uverejnil Galileo Galilei.",
   "reserved.galaxy-rotation-curves.title": "Rotačné krivky galaxií",
-  "reserved.galaxy-rotation-curves.description": "Rotačná krivka ukazuje, ako rýchlo obiehajú hviezdy a plyn v rôznych vzdialenostiach od stredu galaxie. V simulácii sa bude dať zapnúť a vypnúť halo tmavej hmoty a sledovať, ako sa krivka zmení."
+  "reserved.galaxy-rotation-curves.description": "Rotačná krivka ukazuje, ako rýchlo obiehajú hviezdy a plyn v rôznych vzdialenostiach od stredu galaxie. V simulácii sa bude dať zapnúť a vypnúť halo tmavej hmoty a sledovať, ako sa krivka zmení.",
+  "reserved.image-cutouts.title": "Od snímky ku knižnici objektov",
+  "reserved.image-cutouts.description": "Jedna hlboká snímka oblohy zachytáva tisíce galaxií. Simulácia ukáže, ako sa na skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať a triediť."
 }

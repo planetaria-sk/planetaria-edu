@@ -5,6 +5,12 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- A reserved page for the coming simulation "Od snímky ku knižnici objektov" (SIM-015), at its
+  permanent address `site/simulations/image-cutouts/`, listed on the home page among those in
+  preparation. Slovak only.
+
 ## [0.0.3] - 2026-12-04
 
 ### Added

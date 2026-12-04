@@ -7,7 +7,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // The addresses of all simulations are permanent (chore c2, approved by the owner 2026-12-03):
 // a directory is never renamed or removed. The reserved ones are listed in the order the home
 // page shows them, with their approved titles; chore c3 added the page on the motion of Mars.
-// Epic E1.3 published the page on Supernova Refsdal.
+// Epic E1.3 published the page on Supernova Refsdal; epic E2.8 reserved the one on image cut-outs
+// (approved by the owner 2026-12-04, with its title and description).
 const PUBLISHED = ['earth-mars-communication', 'hohmann-transfer', 'supernova-refsdal'];
 const RESERVED = [
   ['kepler-second-law', 'Druhý Keplerov zákon'],
@@ -19,6 +20,7 @@ const RESERVED = [
   ['mars-retrograde-motion', 'Zdanlivý spätný pohyb Marsu'],
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
+  ['image-cutouts', 'Od snímky ku knižnici objektov'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
@@ -28,7 +30,7 @@ const entry = (slug) => RESERVED_PAGES.find((page) => page.slug === slug);
 const description = (slug) => strings('reserved')[`reserved.${slug}.description`] ?? '';
 
 describe('policy: the addresses of the simulations', () => {
-  it('site/simulations/ holds exactly the twelve directories, each with a page', () => {
+  it('site/simulations/ holds exactly the thirteen directories, each with a page', () => {
     const found = readdirSync(join(ROOT, 'site/simulations')).sort();
     expect(found).toEqual([...PUBLISHED, ...SLUGS].sort());
     for (const slug of found) {
@@ -38,7 +40,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the nine addresses in the order of the home page', () => {
+  it('has the ten addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -48,9 +50,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(9);
+    expect(seeds).toHaveLength(10);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(12);
+    expect(new Set([...seeds, ...published]).size).toBe(13);
   });
 
   it.each(SLUGS)('%s has every string it names', (slug) => {
@@ -82,6 +84,15 @@ describe('policy: the approved copy', () => {
     expect(description(slug)).not.toMatch(/(?:áš|íš|ieš|eš)(?!\p{L})/u);
     expect(description(slug)).not.toMatch(
       /(?<!\p{L})(?:ty|ti|ťa|tvoj\p{L}*|vy|vám|vás)(?!\p{L})/iu,
+    );
+  });
+
+  it('image-cutouts is described in the approved words', () => {
+    expect(description('image-cutouts')).toBe(
+      'Jedna hlboká snímka oblohy zachytáva tisíce galaxií. Simulácia ukáže, ako sa na ' +
+        'skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich ' +
+        'vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať ' +
+        'a triediť.',
     );
   });
 
