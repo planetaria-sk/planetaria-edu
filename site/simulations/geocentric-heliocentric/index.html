@@ -6,10 +6,157 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="geocentric-heliocentric"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted"></p>
+        <p data-region="real" class="muted">
+          <span id="ellipses"></span>
+          <a href="../mars-retrograde-motion/" data-testid="link-real"></a>
+        </p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="stage">
+          <section data-region="view-helio" class="card" aria-labelledby="view-helio-heading">
+            <h2 id="view-helio-heading"></h2>
+            <div class="view-box view-model">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="body-label" data-testid="label-helio-sun"></span>
+              <span class="body-label" data-testid="label-helio-earth"></span>
+              <span class="body-label" data-testid="label-helio-mars"></span>
+              <span class="body-label" data-testid="label-helio-venus" hidden></span>
+            </div>
+            <div data-region="sky-helio" data-scene="mars">
+              <h3 class="sky-heading"></h3>
+              <div class="view-box view-sky">
+                <canvas data-testid="sky-helio" role="img"></canvas>
+                <span class="axis axis-time"></span>
+                <span class="axis axis-direction"></span>
+                <div class="ticks" id="ticks-helio"></div>
+                <span class="body-label" data-testid="label-sky-helio-mars"></span>
+                <span class="body-label" data-testid="label-sky-helio-station1" hidden></span>
+                <span class="body-label" data-testid="label-sky-helio-opposition" hidden></span>
+                <span class="body-label" data-testid="label-sky-helio-station2" hidden></span>
+              </div>
+            </div>
+            <div data-region="scope-helio" data-scene="venus" hidden>
+              <h3 class="scope-heading"></h3>
+              <div class="view-box view-scope">
+                <canvas data-testid="scope-helio" role="img"></canvas>
+              </div>
+              <h3 class="strip-heading"></h3>
+              <div class="view-box view-strip">
+                <canvas data-testid="strip-helio" role="img"></canvas>
+              </div>
+              <div class="strip-days" aria-hidden="true"></div>
+            </div>
+          </section>
+          <section data-region="view-geo" class="card" aria-labelledby="view-geo-heading">
+            <h2 id="view-geo-heading"></h2>
+            <div class="view-box view-model">
+              <canvas data-testid="geo" role="img"></canvas>
+              <span class="body-label" data-testid="label-geo-earth"></span>
+              <span class="body-label" data-testid="label-geo-sun"></span>
+              <span class="body-label" data-testid="label-geo-mars"></span>
+              <span class="body-label" data-testid="label-geo-venus" hidden></span>
+              <span class="body-label" data-testid="label-geo-epicycle"></span>
+              <span class="body-label" data-testid="label-geo-deferent"></span>
+            </div>
+            <div data-region="sky-geo" data-scene="mars">
+              <h3 class="sky-heading"></h3>
+              <div class="view-box view-sky">
+                <canvas data-testid="sky-geo" role="img"></canvas>
+                <span class="axis axis-time"></span>
+                <span class="axis axis-direction"></span>
+                <div class="ticks" id="ticks-geo"></div>
+                <span class="body-label" data-testid="label-sky-geo-mars"></span>
+                <span class="body-label" data-testid="label-sky-geo-station1" hidden></span>
+                <span class="body-label" data-testid="label-sky-geo-opposition" hidden></span>
+                <span class="body-label" data-testid="label-sky-geo-station2" hidden></span>
+              </div>
+            </div>
+            <div data-region="scope-geo" data-scene="venus" hidden>
+              <h3 class="scope-heading"></h3>
+              <div class="view-box view-scope">
+                <canvas data-testid="scope-geo" role="img"></canvas>
+              </div>
+              <h3 class="strip-heading"></h3>
+              <div class="view-box view-strip">
+                <canvas data-testid="strip-geo" role="img"></canvas>
+              </div>
+              <div class="strip-days" aria-hidden="true"></div>
+            </div>
+          </section>
+        </div>
+        <div class="sim-side card" data-region="side">
+          <div data-region="scene" class="scene" role="group">
+            <button type="button" data-testid="scene-mars"></button>
+            <button type="button" data-testid="scene-venus"></button>
+          </div>
+          <div data-region="playback" id="playback"></div>
+          <div data-region="controls" class="own-controls">
+            <div class="field" data-scene="mars">
+              <label for="show" id="show-label"></label>
+              <select id="show" data-testid="show"></select>
+            </div>
+            <button type="button" data-testid="step" hidden></button>
+            <label class="switch" data-scene="mars">
+              <input type="checkbox" role="switch" data-testid="trace-switch" />
+              <span id="trace-label"></span>
+            </label>
+            <div id="labels"></div>
+          </div>
+          <p data-region="legend" class="muted">
+            <span data-scene="mars"><span id="legend"></span> <span id="sky-note"></span></span>
+            <span data-scene="venus" id="legend-venus" hidden></span>
+          </p>
+          <section data-region="panel" class="panel" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+            <p class="muted" id="size-note" data-scene="venus" hidden></p>
+          </section>
+        </div>
+        <section
+          data-region="observed"
+          data-scene="venus"
+          class="observed card"
+          aria-labelledby="observed-heading"
+          hidden
+        >
+          <h2 id="observed-heading"></h2>
+          <p class="muted" id="observed-phases"></p>
+          <p class="muted" id="observed-letter"></p>
+          <p class="muted"><a data-testid="link-galileo"></a></p>
+        </section>
+        <section
+          data-region="explanation"
+          class="explanation card"
+          aria-labelledby="explain-heading"
+        >
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-what" data-scene="mars"></p>
+          <p class="muted" id="explain-geocentric" data-scene="mars"></p>
+          <p class="muted" id="explain-copernicus" data-scene="mars"></p>
+          <p class="muted" id="explain-same" data-scene="mars"></p>
+          <p class="muted" id="explain-venus" data-scene="venus" hidden></p>
+          <p class="muted" id="explain-settled" data-scene="venus" hidden></p>
+          <p class="muted" id="venus-reflect" data-scene="venus" hidden></p>
+          <p class="muted" id="venus-deferent" data-scene="venus" hidden></p>
+          <div class="sources" data-scene="mars">
+            <h3 class="sources-heading"></h3>
+            <ul id="sources-mars"></ul>
+          </div>
+          <div class="sources" data-scene="venus" hidden>
+            <h3 class="sources-heading"></h3>
+            <ul id="sources-venus"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

@@ -10,12 +10,14 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law,
 // epic E2.7 the one on the motion of Mars; epic E2.8 added the address on image cut-outs
 // (approved by the owner 2026-12-04) and published it. Epic E2.9 reserved the one on transits in
-// a star field (approved by the owner 2026-12-04, with its title and description).
+// a star field (approved by the owner 2026-12-04, with its title and description). Epic E2.2
+// published the page on the two models.
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
   'kepler-second-law',
   'supernova-refsdal',
+  'geocentric-heliocentric',
   'mars-retrograde-motion',
 ];
 // The page on image cut-outs shows a real picture: it has no star field and so no seed.
@@ -25,7 +27,6 @@ const RESERVED = [
   ['planetary-transits', 'Prechody planét'],
   ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
   ['gravitational-lens', 'Gravitačná šošovka'],
-  ['geocentric-heliocentric', 'Geocentrický a heliocentrický model'],
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
   ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
@@ -48,7 +49,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the eight addresses in the order of the home page', () => {
+  it('has the seven addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -58,7 +59,7 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(8);
+    expect(seeds).toHaveLength(7);
     expect(seeds.every(Number.isInteger)).toBe(true);
     expect(new Set([...seeds, ...published]).size).toBe(13);
   });

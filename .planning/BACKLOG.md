@@ -185,8 +185,6 @@ yet; every number below is to be taken from a source when a requirement is writt
   figures were obtained. Target: a chore after E2.7.
 - SIM-010: let the learner choose another planet than Mars (Jupiter with its moons is a page of
   its own). Target: with the requirement for a second version.
-- SIM-010 as the base of SIM-009, the comparison of the geocentric and the heliocentric model. Why: the same two
-  views carry that comparison. Target: the requirement of SIM-009.
 - SIM-010: video export of one apparition, and English copy. Target: the video and
   localisation milestones.
 - SIM-010 on a phone with a wider font than the system's (checked with Verdana): the label of
@@ -196,7 +194,10 @@ yet; every number below is to be taken from a source when a requirement is writt
   `physics/kepler.test.js` ("equal steps of mean anomaly sweep equal areas") and one of
   `render/transfer-scene.test.js` ("keeps both orbits and every transfer ellipse inside the
   stage") timed out while browser tests ran beside them, and passed alone. Why: neither belongs
-  to E2.7. Target: a test chore.
+  to E2.7. Target: a test chore. Added 2026-12-04 (epic E2.2): in a gate run at a high machine
+  load the same two timed out together with one test of `physics/extrema.test.js` ("longest
+  one-way light time agrees with a brute-force scan") and one of `render/retrograde-top.test.js`
+  ("Sun and Earth below, Mars above, at a constant offset over a full run"); the next run passed.
 
 ## From epic E2.8, image cut-outs (SIM-015), not scheduled (owner, 2026-12-04)
 
@@ -247,3 +248,32 @@ Target of each: a test chore on SIM-015, not scheduled.
 - Remove `site/lib/render/fixed-label.js` (2026-12-04): it only re-exports `labels.js`. Why it
   stayed: SIM-010 and pages being built beside the chore import it. Then the policy test of
   SIM-010 can again name the module itself. Target: a chore after those pages are merged.
+
+## From epic E2.2 (SIM-009, geocentric and heliocentric models)
+
+- SIM-009 on real dates and real elliptical orbits (2026-12-04). Why: the page shows idealised
+  models; the real motion of Mars is on the page of SIM-010. Target: not scheduled.
+- SIM-009: the models of Tycho Brahe and of Kepler as views of their own, a second planet in
+  the first scene, equants and eccentrics (2026-12-04). Why: outside the contract; the second
+  planet was declined at STOP 1. Target: not scheduled.
+- SIM-009: video files and an English locale (2026-12-04). Target: with the video frame export
+  and the English locale above.
+- A layout shared by all simulation pages (2026-12-04). Why: the owner keeps the three-column
+  layout code in the stylesheet of the page of SIM-009 and asked for the shared template apart.
+  Target: a chore of its own.
+- SIM-009: with one model shown, the chart of the sky should keep at least its height with two
+  models shown (owner, 2026-12-04; today 200 px against 296 px on wide windows). Target: not
+  scheduled.
+- SIM-009, weak test (audit of E2.2): the tests that the explanation claims no more than the
+  requirement allows check only that certain phrases and sources are present. Target: a test
+  chore on SIM-009.
+- SIM-009, weak test (audit of E2.2): the drawing test of the thick dashed marks would pass if
+  only one of the two arcs on the orbits were drawn; the layout test covers the data. Target: the
+  same chore.
+- SIM-009, weak test (audit of E2.2): the policy test of the validation of the idealised backward
+  motion checks only that the model page names the page and the service of the real values.
+  Target: the same chore.
+- SIM-009, weak test (audit of E2.2): the policy test of the descriptions of the sources pins the
+  strings and cannot show that they match the pages. Target: the same chore.
+- SIM-009, missing test (audit of E2.2): the text of the link to Galileo's book is not pinned by
+  a policy test. Target: the same chore.

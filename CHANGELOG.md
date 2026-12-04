@@ -5,6 +5,19 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-009, geocentric and heliocentric models: idealised circular orbits, in two scenes. Mars:
+  the model with the Sun in the middle beside the one with the Earth in the middle, each with the
+  path of Mars on the sky as that model gives it, and the backward motion marked. Venus: the
+  model with the Sun beside the arrangement of Ptolemy, each with the disc of Venus and a row of
+  its phases over one cycle, and what Galileo observed, with sources. It replaces the reserved
+  page at the same address. Slovak only (draft wording).
+- Model: circular coplanar orbits seen from the Sun and from the Earth, the stationary points and
+  backward motion of an outer planet, and the phase, distance and greatest elongation of Venus in
+  both arrangements, validated and documented in `docs/models/circular-models.md`.
+- Constants: the orbit radius of Venus and the sidereal periods of Venus, the Earth and Mars.
+
 ## [0.0.7] - 2026-12-04
 
 ### Changed

@@ -48,4 +48,6 @@ Items 2 and 7 were one item until the owner split it on 2026-12-03.
 
 Epics: E2.7 Apparent retrograde motion of Mars (SIM-010, item 7),
 `epics/m2-7-mars-retrograde-motion.md`, complete 2026-12-04 (v0.0.5). E2.8 From an image to a
-library of objects (SIM-015), `epics/m2-8-image-cutouts.md`, complete 2026-12-04 (v0.0.6).
+library of objects (SIM-015), `epics/m2-8-image-cutouts.md`, complete 2026-12-04 (v0.0.6). E2.2
+Geocentric and heliocentric models (SIM-009, item 2), `epics/m2-2-geocentric-heliocentric.md`,
+at the review handoff 2026-12-04, not yet merged.

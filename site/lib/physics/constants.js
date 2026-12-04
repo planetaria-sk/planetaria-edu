@@ -41,3 +41,22 @@ export const SUN_GM = Number('1.32712440041279419e20'); // the cited digits
  * https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html and .../marsfact.html
  */
 export const MEAN_ORBIT_RADIUS = Object.freeze({ earth: 149.598e9, mars: 227.956e9 });
+
+/**
+ * Mean distance (semi-major axis) of Venus, m, for the idealised circular models only. NASA
+ * Venus Fact Sheet, https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html, opened
+ * 2026-12-04.
+ */
+export const VENUS_MEAN_ORBIT_RADIUS = 108.21e9;
+
+/**
+ * Sidereal orbit periods, s, for the idealised circular models only: 365.256, 224.701 and
+ * 686.980 days. NASA planetary fact sheets, opened 2026-12-04:
+ * https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html, .../venusfact.html and
+ * .../marsfact.html
+ */
+export const SIDEREAL_PERIOD = Object.freeze({
+  earth: 365.256 * SECONDS_PER_DAY,
+  venus: 224.701 * SECONDS_PER_DAY,
+  mars: 686.98 * SECONDS_PER_DAY,
+});
