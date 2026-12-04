@@ -6,10 +6,75 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="supernova-refsdal"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="statement" class="muted"></p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="stage">
+          <figure data-region="view-side">
+            <figcaption id="caption-side"></figcaption>
+            <div class="stage-box">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="body-label" data-testid="label-supernova"></span>
+              <span class="body-label" data-testid="label-source"></span>
+              <span class="body-label" data-testid="label-cluster"></span>
+              <span class="body-label" data-testid="label-galaxy"></span>
+              <span class="body-label" data-testid="label-earth"></span>
+              <span class="body-label" data-testid="label-zone"></span>
+            </div>
+          </figure>
+          <figure data-region="view-telescope">
+            <figcaption id="caption-telescope"></figcaption>
+            <div class="stage-box">
+              <canvas data-testid="stage-telescope" role="img"></canvas>
+              <span class="body-label" data-testid="label-light"></span>
+              <span class="body-label" data-testid="label-lens"></span>
+              <span class="body-label" data-testid="label-arcs"></span>
+              <span class="body-label" data-testid="label-fifth" hidden></span>
+            </div>
+          </figure>
+        </div>
+        <div class="sim-controls">
+          <div data-region="playback" id="playback"></div>
+          <div class="control-row">
+            <div class="button-row">
+              <button type="button" data-testid="step" hidden></button>
+            </div>
+            <div id="labels"></div>
+          </div>
+        </div>
+        <section data-region="facts" class="card" aria-labelledby="facts-heading">
+          <h2 id="facts-heading"></h2>
+          <ul id="facts"></ul>
+        </section>
+        <section data-region="image" class="card" aria-labelledby="image-heading">
+          <h2 id="image-heading"></h2>
+          <figure>
+            <img id="image" width="1182" height="678" alt="" />
+            <figcaption id="image-caption" class="muted"></figcaption>
+          </figure>
+          <p class="credit muted"></p>
+          <p><a data-testid="image-page"></a></p>
+        </section>
+        <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-bend"></p>
+          <p class="muted" id="explain-delay"></p>
+          <p class="muted" id="explain-clock"></p>
+          <p class="muted" id="explain-left-out"></p>
+        </section>
+        <section data-region="sources" class="explanation" aria-labelledby="sources-heading">
+          <h2 id="sources-heading"></h2>
+          <ol id="sources" class="muted"></ol>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

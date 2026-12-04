@@ -10,8 +10,6 @@
   "reserved.newton-cannon.description": "Simulácia ukáže Newtonov myšlienkový experiment s delom na vrchole vysokej hory. Guľa vystrelená vodorovne dosť veľkou rýchlosťou obehne Zem a pri ešte väčšej rýchlosti od nej unikne. Obeh sa tak ukáže ako pád, ktorý stále míňa povrch Zeme.",
   "reserved.planetary-transits.title": "Prechody planét",
   "reserved.planetary-transits.description": "Planétu, ktorú priamo nevidno, možno objaviť, keď prejde popred svoju hviezdu a zakryje maličkú časť jej svetla. Simulácia ukáže tento prechod (tranzit) a zmenu jasnosti hviezdy. Z hĺbky poklesu sa dá určiť veľkosť planéty v porovnaní s hviezdou.",
-  "reserved.supernova-refsdal.title": "Supernova Refsdal",
-  "reserved.supernova-refsdal.description": "Gravitácia ohýba svetlo, a tak hmotná kopa galaxií vytvorí viacero obrazov jednej vzdialenej supernovy. Obrazy sa neobjavia naraz, lebo ich svetlo prechádza rôzne dlhými cestami a rôzne silnou gravitáciou. Simulácia ukáže, ako astronómovia správne predpovedali, kde a kedy sa objaví ďalší z nich.",
   "reserved.cepheids-and-distance.title": "Cefeidy a vzdialenosť",
   "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru.",
   "reserved.gravitational-lens.title": "Gravitačná šošovka",

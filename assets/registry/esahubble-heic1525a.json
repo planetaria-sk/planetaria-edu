@@ -1,0 +1,32 @@
+{
+  "id": "esahubble-heic1525a",
+  "title": "Third appearance of the Refsdal supernova",
+  "class": "third-party-authentic",
+  "kind": "image",
+  "institution": "ESA/Hubble",
+  "source_url": "https://esahubble.org/images/heic1525a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/large/heic1525a.jpg",
+  "attribution": "NASA & ESA and P. Kelly (University of California, Berkeley)",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "yes",
+    "redistribution": "yes"
+  },
+  "restrictions": "Used unmodified. Credit shown in full, unaltered, next to the image. No use that states or implies endorsement by ESA/Hubble or its employees. Significant changes are to be mentioned after the credit. The ESA/Hubble logos are not covered by the licence. Usage terms: https://esahubble.org/copyright/. The image page carries no further note of its own.",
+  "verified": {
+    "date": "2026-12-03",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/esahubble-heic1525a.jpg",
+    "tier": "repository",
+    "sha256": "1b16952cd2b28c428ad9699059f5ccac0ac819a73cdad4f38514b15bf9b3c16a"
+  }
+}

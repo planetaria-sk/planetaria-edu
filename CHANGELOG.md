@@ -7,11 +7,19 @@ Versioning: Semantic Versioning.
 
 ### Added
 
-- Reserved pages for the ten planned simulations, at their permanent addresses under
-  `site/simulations/`: title, description, a star field, disabled playback buttons, a notice
-  that the simulation is still being worked on, and links to the home page and the two
-  published simulations. Slovak only (draft wording). A test fixes the list of all twelve
-  addresses.
+- SIM-006, Supernova Refsdal, a labelled illustration: a side view of five lights on drawn
+  paths past a galaxy cluster beside a schematic telescope view in which four images appear
+  close together and a fifth later. The lens is not calculated and no number comes from the
+  animation. The real event is told in cited facts, with one Hubble image (CC BY 4.0), the
+  first third-party asset, recorded in the registry. Slovak only (draft wording).
+- A rule for illustrations in the scientific standard (section 1, rule 5).
+- The browser tests derive their two ports from the name of the checkout directory, so that two
+  checkouts can run them at the same time; two environment variables override them.
+- Reserved pages for the planned simulations (ten when added, nine since SIM-006 is
+  published), at their permanent addresses under `site/simulations/`: title, description, a
+  star field, disabled playback buttons, a notice that the simulation is still being worked on,
+  and links to the home page, SIM-001 and SIM-002. Slovak only (draft wording). A test fixes
+  the list of all twelve addresses.
 - The git hooks refuse a link to an AI session in a commit message or in an added line of a
   push; `CLAUDE.md` states the rule.
 - Shared kit: the playback buttons can be built on their own.
@@ -20,6 +28,7 @@ Versioning: Semantic Versioning.
 
 - The landing page lists all twelve simulations, the published ones apart from those in
   preparation.
+- A slider of the shared kit writes its readout only when the text changes.
 - The language standard's form of address (informal singular) is confirmed by the owner.
 
 ## [0.0.2] - 2026-12-03

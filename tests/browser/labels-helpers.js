@@ -3,6 +3,7 @@
 import { tid } from './helpers.js';
 import * as sim001 from './sim001-helpers.js';
 import * as sim002 from './sim002-helpers.js';
+import * as sim006 from './sim006-helpers.js';
 
 export const SIMS = [
   {
@@ -37,6 +38,16 @@ export const SIMS = [
     after: 'launch',
     busy: (page) => sim002.holdFlightAt(page, 100),
     frame: [{ time: sim002.INSIDE, launch: true }, 600],
+  },
+  {
+    name: 'SIM-006',
+    slug: 'supernova-refsdal',
+    global: 'sim006',
+    open: sim006.openSim,
+    module: ['title', 'kind', 'statement', 'stage', 'playback'],
+    after: 'scrub',
+    busy: (page) => sim006.holdAt(page, 0.93),
+    frame: [{ progress: 0.5 }, 480],
   },
 ];
 

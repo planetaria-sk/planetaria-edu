@@ -17,8 +17,10 @@ Projekt pripravuje občianske združenie Slovenské planetáriá, o. z. (Planeta
 ## Stav
 
 Projekt je v príprave. Simulácie: **Komunikácia Zem - Mars**
-(`site/simulations/earth-mars-communication/`) a **Cesta na Mars a štartovacie okná**
-(`site/simulations/hohmann-transfer/`). Ďalšie pribudnú postupne.
+(`site/simulations/earth-mars-communication/`), **Cesta na Mars a štartovacie okná**
+(`site/simulations/hohmann-transfer/`) a **Supernova Refsdal**
+(`site/simulations/supernova-refsdal/`), ktorá je označená ako ilustrácia. Ďalšie pribudnú
+postupne.
 
 ## Licencia
 
@@ -65,11 +67,14 @@ test server (Node built-ins only), from the repository root:
 
 | Preview | Command | Open |
 |---|---|---|
-| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
-| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
+| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4173/site/simulations/supernova-refsdal/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
+| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4174/sub/path/site/simulations/supernova-refsdal/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
 
-Ports 4173 and 4174 are for manual preview. The browser tests start their own servers on
-4373 and 4374, so a running preview never collides with the gate. Appending `?end=4` to the
+Ports 4173 and 4174 are for manual preview. The browser tests start their own servers, so a
+running preview never collides with the gate: on 4373 and 4374 in a checkout in a directory
+named `planetaria-edu`, and elsewhere on a pair from 4400 to 4999 derived from the directory
+name (`tests/browser/ports.js`). `PLANETARIA_TEST_ROOT_PORT` and
+`PLANETARIA_TEST_SUBPATH_PORT` override them. Appending `?end=4` to the
 showcase address shortens its clock to 4 seconds. The showcase is a test fixture: it is not
 part of the published site.
 

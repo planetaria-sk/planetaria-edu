@@ -6,4 +6,6 @@ One JSON record per asset, named `<id>.json`, validated against
 An asset without a record is not used. A permission marked `unknown` that the intended use
 depends on means the asset is not used.
 
-No assets registered yet.
+| Record | Asset |
+|---|---|
+| `esahubble-heic1525a.json` | Hubble image composite on the page of Supernova Refsdal |

@@ -16,6 +16,11 @@ the experience, not a burden of footnotes placed on the learner.
    epoch. No constant is typed inline twice.
 4. Every model has a page in `docs/models/` stating: equations, assumptions,
    simplifications, validity range, known limitations, references, and how it is validated.
+5. A page whose kind is Illustration (section 4) may draw schematic geometry and timing
+   where the correct model is beyond what the page teaches. It then says near the picture
+   what is not calculated, shows no number taken from the drawing, and gives every real
+   value as a cited fact. Rule 1 still holds for every page of the kind Scientific
+   simulation.
 
 ## 2. Numbers on screen
 
