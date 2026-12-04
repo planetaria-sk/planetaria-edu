@@ -110,6 +110,11 @@
 - **Reserved pages and SIM-003 (2026-12-03)** - the reserved pages link to the two earlier
   simulations only, not to Kepler's second law (owner decision, E1.4). Target: the next chore
   that touches the reserved pages.
+- **Unused line-avoiding option of the label placement (2026-12-04)** - `placeLabel` in
+  `site/lib/render/labels.js` can keep a label clear of drawn lines (`lines`), added in E1.4 for a
+  rule the owner has since withdrawn; no page uses it. Remove it with its tests. Target: chore c6.
+- **CHANGELOG line of 0.0.4 on label placement (2026-12-04)** - "Shared kit: label placement can
+  keep a label clear of drawn lines." names that unused option; correct it. Target: chore c6.
 
 ## Future topics (not scheduled)
 

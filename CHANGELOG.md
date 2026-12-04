@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-04
+
 ### Added
 
 - SIM-003, Kepler's second law, in place of its reserved page: a planet on an ellipse with the

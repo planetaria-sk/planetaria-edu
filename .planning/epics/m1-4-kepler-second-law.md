@@ -1,5 +1,7 @@
 # Epic E1.4: Kepler's second law (SIM-003)
 
+Status: Complete - 0b23178 (v0.0.4), 2026-12-04
+
 Milestone: M1 · Priority: 4
 
 Contract status: APPROVED 2026-12-03
@@ -280,3 +282,25 @@ No second audit is needed for the comparison.
       are recaptured.
 
 ## Status
+
+Status: Complete - 0b23178 (v0.0.4), 2026-12-04 (squash merge on the owner's approval of
+2026-12-04, with CI green on the squashed branch commit and the full gate passing on `main` with
+the merge staged).
+
+CI passed on the squashed commit 30f037f of branch `ci/kepler-second-law`:
+https://github.com/planetaria-sk/planetaria-edu/actions/runs/47290628630. The tree of the merge
+commit 0b23178 differs from the tree CI tested by what `main` gained after the CI branch was
+made: chore c5 (`.claude/`, its contract, `gate-sync.test.js`), the proposals of SIM-015 and
+epic E2.8, and step A of E2.8, a reserved page at `site/simulations/image-cutouts/` with its
+entry in the reserved list and its strings. Reconciling with step A changed the reserved-page
+tests (nine reserved pages among thirteen) and the CHANGELOG. By owner decision of 2026-12-04
+("A. Squash merge into main on the strength of the local gate; no second CI run") there was no
+second CI run; step A arrived after that decision, under the owner's instruction to bring `main`
+in again and repeat if it moved.
+
+Accepted by the owner as built: the stage shows 1.2 au to either side, so the orbit is about
+7 percent smaller; before the comparison the letters A and B stand left of the centre of their
+columns, the room of the value being kept beside them; stage labels may overlap.
+
+Commit ids of the feature branch cited in this contract are of a branch that is not published.
+
