@@ -3,6 +3,7 @@
 /** @typedef {{ x: number, y: number, width: number, height: number }} Box */
 /** @typedef {{ width: number, height: number }} Size */
 /** @typedef {{ x: number, y: number, radius: number }} Body */
+/** @typedef {{ from: { x: number, y: number }, to: { x: number, y: number } }} Line */
 
 /** How far the corners of a ship's diamond reach beyond its radius, up and down. */
 const TALL = 1.3;
@@ -54,25 +55,50 @@ const meet = (a, b) =>
   b.y < a.y + a.height + LABEL_GAP;
 
 /**
- * The first position at which the label stays on the stage and meets no other label. With none
- * free it takes the first one, pulled inside the stage.
- * @param {{ anchor: Body, size: Size, stage: Size, taken: Box[] }} options
+ * Whether a straight line passes through a box, or closer to it than the gap: the part of the
+ * line within the box's range in x must overlap the part within its range in y.
+ * @param {Box} box
+ * @param {Line} line
+ */
+function crosses(box, { from, to }) {
+  let [enter, leave] = [0, 1];
+  for (const [start, run, low, high] of [
+    [from.x, to.x - from.x, box.x - LABEL_GAP, box.x + box.width + LABEL_GAP],
+    [from.y, to.y - from.y, box.y - LABEL_GAP, box.y + box.height + LABEL_GAP],
+  ]) {
+    if (run === 0) {
+      if (start <= low || start >= high) return false;
+      continue;
+    }
+    const [a, b] = [(low - start) / run, (high - start) / run];
+    enter = Math.max(enter, Math.min(a, b));
+    leave = Math.min(leave, Math.max(a, b));
+  }
+  return enter < leave;
+}
+
+/**
+ * The first position at which the label stays on the stage, meets no other label and is crossed
+ * by none of the given lines. Where every such position has a line through it, the lines give
+ * way. With none free it takes the first one, pulled inside the stage.
+ * @param {{ anchor: Body, size: Size, stage: Size, taken: Box[], lines?: Line[] }} options
  * @returns {{ x: number, y: number, position: string }}
  */
-export function placeLabel({ anchor, size, stage, taken }) {
+export function placeLabel({ anchor, size, stage, taken, lines = [] }) {
   const inside = (/** @type {number} */ value, /** @type {number} */ room) =>
     Math.min(Math.max(value, LABEL_GAP), room - LABEL_GAP);
   const candidates = POSITIONS.map(([position, at]) => ({
     ...at(anchor, size),
     position,
   }));
-  const free = candidates.find(
+  const free = candidates.filter(
     (c) =>
       c.x === inside(c.x, stage.width - size.width) &&
       c.y === inside(c.y, stage.height - size.height) &&
       !taken.some((other) => meet({ ...c, ...size }, other)),
   );
-  if (free) return free;
+  const clear = free.find((c) => !lines.some((line) => crosses({ ...c, ...size }, line)));
+  if (free.length > 0) return clear ?? free[0];
   const [first] = candidates;
   return {
     x: inside(first.x, stage.width - size.width),

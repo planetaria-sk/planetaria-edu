@@ -3,6 +3,7 @@
 import { tid } from './helpers.js';
 import * as sim001 from './sim001-helpers.js';
 import * as sim002 from './sim002-helpers.js';
+import * as sim003 from './sim003-helpers.js';
 import * as sim006 from './sim006-helpers.js';
 
 export const SIMS = [
@@ -38,6 +39,27 @@ export const SIMS = [
     after: 'launch',
     busy: (page) => sim002.holdFlightAt(page, 100),
     frame: [{ time: sim002.INSIDE, launch: true }, 600],
+  },
+  {
+    name: 'SIM-003',
+    slug: 'kepler-second-law',
+    global: 'sim003',
+    open: sim003.openSim,
+    module: [
+      'title',
+      'kind',
+      'scale',
+      'orbit',
+      'stage',
+      'playback',
+      'params',
+      'panel',
+      'comparison',
+      'timescale',
+    ],
+    after: 'interval',
+    busy: (page) => sim003.scrubTo(page, 0.8 * sim003.PERIOD),
+    frame: [{ eccentricity: 0.5, intervalDays: 60, daysPerSecond: 20 }, 840],
   },
   {
     name: 'SIM-006',

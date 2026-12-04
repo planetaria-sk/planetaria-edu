@@ -6,6 +6,7 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 
 | Page | Covers |
 |---|---|
+| `kepler-second-law.md` | swept sectors, equal times, speed and period of an orbit around the Sun |
 | `kepler-orbits.md` | constants, Kepler's equation, Earth and Mars positions, simulation date |
 | `light-time.md` | light time, distance, the Sun's effect on the link, time scales, drawing scale |
 | `lambert-transfer.md` | Lambert's problem and motion around the Sun from a position and velocity |

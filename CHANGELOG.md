@@ -7,6 +7,14 @@ Versioning: Semantic Versioning.
 
 ### Added
 
+- SIM-003, Kepler's second law, in place of its reserved page: a planet on an ellipse with the
+  Sun at a focus, two areas swept in equal times around perihelion and aphelion, and on request a
+  comparison: a copy of each area turns, with its area held at every step, into a rectangle of
+  one common width, and an equals sign joins the two. Eccentricity 0 to 0.80, interval 15 to 90
+  days, play, pause, scrub and a stepped mode for reduced motion. Slovak only (draft wording).
+- Swept sectors of an ellipse, the speed along an orbit and the area-preserving transformation
+  of a sector into a rectangle in `site/lib/physics/`, documented in `docs/models/`.
+- Shared kit: label placement can keep a label clear of drawn lines.
 - A reserved page for the coming simulation "Od snímky ku knižnici objektov" (SIM-015), at its
   permanent address `site/simulations/image-cutouts/`, listed on the home page among those in
   preparation. Slovak only.

@@ -104,6 +104,13 @@
 - **Video files and an English locale of SIM-006 (2026-12-03)** - not part of E1.3. Target:
   with the video frame export and the English locale above.
 
+- **Area-preserving dissection for SIM-003 (2026-12-03)** - form (b) of SIM-003.6: moving one
+  sector onto the other without changing its area. Superseded on 2026-12-04: the owner replaced
+  forms (a) and (b) by form (c), built in E1.4. Target: none.
+- **Reserved pages and SIM-003 (2026-12-03)** - the reserved pages link to the two earlier
+  simulations only, not to Kepler's second law (owner decision, E1.4). Target: the next chore
+  that touches the reserved pages.
+
 ## Future topics (not scheduled)
 
 Candidate subjects for later simulations, animations and articles, recorded 2026-12-01.

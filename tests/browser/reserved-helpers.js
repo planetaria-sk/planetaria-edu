@@ -4,7 +4,6 @@
 import { expect } from '@playwright/test';
 
 export const RESERVED = [
-  ['kepler-second-law', 20261204],
   ['newton-cannon', 20261205],
   ['planetary-transits', 20261206],
   ['cepheids-and-distance', 20261208],

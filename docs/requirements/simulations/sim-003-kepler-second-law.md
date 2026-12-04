@@ -1,6 +1,6 @@
 # SIM-003 Druhý Keplerov zákon (Kepler's second law)
 
-Status: PROPOSED 2026-12-03 (revision 2) - pending owner approval.
+Status: Accepted 2026-12-03 (revision 2) - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -24,13 +24,13 @@ far from it, and the two swept areas really are equal.
   drawn in the orbit.
 - SIM-003.5 Sector area is A = a b dM / 2. Numerical area agreement is tested across
   eccentricities.
-- SIM-003.6 Comparison of the areas without any step that changes an area. Accepted forms,
-  chosen at the first owner STOP from a sketch: (a) each sector is shown beside a rectangle
-  of the same computed area, both rectangles of one common width, so that equal areas give
-  equal heights; the rectangles appear by cross-fade, not by a morph; or (b) an
-  area-preserving dissection that moves one sector onto the other. A morph that passes
-  through shapes of a different area is not allowed. (The baseline's morph does not
-  preserve area; that is a defect to remove.)
+- SIM-003.6 Comparison of the areas without any step that changes an area. Accepted form
+  (owner, 2026-12-04): (c) on the learner's request a copy of each sector is transformed
+  continuously into a rectangle of one common width while it moves below the sectors. Every
+  intermediate shape has exactly the area of its sector; this is guaranteed by construction
+  and proven by a test. An equals sign between the two rectangles states the result. A
+  transformation that passes through a shape of a different area is not allowed. (The
+  baseline's morph does not preserve area; that is a defect to remove.)
 - SIM-003.7 The eccentricity slider recomputes the geometry and resets the comparison.
 - SIM-003.8 Displayed: time, both areas and their ratio.
 - SIM-003.9 Nothing is clipped at any eccentricity in the slider range.
