@@ -60,3 +60,9 @@ export const SIDEREAL_PERIOD = Object.freeze({
   venus: 224.701 * SECONDS_PER_DAY,
   mars: 686.98 * SECONDS_PER_DAY,
 });
+
+/**
+ * Parsec, m: exactly 648000/pi au. IAU 2015 Resolution B2, note 4, arXiv:1510.06262, opened
+ * 2026-12-04.
+ */
+export const PARSEC = (ASTRONOMICAL_UNIT * 648000) / Math.PI;
