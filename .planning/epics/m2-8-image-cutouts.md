@@ -1,7 +1,9 @@
 # Epic E2.8: From an image to a library of objects (SIM-015)
 
-Step A status: merged - 1022d2f, 2026-12-04 (untagged; CI green on 1c26cfd, the same tree).
-Step B is open: the epic is not complete.
+Status: Complete - 7f879e9 (v0.0.6), 2026-12-04
+
+Step A: merged - 1022d2f, 2026-12-04 (untagged; CI green on 1c26cfd, the same tree).
+Step B: merged - 7f879e9, 2026-12-04, tag v0.0.6.
 
 Milestone: M2 · Item 8 (added by the owner, 2026-12-04, with priority over the others)
 
@@ -296,8 +298,8 @@ Owner, 2026-12-04, with the approval of STOP 1:
       on, with address and date; a figure that cannot be quoted is left out.
 - [x] A3. The regression record of the real image (count and first boxes) is exact. If CI
       decodes the picture differently, stop and report both sets of numbers; the test is not
-      loosened without the owner. (The record is exact and passes on the owner's machine;
-      the comparison with CI is made when the squashed commit runs there.)
+      loosened without the owner. (The record is exact; it passed on the owner's machine and in
+      CI run 47324570191.)
 
 Owner, 2026-12-04, with the approval of STOP 2:
 
@@ -320,3 +322,9 @@ Owner, 2026-12-04, with the approval of STOP 3:
 - [x] A8. A test: slot i of the library shows the number i and the cut-out of rectangle i.
 
 ## Status
+
+Step B merged into `main` as 7f879e9 and tagged v0.0.6 on the owner's approval of STOP 3,
+2026-12-04. CI passed on the squashed commit 9574069 of branch `ci/image-cutouts-sim` (run
+47324570191): 1135 unit tests, 1206 browser tests, 16 skipped. The recorded count and first
+boxes of the real image passed there unchanged (A3). The tree of 7f879e9 is identical to the
+tree CI tested.
