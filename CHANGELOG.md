@@ -5,6 +5,17 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-008, the gravitational lens: one point mass as a thin lens, in a side view with the two
+  paths of light and in the observer's view with the computed images, arcs and Einstein ring.
+  The source is moved by slider, by dragging or by a sweep; the mass is the learner's; presets
+  after a star, a galaxy and a galaxy cluster. It replaces the reserved page at the same address.
+  Slovak only (draft wording).
+- Model: the Einstein radius, the two images, the brightening of a round source, and angular
+  diameter distances in a flat universe, validated and documented in `docs/models/point-lens.md`.
+  Constant: the parsec.
+
 ## [0.0.9] - 2026-12-04
 
 ### Changed

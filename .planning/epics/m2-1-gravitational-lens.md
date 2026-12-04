@@ -71,4 +71,51 @@ sets the checks, the layout and the label rule, and says when to stop early.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
 
+Decided by the implementer under batch rule 1, 2026-12-04; the owner has not reviewed them yet.
+
+1. **Presets** (`docs/models/point-lens.md`): a star of 0.3 solar masses at 4 kpc before a source
+   at 8 kpc (Gaudi, 550 microarcseconds); a galaxy after the ring IAC J010127-334319
+   (1.86e12 solar masses, z = 0.581 and 1.165, measured radius 2.16 +- 0.13 arcsec); a cluster
+   after Abell 1689 (1.91e14 solar masses inside 45 arcsec, z = 0.18, source z = 2, radius
+   47.0 +- 1.2 arcsec from another analysis). The page starts with the galaxy. The galaxy's mass
+   was derived from its radius, and the page says so.
+2. **Distances** of the far presets in a flat universe with Omega_M 0.3 and H0 70 km/s/Mpc, the
+   cosmology of their papers; the parsec added to the constants.
+3. **Source:** a disc of even brightness with an angular radius of 0.15 Einstein radii of the
+   preset at its own mass, the same for every mass set. The brightening shown is that of this
+   disc.
+4. **Mass control:** 0.25 to 4 times the mass of the preset, evenly in the logarithm. Choosing a
+   preset returns to its mass.
+5. **Sweep:** the source goes from 2 Einstein radii below the lens to 2 above in 20 s, which the
+   page says is no real time; it starts at 1 below, so that both images are seen at once. The
+   playback slider is the control of the source position; it can also be dragged up and down in
+   the observer's view. A change of mass keeps the position of the source.
+6. **Reduced motion:** a step button through -0.4, 0, 0.4 and 2 from the start at -1 (far, first
+   arcs, ring, and back).
+7. **Side view:** angles exaggerated so that the Einstein radius of a preset is drawn as a slope
+   of 0.16 (stated on the page, about 60 000 000, 15 000 and 720 times); each path straight with
+   the directions of the lens equation, joined by one smooth change of slope within 0.07 of the
+   length of the view on each side of the lens, which the page says is far wider than real.
+8. **Observer's view:** 3.8 Einstein radii of the preset to each side, one scale for all masses,
+   with a scale bar. The upper image and what lies above the lens are in the colour of the upper
+   path. Every name keeps one offset from what it names; that of the lens stands below
+   it. Names may cross for a moment while the source passes (PL-4.7); at the start, in the ring
+   and at the ends of the sweep none do. In the reduced-motion step at -0.4
+   the names of the lens and of the source without the lens do cross.
+9. **Einstein radius** in arcseconds for every preset, three figures (0.000553 for the star).
+10. **The link to the Supernova Refsdal page** (SIM-008.10) names its directory. The policy test
+    of SIM-006 allowed only the home page to do so; it now allows this link too. The computed
+    version that page is to get later would take over the address, and the words of the link
+    would then need to follow.
+11. **Validation:** every reference with its source, the date opened (2026-12-04), the measured
+    value, the tolerance and its reason is in the table of `docs/models/point-lens.md`. The
+    sources the requirement leaves to the contract: the deflection grazing the Sun, Will,
+    arXiv:1403.7377, eq. 60 (1.7505 arcsec, 0.1 %); the presets, Gaudi arXiv:1002.0332 (1 %),
+    Bettinelli et al. arXiv:1605.03938 (0.5 %), Coe et al. arXiv:1005.0398 (3 %).
+12. **Side view up close:** a path that passes close to the lens turns over a narrower region,
+    and the mark of the lens shrinks where needed, so that no path runs through it. The lens is
+    drawn halfway whatever the distances are, which the page says.
+
 ## Status
+
+Kickoff received 2026-12-04 (implementer, branch `feature/gravitational-lens`).

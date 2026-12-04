@@ -43,11 +43,12 @@ describe('policy SIM-006: the page', () => {
     }
   });
 
-  it('can move: only the home page names its directory', () => {
+  // The lens page links to it as the real example (SIM-008.10, epic E2.1).
+  it('can move: only the home page and the link of SIM-008 name its directory', () => {
     const naming = listFiles(join(ROOT, 'site'), ['.js', '.html', '.css', '.json']).flatMap(
       (file) => Array(read(file).split(SLUG).length - 1).fill(relative(ROOT, file)),
     );
-    expect(naming).toEqual(['site/index.html']);
+    expect(naming).toEqual(['site/index.html', 'site/simulations/gravitational-lens/index.html']);
   });
 
   it('says the state of the animation in one place only: there is no status card (A13)', () => {

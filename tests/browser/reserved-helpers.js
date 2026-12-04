@@ -7,7 +7,6 @@ export const RESERVED = [
   ['newton-cannon', 20261205],
   ['planetary-transits', 20261206],
   ['cepheids-and-distance', 20261208],
-  ['gravitational-lens', 20261209],
   ['jupiter-moons', 20261211],
   ['galaxy-rotation-curves', 20261212],
   ['star-field-transits', 20261217],
