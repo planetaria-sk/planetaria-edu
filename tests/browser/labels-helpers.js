@@ -5,6 +5,7 @@ import * as sim001 from './sim001-helpers.js';
 import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
 import * as sim006 from './sim006-helpers.js';
+import * as sim010 from './sim010-helpers.js';
 
 export const SIMS = [
   {
@@ -70,6 +71,16 @@ export const SIMS = [
     after: 'scrub',
     busy: (page) => sim006.holdAt(page, 0.93),
     frame: [{ progress: 0.5 }, 480],
+  },
+  {
+    name: 'SIM-010',
+    slug: 'mars-retrograde-motion',
+    global: 'sim010',
+    open: sim010.openSim,
+    module: sim010.MODULE,
+    after: 'lines-switch',
+    busy: (page) => sim010.scrubTo(page, 130 * sim010.DAY),
+    frame: [{ offset: 100 * sim010.DAY, lines: true }, 120],
   },
 ];
 

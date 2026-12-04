@@ -6,10 +6,86 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="mars-retrograde-motion"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted">
+          <span id="scale-top"></span> <span id="scale-sky"></span> <span id="symbols"></span>
+        </p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="stage">
+          <section data-region="view-top" aria-labelledby="view-top-heading">
+            <h2 id="view-top-heading"></h2>
+            <div class="view-box view-top">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="body-label" data-testid="label-sun"></span>
+              <span class="body-label" data-testid="label-earth"></span>
+              <span class="body-label" data-testid="label-mars"></span>
+            </div>
+          </section>
+          <section data-region="view-sky" aria-labelledby="view-sky-heading">
+            <h2 id="view-sky-heading"></h2>
+            <div class="view-box view-sky">
+              <canvas data-testid="sky" role="img"></canvas>
+              <span class="axis axis-latitude" id="axis-latitude"></span>
+              <span class="axis axis-longitude" id="axis-longitude"></span>
+              <div id="ticks"></div>
+              <span class="body-label" data-testid="label-ecliptic" hidden></span>
+              <span class="body-label" data-testid="label-sky-mars"></span>
+              <span class="body-label" data-testid="label-jupiter" hidden></span>
+              <span class="body-label" data-testid="label-saturn" hidden></span>
+              <span class="body-label marked" data-testid="label-station1" hidden></span>
+              <span class="body-label marked" data-testid="label-opposition" hidden></span>
+              <span class="body-label marked" data-testid="label-station2" hidden></span>
+            </div>
+          </section>
+          <p data-region="legend" class="muted"></p>
+        </div>
+        <div class="sim-controls">
+          <div data-region="playback" id="playback"></div>
+          <div data-region="controls" class="own-controls">
+            <div class="field">
+              <label for="opposition" id="opposition-label"></label>
+              <select id="opposition" data-testid="opposition"></select>
+            </div>
+            <!-- Beside the list, so that it takes no row of its own. -->
+            <button type="button" data-testid="step" hidden></button>
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="lines-switch" />
+              <span id="lines-label"></span>
+            </label>
+            <div id="labels"></div>
+          </div>
+        </div>
+        <section data-region="panel" class="card" aria-labelledby="panel-heading">
+          <h2 id="panel-heading"></h2>
+          <div id="panel"></div>
+        </section>
+        <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-what"></p>
+          <p class="muted" id="explain-geocentric"></p>
+          <p class="muted" id="explain-heliocentric"></p>
+          <p class="muted" id="explain-history"></p>
+          <p class="muted" id="inner-planets"></p>
+          <p class="muted" id="accuracy"></p>
+          <p class="muted" id="frame"></p>
+          <p class="links">
+            <a href="../geocentric-heliocentric/" data-testid="link-models"></a>
+            <a href="../jupiter-moons/" data-testid="link-moons"></a>
+          </p>
+          <div class="sources">
+            <h3 id="sources-heading"></h3>
+            <ul id="sources"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

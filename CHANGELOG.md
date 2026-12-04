@@ -5,6 +5,19 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-010, the apparent retrograde motion of Mars: the orbits of the Earth and Mars seen from
+  above beside the path of Mars on the sky, in step, on real dates, for any of the 118
+  oppositions from 1800 to 2050. The backward motion is marked in both views from the same
+  samples. Jupiter and Saturn appear where they lie in the sky view. Controls for date, time
+  scale, opposition, kept lines of sight and labels; stepped mode for reduced motion. Slovak
+  only (draft wording). It replaces the page in preparation at its address.
+- Model: the direction of a planet seen from the Earth, the oppositions of Mars, its stationary
+  points and the length and arc of the backward motion, validated against JPL Horizons and
+  documented in `docs/models/geocentric-directions.md`.
+- Orbital elements of Mercury, Venus, Jupiter and Saturn (JPL, Table 1).
+
 ## [0.0.4] - 2026-12-04
 
 ### Added

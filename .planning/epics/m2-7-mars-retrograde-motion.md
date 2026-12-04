@@ -2,7 +2,7 @@
 
 Milestone: M2 · Item 7
 
-Contract status: PROPOSED 2026-12-04
+Contract status: APPROVED 2026-12-04 (owner approval)
 
 This epic runs in a THIRD implementer session, in parallel with other epics. Read the
 section "Working beside other sessions" before anything else.
@@ -128,17 +128,17 @@ opposition and the ends of the window).
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/mars-retrograde-motion/`; the entry is removed
+- [x] The page is served at `site/simulations/mars-retrograde-motion/`; the entry is removed
       from the reserved list; the directory policy test lists the same addresses; the home
       page moves the link from "Pripravujeme" to "Simulácie".
-- [ ] SIM-010.1 to .12 each demonstrated by a named test or capture.
-- [ ] The backward interval is marked identically in both views from one computed state; a
+- [x] SIM-010.1 to .12 each demonstrated by a named test or capture.
+- [x] The backward interval is marked identically in both views from one computed state; a
       test fails if the two disagree.
-- [ ] The label rule holds: a test proves each label's offset from its anchor is constant
+- [x] The label rule holds: a test proves each label's offset from its anchor is constant
       over a full run.
-- [ ] Validation table below complete, every reference with its source, the date it was
+- [x] Validation table below complete, every reference with its source, the date it was
       opened and a tolerance with its reason.
-- [ ] Standard browser tests: no console errors, controls and sliders work,
+- [x] Standard browser tests: no console errors, controls and sliders work,
       start/pause/resume/reset, panels do not shift layout, both views stay in frame for
       every opposition in the list, subpath, four viewports, label switch, reduced motion.
 - [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
@@ -153,12 +153,12 @@ Nothing is typed from memory.
 
 | Quantity | Reference | Tolerance |
 |---|---|---|
-| Dates of at least three oppositions, past and coming | | |
-| Dates of both stationary points for at least two oppositions | | |
-| Ecliptic longitude and latitude of Mars on several dates across one loop | | |
-| Length of the backward interval and arc for at least two oppositions | | |
+| Dates of at least three oppositions, past and coming | JPL Horizons (DE441, mar099), opened 2026-12-04: 2003-08-28, 2018-07-27, 2022-12-08, 2027-02-19, 2029-03-25, 2035-09-15; IMCCE table of oppositions (opened 2026-12-04) as cross-check | 0.1 d; measured error at most 0.03 d |
+| Dates of both stationary points for at least two oppositions | Same Horizons vectors, stationary points in ecliptic longitude: 2018, 2020, 2027, 2033 | 0.2 d; measured error at most 0.09 d |
+| Ecliptic longitude and latitude of Mars on several dates across one loop | Same, six dates (five across the loop of 2027, one in 2018) | 0.03 and 0.01 deg, 100 000 km; tied to the stated accuracy of Table 1 |
+| Length of the backward interval and arc for at least two oppositions | Same Horizons vectors: 2018, 2020, 2027, 2033 (no published arc was found) | 0.2 d and 0.02 deg; measured error of the arc at most 0.009 deg |
 | The opposition lies inside the backward interval | always | exact |
-| Ecliptic longitude and latitude of Mercury, Venus, Jupiter and Saturn on several dates | | |
+| Ecliptic longitude and latitude of Mercury, Venus, Jupiter and Saturn on several dates | JPL Horizons (DE441), opened 2026-12-04: 1850-03-01, 2003-02-27, 2027-03-03, 2047-02-26 | longitude 0.03, 0.05, 0.25, 0.35 deg; latitude 0.01, 0.01, 0.02, 0.02 deg; above the measured differences, see the model page |
 | Direction with the Earth and Mars swapped in the code path (Mars seen from the Earth against the Earth seen from Mars) | 180 degrees apart in longitude, opposite latitude | numerical |
 
 ## Working beside other sessions
@@ -234,5 +234,95 @@ Begin with WORKFLOW step 1 and STOP at its end.
 ```
 
 ## Amendments (approved mid-epic)
+
+Contract and requirement: APPROVED. Owner message of 2026-12-04: "The owner APPROVES this
+contract and the requirement file docs/requirements/simulations/sim-010-mars-retrograde-motion.md
+as written."
+
+STOP 1: APPROVED. Owner message of 2026-12-04: "STOP 1 of epic E2.7: APPROVED by the owner,
+with the decisions below."
+
+Where an item below differs from the text above, the item holds.
+
+- [x] 2026-12-04 A1 (change) The four data rows in `planets.js` (Mercury, Venus, Jupiter,
+      Saturn) and their tests stay, for reuse by other pages. This page draws only Jupiter and
+      Saturn: no symbol, label, string or render test for Mercury or Venus. The sentence that
+      says why the two inner planets are not seen stays; the accuracy sentence names only the
+      bodies the page shows (Mars, Jupiter, Saturn).
+- [x] 2026-12-04 A2 (owner instruction to amend the protected requirement file) SIM-010.11
+      reads "Jupiter and Saturn are shown ... whenever they lie inside the field ..." and gains
+      the sentence that Mercury and Venus are never inside the field near an opposition of
+      Mars, and that the page says so. The rest of the requirement is unchanged.
+- [x] 2026-12-04 A3 The date scrub covers the window of the chosen opposition only.
+- [x] 2026-12-04 A4 JPL Horizons, processed by the implementer, is the reference for the dates
+      of the stationary points, the durations and the arcs; the published SEDS and IMCCE values
+      are cross-checks. The model page records the exact Horizons settings and says that
+      published dates of stationary points differ by definition (ecliptic longitude or right
+      ascension).
+- [x] 2026-12-04 A5 Longitudes are referred to the J2000 equinox, and the page says so.
+- [x] 2026-12-04 A6 The path and the marking of the backward interval grow with time.
+- [x] 2026-12-04 A7 Jupiter's symbol has the Great Red Spot as well as the bands,
+      recognisable at its size. Saturn's symbol as proposed at STOP 1.
+- [x] 2026-12-04 A8 The motion row of the panel uses "priamy pohyb" and "spätný pohyb".
+      "zastávka" stays.
+- [x] 2026-12-04 A9 (approved as proposed at STOP 1) Blueprint, layout, sky field of 44 by 11
+      degrees with the latitude stretched 3 times and said so, controls, panel rows with the
+      added opposition row, states, fixed label positions, seeds, model formulation, validation
+      tables and tolerances, test plan; all strings as drafts. The tolerances chosen after
+      measuring are accepted because each is tied to the stated accuracy of the source table;
+      the model page says so.
+- [x] 2026-12-04 A10 The item of the backlog about links from the reserved pages stays where
+      it is.
+- [x] 2026-12-04 A11 A capture at STOP 2 confirms that Jupiter lies inside the field in the
+      default state (opposition of 19 February 2027).
+- [x] 2026-12-04 A12 Failing tests are committed on their own first, one commit per logical
+      unit, the full gate and `bash scripts/guard.sh staged` before each commit, the other
+      planets as the last slice, no trailer and no link; stop at the screenshot checkpoint.
+
+STOP 2: APPROVED with two changes. Owner message of 2026-12-04: "STOP 2 of epic E2.7:
+APPROVED by the owner, with two changes."
+
+- [x] 2026-12-04 A13 (change, test first) The labels of the stationary points stay fixed but
+      stand beside their markers: the 1st to the left of its marker (the side of greater
+      longitude), the 2nd to the right. The opposition label stays centred above. This holds for
+      all 118 oppositions; a test proves each offset constant over a run and every label inside
+      the field at the four viewports. A label that would leave the field for some opposition is
+      reported; the side is not made conditional.
+- [x] 2026-12-04 A14 (change, test first) On the calendar day of a stationary point the motion
+      row reads "zastávka", otherwise "priamy pohyb" or "spätný pohyb"; the reduced-motion steps
+      that land on the stationary points therefore show "zastávka". No layout shift.
+
+Accepted at STOP 2: the view sizes as built, the three source link texts, the shortened accuracy
+sentence, the placement of the statements and of "Ďalší krok", the corrected tests and the two
+defects found and fixed in the self-review.
+
+STOP 3: APPROVED. Owner message of 2026-12-04: "STOP 3 of epic E2.7: APPROVED by the owner,
+who also viewed the page locally and calls it ready for publication."
+
+- [x] 2026-12-04 A15 (reading of A13) "Every label inside the field" means the station and
+      opposition labels. The name of Jupiter or Saturn is clipped with its planet at the edge of
+      the field.
+- [x] 2026-12-04 A16 (owner instruction to amend the protected requirement file) SIM-010.7
+      lists the motion as forwards, backwards, or stationary on the day of a stationary point.
+      The matching backlog item is removed.
+- [x] 2026-12-04 A17 (owner instruction to amend the protected requirement file) The section
+      "Planned successor" gains, for version two, the filter of the opposition list by the other
+      planets in the sky view and the switch of the constellations with their lines and Slovak
+      names, from a cited source. Both are added to the backlog item for version two.
+- [x] 2026-12-04 A18 A backlog item asks for the Horizons reference data behind the accuracy
+      sentence in the repository with a test that reproduces the figures; until then the model
+      page says how they were obtained.
+
+Accepted at STOP 3: the 0.3 px case with a wide font; the tests added after the completion
+audit without a second audit.
+
+## Deviations
+
+- 2026-12-04, commit "docs: add SIM-010 to the readme, changelog, milestones and backlog and
+  check off the amendments of E2.7": made after a gate that had exited 1, against the rule that
+  every commit after RED is green. The commit was chained after the gate in one command. The
+  failure was a unit test of this epic that passed 5 s on a busy machine; it was corrected in the
+  next commit but one, after which the gate passed. History was not rewritten. Accepted by the
+  owner at STOP 3. From then on a commit is never chained after a gate in the same command.
 
 ## Status
