@@ -17,8 +17,27 @@ cut-out of each marked object into a library panel beside the image.
 
 Kind of content: Authentic observation with a computed selection.
 
-There is no reserved page at this address. This epic adds the directory to the directory
-policy test and to the home page under "Simulácie".
+The epic has two steps, each merged on its own.
+
+**Step A: reserve the address (fast, first).** The address goes into documents that are
+about to be sent out, so it must answer before the simulation exists. Add one entry to the
+reserved-page list for `image-cutouts`, exactly as the other reserved pages are made (the
+shared module, a fixed seed, the title and description below in the locale file, the
+directory policy test, the home page under "Pripravujeme", the reserved-page tests). Then
+one squashed commit on `ci/image-cutouts-page`, CI, squash merge untagged. Step A has no
+blueprint or screenshot STOP: its only STOP is the handoff, with one capture at 1440 and
+390. Strings, approved by the owner:
+
+- Title: "Od snímky ku knižnici objektov"
+- Description: "Jedna hlboká snímka oblohy zachytáva tisíce galaxií. Simulácia ukáže, ako
+  sa na skutočnej snímke z Hubblovho ďalekohľadu nájdu jednotlivé objekty a ako z nich
+  vzniknú malé výrezy. Tie sa uložia do knižnice, v ktorej ich možno ďalej porovnávať a
+  triediť."
+
+**Step B: the simulation.** It replaces the reserved page at the same address, removes the
+entry from the reserved list and moves the home page link to "Simulácie", as every epic
+does. Step B follows the full cycle with its three STOPs. Start its STOP 1 work (reading,
+the image, the scratch run of the detection) while the CI of step A runs.
 
 NOT included (each goes to `.planning/BACKLOG.md` with a target):
 
@@ -95,8 +114,11 @@ STOP 1 (in the order of 2 to 3 s for each step).
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/image-cutouts/`, is listed on the home page
-      under "Simulácie", and the directory policy test includes the new address.
+- [ ] Step A: the reserved page answers at `site/simulations/image-cutouts/`, is listed on
+      the home page under "Pripravujeme", and the directory policy test includes the new
+      address; merged before step B's first code.
+- [ ] Step B: the simulation is served at the same address, the entry is removed from the
+      reserved list, and the home page lists it under "Simulácie".
 - [ ] SIM-015.1 to .13 each demonstrated by a named test or capture.
 - [ ] No object position, count or box is typed by hand: all come from `findObjects` on the
       image; a test records the count and the first boxes for the real image.
@@ -133,7 +155,7 @@ Three other implementer sessions are working at the same time.
 ## Implementer kickoff
 
 ```
-You are an IMPLEMENTER session for Planetaria Edu (the owner calls you "code4"). Your task
+You are an IMPLEMENTER session for Planetaria Edu (the owner calls you "code"). Your task
 is the contract in .planning/epics/m2-8-image-cutouts.md. It is your ENTIRE scope. Three
 other implementer sessions are working in parallel: read the contract's section "Working
 beside other sessions" first and follow it exactly.
@@ -151,10 +173,12 @@ standard and ADR it references, the requirement file, docs/models/README.md, the
 Refsdal page and its registry record (as the example of an embedded third-party image and
 of a stepped page), and the shared kit under site/lib/ui.
 
-FIRST (WORKFLOW rule 0):
-git worktree add ../planetaria-edu-wt-image-cutouts -b feature/image-cutouts main
-then cd there. If that command or `npm ci` is refused by the permission system, stop and
-say so with the exact command. Never run `git config core.hooksPath`, alone or inside a
+The architect has created your worktree: ../planetaria-edu-wt-image-cutouts on
+feature/image-cutouts, with .claude/settings.local.json copied in. cd there. If `npm ci` is
+refused by the permission system, stop and say so with the exact command.
+
+Do step A of the contract first and get it to its handoff as fast as the rules allow; then
+step B. Never run `git config core.hooksPath`, alone or inside a
 chain: it is on the deny list and blocks the whole command; the hooks are active. Keep
 commands separate or in short chains.
 
