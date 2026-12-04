@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-04
+
 ### Changed
 
 - Stage labels keep one fixed position; on the transfer to Mars the ship's label no longer

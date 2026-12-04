@@ -1,5 +1,7 @@
 # Chore c6: Labels keep a fixed position
 
+Status: Complete - 90c56f4 (v0.0.7), 2026-12-04
+
 Contract status: APPROVED 2026-12-04 (owner, in the kickoff message: "The owner approves it as
 written")
 
@@ -154,6 +156,14 @@ test plan.
 
 ## Status
 
-2026-12-04: STOP 1 and STOP 2 approved. Completion audit by a fresh read-only agent done; the
-test gaps it found (last date of the slider on SIM-001 and SIM-002; labels of SIM-010 not
-framed, and anchored on the page's own list) are closed. Next: the handoff.
+Merged 2026-12-04 as 90c56f4, tag v0.0.7, after the owner's approval of the handoff (STOP 3).
+CI run 47353528064 on the squashed commit 2a56615 of `ci/fixed-labels` passed the complete gate
+(1147 unit tests; 1222 browser tests passed, 16 skipped). The tree of the merge commit is the
+tree CI tested (9fc8bbe).
+
+STOP 3: APPROVED by the owner. Owner message of 2026-12-04: "Chore c6, STOP 3: handoff APPROVED
+by the owner."
+
+The completion audit by a fresh read-only agent found test gaps (the last date of the slider on
+SIM-001 and SIM-002; labels of SIM-010 not checked against their view, and anchored on the
+page's own list), closed before the handoff.
