@@ -6,10 +6,94 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="galaxy-rotation-curves"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted">
+          <span id="scale"></span> <span id="assumptions"></span>
+        </p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="stage">
+          <section data-region="view-chart" aria-labelledby="chart-heading">
+            <h2 id="chart-heading"></h2>
+            <div class="view-box view-chart">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="axis axis-top-left" id="axis-v"></span>
+              <div id="chart-ticks"></div>
+              <span class="body-label curve-disc" data-testid="label-disc"></span>
+              <span class="body-label curve-halo" data-testid="label-halo"></span>
+              <span class="body-label curve-total" data-testid="label-total"></span>
+              <span class="body-label curve-fit" data-testid="label-fit"></span>
+            </div>
+            <p class="axis-below" id="axis-r"></p>
+            <p class="muted" id="legend"></p>
+          </section>
+          <section data-region="view-galaxy" aria-labelledby="galaxy-heading">
+            <h2 id="galaxy-heading"></h2>
+            <div class="view-box view-galaxy">
+              <canvas data-testid="galaxy" role="img"></canvas>
+              <span class="body-label" data-testid="label-galaxy-centre"></span>
+            </div>
+            <p class="muted" id="galaxy-note"></p>
+          </section>
+          <section data-region="view-solar" aria-labelledby="solar-heading">
+            <h2 id="solar-heading"></h2>
+            <div class="view-box view-solar">
+              <canvas data-testid="solar" role="img"></canvas>
+              <span class="axis axis-top-right" id="axis-solar"></span>
+              <div id="solar-ticks"></div>
+              <span class="body-label" data-testid="label-planet-mercury"></span>
+              <span class="body-label" data-testid="label-planet-venus"></span>
+              <span class="body-label" data-testid="label-planet-earth"></span>
+              <span class="body-label" data-testid="label-planet-mars"></span>
+              <span class="body-label" data-testid="label-planet-jupiter"></span>
+              <span class="body-label" data-testid="label-planet-saturn"></span>
+              <span class="body-label" data-testid="label-planet-uranus"></span>
+              <span class="body-label" data-testid="label-planet-neptune"></span>
+            </div>
+            <p class="muted" id="solar-note"></p>
+          </section>
+        </div>
+        <div class="side">
+          <div data-region="dark" class="dark" id="dark-field">
+            <p class="muted mark" id="dark-mark"></p>
+            <p data-testid="share" id="share"></p>
+          </div>
+          <div data-region="distance" id="distance-field"></div>
+          <div data-region="playback" id="playback"></div>
+          <div data-region="controls" class="own-controls">
+            <div id="labels"></div>
+            <p class="muted" id="stepped" hidden></p>
+          </div>
+          <section data-region="panel" class="card" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+            <p class="muted" id="panel-note"></p>
+          </section>
+        </div>
+        <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-what"></p>
+          <p class="muted" id="explain-history"></p>
+          <p class="muted" id="explain-evidence"></p>
+          <p class="muted" id="explain-unknown"></p>
+          <p class="muted" id="explain-model"></p>
+          <p class="muted" id="explain-fit"></p>
+          <p class="links">
+            <a href="../kepler-second-law/" data-testid="link-kepler"></a>
+          </p>
+          <div class="sources">
+            <h3 id="sources-heading"></h3>
+            <ul id="sources"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

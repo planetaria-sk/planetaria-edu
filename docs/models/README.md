@@ -14,3 +14,4 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `geocentric-directions.md` | directions of planets seen from the Earth, oppositions of Mars, stationary points and the backward motion |
 | `circular-models.md` | idealised circular orbits, the models with the Sun and with the Earth in the middle, the backward motion |
 | `object-finding.md` | objects on an image by a brightness threshold above the local background |
+| `galaxy-rotation.md` | rotation curve of the galaxy NGC 3198 from a disc and a dark halo, and the planets as comparison |

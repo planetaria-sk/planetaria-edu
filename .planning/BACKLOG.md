@@ -277,3 +277,11 @@ Target of each: a test chore on SIM-015, not scheduled.
   strings and cannot show that they match the pages. Target: the same chore.
 - SIM-009, missing test (audit of E2.2): the text of the link to Galileo's book is not pinned by
   a policy test. Target: the same chore.
+
+## From epic E2.4 (SIM-012, galaxy rotation curves)
+
+- SIM-012, what epic E2.4 leaves out (2026-12-04): other galaxies; alternative theories of
+  gravity beside dark matter; the gas as a separate part of the mass model; video files; an
+  English locale. Target: not scheduled.
+- SIM-012: show the measured points of the rotation curve with their uncertainties, if a data
+  set can be had whose terms plainly permit it (2026-12-04). Target: not scheduled.

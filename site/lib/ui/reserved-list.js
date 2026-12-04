@@ -29,6 +29,5 @@ export const RESERVED_PAGES = [
   page('cepheids-and-distance', 20261208),
   page('gravitational-lens', 20261209),
   page('jupiter-moons', 20261211),
-  page('galaxy-rotation-curves', 20261212),
   page('star-field-transits', 20261217),
 ];
