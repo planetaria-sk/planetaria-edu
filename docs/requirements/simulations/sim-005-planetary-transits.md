@@ -17,7 +17,7 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 
 ## Requirements
 
-- SIM-005.1 Planet selector, in three labelled groups:
+- SIM-005.1 Planet selector, in four labelled groups:
   1. Solar System planets in front of the Sun as seen from far away: Mars, Earth,
      Neptune, Saturn (with its rings) and Jupiter.
   2. Real examples of a moon and of rings: the Earth with the Moon, and Saturn with its
@@ -47,8 +47,9 @@ measurable fraction of the light, and the size of the dip tells us the size of t
   step when it enters and leaves the disc at a different moment than the planet, and a
   ring adds shoulders before and after the planet's own dip. For the Earth with the
   Moon these marks are very small; the page offers a labelled enlarged view of the
-  curve so that they can be seen, without changing the common scale of SIM-005.4. Saturn's rings use documented dimensions; their tilt and transparency are
-  stated as chosen values, not measurements.
+  curve so that they can be seen, without changing the common scale of SIM-005.4.
+  Saturn's rings use documented dimensions; their tilt and transparency are stated as
+  chosen values, not measurements.
 - SIM-005.8 Displayed: both radii, their ratio, maximum and current depth, relative
   brightness.
 - SIM-005.9 The star and the planet are drawn to scale with each other. Anything that is

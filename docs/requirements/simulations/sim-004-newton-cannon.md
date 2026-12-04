@@ -49,11 +49,11 @@ cannonball goes around the Earth, and faster still it escapes.
   spherical Earth.
 - SIM-004.11 Several shots can stay on the stage together for comparison, each with its
   speed, and one control clears them. Reset restores the initial state exactly.
+- SIM-004.12 Playback controls, a stated time scale, the label switch (PL-4.6), and a
+  stepped mode for reduced motion.
 - SIM-004.13 Layout at 1024 px and wider: the stage alone on the left; the controls and
   the panel of values in one column on the right. Below 1024 px they stack under the
   stage.
-- SIM-004.12 Playback controls, a stated time scale, the label switch (PL-4.6), and a
-  stepped mode for reduced motion.
 
 ## Reference values for validation
 
