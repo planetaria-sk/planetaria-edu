@@ -18,7 +18,7 @@ a physical quantity: it is a simple, stated computation on the pixels of a pictu
 5. **Rank:** the sum over the region of the brightness above the background, highest first;
    ties by the top row, then the left column of the bounding box.
 
-The page searches the displayed file at its full size of 1280 x 1280, shows the first 24
+The page searches the displayed file at its full size of 1280 x 1280, shows the first 35
 objects, and draws around each its bounding box with a margin of 4 pixels.
 
 The page says this in Slovak: "Pozadie sa odhaduje z mediánov v štvorcoch 64 x 64 bodov a

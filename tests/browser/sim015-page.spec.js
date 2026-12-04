@@ -87,10 +87,11 @@ for (const vp of VIEWPORTS) {
     test('lays out as in the blueprint, with nothing sticking out', async ({ page }) => {
       await openSim(page);
       expect(await noOverflow(page)).toBe(true);
-      const [statement, stage, credit, controls, status, library, explanation, sources] =
+      const [statement, work, stage, credit, controls, status, library, explanation, sources] =
         await Promise.all(
           [
             'statement',
+            'work',
             'stage',
             'credit',
             'controls',
@@ -102,19 +103,87 @@ for (const vp of VIEWPORTS) {
         );
       expect(Math.abs(stage.width - stage.height)).toBeLessThanOrEqual(1);
       expect(stage.y).toBeGreaterThanOrEqual(statement.y + statement.height);
-      expect(controls.y).toBeGreaterThanOrEqual(credit.y + credit.height);
+      expect(credit.y).toBeGreaterThanOrEqual(stage.y + stage.height);
       expect(status.y).toBeGreaterThanOrEqual(controls.y + controls.height - 1);
+      expect(library.y).toBeGreaterThanOrEqual(status.y + status.height - 1);
       if (vp.width >= 1024) {
-        expect(library.x).toBeGreaterThanOrEqual(stage.x + stage.width);
-        expect(Math.abs(library.y - stage.y)).toBeLessThanOrEqual(1);
-        expect(status.y + status.height).toBeLessThanOrEqual(vp.height);
-        expect(library.y + library.height).toBeLessThanOrEqual(vp.height);
+        // The columns of Earth - Mars communication and the transfer to Mars: the picture as
+        // large as the window height allows, with at least 400 px and the gap left for the right
+        // column. (Kepler's second law keeps 440 px for its own right column.)
+        const picture = Math.min(vp.height - 300, work.width - 400 - 12);
+        expect(Math.abs(stage.width - picture)).toBeLessThanOrEqual(1);
+        expect(Math.abs(controls.y - stage.y)).toBeLessThanOrEqual(1);
+        for (const box of [controls, status, library]) {
+          expect(Math.abs(box.x - stage.x - stage.width - 12)).toBeLessThanOrEqual(1);
+          expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+        }
+        expect(credit.y + credit.height).toBeLessThanOrEqual(vp.height);
       } else {
-        expect(library.y).toBeGreaterThanOrEqual(status.y + status.height);
+        expect(controls.y).toBeGreaterThanOrEqual(credit.y + credit.height);
       }
-      expect(explanation.y).toBeGreaterThanOrEqual(library.y + library.height);
+      expect(explanation.y).toBeGreaterThanOrEqual(
+        Math.max(library.y + library.height, credit.y + credit.height),
+      );
+      expect(explanation.width).toBeGreaterThanOrEqual(work.width - 1);
       expect(sources.y).toBeGreaterThanOrEqual(explanation.y + explanation.height);
     });
+
+    test('sets the controls in two rows and the empty message by the heading (A3)', async ({
+      page,
+    }) => {
+      test.skip(vp.width < 1024, 'the wide arrangement only');
+      await openSim(page);
+      const box = (id) => tid(page, id).boundingBox();
+      const [find, save, reset] = await Promise.all(['find', 'save', 'reset'].map(box));
+      const labels = await page.locator('#labels').boundingBox();
+      expect(Math.abs(save.y - find.y)).toBeLessThanOrEqual(0.5);
+      expect(reset.y).toBeGreaterThanOrEqual(find.y + find.height);
+      expect(Math.abs(reset.x - find.x)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(labels.y + labels.height / 2 - reset.y - reset.height / 2)).toBeLessThan(1);
+      expect(labels.x).toBeGreaterThanOrEqual(reset.x + reset.width);
+      const heading = await page.locator('#library-heading').boundingBox();
+      const empty = await box('empty');
+      expect(empty.y).toBeLessThan(heading.y + heading.height);
+      expect(empty.y + empty.height).toBeGreaterThan(heading.y);
+      expect(empty.x).toBeGreaterThanOrEqual(heading.x + heading.width);
+    });
+
+    test('lays the slots seven to a row where wide, else at 80 px (A2)', async ({ page }) => {
+      await openSim(page);
+      const library = await region(page, 'library');
+      const slots = await page
+        .locator('[data-testid^="slot-"]')
+        .evaluateAll((all) => all.map((s) => s.getBoundingClientRect().toJSON()));
+      const side = vp.width >= 1024 ? Math.min(80, (library.width - 6 * 4) / 7) : 80;
+      for (const slot of slots) {
+        expect(Math.abs(slot.width - side)).toBeLessThanOrEqual(0.1);
+        expect(Math.abs(slot.height - side)).toBeLessThanOrEqual(0.1);
+        expect(slot.right).toBeLessThanOrEqual(library.x + library.width + 0.5);
+      }
+      const firstRow = slots.filter((slot) => Math.abs(slot.y - slots[0].y) < 1).length;
+      if (vp.width >= 1024) expect(firstRow).toBe(7);
+    });
+
+    for (const reducedMotion of [false, true]) {
+      const motion = reducedMotion ? 'with reduced motion' : 'with motion';
+      test(`fits the module without scrolling ${motion}, also in a wide font`, async ({ page }) => {
+        test.skip(vp.width < 1024, 'narrow windows scroll by design');
+        await openSim(page, { reducedMotion });
+        for (const family of [null, "Verdana, 'DejaVu Sans', sans-serif"]) {
+          if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
+          for (const when of ['ready', 'filled']) {
+            if (when === 'filled') await toFilled(page);
+            for (const name of ['stage', 'credit', 'controls', 'status', 'library']) {
+              const box = await region(page, name);
+              expect(box.y + box.height, `${name}, ${when}, ${family}`).toBeLessThanOrEqual(
+                vp.height,
+              );
+            }
+          }
+          await tid(page, 'reset').click();
+        }
+      });
+    }
 
     test('moves and resizes nothing from state to state', async ({ page }) => {
       await openSim(page);
@@ -128,7 +197,7 @@ for (const vp of VIEWPORTS) {
       await clickRect(page, 4);
       expect(await places(), 'chosen').toEqual(first);
       await tid(page, 'save').click();
-      await holdAt(page, 3.6);
+      await holdAt(page, 4.7);
       expect(await places(), 'travelling').toEqual(first);
       await holdAt(page, 100);
       expect(await places(), 'filled').toEqual(first);
@@ -138,20 +207,56 @@ for (const vp of VIEWPORTS) {
       expect(await places(), 'reset').toEqual(first);
     });
 
-    test('keeps rectangles, numbers and the filled library inside their boxes', async ({
+    for (const reducedMotion of [false, true]) {
+      const motion = reducedMotion ? 'with reduced motion' : 'with motion';
+      test(`moves and resizes no control or slot ${motion}`, async ({ page }) => {
+        test.skip(vp.width < 1024, 'the criterion of chore c7 is for the wide windows');
+        await openSim(page, { reducedMotion });
+        const places = () =>
+          page.evaluate(() => {
+            window.scrollTo(0, 0);
+            return [
+              ...document.querySelectorAll('[data-region], #controls button, #labels, .slot'),
+            ].map((node) => JSON.stringify(node.getBoundingClientRect()));
+          });
+        const first = await places();
+        await toMarked(page);
+        expect(await places(), 'marked').toEqual(first);
+        await clickRect(page, 4);
+        expect(await places(), 'chosen').toEqual(first);
+        await tid(page, 'save').click();
+        await holdAt(page, 100);
+        expect(await places(), 'filled').toEqual(first);
+        await tid(page, 'reset').click();
+        expect(await places(), 'reset').toEqual(first);
+      });
+    }
+
+    test('keeps rectangles and the filled library inside their boxes, numbers in the window (A5)', async ({
       page,
     }) => {
       await openSim(page);
       await toFilled(page);
       const stage = await page.locator('.stage-box').boundingBox();
-      for (const kind of ['rect', 'tag']) {
-        for (let i = 1; i <= SHOWN; i++) {
-          const box = await tid(page, `${kind}-${i}`).boundingBox();
-          expect(box.x, `${kind} ${i}`).toBeGreaterThanOrEqual(stage.x - 0.5);
-          expect(box.y).toBeGreaterThanOrEqual(stage.y - 0.5);
-          expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width + 0.5);
-          expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
-        }
+      for (let i = 1; i <= SHOWN; i++) {
+        const box = await tid(page, `rect-${i}`).boundingBox();
+        expect(box.x, `rect ${i}`).toBeGreaterThanOrEqual(stage.x - 0.5);
+        expect(box.y).toBeGreaterThanOrEqual(stage.y - 0.5);
+        expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width + 0.5);
+        expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
+      }
+      // A number keeps its place at the corner and may reach past the picture, into the page.
+      const view = await page.evaluate(() => ({
+        width: document.documentElement.clientWidth,
+        height: document.documentElement.scrollHeight,
+        scrolled: window.scrollY,
+      }));
+      for (let i = 1; i <= SHOWN; i++) {
+        const box = await tid(page, `tag-${i}`).boundingBox();
+        expect(box.x, `number ${i}`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `number ${i}`).toBeLessThanOrEqual(view.width);
+        expect(box.y + view.scrolled, `number ${i}`).toBeGreaterThanOrEqual(0);
+        expect(box.y + view.scrolled + box.height, `number ${i}`).toBeLessThanOrEqual(view.height);
       }
       const library = await region(page, 'library');
       for (let i = 1; i <= SHOWN; i++) {
@@ -160,6 +265,68 @@ for (const vp of VIEWPORTS) {
         expect(box.y + box.height).toBeLessThanOrEqual(library.y + library.height + 0.5);
       }
       expect(await noOverflow(page)).toBe(true);
+    });
+
+    test('cuts no number off, and lets none cover the text of the page (A5)', async ({ page }) => {
+      await openSim(page);
+      const look = () =>
+        page.evaluate((count) => {
+          const stage = document.querySelector('.stage-box');
+          const texts = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            const parent = node.parentElement;
+            if (!node.textContent.trim() || stage.contains(parent)) continue;
+            if (!parent.checkVisibility({ visibilityProperty: true })) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            texts.push(...range.getClientRects());
+          }
+          const clipped = [];
+          const covering = [];
+          for (let i = 1; i <= count; i++) {
+            const tag = document.querySelector(`[data-testid="tag-${i}"]`);
+            const t = tag.getBoundingClientRect();
+            if (t.left < 0 || t.right > document.documentElement.clientWidth) clipped.push(i);
+            for (let box = tag.parentElement; box; box = box.parentElement) {
+              const style = getComputedStyle(box);
+              const cuts =
+                [style.overflowX, style.overflowY].some((value) => value !== 'visible') ||
+                style.clipPath !== 'none' ||
+                /paint|strict|content/.test(style.contain);
+              const own = box.getBoundingClientRect();
+              const sticksOut =
+                t.left < own.left - 0.5 ||
+                t.right > own.right + 0.5 ||
+                t.top < own.top - 0.5 ||
+                t.bottom > own.bottom + 0.5;
+              if (cuts && sticksOut) clipped.push(i);
+            }
+            if (
+              texts.some(
+                (r) => t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top,
+              )
+            ) {
+              covering.push(i);
+            }
+          }
+          return { texts: texts.length, clipped: [...new Set(clipped)], covering };
+        }, SHOWN);
+      for (const family of [null, "Verdana, 'DejaVu Sans', sans-serif"]) {
+        if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
+        for (const [when, reach] of [
+          ['marked', toMarked],
+          ['filled', toFilled],
+        ]) {
+          await tid(page, 'reset').click();
+          await reach(page);
+          const found = await look();
+          expect(found.texts).toBeGreaterThan(20);
+          expect(found, `${when}, ${family}`).toMatchObject({ clipped: [], covering: [] });
+          expect(await noOverflow(page)).toBe(true);
+        }
+      }
     });
 
     // The label rule, and A4: a number keeps one position relative to its rectangle, above its
@@ -218,6 +385,74 @@ for (const vp of VIEWPORTS) {
         return [...new Set(hidden)];
       }, SHOWN);
       expect(covered).toEqual([]);
+    });
+  });
+}
+
+// A2 and A4: the slots at 1024 px, where they are smallest. The floor is reached in a window so
+// tall that the right column keeps only its least width of 400 px.
+for (const [height, side] of [
+  [768, 69.7],
+  [1366, 53.7],
+]) {
+  test.describe(`SIM-015 library at 1024x${height}`, () => {
+    test.use({ viewport: { width: 1024, height } });
+
+    test(`keeps cut-outs, numbers and the chosen pair readable in slots of ${side} px`, async ({
+      page,
+    }) => {
+      await openSim(page);
+      await toFilled(page);
+      await page.locator('[data-region="library"]').scrollIntoViewIfNeeded();
+      const found = await page.evaluate((count) => {
+        const get = (id) => document.querySelector(`[data-testid="${id}"]`);
+        const slots = Array.from({ length: count }, (_, i) => get(`slot-${i + 1}`));
+        const numbers = slots.map((slot) => slot.querySelector('.number'));
+        // The pointer passes through the numbers; for this look they take it.
+        for (const number of numbers) number.style.pointerEvents = 'auto';
+        const failures = [];
+        for (const [i, slot] of slots.entries()) {
+          const s = slot.getBoundingClientRect();
+          const cut = get(`cutout-${i + 1}`).getBoundingClientRect();
+          if (
+            Math.abs(Math.max(cut.width, cut.height) - (s.width - 8)) > 0.6 ||
+            cut.left < s.left + 1.9 ||
+            cut.top < s.top + 1.9 ||
+            cut.right > s.right - 1.9 ||
+            cut.bottom > s.bottom - 1.9
+          ) {
+            failures.push(`cut-out ${i + 1} does not fill its slot`);
+          }
+          window.sim015.session.choose(i);
+          // The outline of the chosen slot reaches 4 px: no farther than the next slot.
+          const next = slots[i + 1]?.getBoundingClientRect();
+          if (next && Math.abs(next.top - s.top) < 1 && next.left - s.right < 3.9) {
+            failures.push(`the outline of slot ${i + 1} reaches into slot ${i + 2}`);
+          }
+          const below = slots[i + 7]?.getBoundingClientRect();
+          if (below && below.top - s.bottom < 3.9) {
+            failures.push(`the outline of slot ${i + 1} reaches into slot ${i + 8}`);
+          }
+          if (getComputedStyle(slot).boxShadow === 'none') failures.push(`slot ${i + 1} plain`);
+          for (const [j, number] of numbers.entries()) {
+            const n = number.getBoundingClientRect();
+            const own = slots[j].getBoundingClientRect();
+            const inside = n.right <= own.right - 2 && n.bottom <= own.bottom - 2;
+            const seen = [n.left + 1, n.right - 1].every((x) =>
+              [n.top + 1, n.bottom - 1].every((y) => document.elementFromPoint(x, y) === number),
+            );
+            if (!inside || !seen) failures.push(`number ${j + 1} with ${i + 1} chosen`);
+          }
+          window.sim015.session.clearChoice();
+        }
+        return {
+          side: slots[0].getBoundingClientRect().width,
+          font: getComputedStyle(numbers[0]).fontSize,
+          failures: [...new Set(failures)].slice(0, 5),
+        };
+      }, SHOWN);
+      expect(Math.abs(found.side - side)).toBeLessThanOrEqual(0.1);
+      expect(found).toMatchObject({ font: '12px', failures: [] });
     });
   });
 }

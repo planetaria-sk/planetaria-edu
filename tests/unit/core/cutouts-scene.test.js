@@ -23,13 +23,13 @@ const run = (clock, seconds) => {
 
 describe('cut-outs scene: constants', () => {
   it('are the approved ones', () => {
-    expect([SHOWN, MARGIN, TAP_RADIUS]).toEqual([24, 4, 22]);
-    expect(TIMING.mark).toBeCloseTo(2.4, 12);
+    expect([SHOWN, MARGIN, TAP_RADIUS]).toEqual([35, 4, 22]);
+    expect(TIMING.mark).toBeCloseTo(3.5, 12);
     expect(TIMING.markStep).toBe(0.1);
     expect(TIMING.flight).toBe(1);
     expect(TIMING.stagger).toBe(0.06);
-    expect(TIMING.travel).toBeCloseTo(2.38, 12);
-    expect(TIMING.end).toBeCloseTo(4.78, 12);
+    expect(TIMING.travel).toBeCloseTo(3.04, 12);
+    expect(TIMING.end).toBeCloseTo(6.54, 12);
   });
 });
 
@@ -116,11 +116,11 @@ describe('cut-outs scene: the steps', () => {
     run(clock, 1);
     session.save();
     expect(session.getState().phase).toBe('marking');
-    run(clock, 2);
+    run(clock, 3);
     expect(session.getState().phase).toBe('marked');
     session.save();
     expect(session.getState().phase).toBe('travelling');
-    run(clock, 3);
+    run(clock, 4);
     expect(session.getState().phase).toBe('filled');
   });
 
@@ -130,7 +130,7 @@ describe('cut-outs scene: the steps', () => {
     run(clock, 1);
     session.find();
     expect(clock.time).toBeGreaterThan(0.9);
-    run(clock, 2);
+    run(clock, 3);
     session.save();
     run(clock, 1);
     const time = clock.time;
@@ -140,7 +140,7 @@ describe('cut-outs scene: the steps', () => {
   });
 
   it('returns to the start from every state, and can run again', () => {
-    for (const seconds of [0, 1, 3]) {
+    for (const seconds of [0, 1, 4]) {
       const { clock, session } = start();
       session.find();
       run(clock, seconds);
@@ -151,12 +151,12 @@ describe('cut-outs scene: the steps', () => {
       );
       expect(clock.time).toBe(0);
       session.find();
-      run(clock, 3);
+      run(clock, 4);
       expect(session.getState().phase).toBe('marked');
     }
     const { clock, session } = start();
     session.find();
-    run(clock, 3);
+    run(clock, 4);
     session.save();
     run(clock, 1);
     session.reset();
@@ -196,13 +196,13 @@ describe('cut-outs scene: choosing', () => {
     session.find();
     session.choose(1);
     expect(session.getState().chosen).toBeNull();
-    run(clock, 3);
+    run(clock, 4);
     session.choose(1);
     expect(session.getState().chosen).toBe(1);
     session.save();
     session.choose(5);
     expect(session.getState().chosen).toBeNull();
-    run(clock, 3);
+    run(clock, 4);
     session.choose(5);
     expect(session.getState().chosen).toBe(5);
   });
@@ -211,11 +211,11 @@ describe('cut-outs scene: choosing', () => {
     for (const reducedMotion of [false, true]) {
       const { clock, session } = start({ reducedMotion });
       session.find();
-      if (!reducedMotion) run(clock, 3);
+      if (!reducedMotion) run(clock, 4);
       session.choose(2);
       session.save();
       expect(session.getState().chosen).toBeNull();
-      if (!reducedMotion) run(clock, 3);
+      if (!reducedMotion) run(clock, 4);
       expect(session.getState()).toMatchObject({ phase: 'filled', chosen: null });
     }
   });
@@ -260,15 +260,15 @@ describe('cut-outs scene: choosing', () => {
   });
 
   it('moves within a group by the arrow keys, Home and End, stopping at the ends', () => {
-    expect(rove(3, 'ArrowRight', 24)).toBe(4);
-    expect(rove(3, 'ArrowDown', 24)).toBe(4);
-    expect(rove(3, 'ArrowLeft', 24)).toBe(2);
-    expect(rove(3, 'ArrowUp', 24)).toBe(2);
-    expect(rove(0, 'ArrowLeft', 24)).toBe(0);
-    expect(rove(23, 'ArrowRight', 24)).toBe(23);
-    expect(rove(7, 'Home', 24)).toBe(0);
-    expect(rove(7, 'End', 24)).toBe(23);
-    expect(rove(7, 'a', 24)).toBeNull();
+    expect(rove(3, 'ArrowRight', 35)).toBe(4);
+    expect(rove(3, 'ArrowDown', 35)).toBe(4);
+    expect(rove(3, 'ArrowLeft', 35)).toBe(2);
+    expect(rove(3, 'ArrowUp', 35)).toBe(2);
+    expect(rove(0, 'ArrowLeft', 35)).toBe(0);
+    expect(rove(34, 'ArrowRight', 35)).toBe(34);
+    expect(rove(7, 'Home', 35)).toBe(0);
+    expect(rove(7, 'End', 35)).toBe(34);
+    expect(rove(7, 'a', 35)).toBeNull();
   });
 });
 

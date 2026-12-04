@@ -42,13 +42,13 @@ for (const vp of VIEWPORTS) {
       const rect = await tid(page, 'rect-1').boundingBox();
       await tid(page, 'save').click();
       await expect(tid(page, 'save')).toBeDisabled();
-      await freezeAt(page, 2.4 + 0.01);
+      await freezeAt(page, 3.5 + 0.01);
       await expect(tid(page, 'status')).toContainText(SK['sim015.status.travelling']);
       const leaving = await tid(page, 'cutout-1').boundingBox();
       expect(Math.abs(leaving.x - rect.x)).toBeLessThan(2);
       expect(Math.abs(leaving.y - rect.y)).toBeLessThan(2);
       expect(Math.abs(leaving.width - rect.width)).toBeLessThan(2);
-      await expect(tid(page, 'cutout-24')).toBeHidden();
+      await expect(tid(page, `cutout-${SHOWN}`)).toBeHidden();
       await holdAt(page, 100);
       const slot = await tid(page, 'slot-1').boundingBox();
       const arrived = await tid(page, 'cutout-1').boundingBox();
@@ -78,7 +78,7 @@ for (const vp of VIEWPORTS) {
         async () => {
           await toMarked(page);
           await tid(page, 'save').click();
-          await holdAt(page, 3.5);
+          await holdAt(page, 4.6);
         },
         async () => {
           await toFilled(page);
@@ -138,7 +138,7 @@ for (const vp of VIEWPORTS) {
       await clickRect(page, 3);
       expect(await chosen(page)).toBe(3);
       await tid(page, 'save').click();
-      await freezeAt(page, 3.5);
+      await freezeAt(page, 4.6);
       expect(await chosen(page)).toBeNull();
       await expect(page.locator('[aria-pressed="true"]')).toHaveCount(0);
       await expect(tid(page, 'status')).toContainText(SK['sim015.status.travelling']);

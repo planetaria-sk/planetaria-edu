@@ -5,6 +5,13 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- SIM-015, image cut-outs: the page marks and saves the first 35 objects instead of 24. At
+  1024 px and wider the controls and the status stand at the top of the right column, above the
+  library, whose slots shrink with the column, seven to a row. A number at the edge of the picture
+  reaches past it into the page margin instead of being cut off.
+
 ## [0.0.8] - 2026-12-04
 
 ### Added

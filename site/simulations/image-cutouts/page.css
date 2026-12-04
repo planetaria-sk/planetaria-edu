@@ -60,7 +60,6 @@ figure {
   width: 100%;
   aspect-ratio: 1;
   background: var(--color-stage);
-  overflow: hidden;
   cursor: pointer;
 }
 
@@ -87,7 +86,8 @@ figure {
   pointer-events: none;
 }
 
-/* The number of a rectangle, on a dark tag. */
+/* The number of a rectangle, on a dark tag. At the edge of the picture it reaches past it into
+   the page margin: the box of the image does not clip. */
 .body-label {
   position: absolute;
   top: 0;
@@ -209,14 +209,82 @@ figure {
     line-height: 1.35;
   }
 
-  /* The image and the library beside it, whole above the fold. */
+  .sim-header {
+    gap: 0;
+  }
+
+  /* The columns of Earth - Mars communication and the transfer to Mars (Kepler's second law
+     keeps 440 px on the right): the picture as large as the window height allows; beside it the
+     controls, the status and the library. The last row takes up whatever the left column needs
+     beyond the right one. */
   .work {
-    grid-template-columns: min(640px, 100vh - 290px) minmax(0, 1fr);
+    grid-template-columns: min(100vh - 300px, 100% - 400px - var(--space-3)) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      'picture library'
-      'controls controls'
-      'status status';
+      'picture controls'
+      'picture status'
+      'picture library';
     align-items: start;
+  }
+
+  .picture {
+    max-width: none;
+  }
+
+  /* Two rows: the two steps, then reset with the label switch. */
+  [data-region='controls'] {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    justify-items: start;
+  }
+
+  [data-region='controls'] > .button-row {
+    display: contents;
+  }
+
+  [data-region='controls'] button {
+    padding-inline: var(--space-2);
+  }
+
+  /* A disabled button has a border: an enabled one keeps its room, so that nothing shifts. */
+  [data-region='controls'] button:enabled {
+    border: 1px solid transparent;
+  }
+
+  .status {
+    line-height: 1.3;
+  }
+
+  /* The word on the empty library shares the line of the heading. */
+  .library {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .library > * {
+    grid-column: 1 / -1;
+  }
+
+  .library > h2 {
+    grid-area: 1 / 1;
+  }
+
+  .library > [data-testid='empty'] {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  /* Seven to a row, shrinking with the column and no larger than 80 px. */
+  #slots {
+    grid-template-columns: repeat(7, minmax(0, 80px));
+  }
+
+  .slot,
+  .slot:disabled {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
   }
 
   [data-region='explanation'] {

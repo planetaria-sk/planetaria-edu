@@ -35,9 +35,9 @@ classify. This is the step that turns a picture into data.
   connected regions, filtered by a stated minimum size, and ranked. The same image always
   gives the same objects in the same order. The method, its parameters and its limits are
   documented in `docs/models/`. No object position is typed by hand.
-- SIM-015.4 The page shows a stated number of the highest-ranked objects (proposed: about
-  24), so that the picture stays readable. It says how many objects the computation found
-  in all and that only the first ones are shown.
+- SIM-015.4 The page shows a stated number of the highest-ranked objects (35), so that the
+  picture stays readable. It says how many objects the computation found in all and that only
+  the first ones are shown.
 - SIM-015.5 A second button, "Uložiť výrezy do knižnice", makes a copy of the image inside
   each rectangle travel from its place on the image to a free place in a library panel
   beside the image. The cut-out is the real pixels of the image, not a drawing.

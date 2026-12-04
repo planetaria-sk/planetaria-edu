@@ -321,6 +321,20 @@ Owner, 2026-12-04, with the approval of STOP 3:
       snímky" in place of "oblasti pri okraji snímky". The model page says the same.
 - [x] A8. A test: slot i of the library shows the number i and the cut-out of rectangle i.
 
+## Changed after completion
+
+Chore c7 (`.planning/chores/c7-image-cutouts-layout.md`), on the owner's review of the published
+page, 2026-12-04. The records above stand as they were written; these replace them:
+
+- The page marks and saves the first 35 objects of the detection, not 24. The detection and its
+  parameters are unchanged. On the owner's instruction in that contract, SIM-015.4 of the
+  protected requirement file states 35.
+- With the timing per object unchanged, the marking takes 3.5 s (was 2.4 s), the travel 3.04 s
+  (was 2.38 s), together 6.54 s (was 4.78 s).
+- At 1024 px and wider the controls and the status stand at the top right, above the library,
+  whose slots shrink with the column, seven to a row.
+- The overlapping number pairs named in A4 were those of 24 rectangles.
+
 ## Status
 
 Step B merged into `main` as 7f879e9 and tagged v0.0.6 on the owner's approval of STOP 3,
