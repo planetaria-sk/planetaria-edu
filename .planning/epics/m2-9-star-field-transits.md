@@ -1,5 +1,8 @@
 # Epic E2.9: From a star field to an exoplanet (SIM-016)
 
+Step A status: merged - 5a9c5e8, 2026-12-04 (untagged; CI green on 8d43592, the same tree).
+Step B is open: the epic is not complete.
+
 Milestone: M2 · Item 9 (added by the owner, 2026-12-04, with priority)
 
 Contract status: APPROVED 2026-12-04 (owner: "The owner APPROVES this contract and the
