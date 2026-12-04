@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.10] - 2026-12-04
+
 ### Added
 
 - SIM-011, Jupiter's moons: Jupiter and its four large moons on real dates, as seen from the

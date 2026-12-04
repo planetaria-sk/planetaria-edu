@@ -1,5 +1,7 @@
 # Epic E2.3: Jupiter's moons (SIM-011)
 
+Status: Complete - 6cb0b18 (v0.0.10), 2026-12-04
+
 Milestone: M2 · Item 3
 
 Contract status: APPROVED 2026-12-04 by the owner, with the requirement file
@@ -62,19 +64,19 @@ sets the checks, the layout and the label rule, and says when to stop early.
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/jupiter-moons/`; the entry is removed from the
+- [x] The page is served at `site/simulations/jupiter-moons/`; the entry is removed from the
       reserved list; the home page lists it under "Simulácie"; the directory policy test
       lists the same addresses.
-- [ ] SIM-011.1 to .15 each demonstrated by a named test or capture.
-- [ ] Validation table of the requirement complete: every reference with its source, the
+- [x] SIM-011.1 to .15 each demonstrated by a named test or capture.
+- [x] Validation table of the requirement complete: every reference with its source, the
       date it was opened and a tolerance with its reason; measured values in the handoff.
-- [ ] The page states its kind of content, what is and is not to scale, and its
+- [x] The page states its kind of content, what is and is not to scale, and its
       assumptions, near the picture.
-- [ ] The label rule holds, proven by a test.
-- [ ] Standard browser tests for this page: no console errors, every control, playback
+- [x] The label rule holds, proven by a test.
+- [x] Standard browser tests for this page: no console errors, every control, playback
       where the page has it, nothing shifts layout, everything stays in frame, subpath,
       four viewports, label switch, reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
       squashed commit; completion audit by a fresh read-only agent.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
@@ -144,3 +146,11 @@ The approval of the merge holds only if the CI run is green and the merged tree 
 ## Status
 
 Kickoff received 2026-12-04 (implementer, branch `feature/jupiter-moons`).
+
+### Handoff and merge, 2026-12-04
+
+Handoff APPROVED by the owner, 2026-12-04, with the fix A1. CI run 47425341071 passed on the
+squashed commit `c3d236c` of branch `ci/jupiter-moons-2`, on `main` at `b4c04e8`: 70 unit test
+files, 1453 browser tests, 40 skipped. Its tree is `5a7ace6448094ab1fe57c5af5b31d0e0e883a9c9`.
+
+Merged into `main` as `6cb0b18`, whose tree is the one CI tested, and tagged v0.0.10.
