@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-04
+
 ### Changed
 
 - SIM-015, image cut-outs: the page marks and saves the first 35 objects instead of 24. At

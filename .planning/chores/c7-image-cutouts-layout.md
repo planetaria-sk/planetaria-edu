@@ -1,5 +1,7 @@
 # Chore c7: Image cut-outs page, controls at the top right and 35 objects
 
+Status: Complete - e7f79e9 (v0.0.9), 2026-12-04
+
 Contract status: APPROVED 2026-12-04 (owner, with the task to the implementer: "The owner approves it
 as written; your first commit marks it approved.")
 
@@ -52,7 +54,7 @@ or any other page.
 - [x] The requirement file, the model page and the strings state 35.
 - [x] The existing tests of the page pass with the new number; no test is loosened.
 - [x] Captures of every state at 1440 and 390, and of the ready and filled states at 1024.
-- [ ] Full gate green on every commit except RED; CI green on one squashed commit.
+- [x] Full gate green on every commit except RED; CI green on one squashed commit.
 
 ## STOPs
 
@@ -93,7 +95,7 @@ STOP at the screenshot checkpoint.
 
 Owner, 2026-12-04, with the task to the implementer:
 
-- [ ] A1. In place of the full gate on the owner's machine: before each commit, as separate
+- [x] A1. In place of the full gate on the owner's machine: before each commit, as separate
       commands, `npx prettier --check .`, `npx eslint .`, `npx tsc --noEmit -p tsconfig.json`,
       `npx vitest run --coverage`, then only the browser tests of this page and of the files
       touched. The complete gate runs once, in CI, on the squashed commit before the merge;
@@ -138,8 +140,7 @@ of the picture; the single commit `c27cf52` (recorded in `.planning/DEVIATIONS.m
 
 Totals of the demonstration with 35 objects: marking 3.5 s, travel 3.04 s, together 6.54 s.
 
-A1 and the criterion on the gate stay open until the complete gate has passed in CI on the
-squashed commit. The criterion "no test is loosened" is met with the exception A5 approves.
+The criterion on the gate is met as A1 replaces it on the owner's computer. The criterion "no test is loosened" is met with the exception A5 approves.
 
 ### Column widths
 
@@ -178,4 +179,17 @@ findings and what became of them:
 - Left as they are: the header of the requirement file does not note the change of SIM-015.4 (the
   file is protected and the contract asked for the number only; the change is recorded in the
   epic); the loading and load-error states are not captured.
+
+### Handoff and merge, 2026-12-04
+
+CI run 47398823380 passed on the squashed commit `d7535b8` of branch `ci/image-cutouts-layout`:
+1280 unit tests, 1373 browser tests, 34 skipped. Its tree is
+`58f7b24316fd00356a34589ea3327fef12d0efbe`.
+
+STOP 3 APPROVED by the owner, 2026-12-04: "Chore c7, STOP 3: handoff APPROVED by the owner."
+Accepted with it: the fix of the 2 px shift made after the screenshot approval; the right column at
+400 px; the remaining shift below 1024 px in the backlog; no captures of the loading and error
+states.
+
+Merged into `main` as `e7f79e9`, whose tree is the one CI tested, and tagged v0.0.9.
 
