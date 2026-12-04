@@ -1,6 +1,7 @@
 # SIM-010 Zdanlivý spätný pohyb Marsu (Apparent retrograde motion of Mars)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: APPROVED by the owner, 2026-12-04. Amended by owner instruction the same day:
+SIM-010.11 (STOP 1 of epic E2.7), SIM-010.7 and the planned successor (STOP 3).
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -40,7 +41,8 @@ planet, while with the Sun in the middle it follows from the Earth's own motion.
   lines), so that the learner sees the direction swing back while both planets keep
   moving forwards.
 - SIM-010.7 Displayed: the date, the distance between the Earth and Mars, the ecliptic
-  longitude of Mars, whether it is moving forwards or backwards, and for the chosen
+  longitude of Mars, whether it is moving forwards or backwards, or is stationary on the
+  day of a stationary point, and for the chosen
   opposition the dates of the stationary points, the length of the backward interval in
   days and the length of the backward arc in degrees.
 - SIM-010.8 Scale honesty near the picture: the orbits and positions are to scale with
@@ -49,13 +51,15 @@ planet, while with the Sun in the middle it follows from the Earth's own motion.
 - SIM-010.9 The page links to the comparison of the two historical models (SIM-009).
 - SIM-010.10 Playback controls, a stated time scale, the label switch (PL-4.6), and a
   stepped mode for reduced motion.
-- SIM-010.11 Other planets in the sky view. Mercury, Venus, Jupiter and Saturn are shown
+- SIM-010.11 Other planets in the sky view. Jupiter and Saturn are shown
   at their computed positions whenever they lie inside the field of the sky view, moving
   in step with the date. Each is a small symbol in its usual colour that is recognised at
   once: Jupiter with its bands, Saturn with its rings. The symbols are enlarged
   enormously: at the scale of the chart every planet would be a point, and the page says
   so. Their elements come from the same published table as those of the Earth and Mars.
   The moons of Jupiter are not drawn; the page on them (SIM-011) is linked instead.
+  Mercury and Venus are never inside the field near an opposition of Mars, because they
+  stay near the Sun; the page says so.
 - SIM-010.12 The explanation says, with sources, why this motion mattered historically:
   how the geocentric model accounted for it and how the heliocentric model does.
 
@@ -84,6 +88,14 @@ designation, and under it the proper name in brackets, for example "α Leo" and 
 contracted: Regulus, the owner's example, is fainter than magnitude 1, so the limit will
 lie nearer 1.5. The catalogue needs a registry record and a licence read on its own page
 (asset standard). Version two gets its own contract; nothing of it is built now.
+
+Version two also brings:
+
+- a filter of the list of oppositions by which other planets appear in the sky view:
+  Jupiter, Saturn, both or none;
+- a switch that shows and hides the constellations in the sky view, their lines and their
+  names in Slovak, on the real stars. The Slovak names and the line figures need a cited
+  source.
 
 ## Open points
 

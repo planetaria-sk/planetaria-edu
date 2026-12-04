@@ -9,7 +9,6 @@ export const RESERVED = [
   ['cepheids-and-distance', 20261208],
   ['gravitational-lens', 20261209],
   ['geocentric-heliocentric', 20261210],
-  ['mars-retrograde-motion', 20261213],
   ['jupiter-moons', 20261211],
   ['galaxy-rotation-curves', 20261212],
   ['image-cutouts', 20261216],

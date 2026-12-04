@@ -172,3 +172,33 @@ yet; every number below is to be taken from a source when a requirement is writt
   meteor (a speck of dust, a pebble, a stone, a boulder); why meteors of different showers
   have different colours; and the radiant, why meteors of one shower appear to come from one
   point in the sky.
+
+## From epic E2.7 (SIM-010, apparent retrograde motion of Mars)
+
+- SIM-010, version two: real stars from a licensed star catalogue behind the path of Mars, in
+  place of the illustrative star field. Why: a learner could then find the loop in the sky.
+  Target: a later epic with an asset record and a verified licence.
+- SIM-010, version two, also (owner, STOP 3 of E2.7): a filter of the list of oppositions by
+  which other planets appear in the sky view (Jupiter, Saturn, both, none); and a switch that
+  shows and hides the constellations in the sky view, their lines and their names in Slovak, on
+  the real stars. The Slovak names and the line figures need a cited source. Target: the
+  contract of version two.
+- SIM-010: put the JPL Horizons reference data behind the accuracy sentence of the page into the
+  repository, with a test that reproduces the stated figures. Why: today only the strings are
+  tested; the comparison was run once outside the repository. The model page says how the
+  figures were obtained. Target: a chore after E2.7.
+- SIM-010: let the learner choose another planet than Mars (Jupiter with its moons is a page of
+  its own). Target: with the requirement for a second version.
+- SIM-010 as the base of SIM-009, the comparison of the geocentric and the heliocentric model. Why: the same two
+  views carry that comparison. Target: the requirement of SIM-009.
+- SIM-010: video export of one apparition, and English copy. Target: the video and
+  localisation milestones.
+- SIM-010 on a phone with a wider font than the system's (checked with Verdana): the label of
+  the 1st stationary point of the opposition of 8 December 1817 reaches 0.3 px past the sky
+  view. Why: the side of a label is never made conditional. Target: the typeface decision.
+- Unit tests that can pass 5 s on a busy machine: in the completion audit of E2.7, one test of
+  `physics/kepler.test.js` ("equal steps of mean anomaly sweep equal areas") and one of
+  `render/transfer-scene.test.js` ("keeps both orbits and every transfer ellipse inside the
+  stage") timed out while browser tests ran beside them, and passed alone. Why: neither belongs
+  to E2.7. Target: a test chore.
+

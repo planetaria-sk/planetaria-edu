@@ -7,7 +7,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // The addresses of all simulations are permanent (chore c2, approved by the owner 2026-12-03):
 // a directory is never renamed or removed. The reserved ones are listed in the order the home
 // page shows them, with their approved titles; chore c3 added the page on the motion of Mars.
-// Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law;
+// Epic E1.3 published the page on Supernova Refsdal, epic E1.4 the page on Kepler's second law,
+// epic E2.7 the one on the motion of Mars;
 // epic E2.8 reserved the one on image cut-outs (approved by the owner 2026-12-04, with its title
 // and description). Epic E2.9 reserved the one on transits in a star field (approved by the owner
 // 2026-12-04, with its title and description).
@@ -16,6 +17,7 @@ const PUBLISHED = [
   'hohmann-transfer',
   'kepler-second-law',
   'supernova-refsdal',
+  'mars-retrograde-motion',
 ];
 const RESERVED = [
   ['newton-cannon', 'Newtonova hora'],
@@ -23,7 +25,6 @@ const RESERVED = [
   ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
   ['gravitational-lens', 'Gravitačná šošovka'],
   ['geocentric-heliocentric', 'Geocentrický a heliocentrický model'],
-  ['mars-retrograde-motion', 'Zdanlivý spätný pohyb Marsu'],
   ['jupiter-moons', 'Jupiterove mesiace'],
   ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
   ['image-cutouts', 'Od snímky ku knižnici objektov'],
@@ -47,7 +48,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the ten addresses in the order of the home page', () => {
+  it('has the nine addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -57,7 +58,7 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(10);
+    expect(seeds).toHaveLength(9);
     expect(seeds.every(Number.isInteger)).toBe(true);
     expect(new Set([...seeds, ...published]).size).toBe(14);
   });

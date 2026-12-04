@@ -1,9 +1,11 @@
 /**
- * Positions of the Earth (Earth-Moon barycentre) and Mars from mean Keplerian elements.
+ * Positions of the Earth (Earth-Moon barycentre), Mars, Mercury, Venus, Jupiter and Saturn from
+ * mean Keplerian elements.
  *
  * Source: JPL, "Approximate Positions of the Planets", Table 1 (valid 1800 AD to 2050 AD, mean
  * ecliptic and equinox of J2000), https://ssd.jpl.nasa.gov/planets/approx_pos.html, opened
- * 2026-12-02. See docs/models/kepler-orbits.md.
+ * 2026-12-02 (Mercury, Venus, Jupiter, Saturn: 2026-12-04). See docs/models/kepler-orbits.md
+ * and docs/models/geocentric-directions.md.
  *
  * Time is in seconds from J2000.0 (JD 2451545.0) on the ephemeris time scale (TDB).
  * Positions are heliocentric ecliptic coordinates in metres.
@@ -38,9 +40,41 @@ const TABLE = {
     perihelionLongitude: [-23.94362959, 0.44441088],
     node: [49.55953891, -0.29257343],
   },
+  mercury: {
+    semiMajorAxis: [0.38709927, 0.00000037],
+    eccentricity: [0.20563593, 0.00001906],
+    inclination: [7.00497902, -0.00594749],
+    meanLongitude: [252.2503235, 149472.67411175],
+    perihelionLongitude: [77.45779628, 0.16047689],
+    node: [48.33076593, -0.12534081],
+  },
+  venus: {
+    semiMajorAxis: [0.72333566, 0.0000039],
+    eccentricity: [0.00677672, -0.00004107],
+    inclination: [3.39467605, -0.0007889],
+    meanLongitude: [181.9790995, 58517.81538729],
+    perihelionLongitude: [131.60246718, 0.00268329],
+    node: [76.67984255, -0.27769418],
+  },
+  jupiter: {
+    semiMajorAxis: [5.202887, -0.00011607],
+    eccentricity: [0.04838624, -0.00013253],
+    inclination: [1.30439695, -0.00183714],
+    meanLongitude: [34.39644051, 3034.74612775],
+    perihelionLongitude: [14.72847983, 0.21252668],
+    node: [100.47390909, 0.20469106],
+  },
+  saturn: {
+    semiMajorAxis: [9.53667594, -0.0012506],
+    eccentricity: [0.05386179, -0.00050991],
+    inclination: [2.48599187, 0.00193609],
+    meanLongitude: [49.95424423, 1222.49362201],
+    perihelionLongitude: [92.59887831, -0.41897216],
+    node: [113.66242448, -0.28867794],
+  },
 };
 
-/** @typedef {'earth' | 'mars'} Planet */
+/** @typedef {'earth' | 'mars' | 'mercury' | 'venus' | 'jupiter' | 'saturn'} Planet */
 
 /**
  * The elements of a planet at a time.

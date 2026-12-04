@@ -42,3 +42,6 @@ Goal: the owner's selection from the later candidates of `docs/requirements/plat
    dates, computed from the existing planetary model.
 
 Items 2 and 7 were one item until the owner split it on 2026-12-03.
+
+Epics: E2.7 Apparent retrograde motion of Mars (SIM-010, item 7),
+`epics/m2-7-mars-retrograde-motion.md`, in review.
