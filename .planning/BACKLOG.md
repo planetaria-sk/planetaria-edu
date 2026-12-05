@@ -307,3 +307,8 @@ Target of each: a test chore on SIM-015, not scheduled.
 - README: the list of published pages does not name Jupiter's moons (SIM-011, v0.0.10), and its
   table of preview addresses does not give it either (seen 2026-12-04 while merging E2.4). Why:
   outside what the owner approved for this merge. Target: a docs chore.
+
+## From epic E1.5 (Newton's cannon), 2026-12-05
+
+- SIM-004, left out by the contract: a speed slider, an adjustable launch altitude, the Moon, the
+  atmosphere, the rotation of the Earth, video files and an English locale. Target: not scheduled.
