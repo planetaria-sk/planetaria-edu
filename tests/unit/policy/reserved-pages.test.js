@@ -11,7 +11,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // epic E2.7 the one on the motion of Mars; epic E2.8 added the address on image cut-outs
 // (approved by the owner 2026-12-04) and published it. Epic E2.9 reserved the one on transits in
 // a star field (approved by the owner 2026-12-04, with its title and description). Epic E2.2
-// published the page on the two models.
+// published the page on the two models. Epic E2.3 published the page on Jupiter's moons, and
+// epic E2.4 the page on galaxy rotation curves.
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -20,15 +21,15 @@ const WITH_SKY = [
   'geocentric-heliocentric',
   'mars-retrograde-motion',
 ];
-// The page on image cut-outs shows a real picture: it has no star field and so no seed.
-const PUBLISHED = [...WITH_SKY, 'image-cutouts'];
+// The page on image cut-outs shows a real picture: it has no star field and so no seed. The page
+// on Jupiter's moons has none either: a drawn star beside the planet would pass for a moon. The
+// page on rotation curves draws the stars of its galaxy, not a star field behind the scene.
+const PUBLISHED = [...WITH_SKY, 'image-cutouts', 'jupiter-moons', 'galaxy-rotation-curves'];
 const RESERVED = [
   ['newton-cannon', 'Newtonova hora'],
   ['planetary-transits', 'Prechody planét'],
   ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
   ['gravitational-lens', 'Gravitačná šošovka'],
-  ['jupiter-moons', 'Jupiterove mesiace'],
-  ['galaxy-rotation-curves', 'Rotačné krivky galaxií'],
   ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
@@ -49,7 +50,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the seven addresses in the order of the home page', () => {
+  it('has the five addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -59,9 +60,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(7);
+    expect(seeds).toHaveLength(5);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(13);
+    expect(new Set([...seeds, ...published]).size).toBe(11);
   });
 
   it('keeps strings for the reserved pages only', () => {

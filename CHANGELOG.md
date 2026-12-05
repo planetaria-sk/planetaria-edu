@@ -5,6 +5,28 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-012, galaxy rotation curves: the rotation curve of the galaxy NGC 3198 from a published
+  model of a disc and a dark halo, with a slider for the amount of dark matter, the published fit
+  to the observations for comparison, the galaxy seen from above with markers that orbit at those
+  speeds, the planets of the Solar System as a comparison, and the values at a chosen distance.
+  It replaces the reserved page at the same address. Slovak only (draft wording).
+- Model: circular speed, enclosed mass and orbital period for a thin exponential disc and a
+  spherical halo, validated and documented in `docs/models/galaxy-rotation.md`.
+
+## [0.0.10] - 2026-12-04
+
+### Added
+
+- SIM-011, Jupiter's moons: Jupiter and its four large moons on real dates, as seen from the
+  Earth and from above, with a notebook of one row per night; the nights of Galileo's record of
+  January 1610 beside what he wrote, and dates from 2000 to 2050. It replaces the reserved page
+  at the same address. Slovak only (draft wording).
+- Model: the four large moons on circles with the IAU rotation rates and poles, validated
+  against JPL Horizons, and the long-range elements of the Earth and Jupiter for 1610
+  (`docs/models/jupiter-moons.md`).
+
 ## [0.0.9] - 2026-12-04
 
 ### Changed

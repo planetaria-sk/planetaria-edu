@@ -207,6 +207,17 @@ yet; every number below is to be taken from a source when a requirement is writt
 - Video files of the demonstration. Target: the video output work (PL-5.2).
 - An English locale of SIM-015. Target: the English locale of the platform.
 
+## From epic E2.3 (SIM-011, Jupiter's moons)
+
+- SIM-011: shadows and eclipses of the moons (2026-12-04). Why: outside the contract; a moon in
+  Jupiter's shadow is drawn as if lit. Target: not scheduled.
+- SIM-011: a reproduction of Galileo's drawings with a registry record, other planets' moons,
+  video files and an English locale (2026-12-04). Why: outside the contract. Target: not
+  scheduled; video and English with the entries above.
+- SIM-011: eccentricities and the mutual pull of the moons, to halve the largest error
+  (Callisto, 0.44 radius) (2026-12-04). Why: half a radius is enough for what the page shows.
+  Target: not scheduled.
+
 ## Tests flaky under load (noted in epic E2.8, 2026-12-04)
 
 In one run of the gate on a loaded machine (load average about 15, other gates running) these
@@ -285,3 +296,14 @@ Target of each: a test chore on SIM-015, not scheduled.
   the image cut-outs page at 1024 px and wider; below that width it remains there, and other pages
   with buttons that become disabled were not checked. Why: outside the chore. Target: a chore on
   the shared kit.
+
+## From epic E2.4 (SIM-012, galaxy rotation curves)
+
+- SIM-012, what epic E2.4 leaves out (2026-12-04): other galaxies; alternative theories of
+  gravity beside dark matter; the gas as a separate part of the mass model; video files; an
+  English locale. Target: not scheduled.
+- SIM-012: show the measured points of the rotation curve with their uncertainties, if a data
+  set can be had whose terms plainly permit it (2026-12-04). Target: not scheduled.
+- README: the list of published pages does not name Jupiter's moons (SIM-011, v0.0.10), and its
+  table of preview addresses does not give it either (seen 2026-12-04 while merging E2.4). Why:
+  outside what the owner approved for this merge. Target: the next docs commit.
