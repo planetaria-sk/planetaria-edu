@@ -15,6 +15,7 @@ import { EARTH_GM, EARTH_MEAN_RADIUS, SEA_LEVEL_SPEED_OF_SOUND } from '../physic
 import {
   circularSpeed,
   escapeSpeed,
+  flatFall,
   launchPath,
   limitAngle,
   radiusAt,
@@ -24,10 +25,10 @@ import {
 import { createClock } from './clock.js';
 
 /**
- * The height of the launch point above the mean radius, m: a round value, higher than any mountain
- * and small against the radius of the Earth.
+ * The height of the launch point above the mean radius, m: a round value, the height of a high
+ * mountain and small against the radius of the Earth.
  */
-export const LAUNCH_ALTITUDE = 10000;
+export const LAUNCH_ALTITUDE = 2000;
 export const LAUNCH_RADIUS = EARTH_MEAN_RADIUS + LAUNCH_ALTITUDE;
 /** At the launch point, m/s. */
 export const CIRCULAR_SPEED = circularSpeed(EARTH_GM, LAUNCH_RADIUS);
@@ -39,8 +40,8 @@ const METRES_PER_SECOND_OF_KMH = 1 / 3.6;
 const SPEEDS = Object.freeze({
   car: 120 * METRES_PER_SECOND_OF_KMH,
   plane: 900 * METRES_PER_SECOND_OF_KMH,
-  mach1: SEA_LEVEL_SPEED_OF_SOUND,
-  mach5: 5 * SEA_LEVEL_SPEED_OF_SOUND,
+  mach3: 3 * SEA_LEVEL_SPEED_OF_SOUND,
+  mach10: 10 * SEA_LEVEL_SPEED_OF_SOUND,
   circular: CIRCULAR_SPEED,
   tenKm: 10000,
   escape: ESCAPE_SPEED,
@@ -144,6 +145,25 @@ const runs = new Map(
 export function runOf(preset) {
   speedOf(preset);
   return /** @type {ReturnType<typeof shotOf>} */ (runs.get(/** @type {Preset} */ (preset)));
+}
+
+/**
+ * How long and how far a shot that lands falls: over the round Earth, the distance measured along
+ * the ground, and for comparison over a flat one. Nothing for a shot that does not land.
+ * @param {string} preset
+ */
+export function fallOf(preset) {
+  const { path } = runOf(preset);
+  if (!path.impact) return null;
+  return {
+    round: { time: path.impact.time, distance: path.impact.angle * EARTH_MEAN_RADIUS },
+    flat: flatFall({
+      height: LAUNCH_ALTITUDE,
+      speed: path.speed,
+      mu: EARTH_GM,
+      surfaceRadius: EARTH_MEAN_RADIUS,
+    }),
+  };
 }
 
 /** The presets of a list, each once, in the order of the requirement. */

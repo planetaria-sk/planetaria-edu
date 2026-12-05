@@ -12,7 +12,7 @@ for (const vp of VIEWPORTS) {
       page.on('request', (r) => urls.push(r.url()));
       await openSim(page, { base: SUBPATH_BASE });
       await fireAll(page, 'circular');
-      await expect(value(page, 'period')).toHaveText('84.5');
+      await expect(value(page, 'period')).toHaveText('84.4');
       expect(problems).toEqual([]);
       expect(urls.length).toBeGreaterThan(8);
       for (const url of urls) expect(url.startsWith(SUBPATH_BASE), url).toBe(true);

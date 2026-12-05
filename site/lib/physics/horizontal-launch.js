@@ -102,6 +102,22 @@ export function launchPath({ radius, speed, mu, surfaceRadius }) {
   return path;
 }
 
+/**
+ * The same shot over a flat Earth, with the gravity of its surface everywhere: the fall of a
+ * stone from the launch height, carried sideways at the launch speed. For comparison with the
+ * path over the round Earth.
+ * @param {{ height: number, speed: number, mu: number, surfaceRadius: number }} shot
+ * @returns {{ time: number, distance: number }} s and m.
+ */
+export function flatFall({ height, speed, mu, surfaceRadius }) {
+  assertPositive(height, 'height');
+  assertPositive(speed, 'speed');
+  assertPositive(mu, 'gravitational parameter');
+  assertPositive(surfaceRadius, 'surface radius');
+  const time = Math.sqrt((2 * height) / (mu / surfaceRadius ** 2));
+  return { time, distance: speed * time };
+}
+
 /** @param {Path} path @param {number} angle rad @returns {number} Distance from the centre, m. */
 export const radiusAt = ({ radius, k }, angle) => (radius * k) / (1 + (k - 1) * Math.cos(angle));
 

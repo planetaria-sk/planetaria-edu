@@ -13,6 +13,7 @@ import {
   PRESET_IDS,
   computeState,
   createSession,
+  fallOf,
   createSimulationClock,
   frameState,
   runOf,
@@ -27,8 +28,8 @@ const R = 6371000;
 const KINDS = {
   car: 'impact',
   plane: 'impact',
-  mach1: 'impact',
-  mach5: 'impact',
+  mach3: 'impact',
+  mach10: 'impact',
   circular: 'circle',
   tenKm: 'ellipse',
   escape: 'parabola',
@@ -36,15 +37,15 @@ const KINDS = {
 };
 
 describe('SIM-004.2 and .3 the launch', () => {
-  it('is 10 km above the mean radius of the Earth', () => {
-    expect(LAUNCH_ALTITUDE).toBe(10000);
-    expect(LAUNCH_RADIUS).toBe(R + 10000);
+  it('is 2 km above the mean radius of the Earth', () => {
+    expect(LAUNCH_ALTITUDE).toBe(2000);
+    expect(LAUNCH_RADIUS).toBe(R + 2000);
   });
 
-  it('has circular speed about 7.9 km/s and escape speed about 11.2 km/s there', () => {
-    expect(CIRCULAR_SPEED).toBeCloseTo(Math.sqrt(GM / (R + 10000)), 6);
-    expect((CIRCULAR_SPEED / 1000).toFixed(1)).toBe('7.9');
-    expect((ESCAPE_SPEED / 1000).toFixed(1)).toBe('11.2');
+  it('has circular speed about 7.91 km/s and escape speed about 11.18 km/s there', () => {
+    expect(CIRCULAR_SPEED).toBeCloseTo(Math.sqrt(GM / (R + 2000)), 6);
+    expect((CIRCULAR_SPEED / 1000).toFixed(2)).toBe('7.91');
+    expect((ESCAPE_SPEED / 1000).toFixed(2)).toBe('11.18');
   });
 });
 
@@ -53,8 +54,8 @@ describe('SIM-004.7 the presets', () => {
     expect(PRESET_IDS).toEqual([
       'car',
       'plane',
-      'mach1',
-      'mach5',
+      'mach3',
+      'mach10',
       'circular',
       'tenKm',
       'escape',
@@ -66,10 +67,10 @@ describe('SIM-004.7 the presets', () => {
   it('have the speeds of the requirement, the Mach ones from 340.29 m/s', () => {
     expect(speedOf('car')).toBeCloseTo(120 / 3.6, 12);
     expect(speedOf('plane')).toBe(250);
-    expect(speedOf('mach1')).toBe(340.29);
-    expect(speedOf('mach5')).toBeCloseTo(1701.45, 10);
-    expect((speedOf('mach1') * 3.6).toFixed(0)).toBe('1225');
-    expect((speedOf('mach5') * 3.6).toFixed(0)).toBe('6125');
+    expect(speedOf('mach3')).toBeCloseTo(1020.87, 10);
+    expect(speedOf('mach10')).toBeCloseTo(3402.9, 10);
+    expect((speedOf('mach3') * 3.6).toFixed(0)).toBe('3675');
+    expect((speedOf('mach10') * 3.6).toFixed(0)).toBe('12250');
     expect(speedOf('circular')).toBe(CIRCULAR_SPEED);
     expect(speedOf('tenKm')).toBe(10000);
     expect(speedOf('escape')).toBe(ESCAPE_SPEED);
@@ -84,6 +85,31 @@ describe('SIM-004.7 the presets', () => {
   it('refuses an unknown preset', () => {
     expect(() => speedOf('rocket')).toThrow(RangeError);
     expect(() => computeState({ preset: 'rocket', time: 0 })).toThrow(RangeError);
+  });
+});
+
+// Chore c8: both distances of a fall come from the model.
+describe('SIM-004.8 how far a fall goes', () => {
+  it('gives a slow shot its fall over the round Earth and over a flat one', () => {
+    const { flat, round } = fallOf('mach10');
+    expect(round.time).toBe(runOf('mach10').duration);
+    expect(round.distance).toBeCloseTo(runOf('mach10').path.impact.angle * R, 6);
+    expect(round.distance / 1000).toBeCloseTo(76.09, 2);
+    expect(flat.distance / 1000).toBeCloseTo(68.68, 2);
+    expect(flat.time).toBeCloseTo(Math.sqrt((2 * 2000) / (GM / R ** 2)), 9);
+  });
+
+  // The car's fall is as long as that of a ball simply dropped.
+  it('has the car down after about 20.2 s, as long as a fall from rest', () => {
+    const { flat, round } = fallOf('car');
+    expect(flat.time.toFixed(1)).toBe('20.2');
+    expect(round.time.toFixed(1)).toBe('20.2');
+  });
+
+  it('gives none to a shot that does not land', () => {
+    for (const preset of ['circular', 'tenKm', 'escape', 'thirteenKm']) {
+      expect(fallOf(preset)).toBeNull();
+    }
   });
 });
 
@@ -115,13 +141,13 @@ describe('SIM-004.12 runs and time scales', () => {
   // A faster path is far out sooner: its run ends where it is as far from the centre as the
   // escape path at the end of its own, so that the picture need not shrink for it.
   it('ends a hyperbola as far out as the escape path ends', () => {
-    const k = (13000 ** 2 * (R + 10000)) / GM;
+    const k = (13000 ** 2 * (R + 2000)) / GM;
     const far = 2 / (1 + Math.cos((23 * Math.PI) / 36));
     const { path, endAngle, duration, points } = runOf('thirteenKm');
     expect(path.eccentricity).toBeCloseTo(k - 1, 9);
     expect(endAngle).toBeCloseTo(Math.acos((k / far - 1) / (k - 1)), 9);
-    expect((endAngle * 180) / Math.PI).toBeCloseTo(97.38, 1);
-    expect(points.at(-1).radius / (R + 10000)).toBeCloseTo(far, 9);
+    expect((endAngle * 180) / Math.PI).toBeCloseTo(97.42, 1);
+    expect(points.at(-1).radius / (R + 2000)).toBeCloseTo(far, 9);
     expect(computeState({ preset: 'thirteenKm', time: duration }).ball.angle).toBeCloseTo(
       endAngle,
       9,
@@ -153,8 +179,8 @@ describe('SIM-004.4 the shot on the stage', () => {
   });
 
   it('has no trail before the launch and the whole path at the end', () => {
-    expect(computeState({ preset: 'mach5', time: 0 }).shots[0].trail).toHaveLength(1);
-    const done = computeState({ preset: 'mach5', time: runOf('mach5').duration });
+    expect(computeState({ preset: 'mach10', time: 0 }).shots[0].trail).toHaveLength(1);
+    const done = computeState({ preset: 'mach10', time: runOf('mach10').duration });
     expect(done.shots[0].trail).toEqual(done.shots[0].points);
     expect(done).toMatchObject({ finished: true, launched: true });
   });

@@ -19,6 +19,7 @@ import {
 import {
   circularSpeed,
   escapeSpeed,
+  flatFall,
   launchPath,
   radiusAt,
   stateAtTime,
@@ -27,7 +28,7 @@ import {
 
 const R = 6371000;
 const GM = 3.98600435507e14;
-const H = 10000;
+const H = 2000;
 const r0 = R + H;
 const VC = Math.sqrt(GM / r0);
 const MOON = 384.4e6;
@@ -90,7 +91,7 @@ describe('SIM-004.5 the five outcomes', () => {
   });
 
   it('is an ellipse also slightly below circular speed, where the perigee clears the ground', () => {
-    const p = path(0.9999 * VC);
+    const p = path(0.99999 * VC);
     expect(p.kind).toBe('ellipse');
     expect(p.perigeeRadius).toBeGreaterThan(R);
     expect(p.apogeeRadius).toBeCloseTo(r0, 3);
@@ -102,13 +103,13 @@ describe('SIM-004.5 the five outcomes', () => {
     expect(path(12000).eccentricity).toBeCloseTo((12000 / VC) ** 2 - 1, 12);
   });
 
-  // The requirement's reference: about 84.5 min. Independent: 2 pi sqrt(r/g) with the surface
-  // gravity of the fact sheet, carried to the launch radius by Kepler's third law. Tolerance
-  // 0.1 %: the sheet's gravity has four figures.
-  it('gives the period of the circle, about 84.5 min', () => {
+  // The requirement's reference: about 84.3 min at the surface, carried to the launch radius by
+  // Kepler's third law. Independent: 2 pi sqrt(r/g) with the surface gravity of the fact sheet.
+  // Tolerance 0.1 %: the sheet's gravity has four figures, and the requirement three.
+  it('gives the period of the circle, about 84.3 min at the surface', () => {
     const fromGravity = 2 * Math.PI * Math.sqrt(R / 9.82) * (r0 / R) ** 1.5;
     within(path(VC).period, fromGravity, 1e-3);
-    within(path(VC).period, 84.5 * 60, 2e-3);
+    within(path(VC).period * (R / r0) ** 1.5, 84.3 * 60, 1e-3);
   });
 
   // Vis-viva at 10 km/s, worked out here: 1/a = 2/r - v^2/mu.
@@ -138,7 +139,7 @@ describe('SIM-004.5 the five outcomes', () => {
 });
 
 describe('SIM-004.4 the impact', () => {
-  it.each([120 / 3.6, 900 / 3.6, 340.29, 5 * 340.29, 6000])(
+  it.each([120 / 3.6, 900 / 3.6, 3 * 340.29, 10 * 340.29, 6000])(
     'at %f m/s is the analytic crossing of the surface, as numerical stepping finds it',
     (speed) => {
       const p = path(speed);
@@ -151,7 +152,7 @@ describe('SIM-004.4 the impact', () => {
   );
 
   // The limit of a flat Earth: fall from H under g less the centripetal share v^2/r. Tolerance
-  // 0.2 %: gravity changes by 0.3 % over the 10 km of the fall.
+  // 0.2 %: gravity changes by 0.06 % over the 2 km of the fall.
   it('of a slow shot is the fall of a stone, lengthened by the curvature', () => {
     for (const speed of [120 / 3.6, 900 / 3.6, 340.29]) {
       const r = R + H / 2;
@@ -169,8 +170,51 @@ describe('SIM-004.4 the impact', () => {
   });
 });
 
+// Chore c8, point 4: reference values computed by the architect with mu = 3.986004418e14 m^3/s^2,
+// R = 6371 km and a = 340.29 m/s, for a launch at 2 km. The repository's mu differs by 4 parts in
+// 10^9. Tolerance: half a unit of the last digit given, 0.005 s and 0.005 km.
+describe('SIM-004.8 the fall over a flat Earth and over the round one', () => {
+  const flat = (speed) => flatFall({ height: 2000, speed, mu: GM, surfaceRadius: R });
+  const near = (actual, expected) =>
+    expect(Math.abs(actual - expected), `${actual} against ${expected}`).toBeLessThanOrEqual(0.005);
+
+  it('lasts 20.18 s over a flat Earth, whatever the speed', () => {
+    for (const speed of [120 / 3.6, 250, 3 * 340.29, 10 * 340.29]) near(flat(speed).time, 20.18);
+  });
+
+  it.each([
+    ['a car', 120 / 3.6, 0.67],
+    ['an aeroplane', 250, 5.05],
+    ['Mach 3', 3 * 340.29, 20.6],
+    ['Mach 10', 10 * 340.29, 68.68],
+  ])('carries %s as far over a flat Earth as the reference says', (_, speed, km) => {
+    near(flat(speed).distance / 1000, km);
+  });
+
+  it.each([
+    ['a car', 120 / 3.6, 0.67],
+    ['an aeroplane', 250, 5.05],
+    ['Mach 3', 3 * 340.29, 20.78],
+    ['Mach 10', 10 * 340.29, 76.09],
+  ])('carries %s as far along the ground of the round Earth', (_, speed, km) => {
+    near((path(speed).impact.angle * R) / 1000, km);
+  });
+
+  it('takes 22.36 s at Mach 10 on the round Earth', () => {
+    near(path(10 * 340.29).impact.time, 22.36);
+  });
+
+  it.each([[{ height: 0 }], [{ speed: -1 }], [{ mu: NaN }], [{ surfaceRadius: 0 }]])(
+    'refuses %o',
+    (wrong) => {
+      const good = { height: 2000, speed: 100, mu: GM, surfaceRadius: R };
+      expect(() => flatFall({ ...good, ...wrong })).toThrow(RangeError);
+    },
+  );
+});
+
 describe('SIM-004.4 the motion along the path', () => {
-  const SPEEDS = [120 / 3.6, 5 * 340.29, VC, 9000, 10000, Math.SQRT2 * VC, 12000];
+  const SPEEDS = [120 / 3.6, 10 * 340.29, VC, 9000, 10000, Math.SQRT2 * VC, 12000];
 
   it.each(SPEEDS)('at %f m/s agrees with numerical stepping', (speed) => {
     const p = path(speed);
@@ -218,17 +262,20 @@ describe('SIM-004.4 the motion along the path', () => {
     within(apogee.speed, (10000 * r0) / p.apogeeRadius, 1e-9);
   });
 
-  it.each([VC, 0.9999 * VC, 10000])('at %f m/s the angle goes on past each revolution', (speed) => {
-    const p = path(speed);
-    expect(stateAtTime(p, p.period).angle).toBeCloseTo(2 * Math.PI, 8);
-    expect(stateAtTime(p, 2.5 * p.period).angle).toBeCloseTo(5 * Math.PI, 8);
-    let last = -1;
-    for (let k = 0; k <= 100; k++) {
-      const { angle } = stateAtTime(p, (k / 50) * p.period);
-      expect(angle).toBeGreaterThan(last);
-      last = angle;
-    }
-  });
+  it.each([VC, 0.99999 * VC, 10000])(
+    'at %f m/s the angle goes on past each revolution',
+    (speed) => {
+      const p = path(speed);
+      expect(stateAtTime(p, p.period).angle).toBeCloseTo(2 * Math.PI, 8);
+      expect(stateAtTime(p, 2.5 * p.period).angle).toBeCloseTo(5 * Math.PI, 8);
+      let last = -1;
+      for (let k = 0; k <= 100; k++) {
+        const { angle } = stateAtTime(p, (k / 50) * p.period);
+        expect(angle).toBeGreaterThan(last);
+        last = angle;
+      }
+    },
+  );
 
   it.each(SPEEDS)(
     'at %f m/s the time at an angle is the inverse of the angle at a time',

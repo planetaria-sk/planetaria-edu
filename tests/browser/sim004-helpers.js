@@ -6,8 +6,8 @@ export const SIM = `site/simulations/${SLUG}/`;
 export const PRESETS = [
   'car',
   'plane',
-  'mach1',
-  'mach5',
+  'mach3',
+  'mach10',
   'circular',
   'tenKm',
   'escape',

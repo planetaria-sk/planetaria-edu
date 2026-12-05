@@ -93,13 +93,13 @@ p {
 :is(
   [data-testid='label-shot-car'],
   [data-testid='label-shot-plane'],
-  [data-testid='label-shot-mach1'],
-  [data-testid='label-shot-mach5']
+  [data-testid='label-shot-mach3'],
+  [data-testid='label-shot-mach10']
 )::before {
   content: '';
   position: absolute;
   bottom: 100%;
-  left: 1.5px;
+  right: 1.5px;
   width: 1px;
   background: currentcolor;
   opacity: 0.6;
@@ -113,12 +113,34 @@ p {
   height: 20px;
 }
 
-[data-testid='label-shot-mach1']::before {
+[data-testid='label-shot-mach3']::before {
   height: 36px;
 }
 
-[data-testid='label-shot-mach5']::before {
+[data-testid='label-shot-mach10']::before {
   height: 52px;
+}
+
+/* The two lines of the stretch of the heights, and of the distances at the flat-Earth mark. */
+[data-testid='label-stretch'],
+[data-testid='label-flat'] {
+  white-space: pre;
+}
+
+[data-testid='label-flat'] {
+  text-align: right;
+}
+
+/* Down to the mark, which stands 48 px from the right end of the label. */
+[data-testid='label-flat']::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 47.5px;
+  width: 1px;
+  height: 48px;
+  background: currentcolor;
+  opacity: 0.35;
 }
 
 /* One width for every length of the bar, so that the words stay centred on one place. */
@@ -156,10 +178,15 @@ p {
   padding-inline: var(--space-2);
 }
 
-/* Both sentences have their room all along, so that nothing moves when one comes or goes. */
-.timescale {
+/* Every sentence has its room all along, so that nothing moves when one comes or goes. */
+.timescale,
+.shot-notes {
   display: grid;
   font-size: var(--text-sm);
+}
+
+.shot-notes > * {
+  grid-area: 1 / 1;
 }
 
 .presets {
@@ -169,7 +196,8 @@ p {
 
 .preset-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* The speeds of the third and fourth column are the longer ones. */
+  grid-template-columns: minmax(0, 86fr) minmax(0, 83fr) minmax(0, 96fr) minmax(0, 105fr);
   gap: var(--space-1);
 }
 
@@ -178,7 +206,7 @@ button.preset {
   align-content: center;
   justify-items: center;
   min-height: 44px;
-  padding: 2px var(--space-1);
+  padding: 2px 0;
   font-size: var(--text-sm);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -194,6 +222,13 @@ button.preset[aria-pressed='true'] {
   border-color: var(--color-accent);
   border-bottom-color: var(--shot);
   font-weight: bold;
+}
+
+/* On a phone four buttons share a narrow row. */
+@media (max-width: 599px) {
+  button.preset {
+    font-size: 0.75rem;
+  }
 }
 
 /* Under the row of the escape speed. */

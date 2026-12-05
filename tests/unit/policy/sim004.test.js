@@ -52,7 +52,37 @@ describe('policy SIM-004: facts the strings must contain', () => {
     expect(s('scale')).toMatch(/[Hh]ora nie je v mierke/);
     expect(s('scale')).toContain('{altitude}\u00a0km');
     expect(s('scale')).toContain('{factor}');
-    expect(s('scale')).toMatch(/[Vv]ýrez.*rovnakej mierke/);
+    expect(s('scale')).toMatch(/[Vv]ýrez.*výšky.*natiahnuté/);
+    expect(s('scale')).not.toMatch(/rovnakej mierke/);
+  });
+
+  // Chore c8: the close-up has two scales, and says so beside itself.
+  it('close-up: the factor of its heights and the height of the mountain (SIM-004.8)', () => {
+    expect(s('label.stretch')).toMatch(/[Vv]ýšky.*natiahnuté \{factor\}-krát/);
+    expect(s('label.stretch')).toMatch(/vzdialenost/);
+    expect(s('label.height')).toBe('{altitude}\u00a0km');
+  });
+
+  it('the flat-Earth mark: both distances, and why the real flight is longer', () => {
+    expect(s('label.flat')).toMatch(/[Gg]uľatá Zem.*\{round\}\u00a0km/);
+    expect(s('label.flat')).toMatch(/[Pp]lochá Zem.*\{flat\}\u00a0km/);
+    expect(s('note.flat')).toMatch(/dlhš.*lebo.*Zem/);
+    expect(s('note.flat')).toContain('{round}\u00a0s');
+    expect(s('note.flat')).toContain('{flat}\u00a0s');
+    // One sentence.
+    expect(s('note.flat').match(/\.(\s|$)/g)).toHaveLength(1);
+  });
+
+  it('the car: a ball dropped from the same height falls as long', () => {
+    expect(s('note.car')).toContain('{altitude}\u00a0km');
+    expect(s('note.car')).toContain('{time}\u00a0s');
+    expect(s('note.car')).toMatch(/pad/);
+  });
+
+  it('types no distance and no time of a fall: the model computes them', () => {
+    const typed = /\b(20\.[26]|68\.[67]|76\.[01]|22\.4)/;
+    expect(JSON.stringify(strings())).not.toMatch(typed);
+    expect(text(`${PAGE}/main.js`)).not.toMatch(typed);
   });
 
   it('assumptions and the speed of sound with its source (SIM-004.7, .10)', () => {
@@ -62,6 +92,14 @@ describe('policy SIM-004: facts the strings must contain', () => {
     expect(s('assumptions')).toContain('{radius}\u00a0km');
     expect(s('assumptions')).toContain('{sound}\u00a0m/s');
     expect(s('assumptions')).toContain('U.S. Standard Atmosphere, 1976');
+    // Names the presets the page has, and no button it lacks.
+    expect(s('assumptions')).toMatch(/Mach 3 a Mach 10/);
+    expect(s('assumptions')).not.toMatch(/Mach [15]\b/);
+  });
+
+  it('the requirement gives the period at the surface that its own formula gives', () => {
+    const requirement = text('docs/requirements/simulations/sim-004-newton-cannon.md');
+    expect(requirement).toMatch(/circular orbit at the surface \| about 84\.3 min/);
   });
 
   it('the Moon does not need escape speed; an escape path continues', () => {
@@ -93,6 +131,14 @@ describe('policy SIM-004: facts the strings must contain', () => {
 
 describe('policy SIM-004: model page', () => {
   const page = () => text('docs/models/newton-cannon.md');
+
+  it('records the mountain of 2 km, Mach 3 and 10, and the two scales of the close-up', () => {
+    expect(page()).toMatch(/[Ll]aunch altitude 2 km/);
+    expect(page()).toMatch(/Mach 3.*Mach 10|Mach 10.*Mach 3/s);
+    expect(page()).toMatch(/flat Earth/);
+    expect(page()).toMatch(/stretched/);
+    expect(page()).not.toMatch(/Mach [15]\b[^.]*6125/);
+  });
 
   it('is complete, has no em dash and is indexed', () => {
     for (const heading of [

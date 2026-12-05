@@ -95,7 +95,7 @@ for (const vp of VIEWPORTS) {
       await expect(page.locator('h1')).toHaveText(SK['sim004.title']);
       await expect(page.locator('[data-region="kind"]')).toHaveText(SK['sim004.kind']);
       await expect(page.locator('[data-region="scale"]')).toHaveText(
-        text('scale', { altitude: '10', factor: '140' }),
+        text('scale', { altitude: '2', factor: '700' }),
       );
       await expect(page.locator('[data-region="assumptions"]')).toHaveText(
         text('assumptions', { radius: `6${NNBSP}371`, sound: '340.29' }),
@@ -141,7 +141,7 @@ for (const vp of VIEWPORTS) {
     test('keeps every path and label in the stage, each label at one offset', async ({ page }) => {
       await openSim(page);
       const report = await survey(page);
-      expect(report).toEqual({ cases: 64, names: 15, failures: [] });
+      expect(report).toEqual({ cases: 64, names: 18, failures: [] });
     });
 
     // SIM-004.7.
@@ -154,9 +154,9 @@ for (const vp of VIEWPORTS) {
       const shown = {
         car: ['preset.car', `120${NBSP}${SK['sim004.unit.kmPerHour']}`],
         plane: ['preset.plane', `900${NBSP}${SK['sim004.unit.kmPerHour']}`],
-        mach1: ['preset.mach1', `1${NNBSP}225${NBSP}${SK['sim004.unit.kmPerHour']}`],
-        mach5: ['preset.mach5', `6${NNBSP}125${NBSP}${SK['sim004.unit.kmPerHour']}`],
-        circular: ['preset.circular', `7.90${NBSP}${SK['sim004.unit.kmPerSecond']}`],
+        mach3: ['preset.mach3', `3${NNBSP}675${NBSP}${SK['sim004.unit.kmPerHour']}`],
+        mach10: ['preset.mach10', `12${NNBSP}250${NBSP}${SK['sim004.unit.kmPerHour']}`],
+        circular: ['preset.circular', `7.91${NBSP}${SK['sim004.unit.kmPerSecond']}`],
         escape: ['preset.escape', `11.18${NBSP}${SK['sim004.unit.kmPerSecond']}`],
       };
       for (const [preset, [key, speed]] of Object.entries(shown)) {
@@ -190,19 +190,111 @@ for (const vp of VIEWPORTS) {
         await choose(page, preset);
         await scrubShare(page, 1);
         await expect(tid(page, 'label-closeup')).toHaveText(SK['sim004.label.closeup']);
-        await expect(tid(page, 'label-scale')).toHaveText(/^\d+\u00a0km$/);
+        await expect(tid(page, 'label-scale')).toHaveText(/^(5|10)\u00a0km$/);
+        await expect(tid(page, 'label-height')).toHaveText(text('label.height', { altitude: '2' }));
+        // Beside the close-up: by what factor its heights are stretched, as it is drawn.
+        const factor = await page.evaluate(() => window.sim004.layout().closeUp.stretch);
+        expect(factor).toBeGreaterThanOrEqual(2);
+        await expect(tid(page, 'label-stretch')).toHaveText(
+          text('label.stretch', { factor: String(factor) }),
+        );
         await expect(tid(page, `label-shot-${preset}`)).toBeVisible();
       }
       await tid(page, 'clear').click();
       await choose(page, 'tenKm');
       await expect(tid(page, 'label-closeup')).toBeHidden();
       await expect(tid(page, 'label-scale')).toBeHidden();
-      // The switch of the labels leaves the scale of the close-up.
+      await expect(tid(page, 'label-height')).toBeHidden();
+      await expect(tid(page, 'label-stretch')).toBeHidden();
+      // The switch of the labels leaves the scales of the close-up.
       await choose(page, 'car');
       await tid(page, 'labels-switch').click();
       await expect(tid(page, 'label-earth')).toBeHidden();
       await expect(tid(page, 'label-scale')).toBeVisible();
       await expect(tid(page, 'label-closeup')).toBeVisible();
+      await expect(tid(page, 'label-height')).toBeVisible();
+      await expect(tid(page, 'label-stretch')).toBeVisible();
+    });
+
+    // Chore c8: a flat Earth beside the real one, both distances computed by the model.
+    test('marks where Mach 10 would land on a flat Earth, and says why not', async ({ page }) => {
+      await openSim(page);
+      await choose(page, 'mach10');
+      await expect(tid(page, 'label-flat')).toBeHidden();
+      await expect(tid(page, 'flat-note')).toBeVisible();
+      await expect(tid(page, 'flat-note')).toHaveText(
+        text('note.flat', { round: '22.4', flat: '20.2' }),
+      );
+      await expect(tid(page, 'car-note')).toBeHidden();
+      await scrubShare(page, 1);
+      await expect(tid(page, 'label-flat')).toHaveText(
+        text('label.flat', { round: '76.1', flat: '68.7' }),
+        { useInnerText: true },
+      );
+      await choose(page, 'tenKm');
+      await expect(tid(page, 'flat-note')).toBeHidden();
+    });
+
+    test('says of the car that a dropped ball falls as long', async ({ page }) => {
+      await openSim(page);
+      await expect(tid(page, 'car-note')).toBeVisible();
+      await expect(tid(page, 'car-note')).toHaveText(
+        text('note.car', { altitude: '2', time: '20.2' }),
+      );
+      await expect(tid(page, 'flat-note')).toBeHidden();
+      await choose(page, 'plane');
+      await expect(tid(page, 'car-note')).toBeHidden();
+    });
+
+    // The longest speed, chosen and so in bold, in the font of this machine and in a wider one.
+    test('keeps every speed inside its button', async ({ page }) => {
+      await openSim(page);
+      for (const family of FONTS) {
+        if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
+        for (const preset of PRESETS) {
+          await choose(page, preset);
+          const broken = await page.evaluate(() =>
+            [...document.querySelectorAll('button.preset span')]
+              .filter((span) => {
+                const text = span.getBoundingClientRect();
+                const button = span.parentElement.getBoundingClientRect();
+                // Inside the border of 2 px, on one line.
+                const lines = text.height / parseFloat(getComputedStyle(span).lineHeight);
+                return text.left < button.left + 2 || text.right > button.right - 2 || lines > 1.5;
+              })
+              .map((span) => span.textContent),
+          );
+          expect(broken, `${family ?? 'system font'} ${preset}`).toEqual([]);
+        }
+      }
+    });
+
+    test('lays no label on another, ready and with every shot fired', async ({ page }) => {
+      await openSim(page);
+      const clashes = () =>
+        page.evaluate(() => {
+          const shown = [...document.querySelectorAll('[data-testid^="label-"]')]
+            .filter((e) => e.checkVisibility() && e.dataset.testid !== 'labels-switch')
+            .map((e) => ({ name: e.dataset.testid, r: e.getBoundingClientRect() }));
+          const found = [];
+          shown.forEach((a, i) => {
+            for (const b of shown.slice(i + 1)) {
+              const across = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+              const down = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+              if (across > 0.5 && down > 0.5) found.push(`${a.name} ${b.name}`);
+            }
+          });
+          return found;
+        });
+      for (const family of FONTS) {
+        if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
+        await tid(page, 'reset').click();
+        expect(await clashes(), `${family ?? 'system font'} ready`).toEqual([]);
+        for (const last of ['car', 'mach10', 'thirteenKm']) {
+          await fireAll(page, last);
+          expect(await clashes(), `${family ?? 'system font'} all, ${last}`).toEqual([]);
+        }
+      }
     });
 
     // PL-4.6: each slow speed has a leader up to its impact, which hides with it.
@@ -255,13 +347,13 @@ for (const vp of VIEWPORTS) {
       await fireAll(page);
       for (const preset of PRESETS) await expect(tid(page, `label-shot-${preset}`)).toBeVisible();
       await expect(tid(page, 'label-shot-circular')).toHaveText(
-        `7.90${NBSP}${SK['sim004.unit.kmPerSecond']}`,
+        `7.91${NBSP}${SK['sim004.unit.kmPerSecond']}`,
       );
       await expect(tid(page, 'label-shot-car')).toHaveText(
         `120${NBSP}${SK['sim004.unit.kmPerHour']}`,
       );
-      await expect(tid(page, 'label-shot-mach5')).toHaveText(
-        `6${NNBSP}125${NBSP}${SK['sim004.unit.kmPerHour']}`,
+      await expect(tid(page, 'label-shot-mach10')).toHaveText(
+        `12${NNBSP}250${NBSP}${SK['sim004.unit.kmPerHour']}`,
       );
       await tid(page, 'clear').click();
       for (const preset of PRESETS) await expect(tid(page, `label-shot-${preset}`)).toBeHidden();
@@ -292,7 +384,7 @@ for (const vp of VIEWPORTS.filter((v) => v.width >= 1024)) {
         await openSim(page, { reducedMotion });
         for (const family of FONTS) {
           if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
-          for (const preset of ['car', 'tenKm', 'escape', 'thirteenKm']) {
+          for (const preset of ['car', 'mach10', 'tenKm', 'escape', 'thirteenKm']) {
             await choose(page, preset);
             await scrubShare(page, 1);
             expect(await lowest(page), `${family ?? 'system font'} ${preset}`).toBeLessThanOrEqual(

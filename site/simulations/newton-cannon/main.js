@@ -8,6 +8,7 @@ import {
   PRESET_IDS,
   createSession,
   createSimulationClock,
+  fallOf,
   frameState,
   speedOf,
 } from '../../lib/core/cannon-state.js';
@@ -60,8 +61,8 @@ const kms = (/** @type {number} */ speed, decimals = 2) =>
 const NAMES = {
   car: { name: t('sim004.preset.car'), speed: kmh(speedOf('car')) },
   plane: { name: t('sim004.preset.plane'), speed: kmh(speedOf('plane')) },
-  mach1: { name: t('sim004.preset.mach1'), speed: kmh(speedOf('mach1')) },
-  mach5: { name: t('sim004.preset.mach5'), speed: kmh(speedOf('mach5')) },
+  mach3: { name: t('sim004.preset.mach3'), speed: kmh(speedOf('mach3')) },
+  mach10: { name: t('sim004.preset.mach10'), speed: kmh(speedOf('mach10')) },
   circular: { name: t('sim004.preset.circular'), speed: kms(CIRCULAR_SPEED) },
   tenKm: { name: null, speed: kms(speedOf('tenKm'), 0) },
   escape: { name: t('sim004.preset.escape'), speed: kms(ESCAPE_SPEED) },
@@ -109,6 +110,32 @@ setText(
 );
 byTestId('stage').setAttribute('aria-label', t('sim004.stage'));
 
+// The falls the page speaks of, as the model has them: over the round Earth and over a flat one.
+const fall = (/** @type {string} */ preset) =>
+  /** @type {NonNullable<ReturnType<typeof fallOf>>} */ (fallOf(preset));
+const altitude = formatNumber(LAUNCH_ALTITUDE / METRES_PER_KM, 0);
+const seconds = (/** @type {number} */ time) => formatNumber(time, 1);
+const kilometres = (/** @type {number} */ distance) => formatNumber(distance / METRES_PER_KM, 1);
+setText(
+  '[data-testid="car-note"]',
+  t('sim004.note.car', { altitude, time: seconds(fall('car').flat.time) }),
+);
+setText(
+  '[data-testid="flat-note"]',
+  t('sim004.note.flat', {
+    round: seconds(fall('mach10').round.time),
+    flat: seconds(fall('mach10').flat.time),
+  }),
+);
+/** What the labels say that no locale file can say alone. */
+const LABEL_TEXTS = {
+  height: t('sim004.label.height', { altitude }),
+  flat: t('sim004.label.flat', {
+    round: kilometres(fall('mach10').round.distance),
+    flat: kilometres(fall('mach10').flat.distance),
+  }),
+};
+
 /** @param {string} name A label of the stage. */
 const stageLabel = (name) => byTestId(`label-${name}`);
 for (const name of LABEL_NAMES) {
@@ -120,7 +147,12 @@ for (const name of LABEL_NAMES) {
     stageLabel(name).style.color = SHOT_COLOURS[preset];
   } else if (name.startsWith('continues-')) {
     stageLabel(name).textContent = t('sim004.label.continues');
-  } else if (name !== 'scale') stageLabel(name).textContent = t(`sim004.label.${name}`);
+  } else if (name === 'height' || name === 'flat') {
+    stageLabel(name).textContent = LABEL_TEXTS[name];
+  } else if (name !== 'scale' && name !== 'stretch') {
+    // The length of the scale bar and the stretch of the heights follow the drawing.
+    stageLabel(name).textContent = t(`sim004.label.${name}`);
+  }
 }
 
 // ---- State ----
@@ -235,7 +267,11 @@ let stars = [];
 function placeLabels(layout) {
   for (const name of LABEL_NAMES) stageLabel(name).hidden = !Object.hasOwn(layout.anchors, name);
   if (layout.closeUp) {
-    stageLabel('scale').textContent = formatQuantity(layout.closeUp.bar.km, 0, t('sim004.unit.km'));
+    const { bar, stretch } = layout.closeUp;
+    stageLabel('scale').textContent = formatQuantity(bar.km, 0, t('sim004.unit.km'));
+    stageLabel('stretch').textContent = t('sim004.label.stretch', {
+      factor: formatNumber(stretch, Number.isInteger(stretch) ? 0 : 1),
+    });
   }
   const extents = Object.fromEntries(
     LABEL_NAMES.filter((name) => !stageLabel(name).hidden).map((name) => {
@@ -302,8 +338,14 @@ function show(state) {
           minutes: formatNumber(state.timeScale / SECONDS_PER_MINUTE, 0),
         }),
   );
-  const leaves = state.kind === 'parabola' || state.kind === 'hyperbola';
-  byTestId('escape-note').style.visibility = leaves ? 'visible' : 'hidden';
+  // One sentence about the speed chosen, if there is one to say.
+  for (const [id, said] of /** @type {const} */ ([
+    ['car-note', state.preset === 'car'],
+    ['flat-note', state.preset === 'mach10'],
+    ['escape-note', state.kind === 'parabola' || state.kind === 'hyperbola'],
+  ])) {
+    byTestId(id).style.visibility = said ? 'visible' : 'hidden';
+  }
   fitScrub();
   drawStage();
 }

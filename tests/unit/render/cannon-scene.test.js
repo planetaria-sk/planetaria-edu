@@ -13,6 +13,7 @@ import {
   LAUNCH_RADIUS,
   PRESET_IDS,
   computeState,
+  fallOf,
   runOf,
   shotOf,
 } from '../../../site/lib/core/cannon-state.js';
@@ -46,9 +47,12 @@ const extents = (names) =>
     names.map((name) => {
       let width = 84;
       if (['earth', 'mountain', 'cannon', 'scale'].includes(name)) width = 44;
+      if (name === 'height') width = 38;
       if (name === 'closeup') width = 150;
+      if (name === 'stretch') width = 180;
+      if (name === 'flat') width = 140;
       if (name.startsWith('continues')) width = 140;
-      return [name, { width, height: 16 }];
+      return [name, { width, height: ['stretch', 'flat'].includes(name) ? 32 : 16 }];
     }),
   );
 const inside = (p, box, slack = 0.5) =>
@@ -176,6 +180,13 @@ describe('SIM-004.6 the camera', () => {
 });
 
 describe('SIM-004.8 the close-up', () => {
+  const STRETCHES = [2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+  const closeOf = (set, size, share = 1) => sceneLayout(stateOf(set, share), size).closeUp;
+  const true_ = (point) => ({
+    x: point.radius * Math.sin(point.angle),
+    y: point.radius * Math.cos(point.angle) - R,
+  });
+
   it('is there whenever a slow shot is on the stage, current or kept', () => {
     for (const set of SETS) {
       const slow = [set.preset, ...set.fired].some((preset) => SLOW.includes(preset));
@@ -185,7 +196,8 @@ describe('SIM-004.8 the close-up', () => {
     }
   });
 
-  // The reason for it: at the scale of the Earth the whole fall is too small to see.
+  // The reason for it: at the scale of the Earth the whole fall is too small to see. Mach 10
+  // goes 76 km, which on a wide stage is a few pixels.
   it('is needed: no slow shot gets 10 px along the ground in the main view', () => {
     for (const preset of SLOW) {
       for (const size of STAGES) {
@@ -195,38 +207,108 @@ describe('SIM-004.8 the close-up', () => {
     }
   });
 
-  it('is drawn at one scale both ways: true shape', () => {
-    for (const preset of SLOW) {
-      const state = stateOf({ preset, fired: [] });
-      const { closeUp } = sceneLayout(state, STAGES[0]);
-      const [shot] = closeUp.shots;
-      const end = state.shots[0].points.at(-1);
-      const dx = end.radius * Math.sin(end.angle);
-      const dy = end.radius * Math.cos(end.angle) - LAUNCH_RADIUS;
-      expect(shot.trail.at(-1).x - shot.trail[0].x).toBeCloseTo(dx * closeUp.pixelsPerMetre, 6);
-      expect(shot.trail[0].y - shot.trail.at(-1).y).toBeCloseTo(dy * closeUp.pixelsPerMetre, 6);
-    }
-  });
-
-  // 24 px: on a phone the fall at Mach 5 is 78 km long and 10 km high, at one scale both ways.
-  it('shows the slow shots large enough to read', () => {
+  it('has a scale of distances and one of heights, stretched by the factor it states', () => {
     for (const size of STAGES) {
       for (const preset of SLOW) {
-        const [shot] = sceneLayout(stateOf({ preset, fired: [] }), size).closeUp.shots;
-        expect(shot.trail.at(-1).y - shot.trail[0].y, `${preset} ${size.width}`).toBeGreaterThan(
-          24,
-        );
-        expect(shot.trail.at(-1).x - shot.trail[0].x).toBeGreaterThan(8);
+        const state = stateOf({ preset, fired: [] });
+        const closeUp = closeOf({ preset, fired: [] }, size);
+        const { pixelsPerMetre: along, pixelsPerMetreUp: up, stretch } = closeUp;
+        expect(STRETCHES).toContain(stretch);
+        expect(up / along).toBeCloseTo(stretch, 9);
+        const [shot] = closeUp.shots;
+        const end = true_(state.shots[0].points.at(-1));
+        // 4 decimals: the first point of a slow fall is exact to a few hundredths of a millimetre.
+        expect(shot.trail.at(-1).x - shot.trail[0].x).toBeCloseTo(end.x * along, 4);
+        expect(shot.trail.at(-1).y - shot.trail[0].y).toBeCloseTo((2000 - end.y) * up, 4);
       }
     }
   });
 
-  it('holds every fall, the ground, the cannon and the scale bar inside its box', () => {
+  it('marks the height of the mountain, 2 km, on the scale of heights', () => {
+    for (const size of STAGES) {
+      for (const preset of SLOW) {
+        const layout = sceneLayout(stateOf({ preset, fired: [] }), size);
+        const { height, cannon, mountain, pixelsPerMetreUp: up, box } = layout.closeUp;
+        expect(height.bottom - height.top).toBeCloseTo(2000 * up, 6);
+        expect(height.top).toBeCloseTo(cannon.muzzle.y, 6);
+        expect(height.x).toBeLessThan(Math.min(...mountain.map((p) => p.x)));
+        expect(height.x).toBeGreaterThan(box.x + 40);
+        expect(layout.anchors.height).toEqual({ x: height.x, y: (height.top + height.bottom) / 2 });
+      }
+    }
+  });
+
+  it('draws the ground with its real curvature at these scales', () => {
+    for (const size of STAGES) {
+      for (const preset of SLOW) {
+        const closeUp = closeOf({ preset, fired: [] }, size);
+        const { ground, cannon, height, pixelsPerMetre: along, pixelsPerMetreUp: up } = closeUp;
+        for (const p of ground) {
+          const x = (p.x - cannon.muzzle.x) / along;
+          expect(p.y - height.bottom).toBeCloseTo((R - Math.sqrt(R * R - x * x)) * up, 6);
+        }
+      }
+    }
+  });
+
+  // About 450 m over 76 km: R - sqrt(R^2 - x^2) at the impact of Mach 10.
+  it('lets the ground fall away under the shot at Mach 10', () => {
+    for (const size of STAGES) {
+      const closeUp = closeOf({ preset: 'mach10', fired: [] }, size);
+      const end = closeUp.shots[0].full.at(-1);
+      const drop = end.y - closeUp.height.bottom;
+      expect(drop / closeUp.pixelsPerMetreUp).toBeGreaterThan(445);
+      expect(drop / closeUp.pixelsPerMetreUp).toBeLessThan(465);
+      expect(drop, `${size.width}`).toBeGreaterThan(10);
+    }
+  });
+
+  it('shows where the shot at Mach 10 would land on a flat Earth, once it has landed', () => {
+    for (const size of STAGES) {
+      const flying = closeOf({ preset: 'mach10', fired: [] }, size, 0.7);
+      expect(flying.flat).toBeNull();
+      for (const set of [
+        { preset: 'mach10', fired: [] },
+        { preset: 'car', fired: ['mach10'] },
+      ]) {
+        const layout = sceneLayout(stateOf(set), size);
+        const { flat, cannon, height, shots, pixelsPerMetre: along } = layout.closeUp;
+        expect(flat.point.x - cannon.muzzle.x).toBeCloseTo(
+          fallOf('mach10').flat.distance * along,
+          6,
+        );
+        expect(flat.point.y).toBeCloseTo(height.bottom, 6);
+        expect(flat.from).toEqual({ x: cannon.muzzle.x, y: height.bottom });
+        const real = shots.find((s) => s.preset === 'mach10').full.at(-1);
+        expect(real.x - flat.point.x, `${size.width}`).toBeGreaterThan(14);
+        expect(layout.anchors.flat).toEqual(flat.point);
+      }
+      const without = sceneLayout(stateOf({ preset: 'mach3', fired: ['car'] }), size);
+      expect(without.closeUp.flat).toBeNull();
+      expect(without.anchors.flat).toBeUndefined();
+    }
+  });
+
+  // The fall at the speed of a car is 0.67 km long beside 2 km of height: on a phone it is a
+  // few pixels from the cliff, and nearly straight down.
+  it('shows the slow shots large enough to read', () => {
+    for (const size of STAGES) {
+      for (const preset of SLOW) {
+        const [shot] = closeOf({ preset, fired: [] }, size).shots;
+        expect(shot.trail.at(-1).y - shot.trail[0].y, `${preset} ${size.width}`).toBeGreaterThan(
+          50,
+        );
+        expect(shot.trail.at(-1).x - shot.trail[0].x, `${preset} ${size.width}`).toBeGreaterThan(7);
+      }
+    }
+  });
+
+  it('holds every fall, the marks, the cannon and the scale bar inside its box', () => {
     for (const set of SETS) {
       for (const size of STAGES) {
         const { closeUp, main } = sceneLayout(stateOf(set), size);
         if (!closeUp) continue;
-        const { box, bar } = closeUp;
+        const { box, bar, height, flat } = closeUp;
         expect(box.y).toBeGreaterThanOrEqual(main.y + main.height - 0.5);
         expect(box.y + box.height).toBeLessThanOrEqual(size.height + 0.5);
         const points = [
@@ -235,42 +317,99 @@ describe('SIM-004.8 the close-up', () => {
           closeUp.cannon.muzzle,
           { x: bar.x, y: bar.y },
           { x: bar.x + bar.length, y: bar.y },
+          { x: height.x, y: height.top },
+          { x: height.x, y: height.bottom },
+          ...(flat ? [flat.point] : []),
         ];
         expect(points.filter((p) => !inside(p, box))).toEqual([]);
       }
     }
   });
 
-  it('has a scale bar of a round length that is what it says', () => {
+  it('has a horizontal scale bar of 5 or 10 km that is what it says', () => {
     for (const set of SETS) {
       for (const size of STAGES) {
         const { closeUp } = sceneLayout(stateOf(set), size);
         if (!closeUp) continue;
         const { length, km } = closeUp.bar;
-        expect([1, 2, 5, 10, 20, 50]).toContain(km);
+        expect([5, 10]).toContain(km);
         expect(length).toBeCloseTo(km * 1000 * closeUp.pixelsPerMetre, 9);
         expect(length).toBeGreaterThan(20);
       }
     }
   });
 
-  it('keeps its scale while time runs', () => {
+  it('keeps its scales while time runs', () => {
     for (const preset of SLOW) {
-      const scales = SHARES.map(
-        (share) =>
-          sceneLayout(stateOf({ preset, fired: [] }, share), STAGES[0]).closeUp.pixelsPerMetre,
-      );
+      const scales = SHARES.map((share) => {
+        const closeUp = closeOf({ preset, fired: [] }, STAGES[0], share);
+        return `${closeUp.pixelsPerMetre} ${closeUp.pixelsPerMetreUp}`;
+      });
       expect(new Set(scales).size).toBe(1);
     }
   });
 
   it('has the ball of a slow shot, and none of a long one', () => {
-    expect(
-      sceneLayout(stateOf({ preset: 'car', fired: [] }, 0.5), STAGES[0]).closeUp.ball,
-    ).not.toBeNull();
-    expect(
-      sceneLayout(stateOf({ preset: 'tenKm', fired: ['car'] }), STAGES[0]).closeUp.ball,
-    ).toBeNull();
+    expect(closeOf({ preset: 'car', fired: [] }, STAGES[0], 0.5).ball).not.toBeNull();
+    expect(closeOf({ preset: 'tenKm', fired: ['car'] }, STAGES[0]).ball).toBeNull();
+  });
+
+  const placed = (set, size) => {
+    const layout = sceneLayout(stateOf(set), size);
+    return { layout, boxes: stageLabels(layout, extents(Object.keys(layout.anchors))) };
+  };
+  const cross = (a, b) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const NAMED = ['closeup', 'scale', 'stretch', 'height', 'flat', ...SLOW.map((p) => `shot-${p}`)];
+
+  it('keeps its labels clear of one another, in its box', () => {
+    for (const size of STAGES) {
+      for (const set of SETS) {
+        const { layout, boxes } = placed(set, size);
+        if (!layout.closeUp) continue;
+        const names = NAMED.filter((n) => boxes[n]);
+        for (const [i, a] of names.entries()) {
+          const corners = [boxes[a], { x: boxes[a].x + boxes[a].width, y: boxes[a].y }];
+          expect(
+            corners.every((c) => inside(c, layout.closeUp.box)),
+            `${a} ${label(set)} ${size.width}`,
+          ).toBe(true);
+          for (const b of names.slice(i + 1)) {
+            expect(cross(boxes[a], boxes[b]), `${a} ${b} ${label(set)} ${size.width}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it('runs no path through the distances of the flat-Earth mark', () => {
+    for (const size of STAGES) {
+      for (const fired of [[], [...PRESET_IDS]]) {
+        const { layout, boxes } = placed({ preset: 'mach10', fired }, size);
+        for (const shot of layout.closeUp.shots) {
+          expect(
+            shot.full.filter((p) => inside(p, boxes.flat, -1)),
+            `${shot.preset} ${size.width}`,
+          ).toEqual([]);
+        }
+      }
+    }
+  });
+
+  // Each speed ends at its impact, so that no leader of a faster shot runs through it.
+  it('ends each slow speed at its impact, clear of the leaders of the faster shots', () => {
+    for (const size of STAGES) {
+      const { layout, boxes } = placed({ preset: 'mach10', fired: [...SLOW] }, size);
+      SLOW.forEach((preset, row) => {
+        const box = boxes[`shot-${preset}`];
+        expect(box.x + box.width).toBeCloseTo(layout.anchors[`shot-${preset}`].x + 2, 6);
+        for (const faster of SLOW.slice(row + 1)) {
+          expect(layout.anchors[`shot-${faster}`].x, `${preset} ${faster}`).toBeGreaterThan(
+            box.x + box.width - 1,
+          );
+        }
+      });
+    }
   });
 });
 
@@ -298,8 +437,8 @@ describe('SIM-004.11 and PL-4.7 the labels', () => {
         expect(LABEL_NAMES).toContain(name);
       }
     }
-    // Five fixed names, one for each speed, one note for each of the two open paths.
-    expect(LABEL_NAMES).toHaveLength(7 + PRESET_IDS.length);
+    // Eight fixed names, one for each speed, one note for each of the two open paths.
+    expect(LABEL_NAMES).toHaveLength(10 + PRESET_IDS.length);
   });
 
   it('keeps every label at one offset from the thing it names, through every state', () => {
@@ -338,7 +477,7 @@ describe('SIM-004.11 and PL-4.7 the labels', () => {
   });
 
   it('sets the speeds of the slow shots in rows of their own under their impacts', () => {
-    const layout = sceneLayout(stateOf({ preset: 'mach5', fired: [...SLOW] }), STAGES[3]);
+    const layout = sceneLayout(stateOf({ preset: 'mach10', fired: [...SLOW] }), STAGES[3]);
     const boxes = shown(layout);
     const rows = SLOW.map((preset) => boxes[`shot-${preset}`]);
     for (let i = 1; i < rows.length; i++) {
@@ -426,7 +565,7 @@ describe('SIM-004.6 the continuation of an escape path', () => {
 // PL-4.6: what points from a speed to its impact belongs to the label, and hides with it.
 describe('SIM-004 the leaders of the speeds', () => {
   it('are not drawn on the canvas', () => {
-    const state = stateOf({ preset: 'mach5', fired: [...SLOW] });
+    const state = stateOf({ preset: 'mach10', fired: [...SLOW] });
     const size = STAGES[0];
     const { ctx, log } = recorder();
     drawScene(ctx, state, size, []);

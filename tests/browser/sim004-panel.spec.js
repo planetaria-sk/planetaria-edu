@@ -16,14 +16,14 @@ const NONE = () => SK['panel.noValue'];
 
 /** The values of every speed: speed, type, eccentricity, perigee, apogee, period. */
 const EXPECTED = {
-  car: ['0.033', 'impact', '0.99998', null, '10', null],
-  plane: ['0.250', 'impact', '0.99900', null, '10', null],
-  mach1: ['0.340', 'impact', '0.99815', null, '10', null],
-  mach5: ['1.701', 'impact', '0.95366', null, '10', null],
-  circular: ['7.904', 'circle', '0.00000', '10', '10', '84.5'],
-  tenKm: ['10.000', 'ellipse', '0.60085', '10', null, null],
-  escape: ['11.177', 'parabola', '1.00000', '10', null, null],
-  thirteenKm: ['13.000', 'hyperbola', '1.70544', '10', null, null],
+  car: ['0.033', 'impact', '0.99998', null, '2', null],
+  plane: ['0.250', 'impact', '0.99900', null, '2', null],
+  mach3: ['1.021', 'impact', '0.98334', null, '2', null],
+  mach10: ['3.403', 'impact', '0.81486', null, '2', null],
+  circular: ['7.909', 'circle', '0.00000', '2', '2', '84.4'],
+  tenKm: ['10.000', 'ellipse', '0.59884', '2', null, null],
+  escape: ['11.184', 'parabola', '1.00000', '2', null, null],
+  thirteenKm: ['13.000', 'hyperbola', '1.70205', '2', null, null],
 };
 
 for (const vp of VIEWPORTS) {
@@ -37,7 +37,7 @@ for (const vp of VIEWPORTS) {
       await expect(page.locator('[data-row] .label')).toHaveText(
         ROWS.map((row) => SK[`sim004.panel.${row}`]),
       );
-      await expect(value(page, 'circular')).toHaveText('7.90');
+      await expect(value(page, 'circular')).toHaveText('7.91');
       await expect(value(page, 'escape')).toHaveText('11.18');
       for (const row of ['speed', 'circular', 'escape']) {
         await expect(unit(page, row)).toHaveText(SK['sim004.unit.kmPerSecond']);
@@ -50,7 +50,7 @@ for (const vp of VIEWPORTS) {
         await expect(value(page, 'eccentricity'), preset).toHaveText(eccentricity);
         await expect(value(page, 'perigee'), preset).toHaveText(perigee ?? NONE());
         if (preset === 'tenKm') {
-          await expect(value(page, 'apogee')).toHaveText(new RegExp(`^19${NNBSP}2\\d\\d$`));
+          await expect(value(page, 'apogee')).toHaveText(new RegExp(`^19${NNBSP}0\\d\\d$`));
           await expect(unit(page, 'apogee')).toHaveText(SK['sim004.unit.km']);
           await expect(value(page, 'period')).toHaveText(/^33\d\.\d$/);
           await expect(unit(page, 'period')).toHaveText(SK['units.minute']);

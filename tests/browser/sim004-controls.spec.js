@@ -61,7 +61,7 @@ for (const vp of VIEWPORTS) {
       await openSim(page);
       for (const preset of PRESETS) {
         await choose(page, preset);
-        const slow = ['car', 'plane', 'mach1', 'mach5'].includes(preset);
+        const slow = ['car', 'plane', 'mach3', 'mach10'].includes(preset);
         await expect(tid(page, 'scale-time')).toHaveText(
           slow
             ? text('timescale.fall', { seconds: '5' })
@@ -78,7 +78,7 @@ for (const vp of VIEWPORTS) {
     test('the scrub slider drags through the run of the speed chosen', async ({ page }) => {
       await openSim(page);
       for (const [preset, unit] of [
-        ['mach5', SK['units.second']],
+        ['mach10', SK['units.second']],
         ['tenKm', SK['units.minute']],
         ['car', SK['units.second']],
       ]) {
@@ -100,12 +100,12 @@ for (const vp of VIEWPORTS) {
     // SIM-004.11.
     test('choosing a speed loads the cannon; one control clears the shots', async ({ page }) => {
       await openSim(page);
-      await choose(page, 'mach1');
+      await choose(page, 'mach3');
       await toggle(page).click();
       await waitForTime(page, 2);
       await choose(page, 'tenKm');
       expect(await clock(page)).toMatchObject({ time: 0, state: 'stopped' });
-      expect((await state(page)).fired).toEqual(['mach1']);
+      expect((await state(page)).fired).toEqual(['mach3']);
       await expect(tid(page, 'clear')).toBeEnabled();
       await scrubShare(page, 0.5);
       await tid(page, 'clear').click();

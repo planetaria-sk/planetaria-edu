@@ -22,6 +22,15 @@ Versioning: Semantic Versioning.
   modulus and the shape of the light curve, validated and documented in
   `docs/models/cepheid-distance.md`.
 
+### Changed
+
+- SIM-004, Newton's cannon: the cannon stands at 2 km instead of 10 km, and the presets Mach 1 and
+  Mach 5 became Mach 3 and Mach 10. The close-up has a scale of distances and a stretched one of
+  heights, with the factor written in it and the height of the mountain marked; the ground curves
+  away at these scales, and for Mach 10 the landing point over a flat Earth is marked beside the
+  real one, with both distances. A sentence says that a ball dropped from that height falls as long
+  as the shot at the speed of a car, and one why the real flight at Mach 10 is longer.
+
 ## [0.0.14] - 2026-12-05
 
 ### Added
