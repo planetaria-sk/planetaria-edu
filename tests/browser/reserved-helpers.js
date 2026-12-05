@@ -4,7 +4,6 @@
 import { expect } from '@playwright/test';
 
 export const RESERVED = [
-  ['planetary-transits', 20261206],
   ['cepheids-and-distance', 20261208],
   ['star-field-transits', 20261217],
 ].map(([slug, seed]) => ({ slug, seed }));

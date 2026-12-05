@@ -23,9 +23,8 @@ measurable fraction of the light, and the size of the dip tells us the size of t
   2. Real examples of a moon and of rings: the Earth with the Moon, and Saturn with its
      rings (the Saturn of group 1 can be shown with and without them).
   3. Known exoplanets: one hot Jupiter, one super-Earth or mini-Neptune, and one massive
-     rocky planet of the kind informally called a mega-Earth. Each is a named, confirmed
-     planet with its radius, its star's radius and the source of both. The page says
-     that "mega-Earth" is an informal name.
+     rocky super-Earth. Each is a named, confirmed planet with its radius, its star's
+     radius and the source of both.
   4. Illustrative models, clearly labelled as not real objects: a planet with a large
      moon and a planet with a wide ring, chosen so that their marks on the light curve
      are easy to see.
