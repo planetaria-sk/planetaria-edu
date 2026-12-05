@@ -1,7 +1,9 @@
 # Epic E2.9: From a star field to an exoplanet (SIM-016)
 
-Step A status: merged - 5a9c5e8, 2026-12-04 (untagged; CI green on 8d43592, the same tree).
-Step B is open: the epic is not complete.
+Status: Complete - 9b9b1a7 (v0.0.14), 2026-12-05
+
+Step A: merged - 5a9c5e8, 2026-12-04 (untagged; CI green on 8d43592, the same tree).
+Step B: merged - 9b9b1a7, 2026-12-05 (CI green on 6653452, the same tree).
 
 Milestone: M2 · Item 9 (added by the owner, 2026-12-04, with priority)
 
@@ -145,8 +147,8 @@ chosen; labels off; reduced motion.
 - [x] Standard browser tests: no console errors, start/pause/resume/reset, choosing by
       pointer and keyboard, nothing shifts layout, subpath, four viewports, label switch,
       reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
-      every commit except RED; CI green on one squashed commit; completion audit by a fresh
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; full gate green on
+      every commit except RED (since A13 the complete gate once, in CI); CI green on one squashed commit; completion audit by a fresh
       read-only agent.
 
 ## Working beside other sessions
@@ -234,7 +236,7 @@ E2.9: the owner reviewed the page and likes it. APPROVED in substance, with the 
 which amend the requirement and the contract by owner instruction. After them, one more
 screenshot checkpoint before the refactor and the audit." (A13 to A20)
 
-- [ ] 2026-12-04 A13 (owner instruction) Checks from now on: the full gate and the whole browser
+- [x] 2026-12-04 A13 (owner instruction) Checks from now on: the full gate and the whole browser
       suite are not run on the owner's machine, which is saturated by three sessions. Before each
       commit, as separate commands: `npx prettier --check .`, `npx eslint .`,
       `npx tsc --noEmit -p tsconfig.json`, `npx vitest run --coverage`, and the browser tests of
@@ -437,7 +439,7 @@ addition of the same day (A42).
       (20 to 50 days); the slim rows at 1024 x 768; the nine texts of the cases.
 - [x] 2026-12-04 A56 (change) The frame of the open row encloses its text as well as the button
       and the curve. Test first.
-- [ ] 2026-12-04 A57 (owner instruction) Then the completion audit by a fresh read-only agent on
+- [x] 2026-12-04 A57 (owner instruction) Then the completion audit by a fresh read-only agent on
       the final tree, its findings closed; current main brought into the branch, every other entry
       of the shared files kept and the counts of reserved pages adjusted; one squashed commit
       pushed as ci/star-field-transits-2 for the complete gate (granted for that branch only, and
@@ -481,7 +483,7 @@ addition of the same day (A42).
       The requirement file amended for this by the owner's instruction.
 - [x] 2026-12-05 A64 (decision) The stars are numbered in the order of discovery, 1 to 7: the star
       with the single dip and the eruption becomes 4, the former 4 to 6 become 5 to 7.
-- [ ] 2026-12-05 A65 (owner instruction) A62 approved, with the rings, the early dip, the faint
+- [x] [stopped at the wait; the rest done under A67] 2026-12-05 A65 (owner instruction) A62 approved, with the rings, the early dip, the faint
       eruption, the axis, the line on the last found star and the texts accepted as built. Then,
       without a further stop unless something does not come out as described: a fresh read-only
       audit and its findings closed; wait up to 60 minutes for the merges of Newton's cannon
@@ -489,12 +491,12 @@ addition of the same day (A42).
       pushed as ci/star-field-transits-3; when green, squash-merge into main if the checkout is
       clean and unmoved, the tree equal to the tested one; docs commit; annotated tag; remove the
       worktree, delete no branch. No push of main or of a tag.
-- [ ] 2026-12-05 A66 (change) The two texts on the moon for the candidate and the confirmed star
+- [x] 2026-12-05 A66 (change) The two texts on the moon for the candidate and the confirmed star
       say what such a moon can do, not what has been seen: its step can stand before or after the
       dip, can be longer or shorter and can be missing, because the moon is at another place around
       the planet at each transit; what each state still lacks stays. Test first. The orbit of the
       moon, the numbering by discovery and the fixes of the audit are accepted.
-- [ ] 2026-12-05 A67 (owner instruction) The wait of A65 ended without the lens and the session
+- [x] 2026-12-05 A67 (owner instruction) The wait of A65 ended without the lens and the session
       stopped; main is now at `8a9aaaa` with both merges. Confirm it, bring it in, rerun the checks
       and retake the captures; one squashed commit pushed as ci/star-field-transits-3, publishing
       it alone; when green, squash-merge if the checkout is clean and unmoved and the tree equals
@@ -907,3 +909,7 @@ height of 1.2; with six lines the others keep 24.2. A test forces the six lines.
 unchanged.
 
 ## Status
+
+Complete, 2026-12-05. Squashed commit `6653452` on `ci/star-field-transits-4`, tree `9770051`,
+on main `8a9aaaa`; CI run 47513433909 green (1791 unit tests, 1821 browser tests passed, 52
+skipped). Merged as `9b9b1a7` with the same tree, tagged `v0.0.14`.

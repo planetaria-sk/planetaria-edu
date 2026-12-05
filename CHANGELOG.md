@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.14] - 2026-12-05
+
 ### Added
 
 - SIM-016, from a star field to an exoplanet: an enlarged part of the first science image of TESS

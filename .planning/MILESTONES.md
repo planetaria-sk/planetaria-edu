@@ -58,4 +58,4 @@ complete 2026-12-04 (v0.0.8). E2.3 Jupiter's moons (SIM-011, item 3),
 Galaxy rotation curves (SIM-012, item 4), `epics/m2-4-galaxy-rotation-curves.md`, complete
 2026-12-05 (v0.0.11). E2.1 Gravitational lens (SIM-008, item 1),
 `epics/m2-1-gravitational-lens.md`, complete 2026-12-05 (v0.0.13). E2.9 From a star field to an
-exoplanet (SIM-016), `epics/m2-9-star-field-transits.md`, in progress.
+exoplanet (SIM-016), `epics/m2-9-star-field-transits.md`, complete 2026-12-05 (v0.0.14).
