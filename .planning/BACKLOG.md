@@ -306,4 +306,4 @@ Target of each: a test chore on SIM-015, not scheduled.
   set can be had whose terms plainly permit it (2026-12-04). Target: not scheduled.
 - README: the list of published pages does not name Jupiter's moons (SIM-011, v0.0.10), and its
   table of preview addresses does not give it either (seen 2026-12-04 while merging E2.4). Why:
-  outside what the owner approved for this merge. Target: the next docs commit.
+  outside what the owner approved for this merge. Target: a docs chore.

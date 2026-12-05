@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-05
+
 ### Added
 
 - SIM-012, galaxy rotation curves: the rotation curve of the galaxy NGC 3198 from a published

@@ -1,5 +1,7 @@
 # Epic E2.4: Galaxy rotation curves (SIM-012)
 
+Status: Complete - e0251e7 (v0.0.11), 2026-12-05
+
 Milestone: M2 · Item 4
 
 Contract status: APPROVED 2026-12-04 by the owner, with the requirement file
@@ -59,19 +61,19 @@ sets the checks, the layout and the label rule, and says when to stop early.
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/galaxy-rotation-curves/`; the entry is removed from the
+- [x] The page is served at `site/simulations/galaxy-rotation-curves/`; the entry is removed from the
       reserved list; the home page lists it under "Simulácie"; the directory policy test
       lists the same addresses.
-- [ ] SIM-012.1 to .11 each demonstrated by a named test or capture.
-- [ ] Validation table of the requirement complete: every reference with its source, the
+- [x] SIM-012.1 to .11 each demonstrated by a named test or capture.
+- [x] Validation table of the requirement complete: every reference with its source, the
       date it was opened and a tolerance with its reason; measured values in the handoff.
-- [ ] The page states its kind of content, what is and is not to scale, and its
+- [x] The page states its kind of content, what is and is not to scale, and its
       assumptions, near the picture.
-- [ ] The label rule holds, proven by a test.
-- [ ] Standard browser tests for this page: no console errors, every control, playback
+- [x] The label rule holds, proven by a test.
+- [x] Standard browser tests for this page: no console errors, every control, playback
       where the page has it, nothing shifts layout, everything stays in frame, subpath,
       four viewports, label switch, reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
       squashed commit; completion audit by a fresh read-only agent.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
@@ -182,3 +184,12 @@ Done, 2026-12-04:
 ## Status
 
 Kickoff received 2026-12-04 (implementer, branch `feature/galaxy-rotation-curves`).
+
+### Handoff and merge, 2026-12-05
+
+Handoff APPROVED by the owner, 2026-12-04, with the fix A1 and the answer A4. CI run
+47485180378 passed on the squashed commit `8984fd2` of branch `ci/galaxy-rotation-curves-3`, on
+the published `main` at `b4c04e8`: 74 unit test files, 1533 browser tests, 46 skipped. Its tree
+is `3e7bc7cc1d3450416ce7a53bc596c49c882cbf7b`.
+
+Merged into `main` as `e0251e7`, whose tree is the one CI tested, and tagged v0.0.11.

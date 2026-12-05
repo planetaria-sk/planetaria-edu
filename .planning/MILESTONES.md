@@ -51,4 +51,6 @@ Epics: E2.7 Apparent retrograde motion of Mars (SIM-010, item 7),
 library of objects (SIM-015), `epics/m2-8-image-cutouts.md`, complete 2026-12-04 (v0.0.6). E2.2
 Geocentric and heliocentric models (SIM-009, item 2), `epics/m2-2-geocentric-heliocentric.md`,
 complete 2026-12-04 (v0.0.8). E2.3 Jupiter's moons (SIM-011, item 3),
-`epics/m2-3-jupiter-moons.md`, complete 2026-12-04 (v0.0.10).
+`epics/m2-3-jupiter-moons.md`, complete 2026-12-04 (v0.0.10). E2.4
+Galaxy rotation curves (SIM-012, item 4), `epics/m2-4-galaxy-rotation-curves.md`, complete
+2026-12-05 (v0.0.11).
