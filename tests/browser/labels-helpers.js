@@ -8,6 +8,7 @@ import * as sim006 from './sim006-helpers.js';
 import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
 import * as sim011 from './sim011-helpers.js';
+import * as sim012 from './sim012-helpers.js';
 import * as sim015 from './sim015-helpers.js';
 
 export const SIMS = [
@@ -104,6 +105,16 @@ export const SIMS = [
     after: 'names-switch',
     busy: (page) => sim011.scrubTo(page, 3 * sim011.DAY),
     frame: [{ offset: 2 * sim011.DAY, names: true }, 120],
+  },
+  {
+    name: 'SIM-012',
+    slug: 'galaxy-rotation-curves',
+    global: 'sim012',
+    open: sim012.openSim,
+    module: sim012.MODULE,
+    after: 'scrub',
+    busy: (page) => sim012.scrubTo(page, 300 * sim012.MEGAYEAR),
+    frame: [{ offset: 200 * sim012.MEGAYEAR, amount: 0.5 }, 120],
   },
   {
     name: 'SIM-015',

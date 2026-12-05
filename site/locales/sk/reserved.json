@@ -12,8 +12,6 @@
   "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru.",
   "reserved.gravitational-lens.title": "Gravitačná šošovka",
   "reserved.gravitational-lens.description": "Simulácia ukáže, ako gravitácia hmotného telesa ohýba dráhy svetla. Bude vidno, po akých cestách sa svetlo dostane k pozorovateľovi a ako sa pritom mení obraz vzdialeného zdroja.",
-  "reserved.galaxy-rotation-curves.title": "Rotačné krivky galaxií",
-  "reserved.galaxy-rotation-curves.description": "Rotačná krivka ukazuje, ako rýchlo obiehajú hviezdy a plyn v rôznych vzdialenostiach od stredu galaxie. V simulácii sa bude dať zapnúť a vypnúť halo tmavej hmoty a sledovať, ako sa krivka zmení.",
   "reserved.star-field-transits.title": "Od hviezdneho poľa k exoplanéte",
   "reserved.star-field-transits.description": "Ďalekohľad TESS sleduje naraz tisíce hviezd. Simulácia ukáže na skutočnej snímke hviezdneho poľa, ako sa hľadajú hviezdy, ktorých jas opakovane nepatrne klesne, a ako sa ich jasnosť zaznamenáva do svetelnej krivky. Pravidelne sa opakujúce poklesy môžu prezradiť planétu."
 }
