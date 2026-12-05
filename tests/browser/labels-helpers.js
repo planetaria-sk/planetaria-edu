@@ -12,6 +12,7 @@ import * as sim010 from './sim010-helpers.js';
 import * as sim011 from './sim011-helpers.js';
 import * as sim012 from './sim012-helpers.js';
 import * as sim015 from './sim015-helpers.js';
+import * as sim016 from './sim016-helpers.js';
 
 export const SIMS = [
   {
@@ -158,6 +159,19 @@ export const SIMS = [
     atStart: 0,
     /** The button that sets something in motion; the playback pages have play. */
     start: 'find',
+  },
+  {
+    name: 'SIM-016',
+    slug: 'star-field-transits',
+    global: 'sim016',
+    open: sim016.openSim,
+    module: sim016.MODULE,
+    after: 'scrub',
+    busy: (page) => sim016.holdAt(page, 150),
+    frame: [{ time: 150 }, 0],
+    /** No star is marked until it dims. */
+    atStart: 0,
+    start: 'play-toggle',
   },
 ];
 

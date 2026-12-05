@@ -1,0 +1,500 @@
+/* Layout of SIM-016, kept consistent with the other pages of one picture. Component styles live
+   in ../../lib/ui/base.css. */
+.sim {
+  /* The colours of the three states of a star, and of the symbol on their marks. Each stands out
+     at least 3 to 1 from its white symbol and from the dark grounds. */
+  --star-one: #d93636;
+  --star-candidate: #c27803;
+  --star-repeated: #1a8a3e;
+  --star-symbol: #ffffff;
+  /* The side of a mark. */
+  --badge: 22px;
+
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.refs {
+  font-size: var(--text-sm);
+}
+
+.sim-header {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.sim-body,
+.sim-side,
+.sim-controls,
+.explanation {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.sim-controls {
+  gap: var(--space-1);
+}
+
+.explanation {
+  gap: var(--space-1);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.stage-column {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.badge {
+  display: block;
+  width: var(--badge);
+  height: var(--badge);
+}
+
+.state-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.state-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.stage-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: start;
+  background: var(--color-stage);
+  overflow: hidden;
+}
+
+.stage-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The button of a star lies over its circle, which the canvas draws. */
+.star-mark {
+  position: absolute;
+  width: var(--ring);
+  height: var(--ring);
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.star-mark[hidden] {
+  display: none;
+}
+
+.body-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: var(--text-sm);
+  font-weight: bold;
+  line-height: 1.2;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+
+.star-rows {
+  /* The height of a row, and the side of its square cut-out. */
+  --row: 64px;
+
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One shape for a row, waiting or recording, chosen or not. */
+.star-row,
+.star-row:disabled {
+  display: grid;
+  /* The mark of the state has its room at the end of the row, empty or not. */
+  grid-template-columns: 2ch var(--row) minmax(0, 1fr) var(--badge);
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 2px var(--space-1);
+  color: var(--color-text);
+  background: transparent;
+  border: 2px solid var(--color-border);
+  border-radius: var(--space-2);
+  text-align: left;
+}
+
+.star-row:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.star-rows h3 {
+  margin: 0;
+  font: inherit;
+}
+
+/* One frame around the open row: its button, its curve and its words. It is an outline drawn
+   inside the row, so that nothing moves; the button's own line gives way to it. */
+.star-rows li[data-open] {
+  border-radius: var(--space-2);
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+}
+
+.star-row[aria-expanded='true'] {
+  border-color: transparent;
+}
+
+.row-number {
+  font-weight: bold;
+  text-align: center;
+}
+
+.row-cutout {
+  display: block;
+  width: var(--row);
+  height: var(--row);
+  background: var(--color-stage);
+}
+
+.row-record {
+  position: relative;
+  display: block;
+  height: var(--row);
+  background: var(--color-stage);
+}
+
+.row-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.row-waiting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The texts of the states lie on one another: the panel keeps the room of the longest. */
+.row-panel {
+  display: grid;
+  padding: var(--space-1) var(--space-2);
+}
+
+.row-panel[hidden] {
+  display: none;
+}
+
+.row-panel p {
+  grid-area: 1 / 1;
+  line-height: 1.3;
+}
+
+.row-panel .row-eruption {
+  grid-area: 2 / 1;
+}
+
+/* The open row draws its curve taller, on the same axis of time. */
+.star-rows li[data-open] .row-record {
+  height: var(--open, 110px);
+}
+
+.axis-ticks {
+  position: relative;
+  height: 1.4em;
+}
+
+.axis-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.axis-ticks span:first-child {
+  transform: none;
+}
+
+.axis-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.axis-name {
+  margin-left: auto;
+}
+
+/* Two short texts at the two ends of one line. */
+.line-ends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+}
+
+/* Its room is kept while it is empty, so that nothing moves when its words appear. */
+.status {
+  min-width: 16ch;
+  min-height: 1.5em;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.playback .slider {
+  flex-basis: 100%;
+}
+
+/* One width for every wording of the start button, enabled or not. */
+.playback-buttons button {
+  min-width: 13ch;
+}
+
+.playback-buttons [data-testid='play-toggle'] {
+  width: 20ch;
+}
+
+.playback-buttons {
+  flex-wrap: wrap;
+}
+
+/* The line on the time scale takes what the label switch leaves it. */
+.control-row > p {
+  flex: 1 1 18rem;
+}
+
+[data-testid='scrub-readout'] .value {
+  min-width: 5ch;
+}
+
+[data-testid='step'] {
+  min-width: 14ch;
+}
+
+#sources {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* On a narrow screen each light curve has a line of its own, as wide as the row. */
+@media (max-width: 599px) {
+  .star-rows {
+    --row: 48px;
+  }
+
+  .star-row,
+  .star-row:disabled {
+    grid-template-columns: 2ch var(--row) minmax(0, 1fr) var(--badge);
+    grid-template-areas:
+      'number cutout . mark'
+      'record record record record';
+    row-gap: var(--space-1);
+  }
+
+  .row-number {
+    grid-area: number;
+  }
+
+  .row-cutout {
+    grid-area: cutout;
+  }
+
+  .row-record {
+    grid-area: record;
+    height: 44px;
+  }
+
+  .row-badge {
+    grid-area: mark;
+  }
+
+  /* Below the heading here, so it starts where the heading does. */
+  .status {
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sim-body {
+    /* The stage keeps priority: as large as the window height allows, the library beside it. */
+    grid-template-columns: min(100vh - 300px, 100% - 440px - var(--space-3)) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sim-body > .explanation,
+  .sim-body > .card {
+    grid-column: 1 / -1;
+  }
+
+  /* The rows are as high as lets the whole library of seven stand in the window. A button is
+     44 pixels high at least, so a cut-out of 34 costs no more than a smaller one. The list keeps
+     the height of seven closed rows whether one is open or not. */
+  .star-rows {
+    --row: clamp(34px, (100vh - 640px) / 5.5, 64px);
+    --closed: max(44px, var(--row) + 8px);
+    --between: var(--space-1);
+    --open: clamp(60px, 40vh - 270px, 100px);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--between);
+    height: calc(7 * var(--closed) + 6 * var(--between));
+  }
+
+  .star-rows li {
+    display: flex;
+    flex: 0 0 var(--closed);
+    flex-direction: column;
+  }
+
+  .star-rows li h3 {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .star-rows .star-row {
+    height: 100%;
+  }
+
+  .star-rows li[data-open] {
+    flex: 0 0 auto;
+  }
+
+  /* Beside an open row the others share what is left: slimmer, with every part still there. */
+  .star-rows[data-open] li:not([data-open]) {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .star-rows[data-open] li:not([data-open]) .star-row {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 1px;
+  }
+
+  .star-rows[data-open] li:not([data-open]) :is(.row-cutout, .row-record) {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .star-rows[data-open] li:not([data-open]) .row-cutout {
+    width: auto;
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+
+  .star-row,
+  .star-row:disabled {
+    row-gap: 0;
+  }
+
+  [data-region='explanation'] {
+    display: block;
+    columns: 2;
+    column-gap: var(--space-5);
+  }
+
+  [data-region='explanation'] h2 {
+    column-span: all;
+  }
+
+  [data-region='explanation'] p {
+    break-inside: avoid;
+  }
+
+  .sim-header {
+    gap: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  body {
+    line-height: 1.35;
+  }
+}
+
+/* In a low wide window seven rows need the room that the spacing and the large heading take. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  [data-region='library'] {
+    gap: 2px;
+    padding-block: var(--space-1);
+  }
+
+  /* The longest words of an open row leave the other rows their room, also on one line more than
+     here, where another system's font sets them wider. What the card saves between its parts goes
+     to the list, so that nothing below it moves. */
+  .star-rows {
+    --between: 2px;
+    --closed: 45px;
+    --open: 56px;
+  }
+
+  .row-panel {
+    padding-block: 1px var(--space-1);
+  }
+
+  .row-panel p {
+    line-height: 1.2;
+  }
+
+  [data-region='library'] h2 {
+    font-size: var(--text-sm);
+  }
+}

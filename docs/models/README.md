@@ -14,7 +14,7 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `geocentric-directions.md` | directions of planets seen from the Earth, oppositions of Mars, stationary points and the backward motion |
 | `circular-models.md` | idealised circular orbits, the models with the Sun and with the Earth in the middle, the backward motion |
 | `point-lens.md` | a point mass as a thin gravitational lens, the images of a round source, distances in a flat universe |
-| `object-finding.md` | objects on an image by a brightness threshold above the local background |
+| `object-finding.md` | objects on an image by a brightness threshold above the local background; its use on the star field of SIM-016 |
 | `jupiter-moons.md` | Jupiter's four large moons seen from the Earth, 1610 and 1800 to 2050, and the long-range elements of the Earth and Jupiter |
 | `galaxy-rotation.md` | rotation curve of the galaxy NGC 3198 from a disc and a dark halo, and the planets as comparison |
 | `newton-cannon.md` | a shot fired horizontally from near the surface: fall, circle, ellipse, escape, and its drawing |
