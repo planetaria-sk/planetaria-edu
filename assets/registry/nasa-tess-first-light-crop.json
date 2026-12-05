@@ -1,0 +1,33 @@
+{
+  "id": "nasa-tess-first-light-crop",
+  "title": "TESS first light (cut-out of 500 pixels)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA / MIT TESS",
+  "source_url": "https://science.nasa.gov/svs/nasas-tess-releases-first-science-image/",
+  "download_url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a013000/a013069/TESS_FIRST_LIGHT_strip.png",
+  "attribution": "NASA/MIT/TESS",
+  "licence": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "NASA is acknowledged as the source. No use that states or implies endorsement by NASA. NASA insignia and identifiers are not covered. The usage page says NASA content is generally not subject to copyright in the United States and may be used for educational or informational purposes, including computer graphical simulations and Internet Web pages; it does not mention cropping by name and speaks of the United States only. The page of the image gives the credit 'NASA/MIT/TESS' and shows no mark of third-party copyright for the file; its site navigation links to NASA's brand and usage guidelines (https://www.nasa.gov/nasa-brand-center/), under which stands the images and media page named as the licence. Adaptation: the square of 500 x 500 pixels with its top left corner at x 2919, y 3140 of the published PNG, cut with ffmpeg 8.1.2 and saved as PNG, nothing else changed. The page names the change after the credit, shows the square without smoothing, scaled to the width of the stage, draws an illustrated dimming over it and says both.",
+  "verified": {
+    "date": "2026-12-04",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/nasa-tess-first-light-crop.png",
+    "tier": "repository",
+    "sha256": "d5d327a97c83d45acbde150b769db8262b6baa88b151cfb78d4935aaf12af817"
+  },
+  "derived_from": "nasa-tess-first-light-strip"
+}

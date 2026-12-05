@@ -44,6 +44,8 @@ Goal: the owner's selection from the later candidates of `docs/requirements/plat
 8. From an image to a library of objects: the objects a brightness threshold finds on a real
    deep-field image, cut out into a library (SIM-015). Added by the owner 2026-12-04, with
    priority over the others.
+9. From a star field to an exoplanet: stars of a real TESS image that dim in an illustration,
+   each recorded as a light curve (SIM-016). Added by the owner 2026-12-04, with priority.
 
 Items 2 and 7 were one item until the owner split it on 2026-12-03.
 
@@ -55,4 +57,5 @@ complete 2026-12-04 (v0.0.8). E2.3 Jupiter's moons (SIM-011, item 3),
 `epics/m2-3-jupiter-moons.md`, complete 2026-12-04 (v0.0.10). E2.4
 Galaxy rotation curves (SIM-012, item 4), `epics/m2-4-galaxy-rotation-curves.md`, complete
 2026-12-05 (v0.0.11). E2.1 Gravitational lens (SIM-008, item 1),
-`epics/m2-1-gravitational-lens.md`, complete 2026-12-05 (v0.0.13).
+`epics/m2-1-gravitational-lens.md`, complete 2026-12-05 (v0.0.13). E2.9 From a star field to an
+exoplanet (SIM-016), `epics/m2-9-star-field-transits.md`, in progress.
