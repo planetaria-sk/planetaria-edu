@@ -3,10 +3,10 @@
 // compare it with itself. A page keeps its seed when another is put in before it.
 import { expect } from '@playwright/test';
 
-export const RESERVED = [
-  ['planetary-transits', 20261206],
-  ['cepheids-and-distance', 20261208],
-].map(([slug, seed]) => ({ slug, seed }));
+export const RESERVED = [['cepheids-and-distance', 20261208]].map(([slug, seed]) => ({
+  slug,
+  seed,
+}));
 
 export const STAR_COUNT = 260;
 

@@ -27,19 +27,18 @@ const WITH_SKY = [
 ];
 // The page on image cut-outs and the page on transits in a star field show a real picture: they
 // have no drawn sky and so no seed of one. The page on Jupiter's moons has none either: a drawn
-// star beside the planet would pass for a moon. The page on rotation curves draws the stars of its
-// galaxy, not a star field behind the scene.
+// star beside the planet would pass for a moon. The page on rotation curves draws the stars of
+// its galaxy, not a star field behind the scene. Epic E1.6 published the page on planetary
+// transits; its picture is the star itself.
 const PUBLISHED = [
   ...WITH_SKY,
   'image-cutouts',
   'jupiter-moons',
   'galaxy-rotation-curves',
+  'planetary-transits',
   'star-field-transits',
 ];
-const RESERVED = [
-  ['planetary-transits', 'Prechody planét'],
-  ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
-];
+const RESERVED = [['cepheids-and-distance', 'Cefeidy a vzdialenosť']];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
@@ -58,7 +57,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the two addresses in the order of the home page', () => {
+  it('has the one address in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -68,9 +67,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(2);
+    expect(seeds).toHaveLength(1);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(10);
+    expect(new Set([...seeds, ...published]).size).toBe(9);
   });
 
   it('keeps strings for the reserved pages only', () => {

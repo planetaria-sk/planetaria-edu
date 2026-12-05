@@ -6,10 +6,90 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="planetary-transits"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted">
+          <span id="scale"></span>
+          <span id="assumptions"></span>
+        </p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="views">
+          <div class="card">
+            <div class="view-box view-star" data-region="stage">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="body-label" data-testid="label-star"></span>
+              <span class="body-label" data-testid="label-planet"></span>
+              <span class="body-label" data-testid="label-moon"></span>
+            </div>
+          </div>
+          <section class="card" data-region="curve" aria-labelledby="curve-heading">
+            <h2 id="curve-heading"></h2>
+            <p class="muted reserve" id="axis-note">
+              <span data-testid="axis-note"></span>
+            </p>
+            <div class="view-box view-curve">
+              <canvas data-testid="curve" role="img"></canvas>
+              <div class="ticks" id="ticks"></div>
+              <span class="axis axis-time"></span>
+            </div>
+          </section>
+        </div>
+        <div class="sim-side card" data-region="side">
+          <div data-region="choice" class="choice">
+            <label for="system" id="system-label"></label>
+            <select id="system" data-testid="system"></select>
+            <p class="muted reserve" id="note">
+              <span data-testid="note"></span>
+            </p>
+          </div>
+          <div data-region="playback" id="playback">
+            <button type="button" data-testid="step" hidden></button>
+          </div>
+          <p data-region="timescale" class="muted"></p>
+          <div data-region="controls" class="own-controls">
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="rings-switch" />
+              <span id="rings-label"></span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="zoom-switch" />
+              <span id="zoom-label"></span>
+            </label>
+            <div id="labels"></div>
+          </div>
+          <section data-region="panel" class="panel" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+            <p class="muted" id="panel-note"></p>
+          </section>
+        </div>
+        <section
+          data-region="explanation"
+          class="explanation card"
+          aria-labelledby="explain-heading"
+        >
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-what"></p>
+          <p class="muted" id="explain-depth"></p>
+          <p class="muted" id="explain-duration"></p>
+          <p class="muted" id="explain-marks"></p>
+          <p class="muted" id="explain-massive"></p>
+          <p class="muted" id="explain-chosen"></p>
+          <p class="muted" id="explain-real"></p>
+          <p class="muted"><a data-testid="link-star-field" href="../star-field-transits/"></a></p>
+          <div class="sources">
+            <h3 id="sources-heading"></h3>
+            <ul id="sources"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

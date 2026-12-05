@@ -5,6 +5,16 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-005, planetary transits: a star's disc with a planet crossing it and, in step with it, the
+  light curve on one logarithmic depth axis, with an enlarged view for the marks of the Earth's
+  Moon; planets of the Solar System, the Earth with the Moon, Saturn with its rings, three
+  exoplanets and two illustrative models; radii, depths, brightness and duration. It replaces
+  the reserved page at the same address. Slovak only (draft wording).
+- Model: the light stopped by discs and rings in front of a uniform stellar disc, validated and
+  documented in `docs/models/planetary-transits.md`.
+
 ## [0.0.14] - 2026-12-05
 
 ### Added

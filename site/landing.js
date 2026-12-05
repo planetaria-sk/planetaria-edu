@@ -21,6 +21,7 @@ text('[data-testid="link-sim001"]', 'landing.link.sim001');
 text('[data-testid="link-sim002"]', 'landing.link.sim002');
 text('[data-testid="link-sim003"]', 'landing.link.sim003');
 text('[data-testid="link-sim004"]', 'landing.link.sim004');
+text('[data-testid="link-sim005"]', 'landing.link.sim005');
 text('[data-testid="link-sim006"]', 'landing.link.sim006');
 text('[data-testid="link-sim008"]', 'landing.link.sim008');
 text('[data-testid="link-sim009"]', 'landing.link.sim009');

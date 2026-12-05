@@ -36,7 +36,7 @@ export const DAYS_PER_JULIAN_CENTURY = 36525;
 export const SUN_GM = Number('1.32712440041279419e20'); // the cited digits
 
 /**
- * Mean distances (semi-major axes) of the Earth and Mars, m, for the idealised textbook case
+ * Mean distances (semi-major axes) of the Earth and Mars, m, for idealised cases on circles
  * only. NASA planetary fact sheets, opened 2026-12-03:
  * https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html and .../marsfact.html
  */
@@ -60,6 +60,13 @@ export const SIDEREAL_PERIOD = Object.freeze({
   venus: 224.701 * SECONDS_PER_DAY,
   mars: 686.98 * SECONDS_PER_DAY,
 });
+
+/**
+ * Nominal equatorial radii of the Earth and Jupiter, m, the units in which radii of exoplanets
+ * are published. IAU 2015 Resolution B3, https://arxiv.org/abs/1510.07674, opened 2026-12-05.
+ */
+export const NOMINAL_EARTH_EQUATORIAL_RADIUS = 6.3781e6;
+export const NOMINAL_JUPITER_EQUATORIAL_RADIUS = 7.1492e7;
 
 /**
  * Gravitational parameter of the Earth alone, without the Moon, m^3/s^2: 398600.435507 km^3/s^2.

@@ -343,3 +343,11 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
 
 - SIM-008, left out by the contract: an extended lens with four images, a three-dimensional side
   view, time delays, video files and an English locale. Target: not scheduled.
+
+## From epic E1.6 (SIM-005, planetary transits)
+
+- SIM-005, what epic E1.6 leaves out (2026-12-05): limb darkening, noise, the impact parameter;
+  a search for transits in data; video files; an English locale. Target: not scheduled.
+- SIM-005: open the paper of Mahajan et al. 2024 on GJ 1214 b itself; the values stand on the
+  NASA Exoplanet Archive. Why: the page of the paper did not open (2026-12-05). Target: the next
+  chore on this page.

@@ -4,8 +4,6 @@
   "reserved.stage": "Ilustračné hviezdne pozadie",
   "reserved.links": "Ďalšie stránky",
   "reserved.link.home": "Úvodná stránka",
-  "reserved.planetary-transits.title": "Prechody planét",
-  "reserved.planetary-transits.description": "Planétu, ktorú priamo nevidno, možno objaviť, keď prejde popred svoju hviezdu a zakryje maličkú časť jej svetla. Simulácia ukáže tento prechod (tranzit) a zmenu jasnosti hviezdy. Z hĺbky poklesu sa dá určiť veľkosť planéty v porovnaní s hviezdou.",
   "reserved.cepheids-and-distance.title": "Cefeidy a vzdialenosť",
   "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru."
 }
