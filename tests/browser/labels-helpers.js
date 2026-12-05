@@ -5,6 +5,7 @@ import * as sim001 from './sim001-helpers.js';
 import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
 import * as sim004 from './sim004-helpers.js';
+import * as sim005 from './sim005-helpers.js';
 import * as sim006 from './sim006-helpers.js';
 import * as sim008 from './sim008-helpers.js';
 import * as sim009 from './sim009-helpers.js';
@@ -80,6 +81,19 @@ export const SIMS = [
       await sim004.scrubShare(page, 0.8);
     },
     frame: [{ preset: 'car', fired: ['tenKm'] }, 240],
+  },
+  {
+    name: 'SIM-005',
+    slug: 'planetary-transits',
+    global: 'sim005',
+    open: sim005.openSim,
+    module: sim005.MODULE,
+    /** Jupiter has no rings and no enlarged view, so the switch follows the time slider. */
+    after: 'scrub',
+    busy: (page) => sim005.scrubTo(page, 0.5),
+    frame: [{ system: 'earth-moon' }, 120],
+    /** The star and the planet; a moon, where there is one, makes a third. */
+    atStart: 2,
   },
   {
     name: 'SIM-006',

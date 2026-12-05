@@ -24,7 +24,6 @@ const page = (slug, seed) => ({
 
 /** @type {readonly ReservedPage[]} */
 export const RESERVED_PAGES = [
-  page('planetary-transits', 20261206),
   page('cepheids-and-distance', 20261208),
   page('star-field-transits', 20261217),
 ];
