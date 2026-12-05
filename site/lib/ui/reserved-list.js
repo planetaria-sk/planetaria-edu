@@ -26,6 +26,5 @@ const page = (slug, seed) => ({
 export const RESERVED_PAGES = [
   page('planetary-transits', 20261206),
   page('cepheids-and-distance', 20261208),
-  page('gravitational-lens', 20261209),
   page('star-field-transits', 20261217),
 ];

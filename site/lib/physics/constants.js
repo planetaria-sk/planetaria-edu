@@ -80,3 +80,9 @@ export const EARTH_MEAN_RADIUS = 6371000;
  * https://ntrs.nasa.gov/citations/19770009539, opened 2026-12-04.
  */
 export const SEA_LEVEL_SPEED_OF_SOUND = 340.29;
+
+/**
+ * Parsec, m: exactly 648000/pi au. IAU 2015 Resolution B2, note 4, arXiv:1510.06262, opened
+ * 2026-12-04.
+ */
+export const PARSEC = (ASTRONOMICAL_UNIT * 648000) / Math.PI;
