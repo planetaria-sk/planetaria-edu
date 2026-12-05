@@ -1,5 +1,7 @@
 # Epic E2.1: Gravitational lens (SIM-008)
 
+Status: Complete - c7b1db0 (v0.0.13), 2026-12-05
+
 Milestone: M2 · Item 1
 
 Contract status: APPROVED 2026-12-04 by the owner, with the requirement file
@@ -54,24 +56,25 @@ sets the checks, the layout and the label rule, and says when to stop early.
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/gravitational-lens/`; the entry is removed from the
+- [x] The page is served at `site/simulations/gravitational-lens/`; the entry is removed from the
       reserved list; the home page lists it under "Simulácie"; the directory policy test
       lists the same addresses.
-- [ ] SIM-008.1 to .12 each demonstrated by a named test or capture.
-- [ ] Validation table of the requirement complete: every reference with its source, the
+- [x] SIM-008.1 to .12 each demonstrated by a named test or capture.
+- [x] Validation table of the requirement complete: every reference with its source, the
       date it was opened and a tolerance with its reason; measured values in the handoff.
-- [ ] The page states its kind of content, what is and is not to scale, and its
+- [x] The page states its kind of content, what is and is not to scale, and its
       assumptions, near the picture.
-- [ ] The label rule holds, proven by a test.
-- [ ] Standard browser tests for this page: no console errors, every control, playback
+- [x] The label rule holds, proven by a test.
+- [x] Standard browser tests for this page: no console errors, every control, playback
       where the page has it, nothing shifts layout, everything stays in frame, subpath,
       four viewports, label switch, reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
       squashed commit; completion audit by a fresh read-only agent.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
 
-Decided by the implementer under batch rule 1, 2026-12-04; the owner has not reviewed them yet.
+Decided by the implementer under batch rule 1, 2026-12-04; approved by the owner with the handoff,
+2026-12-05, with the change below.
 
 1. **Presets** (`docs/models/point-lens.md`): a star of 0.3 solar masses at 4 kpc before a source
    at 8 kpc (Gaudi, 550 microarcseconds); a galaxy after the ring IAC J010127-334319

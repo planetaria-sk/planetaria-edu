@@ -312,3 +312,8 @@ Target of each: a test chore on SIM-015, not scheduled.
 
 - SIM-004, left out by the contract: a speed slider, an adjustable launch altitude, the Moon, the
   atmosphere, the rotation of the Earth, video files and an English locale. Target: not scheduled.
+
+## From epic E2.1 (gravitational lens), 2026-12-05
+
+- SIM-008, left out by the contract: an extended lens with four images, a three-dimensional side
+  view, time delays, video files and an English locale. Target: not scheduled.

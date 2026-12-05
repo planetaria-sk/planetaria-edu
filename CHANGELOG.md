@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.13] - 2026-12-05
+
 ### Added
 
 - SIM-008, the gravitational lens: one point mass as a thin lens, in a side view with the two
