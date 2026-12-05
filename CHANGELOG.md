@@ -14,6 +14,13 @@ Versioning: Semantic Versioning.
   the reserved page at the same address. Slovak only (draft wording).
 - Model: the light stopped by discs and rings in front of a uniform stellar disc, validated and
   documented in `docs/models/planetary-transits.md`.
+- SIM-007, Cepheids and distance: two model Cepheids as points on the sky and with their
+  distances, both light curves on one chart, sliders for period and distance, five presets and a
+  table of values and ratios. It replaces the reserved page at the same address. Slovak only
+  (draft wording).
+- Model: the period-luminosity relation of classical Cepheids in the visual band, the distance
+  modulus and the shape of the light curve, validated and documented in
+  `docs/models/cepheid-distance.md`.
 
 ## [0.0.14] - 2026-12-05
 

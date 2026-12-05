@@ -3,10 +3,26 @@
 // compare it with itself. A page keeps its seed when another is put in before it.
 import { expect } from '@playwright/test';
 
-export const RESERVED = [['cepheids-and-distance', 20261208]].map(([slug, seed]) => ({
-  slug,
-  seed,
-}));
+/** @type {{ slug: string, seed: number }[]} */
+export const RESERVED = [];
+
+/** The page a reserved address holds: the shared module and nothing of its own. */
+export const templateOf = (slug) => `<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../lib/ui/base.css" />
+    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
+    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+  </head>
+  <body>
+    <main class="sim" data-reserved="${slug}"></main>
+  </body>
+</html>
+`;
 
 export const STAR_COUNT = 260;
 

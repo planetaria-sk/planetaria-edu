@@ -15,12 +15,16 @@
  * @param {number} seed
  * @returns {ReservedPage}
  */
-const page = (slug, seed) => ({
+export const page = (slug, seed) => ({
   slug,
   titleKey: `reserved.${slug}.title`,
   descriptionKey: `reserved.${slug}.description`,
   seed,
 });
 
-/** @type {readonly ReservedPage[]} */
-export const RESERVED_PAGES = [page('cepheids-and-distance', 20261208)];
+/**
+ * None is reserved now. The next one is listed here, as `page(slug, seed)`, with its directory,
+ * its strings in the reserved locale file and its entry in the tests of the reserved pages.
+ * @type {readonly ReservedPage[]}
+ */
+export const RESERVED_PAGES = [];

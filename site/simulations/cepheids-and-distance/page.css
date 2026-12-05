@@ -1,0 +1,377 @@
+/* Layout of SIM-007, several views: on wide windows the sky and the distances side by side in the
+   left column with the chart of both light curves under them, the presets, controls and values in
+   the right column, and the explanation full width below. Component styles live in
+   ../../lib/ui/base.css. */
+.sim {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.sim-header {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.sim-body,
+.sim-side,
+.views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.sim-side {
+  gap: var(--space-2);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.view-box {
+  position: relative;
+  width: 100%;
+  background: var(--color-stage);
+  border-radius: var(--space-2);
+  overflow: hidden;
+}
+
+.view-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.view-sky,
+.view-space {
+  height: 130px;
+}
+
+.view-chart {
+  height: 260px;
+}
+
+.body-label,
+.tick {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.body-label {
+  font-size: var(--text-sm);
+  text-shadow: 0 0 4px var(--color-stage);
+}
+
+/* The two stars keep their colours in the chart and in the view with distances. */
+[data-testid$='-a'].body-label,
+#star-a h3 {
+  color: #e4b66b;
+}
+
+[data-testid$='-b'].body-label,
+#star-b h3 {
+  color: #7fd1f0;
+}
+
+.tick {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A note keeps its room while it has nothing to say. */
+.note[data-off] {
+  visibility: hidden;
+}
+
+/* ---- Controls ---- */
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
+select {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-stage);
+  border: 1px solid var(--color-border);
+  border-radius: var(--space-2);
+  padding: var(--space-1);
+  min-height: 44px;
+}
+
+.stars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+
+.star {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.stars .slider {
+  gap: 0;
+  font-size: var(--text-sm);
+}
+
+.stars .slider-head {
+  gap: var(--space-1);
+}
+
+.playback .slider {
+  flex-basis: 100%;
+}
+
+.playback-buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  flex-basis: 100%;
+}
+
+.playback-buttons button {
+  min-width: 0;
+  padding-inline: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+[data-testid='scrub-readout'] .value {
+  min-width: 9ch;
+}
+
+/* ---- Values ---- */
+.panel {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-1);
+}
+
+.values {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.values caption {
+  text-align: left;
+  font-size: var(--text-md);
+  font-weight: bold;
+}
+
+.values th,
+.values td {
+  padding: 1px 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.values th:first-child {
+  text-align: left;
+}
+
+.values thead th {
+  color: var(--color-muted);
+}
+
+.values thead th:first-child {
+  width: 56%;
+}
+
+.values .label {
+  color: var(--color-muted);
+}
+
+/* A value fills its cell, so that a longer number moves nothing. */
+.values .value {
+  display: block;
+}
+
+#ratio-body th[colspan] {
+  padding-top: var(--space-1);
+}
+
+.explanation {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.explanation h2,
+.explanation h3 {
+  margin: 0;
+}
+
+.sources ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+a {
+  color: var(--color-link);
+}
+
+@media (min-width: 600px) {
+  .views {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-region='view-chart'] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .sim-body {
+    width: 100%;
+    max-width: 640px;
+    justify-self: center;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    line-height: 1.35;
+  }
+
+  .sim {
+    padding-block: 2px;
+  }
+
+  .sim-header {
+    gap: 0;
+    margin-bottom: var(--space-1);
+    line-height: 1.25;
+  }
+
+  .sim-body {
+    grid-template-columns: minmax(0, 1fr) 384px;
+    align-items: start;
+  }
+
+  .views {
+    gap: var(--space-1);
+  }
+
+  .views .card {
+    padding: 2px var(--space-3) 4px;
+    align-self: stretch;
+  }
+
+  .views .muted {
+    line-height: 1.25;
+  }
+
+  .sim-side {
+    padding: 4px var(--space-3);
+  }
+
+  h2 {
+    margin-bottom: 0;
+    font-size: var(--text-md);
+  }
+
+  /* The heights of the views follow the window, so that the module fits without scrolling. */
+  .view-sky,
+  .view-space {
+    height: clamp(120px, 17vh, 180px);
+  }
+
+  .view-chart {
+    height: clamp(210px, 100vh - 460px, 440px);
+  }
+
+  /* The buttons, the time scale and the time: the normal space between control groups. */
+  .playback {
+    row-gap: var(--space-2);
+  }
+
+  .playback .speed {
+    flex-basis: 100%;
+  }
+
+  .playback .speed,
+  .playback .slider {
+    gap: 0;
+  }
+
+  .stars .slider input,
+  .playback .slider input {
+    min-height: 22px;
+  }
+
+  /* The twelve rows of values stand close, so that the right column fits the window. */
+  .values {
+    line-height: 1.2;
+  }
+
+  .values th,
+  .values td {
+    padding-block: 0;
+  }
+
+  .explanation {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .explanation h2,
+  .explanation .sources {
+    grid-column: 1 / -1;
+  }
+}

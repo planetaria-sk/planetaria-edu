@@ -3,7 +3,5 @@
   "reserved.notice.text": "Na tejto simulácii ešte pracujeme.",
   "reserved.stage": "Ilustračné hviezdne pozadie",
   "reserved.links": "Ďalšie stránky",
-  "reserved.link.home": "Úvodná stránka",
-  "reserved.cepheids-and-distance.title": "Cefeidy a vzdialenosť",
-  "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru."
+  "reserved.link.home": "Úvodná stránka"
 }

@@ -351,3 +351,17 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
 - SIM-005: open the paper of Mahajan et al. 2024 on GJ 1214 b itself; the values stand on the
   NASA Exoplanet Archive. Why: the page of the paper did not open (2026-12-05). Target: the next
   chore on this page.
+
+## From epic E1.7 (SIM-007, Cepheids and distance), 2026-12-05
+
+- SIM-007, left out by the contract: the Leavitt mode (period against brightness for stars at one
+  distance), extinction, other bands, video files and an English locale. Target: the Leavitt mode
+  in milestone M2, the rest not scheduled.
+- SIM-007: one shape and one range of light curve serve every period. Why: simplification stated
+  on the page. Target: a shape that changes with the period, from a published description.
+- SIM-007: on narrow windows the chart is small for curves of 0.8 mag on an axis of 8 mag, and
+  during a run the two curves and their labels crowd each other. Why: one axis for all presets was
+  preferred. Target: with the Leavitt mode.
+- SIM-007: the pulsation of the points on the sky is subtle (the opacity of a default star goes
+  from about 0.49 to 0.58), and a star of 14 mag is nearly invisible. Why: one monotonic mapping
+  has to hold the whole range of the page. Target: not scheduled.
