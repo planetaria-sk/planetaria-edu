@@ -5,6 +5,21 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-016, from a star field to an exoplanet: an enlarged part of the first science image of TESS
+  (NASA/MIT/TESS, recorded in the registry) on which seven stars dim over 400 illustrative days,
+  from many times to once, one of them with the transits of a planet with a large moon, whose step
+  changes with the moon's place, one a variable star, one with the transits of a planet with
+  rings, and one dimming only once, early, with an illustrated eruption later; the curves carry a
+  small seeded scatter. The dimming, the periods and the light curves are an illustration,
+  strongly exaggerated, and the page says so; the stars are chosen by a seeded generator from the
+  objects the shared detection finds on the image. A catalogue, in which a chosen star's row opens
+  in place with a taller curve and a few words on its case, with a cut-out, a light curve and a
+  state (one dip, candidate, repetition confirmed) for each star, shown by a colour and a symbol
+  beside its circle on the picture, playback with a time slider, label switch, stepped mode for
+  reduced motion. It replaces the reserved page at the same address. Slovak only (draft wording).
+
 ## [0.0.13] - 2026-12-05
 
 ### Added

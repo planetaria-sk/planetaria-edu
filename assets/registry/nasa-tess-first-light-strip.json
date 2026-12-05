@@ -1,0 +1,31 @@
+{
+  "id": "nasa-tess-first-light-strip",
+  "title": "TESS first light: the strip of all four cameras",
+  "class": "third-party-authentic",
+  "kind": "image",
+  "institution": "NASA / MIT TESS",
+  "source_url": "https://science.nasa.gov/svs/nasas-tess-releases-first-science-image/",
+  "download_url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a010000/a013000/a013069/TESS_FIRST_LIGHT_strip.png",
+  "attribution": "NASA/MIT/TESS",
+  "licence": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "NASA is acknowledged as the source. No use that states or implies endorsement by NASA. NASA insignia and identifiers are not covered. The usage page says NASA content is generally not subject to copyright in the United States and may be used for educational or informational purposes, including computer graphical simulations and Internet Web pages; it does not mention cropping by name and speaks of the United States only. The page of the image gives the credit 'NASA/MIT/TESS' and shows no mark of third-party copyright for the file; its site navigation links to NASA's brand and usage guidelines (https://www.nasa.gov/nasa-brand-center/), under which stands the images and media page named as the licence. The published PNG of 16525 x 3972 pixels is not stored in the repository: it is fetched from the download address.",
+  "verified": {
+    "date": "2026-12-04",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "tier": "fetched",
+    "sha256": "e41d7634e6cb5595b432c4de6801c9610148ca2985001f5656cbc521a9a2555b"
+  }
+}
