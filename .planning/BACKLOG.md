@@ -317,3 +317,17 @@ Target of each: a test chore on SIM-015, not scheduled.
 
 - SIM-008, left out by the contract: an extended lens with four images, a three-dimensional side
   view, time delays, video files and an English locale. Target: not scheduled.
+
+## From epic E1.7 (SIM-007, Cepheids and distance), 2026-12-05
+
+- SIM-007, left out by the contract: the Leavitt mode (period against brightness for stars at one
+  distance), extinction, other bands, video files and an English locale. Target: the Leavitt mode
+  in milestone M2, the rest not scheduled.
+- SIM-007: the source of the light-curve shape writes its series with cosines while its tabulated
+  phases give a Cepheid only as a sine series (`docs/models/cepheid-distance.md`). Why: a reading
+  made in this project. Target: confirm with an erratum or a second description of the convention.
+- SIM-007: one shape and one range of light curve serve every period. Why: simplification stated
+  on the page. Target: a shape that changes with the period, from a published description.
+- SIM-007: on narrow windows the chart is small for curves of 0.8 mag on an axis of 8 mag. Why:
+  one axis for all presets was preferred. Target: with the Leavitt mode.
+

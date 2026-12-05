@@ -6,10 +6,101 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="cepheids-and-distance"></main>
+    <main class="sim">
+      <header class="sim-header">
+        <h1 data-region="title"></h1>
+        <p data-region="kind" class="muted"></p>
+        <p data-region="scale" class="muted">
+          <span id="scale"></span> <span id="assumptions"></span>
+        </p>
+      </header>
+      <div class="sim-body">
+        <div class="views" data-region="stage">
+          <section data-region="view-sky" class="card" aria-labelledby="sky-heading">
+            <h2 id="sky-heading"></h2>
+            <div class="view-box view-sky">
+              <canvas data-testid="stage" role="img"></canvas>
+              <span class="body-label" data-testid="label-sky-a"></span>
+              <span class="body-label" data-testid="label-sky-b"></span>
+            </div>
+            <p class="muted" id="sky-note"></p>
+          </section>
+          <section data-region="view-space" class="card" aria-labelledby="space-heading">
+            <h2 id="space-heading"></h2>
+            <div class="view-box view-space">
+              <canvas data-testid="space" role="img"></canvas>
+              <span class="body-label" data-testid="label-space-observer"></span>
+              <span class="body-label" data-testid="label-space-a"></span>
+              <span class="body-label" data-testid="label-space-b"></span>
+            </div>
+            <p class="muted" id="space-note"></p>
+          </section>
+          <section data-region="view-chart" class="card" aria-labelledby="chart-heading">
+            <h2 id="chart-heading"></h2>
+            <p class="muted" id="chart-y"></p>
+            <div class="view-box view-chart">
+              <canvas data-testid="chart" role="img"></canvas>
+              <span class="body-label" data-testid="label-chart-a"></span>
+              <span class="body-label" data-testid="label-chart-b"></span>
+            </div>
+            <p class="muted" id="chart-legend"></p>
+            <p class="muted note" data-testid="note-widened"></p>
+            <p class="muted note" data-testid="note-extrapolated"></p>
+          </section>
+        </div>
+        <div class="sim-side card">
+          <div data-region="preset">
+            <label class="field"
+              ><span id="preset-label"></span>
+              <select data-testid="preset"></select
+            ></label>
+          </div>
+          <div data-region="sliders" class="stars">
+            <div class="star" id="star-a">
+              <h3></h3>
+            </div>
+            <div class="star" id="star-b">
+              <h3></h3>
+            </div>
+          </div>
+          <div data-region="playback" id="playback"></div>
+          <div data-region="controls" id="labels"></div>
+          <section data-region="panel" class="panel">
+            <table class="values">
+              <caption id="panel-heading"></caption>
+              <thead>
+                <tr id="table-head"></tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+              <tbody id="ratio-body"></tbody>
+            </table>
+          </section>
+        </div>
+        <section
+          data-region="explanation"
+          class="explanation card"
+          aria-labelledby="explain-heading"
+        >
+          <h2 id="explain-heading"></h2>
+          <p class="muted" id="explain-faint"></p>
+          <p class="muted" id="explain-period"></p>
+          <p class="muted" id="explain-law"></p>
+          <p class="muted" id="explain-calibration"></p>
+          <p class="muted" id="explain-shape"></p>
+          <p class="muted" id="explain-extinction"></p>
+          <p class="muted" id="explain-check"></p>
+          <p class="muted" id="explain-leavitt"></p>
+          <p class="muted" id="explain-hubble"></p>
+          <div class="sources">
+            <h3 id="sources-heading"></h3>
+            <ul id="sources"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
   </body>
 </html>

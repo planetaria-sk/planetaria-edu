@@ -6,8 +6,6 @@
   "reserved.link.home": "Úvodná stránka",
   "reserved.planetary-transits.title": "Prechody planét",
   "reserved.planetary-transits.description": "Planétu, ktorú priamo nevidno, možno objaviť, keď prejde popred svoju hviezdu a zakryje maličkú časť jej svetla. Simulácia ukáže tento prechod (tranzit) a zmenu jasnosti hviezdy. Z hĺbky poklesu sa dá určiť veľkosť planéty v porovnaní s hviezdou.",
-  "reserved.cepheids-and-distance.title": "Cefeidy a vzdialenosť",
-  "reserved.cepheids-and-distance.description": "Hviezda, ktorá sa zdá slabá, môže mať malý žiarivý výkon, alebo je iba ďaleko. Perióda pulzovania cefeidy prezrádza jej skutočný žiarivý výkon, takže porovnaním s pozorovanou jasnosťou sa dá určiť jej vzdialenosť. Simulácia ukáže, ako sa takto začali merať rozmery vesmíru.",
   "reserved.star-field-transits.title": "Od hviezdneho poľa k exoplanéte",
   "reserved.star-field-transits.description": "Ďalekohľad TESS sleduje naraz tisíce hviezd. Simulácia ukáže na skutočnej snímke hviezdneho poľa, ako sa hľadajú hviezdy, ktorých jas opakovane nepatrne klesne, a ako sa ich jasnosť zaznamenáva do svetelnej krivky. Pravidelne sa opakujúce poklesy môžu prezradiť planétu."
 }

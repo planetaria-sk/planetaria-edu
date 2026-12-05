@@ -6,6 +6,7 @@ import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
 import * as sim004 from './sim004-helpers.js';
 import * as sim006 from './sim006-helpers.js';
+import * as sim007 from './sim007-helpers.js';
 import * as sim008 from './sim008-helpers.js';
 import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
@@ -90,6 +91,16 @@ export const SIMS = [
     after: 'scrub',
     busy: (page) => sim006.holdAt(page, 0.93),
     frame: [{ progress: 0.5 }, 480],
+  },
+  {
+    name: 'SIM-007',
+    slug: 'cepheids-and-distance',
+    global: 'sim007',
+    open: sim007.openSim,
+    module: sim007.MODULE,
+    after: 'scrub',
+    busy: (page) => sim007.scrubTo(page, 43 * sim007.DAY),
+    frame: [{ preset: 'tenfold', time: 20 * sim007.DAY }, 120],
   },
   {
     name: 'SIM-008',

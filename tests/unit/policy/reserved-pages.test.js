@@ -13,7 +13,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // a star field (approved by the owner 2026-12-04, with its title and description). Epic E2.2
 // published the page on the two models. Epic E2.3 published the page on Jupiter's moons, and
 // epic E2.4 the page on galaxy rotation curves. Epic E1.5 published the one on
-// Newton's cannon, and epic E2.1 the one on the gravitational lens.
+// Newton's cannon, epic E2.1 the one on the gravitational lens, and epic E1.7 the one on
+// Cepheids.
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -26,11 +27,17 @@ const WITH_SKY = [
 ];
 // The page on image cut-outs shows a real picture: it has no star field and so no seed. The page
 // on Jupiter's moons has none either: a drawn star beside the planet would pass for a moon. The
-// page on rotation curves draws the stars of its galaxy, not a star field behind the scene.
-const PUBLISHED = [...WITH_SKY, 'image-cutouts', 'jupiter-moons', 'galaxy-rotation-curves'];
+// page on rotation curves draws the stars of its galaxy, not a star field behind the scene. The
+// page on Cepheids has none: its sky holds the two model stars and nothing else.
+const PUBLISHED = [
+  ...WITH_SKY,
+  'image-cutouts',
+  'jupiter-moons',
+  'galaxy-rotation-curves',
+  'cepheids-and-distance',
+];
 const RESERVED = [
   ['planetary-transits', 'Prechody planét'],
-  ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
   ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
@@ -51,7 +58,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the three addresses in the order of the home page', () => {
+  it('has the two addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -61,9 +68,9 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(3);
+    expect(seeds).toHaveLength(2);
     expect(seeds.every(Number.isInteger)).toBe(true);
-    expect(new Set([...seeds, ...published]).size).toBe(11);
+    expect(new Set([...seeds, ...published]).size).toBe(10);
   });
 
   it('keeps strings for the reserved pages only', () => {

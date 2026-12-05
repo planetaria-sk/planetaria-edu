@@ -18,3 +18,4 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `jupiter-moons.md` | Jupiter's four large moons seen from the Earth, 1610 and 1800 to 2050, and the long-range elements of the Earth and Jupiter |
 | `galaxy-rotation.md` | rotation curve of the galaxy NGC 3198 from a disc and a dark halo, and the planets as comparison |
 | `newton-cannon.md` | a shot fired horizontally from near the surface: fall, circle, ellipse, escape, and its drawing |
+| `cepheid-distance.md` | classical Cepheids: period and luminosity, brightness and distance, the shape of the light curve |
