@@ -33,15 +33,15 @@ cannonball goes around the Earth, and faster still it escapes.
 - SIM-004.6 Camera: the entire finite ellipse is framed, the Earth shifts as needed, with
   padding and a stable camera. Escape trajectories get a finite viewport, and the page
   says that the path continues beyond it. The stage is tall: at 1024 px and wider it
-  takes the full height of the module, so that every elliptical orbit in the range of
-  the speed slider below escape speed is shown whole, at a size at which the Earth and
+  takes the full height of the module, so that every elliptical orbit that the presets
+  below escape speed give is shown whole, at a size at which the Earth and
   the cannon stay readable.
 - SIM-004.7 The speed is chosen by presets only; there is no speed slider. The presets, in
   this order: a car, 120 km/h; an aeroplane, 900 km/h; Mach 1 and Mach 5, both shown in
   km/h and computed from one stated reference speed of sound with its source; the
   circular speed, computed and shown in km/s (about 7.9); 10 km/s; the escape speed,
-  computed and shown in km/s (about 11.2). Next to the escape preset the page clarifies
-  that reaching the Moon does not require escape speed.
+  computed and shown in km/s (about 11.2); 13 km/s, above the escape speed. Next to the
+  escape preset the page clarifies that reaching the Moon does not require escape speed.
 - SIM-004.8 The slow presets give a short fall near the cannon that is visible and
   readable: the stage offers a labelled close-up of the cannon and the ground beside it
   whenever the whole path is too small to see at the scale of the Earth.

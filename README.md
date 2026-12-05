@@ -23,8 +23,9 @@ Projekt je v príprave. Simulácie: **Komunikácia Zem - Mars**
 (`site/simulations/supernova-refsdal/`), ktorá je označená ako ilustrácia, **Zdanlivý spätný
 pohyb Marsu** (`site/simulations/mars-retrograde-motion/`), **Od snímky ku knižnici
 objektov** (`site/simulations/image-cutouts/`), **Geocentrický a heliocentrický model**
-(`site/simulations/geocentric-heliocentric/`) so scénami o slučke Marsu a o fázach Venuše a
-**Rotačné krivky galaxií** (`site/simulations/galaxy-rotation-curves/`).
+(`site/simulations/geocentric-heliocentric/`) so scénami o slučke Marsu a o fázach Venuše,
+**Rotačné krivky galaxií** (`site/simulations/galaxy-rotation-curves/`) a **Newtonova hora**
+(`site/simulations/newton-cannon/`).
 Ďalšie pribudnú postupne.
 
 ## Licencia
@@ -72,8 +73,8 @@ test server (Node built-ins only), from the repository root:
 
 | Preview | Command | Open |
 |---|---|---|
-| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4173/site/simulations/kepler-second-law/`, `http://127.0.0.1:4173/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4173/site/simulations/mars-retrograde-motion/`, `http://127.0.0.1:4173/site/simulations/image-cutouts/`, `http://127.0.0.1:4173/site/simulations/geocentric-heliocentric/`, `http://127.0.0.1:4173/site/simulations/galaxy-rotation-curves/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
-| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4174/sub/path/site/simulations/kepler-second-law/`, `http://127.0.0.1:4174/sub/path/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4174/sub/path/site/simulations/mars-retrograde-motion/`, `http://127.0.0.1:4174/sub/path/site/simulations/image-cutouts/`, `http://127.0.0.1:4174/sub/path/site/simulations/geocentric-heliocentric/`, `http://127.0.0.1:4174/sub/path/site/simulations/galaxy-rotation-curves/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
+| Root | `node tests/server/serve.js 4173` | `http://127.0.0.1:4173/site/`, `http://127.0.0.1:4173/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4173/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4173/site/simulations/kepler-second-law/`, `http://127.0.0.1:4173/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4173/site/simulations/mars-retrograde-motion/`, `http://127.0.0.1:4173/site/simulations/image-cutouts/`, `http://127.0.0.1:4173/site/simulations/geocentric-heliocentric/`, `http://127.0.0.1:4173/site/simulations/galaxy-rotation-curves/`, `http://127.0.0.1:4173/site/simulations/newton-cannon/` and, for the interface kit showcase, `http://127.0.0.1:4173/tests/showcase/index.html` |
+| Subpath, like GitHub Pages | `node tests/server/serve.js 4174 /sub/path/` | `http://127.0.0.1:4174/sub/path/site/`, `http://127.0.0.1:4174/sub/path/site/simulations/earth-mars-communication/`, `http://127.0.0.1:4174/sub/path/site/simulations/hohmann-transfer/`, `http://127.0.0.1:4174/sub/path/site/simulations/kepler-second-law/`, `http://127.0.0.1:4174/sub/path/site/simulations/supernova-refsdal/`, `http://127.0.0.1:4174/sub/path/site/simulations/mars-retrograde-motion/`, `http://127.0.0.1:4174/sub/path/site/simulations/image-cutouts/`, `http://127.0.0.1:4174/sub/path/site/simulations/geocentric-heliocentric/`, `http://127.0.0.1:4174/sub/path/site/simulations/galaxy-rotation-curves/`, `http://127.0.0.1:4174/sub/path/site/simulations/newton-cannon/` and `http://127.0.0.1:4174/sub/path/tests/showcase/` |
 
 Ports 4173 and 4174 are for manual preview. The browser tests start their own servers, so a
 running preview never collides with the gate: on 4373 and 4374 in a checkout in a directory

@@ -5,6 +5,17 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-004, Newton's cannon: shots fired horizontally from a mountain at eight preset speeds, from a
+  car to 13 km/s, above the escape speed, with their two-body paths, several shots on the stage together, and a
+  true-scale close-up of the short falls. It replaces the reserved page at the same address.
+  Slovak only (draft wording).
+- Model: the conic of a horizontal launch, its impact on the sphere and the motion along it,
+  validated and documented in `docs/models/newton-cannon.md`.
+- Constants: the gravitational parameter and mean radius of the Earth, and the speed of sound at
+  sea level of the U.S. Standard Atmosphere, 1976.
+
 ## [0.0.11] - 2026-12-05
 
 ### Added
