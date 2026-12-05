@@ -13,13 +13,14 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // a star field (approved by the owner 2026-12-04, with its title and description). Epic E2.2
 // published the page on the two models. Epic E2.3 published the page on Jupiter's moons, and
 // epic E2.4 the page on galaxy rotation curves. Epic E1.5 published the one on
-// Newton's cannon.
+// Newton's cannon, and epic E2.1 the one on the gravitational lens.
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
   'kepler-second-law',
   'newton-cannon',
   'supernova-refsdal',
+  'gravitational-lens',
   'geocentric-heliocentric',
   'mars-retrograde-motion',
 ];
@@ -30,7 +31,6 @@ const PUBLISHED = [...WITH_SKY, 'image-cutouts', 'jupiter-moons', 'galaxy-rotati
 const RESERVED = [
   ['planetary-transits', 'Prechody planét'],
   ['cepheids-and-distance', 'Cefeidy a vzdialenosť'],
-  ['gravitational-lens', 'Gravitačná šošovka'],
   ['star-field-transits', 'Od hviezdneho poľa k exoplanéte'],
 ];
 const SLUGS = RESERVED.map(([slug]) => slug);
@@ -51,7 +51,7 @@ describe('policy: the addresses of the simulations', () => {
 });
 
 describe('policy: the list of reserved pages', () => {
-  it('has the four addresses in the order of the home page', () => {
+  it('has the three addresses in the order of the home page', () => {
     expect(RESERVED_PAGES.map((page) => page.slug)).toEqual(SLUGS);
   });
 
@@ -61,7 +61,7 @@ describe('policy: the list of reserved pages', () => {
     );
     expect(published.every(Number.isInteger)).toBe(true);
     const seeds = RESERVED_PAGES.map((page) => page.seed);
-    expect(seeds).toHaveLength(4);
+    expect(seeds).toHaveLength(3);
     expect(seeds.every(Number.isInteger)).toBe(true);
     expect(new Set([...seeds, ...published]).size).toBe(11);
   });

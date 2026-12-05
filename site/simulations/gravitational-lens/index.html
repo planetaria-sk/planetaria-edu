@@ -6,10 +6,97 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="gravitational-lens"></main>
+    <main class="sim">
+      <div class="module">
+        <header class="sim-header">
+          <h1 data-region="title"></h1>
+          <p data-region="kind" class="muted"></p>
+          <p data-region="scale" class="muted reserved"><span></span></p>
+          <p data-region="assumptions" class="muted reserved"><span></span></p>
+        </header>
+        <div class="sim-body">
+          <div class="left">
+            <div class="views" data-region="stage">
+              <section data-region="view-side" class="view card" aria-labelledby="side-heading">
+                <h2 id="side-heading"></h2>
+                <div class="view-box view-side-box">
+                  <canvas data-testid="stage" role="img"></canvas>
+                  <span class="body-label" data-testid="label-side-source"></span>
+                  <span class="body-label" data-testid="label-side-lens"></span>
+                  <span class="body-label" data-testid="label-side-observer"></span>
+                </div>
+                <p class="muted" id="side-legend"></p>
+              </section>
+              <section data-region="view-sky" class="view card" aria-labelledby="sky-heading">
+                <h2 id="sky-heading"></h2>
+                <div class="view-box view-sky-box">
+                  <canvas data-testid="sky" role="img"></canvas>
+                  <span class="body-label" data-testid="label-sky-lens"></span>
+                  <span class="body-label" data-testid="label-sky-ring"></span>
+                  <span class="body-label" data-testid="label-sky-source"></span>
+                  <span class="body-label" data-testid="label-sky-upper"></span>
+                  <span class="body-label" data-testid="label-sky-lower"></span>
+                  <span class="stage-note" data-testid="label-sky-scale"></span>
+                </div>
+                <div class="under">
+                  <label class="switch">
+                    <input type="checkbox" role="switch" data-testid="undeflected" />
+                    <span id="undeflected-label"></span>
+                  </label>
+                  <p class="muted" id="drag-hint"></p>
+                </div>
+              </section>
+            </div>
+            <div data-region="notes" class="notes muted">
+              <p id="real"></p>
+              <div class="stack">
+                <p data-testid="note-star"></p>
+                <p data-testid="note-galaxy"></p>
+                <p data-testid="note-cluster"></p>
+              </div>
+            </div>
+          </div>
+          <div class="sim-side">
+            <div data-region="playback" id="playback">
+              <button type="button" data-testid="step" hidden></button>
+            </div>
+            <p data-region="timescale" class="muted"></p>
+            <div data-region="mass" id="mass-control"></div>
+            <div data-region="presets" class="presets">
+              <p id="presets-heading"></p>
+              <div class="preset-grid" role="group" aria-labelledby="presets-heading"></div>
+            </div>
+            <div data-region="params" class="control-row" id="params">
+              <div id="labels"></div>
+            </div>
+            <section data-region="panel" class="card" aria-labelledby="panel-heading">
+              <h2 id="panel-heading"></h2>
+              <div id="panel"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+        <h2 id="explain-heading"></h2>
+        <p class="muted" id="explain-idea"></p>
+        <p class="muted" id="explain-ring"></p>
+        <p class="muted" id="explain-brightening"></p>
+        <p class="muted" id="explain-sun"></p>
+        <p class="muted" id="explain-model"></p>
+        <p class="muted" id="explain-distances"></p>
+        <p class="muted">
+          <span id="refsdal-lead"></span>
+          <a data-testid="link-refsdal" href="../supernova-refsdal/"></a>
+        </p>
+        <div class="sources">
+          <h3 id="sources-heading"></h3>
+          <ul id="sources"></ul>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

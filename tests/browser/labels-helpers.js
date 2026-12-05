@@ -6,6 +6,7 @@ import * as sim002 from './sim002-helpers.js';
 import * as sim003 from './sim003-helpers.js';
 import * as sim004 from './sim004-helpers.js';
 import * as sim006 from './sim006-helpers.js';
+import * as sim008 from './sim008-helpers.js';
 import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
 import * as sim011 from './sim011-helpers.js';
@@ -89,6 +90,20 @@ export const SIMS = [
     after: 'scrub',
     busy: (page) => sim006.holdAt(page, 0.93),
     frame: [{ progress: 0.5 }, 480],
+  },
+  {
+    name: 'SIM-008',
+    slug: 'gravitational-lens',
+    global: 'sim008',
+    open: sim008.openSim,
+    module: sim008.MODULE,
+    after: 'preset-cluster',
+    busy: async (page) => {
+      await sim008.choose(page, 'cluster');
+      await sim008.place(page, 0.4);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+    frame: [{ preset: 'star', time: 8 }, 120],
   },
   {
     name: 'SIM-009',
