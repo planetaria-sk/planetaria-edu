@@ -1,5 +1,7 @@
 # Epic E1.7: Cepheids and distance (SIM-007)
 
+Status: Complete - 20cd4b2 (v0.0.16), 2026-12-05
+
 Milestone: M1 · Priority 7
 
 Contract status: APPROVED 2026-12-04 by the owner, with the requirement file
@@ -165,4 +167,10 @@ sets the checks, the layout and the label rule, and says when to stop early.
 Kickoff received 2026-12-05 (implementer, branch `feature/cepheids-and-distance`).
 
 Built, reviewed and audited 2026-12-05; complete gate green in CI on the squashed commit fa4715b.
-Open: the combined run of the gate with the later changes, and the owner's word to merge. No command was refused during the work.
+No command was refused during the work.
+
+Squashed onto `main` as 20cd4b2 in one batch with E1.6 and chore c8. The complete gate was green
+in CI on the tip of the batch (run 47520671874 on commit b8605b5, tree c84ee6c), which holds this
+commit; the commit was not run in CI by itself. Merged and tagged v0.0.16 on the owner's word,
+2026-12-05. With this page no reserved page is left; the home page then shows no group of pages in
+preparation.

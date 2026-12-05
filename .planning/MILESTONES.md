@@ -22,11 +22,16 @@ complete 2026-12-03 (v0.0.2). E1.3 Supernova Refsdal (SIM-006) as a labelled ill
 `epics/m1-3-supernova-refsdal.md`, complete 2026-12-04 (v0.0.3); a computed version that takes
 over its address is planned and not scheduled. E1.4 Kepler's second law (SIM-003),
 `epics/m1-4-kepler-second-law.md`, complete 2026-12-04 (v0.0.4). E1.5 Newton's cannon (SIM-004),
-`epics/m1-5-newton-cannon.md`, complete 2026-12-05 (v0.0.12).
+`epics/m1-5-newton-cannon.md`, complete 2026-12-05 (v0.0.12). E1.6 Planetary transits (SIM-005),
+`epics/m1-6-planetary-transits.md`, complete 2026-12-05 (v0.0.15). E1.7 Cepheids and distance
+(SIM-007), `epics/m1-7-cepheids-and-distance.md`, complete 2026-12-05 (v0.0.16).
 
 Chore c2, `chores/c2-reserved-pages.md`, complete 2026-12-03 (46609f0, untagged): SIM-003 to
 SIM-007 and M2 items 1 to 4 have their permanent addresses and a page in preparation; the git
 hooks refuse links to AI sessions.
+
+Chore c8, `chores/c8-newton-cannon-mountain.md`, complete 2026-12-05 (b8605b5, v0.0.17): the
+cannon of SIM-004 stands at 2 km, with the presets Mach 3 and Mach 10.
 
 ## M2: Next simulations
 

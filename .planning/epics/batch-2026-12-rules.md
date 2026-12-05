@@ -11,6 +11,13 @@ The owner wants these six built without waiting for him at each step. Each contr
 the decisions that a first owner STOP would have asked for. Everything in `CLAUDE.md` and
 `.planning/WORKFLOW.md` holds unless this file says otherwise.
 
+## The complete gate, from 2026-12-05 (owner)
+
+From 2026-12-05 the complete gate runs only in the integrating session, once per batch of
+finished pieces. Building sessions neither push CI branches nor wait for runs. This replaces
+rule 4 below and the CI run named in rule 5; the rest of rule 3 and of rule 5 holds. Nothing is
+merged without a green run of the tree that is merged.
+
 ## What changes
 
 1. **No stop for the blueprint.** The contract and its requirement file are the approved

@@ -1,5 +1,7 @@
 # Chore: a lower mountain for Newton's cannon (SIM-004)
 
+Status: Complete - b8605b5 (v0.0.17), 2026-12-05
+
 Contract status: APPROVED 2026-12-05 by the owner.
 
 ## Scope
@@ -50,7 +52,7 @@ once, together with other finished work, on the owner's word.
 - [x] The requirement file amended for the points of point 5 only; the model page and the
       changelog updated.
 - [x] Quick checks and the browser tests of this page, the label spec included, green.
-- [ ] The complete gate green in the combined run.
+- [x] The complete gate green in the combined run.
 
 ## Test plan outline
 
@@ -108,3 +110,7 @@ Model: `mu` = 398600.435507 km^3/s^2, `R` = 6371 km, `a` = 340.29 m/s. Tolerance
 
 Kickoff received 2026-12-05 (implementer, branch `fix/newton-cannon-mountain`). The chore was
 handed over as a message of the owner's, with these points; there is no separate kickoff prompt.
+
+Squashed onto `main` as b8605b5, last in one batch with E1.6 and E1.7. The complete gate was green
+in CI on that commit (run 47520671874 on commit b8605b5, tree c84ee6c). Merged and tagged v0.0.17
+on the owner's word, 2026-12-05.

@@ -5,22 +5,7 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
-### Added
-
-- SIM-005, planetary transits: a star's disc with a planet crossing it and, in step with it, the
-  light curve on one logarithmic depth axis, with an enlarged view for the marks of the Earth's
-  Moon; planets of the Solar System, the Earth with the Moon, Saturn with its rings, three
-  exoplanets and two illustrative models; radii, depths, brightness and duration. It replaces
-  the reserved page at the same address. Slovak only (draft wording).
-- Model: the light stopped by discs and rings in front of a uniform stellar disc, validated and
-  documented in `docs/models/planetary-transits.md`.
-- SIM-007, Cepheids and distance: two model Cepheids as points on the sky and with their
-  distances, both light curves on one chart, sliders for period and distance, five presets and a
-  table of values and ratios. It replaces the reserved page at the same address. Slovak only
-  (draft wording).
-- Model: the period-luminosity relation of classical Cepheids in the visual band, the distance
-  modulus and the shape of the light curve, validated and documented in
-  `docs/models/cepheid-distance.md`.
+## [0.0.17] - 2026-12-05
 
 ### Changed
 
@@ -30,6 +15,30 @@ Versioning: Semantic Versioning.
   away at these scales, and for Mach 10 the landing point over a flat Earth is marked beside the
   real one, with both distances. A sentence says that a ball dropped from that height falls as long
   as the shot at the speed of a car, and one why the real flight at Mach 10 is longer.
+
+## [0.0.16] - 2026-12-05
+
+### Added
+
+- SIM-007, Cepheids and distance: two model Cepheids as points on the sky and with their
+  distances, both light curves on one chart, sliders for period and distance, five presets and a
+  table of values and ratios. It replaces the reserved page at the same address. Slovak only
+  (draft wording).
+- Model: the period-luminosity relation of classical Cepheids in the visual band, the distance
+  modulus and the shape of the light curve, validated and documented in
+  `docs/models/cepheid-distance.md`.
+
+## [0.0.15] - 2026-12-05
+
+### Added
+
+- SIM-005, planetary transits: a star's disc with a planet crossing it and, in step with it, the
+  light curve on one logarithmic depth axis, with an enlarged view for the marks of the Earth's
+  Moon; planets of the Solar System, the Earth with the Moon, Saturn with its rings, three
+  exoplanets and two illustrative models; radii, depths, brightness and duration. It replaces
+  the reserved page at the same address. Slovak only (draft wording).
+- Model: the light stopped by discs and rings in front of a uniform stellar disc, validated and
+  documented in `docs/models/planetary-transits.md`.
 
 ## [0.0.14] - 2026-12-05
 

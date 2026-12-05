@@ -1,5 +1,7 @@
 # Epic E1.6: Planetary transits (SIM-005)
 
+Status: Complete - 39698d7 (v0.0.15), 2026-12-05
+
 Milestone: M1 · Priority 6
 
 Contract status: APPROVED 2026-12-04 by the owner, with the requirement file
@@ -56,19 +58,19 @@ sets the checks, the layout and the label rule, and says when to stop early.
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/planetary-transits/`; the entry is removed from the
+- [x] The page is served at `site/simulations/planetary-transits/`; the entry is removed from the
       reserved list; the home page lists it under "Simulácie"; the directory policy test
       lists the same addresses.
-- [ ] SIM-005.1 to .12 each demonstrated by a named test or capture.
-- [ ] Validation table of the requirement complete: every reference with its source, the
+- [x] SIM-005.1 to .12 each demonstrated by a named test or capture.
+- [x] Validation table of the requirement complete: every reference with its source, the
       date it was opened and a tolerance with its reason; measured values in the handoff.
-- [ ] The page states its kind of content, what is and is not to scale, and its
+- [x] The page states its kind of content, what is and is not to scale, and its
       assumptions, near the picture.
-- [ ] The label rule holds, proven by a test.
-- [ ] Standard browser tests for this page: no console errors, every control, playback
+- [x] The label rule holds, proven by a test.
+- [x] Standard browser tests for this page: no console errors, every control, playback
       where the page has it, nothing shifts layout, everything stays in frame, subpath,
       four viewports, label switch, reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; CI green on one
       squashed commit; completion audit by a fresh read-only agent.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
@@ -144,3 +146,8 @@ sets the checks, the layout and the label rule, and says when to stop early.
 ## Status
 
 Kickoff received 2026-12-05 (implementer, branch `feature/planetary-transits`).
+
+Squashed onto `main` as 39698d7 in one batch with E1.7 and chore c8. The complete gate was green
+in CI on the tip of the batch (run 47520671874 on commit b8605b5, tree c84ee6c), which holds this
+commit; the commit was not run in CI by itself. Merged and tagged v0.0.15 on the owner's word,
+2026-12-05.
