@@ -33,6 +33,11 @@ hooks refuse links to AI sessions.
 Chore c8, `chores/c8-newton-cannon-mountain.md`, complete 2026-12-05 (b8605b5, v0.0.17): the
 cannon of SIM-004 stands at 2 km, with the presets Mach 3 and Mach 10.
 
+Chore c9, `chores/c9-number-format-setting.md`, complete 2026-12-06 (1bbe220, untagged): the
+number format is a setting of the visitor, decimal point or decimal comma, kept in the browser;
+the formatter, the interface kit and every page take it. The control comes with the new site
+shell.
+
 ## M2: Next simulations
 
 Goal: the owner's selection from the later candidates of `docs/requirements/platform.md`
@@ -63,4 +68,5 @@ complete 2026-12-04 (v0.0.8). E2.3 Jupiter's moons (SIM-011, item 3),
 Galaxy rotation curves (SIM-012, item 4), `epics/m2-4-galaxy-rotation-curves.md`, complete
 2026-12-05 (v0.0.11). E2.1 Gravitational lens (SIM-008, item 1),
 `epics/m2-1-gravitational-lens.md`, complete 2026-12-05 (v0.0.13). E2.9 From a star field to an
-exoplanet (SIM-016), `epics/m2-9-star-field-transits.md`, complete 2026-12-05 (v0.0.14).
+exoplanet (SIM-016), `epics/m2-9-star-field-transits.md`, complete 2026-12-05 (v0.0.14). E2.6
+Stellar parallax (SIM-013), `epics/m2-6-stellar-parallax.md`, complete 2026-12-06 (v0.0.18).

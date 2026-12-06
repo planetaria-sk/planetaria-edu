@@ -52,7 +52,7 @@ not pushed before the owner's word.
 - [x] The setting module, with its key, tested; every page that shows numbers receives it.
 - [x] A browser test per published page for the comma format; the default unchanged.
 - [x] The note for the two pages being built.
-- [ ] The complete gate green in a combined run.
+- [x] The complete gate green in a combined run.
 
 ## Test plan outline
 
@@ -107,3 +107,7 @@ None.
 ## Status
 
 Kickoff received 2026-12-05 (integrating session, branch `chore/number-format-setting`).
+
+2026-12-06: complete. Squashed into 1bbe220, with no tag, and merged with SIM-013 after the
+complete gate was green in CI (run 47638972699). The page on stellar parallax was adapted to this
+chore in its own commit.

@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-06
+
 ### Added
 
 - SIM-013, stellar parallax: the view from above and the view through a telescope as the Earth

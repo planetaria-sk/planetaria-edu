@@ -84,25 +84,25 @@ circular orbit of 1 au is acceptable if the page says so. Model page in `docs/mo
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/stellar-parallax/`; the home page lists it
+- [x] The page is served at `site/simulations/stellar-parallax/`; the home page lists it
       under "Simulácie"; the address is not on the reserved list; the directory policy test
       lists the address.
-- [ ] SIM-013.1 to .14 each demonstrated by a named test or capture.
-- [ ] Validation table of the requirement complete: every reference with its source, the
+- [x] SIM-013.1 to .14 each demonstrated by a named test or capture.
+- [x] Validation table of the requirement complete: every reference with its source, the
       date it was opened and a tolerance with its reason; measured values in the handoff.
-- [ ] Every instrument limit on the page traces to a quoted sentence or table entry of a
+- [x] Every instrument limit on the page traces to a quoted sentence or table entry of a
       source that was opened.
-- [ ] The page states its kind of content, what is and is not to scale, and its
+- [x] The page states its kind of content, what is and is not to scale, and its
       assumptions, near the picture.
-- [ ] The label rule (PL-4.7) holds, proven by a test; in the ready state and in each
+- [x] The label rule (PL-4.7) holds, proven by a test; in the ready state and in each
       preset no two labels lie on each other.
-- [ ] The module fits 1440x900 and 1024x768 without scrolling, also with reduced motion and
+- [x] The module fits 1440x900 and 1024x768 without scrolling, also with reduced motion and
       with a wider font; a row of buttons and the control under it are separated by the
       normal gap.
-- [ ] Standard browser tests for this page: no console errors, every control, playback,
+- [x] Standard browser tests for this page: no console errors, every control, playback,
       nothing shifts layout, everything stays in frame, subpath, four viewports, label
       switch, reduced motion.
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; completion audit by a
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; completion audit by a
       fresh read-only agent. The complete gate in CI is run by the integrating session.
 
 ## Amendments (decisions made under the batch rules, and anything approved later)
@@ -165,4 +165,6 @@ Instructions of the owner after the review of the handoff, 2026-12-05:
 ## Status
 
 - 2026-12-05: built on `feature/stellar-parallax`, completion audit done and its findings
-  addressed. The complete gate and the merge are the integrating session's.
+  addressed.
+- 2026-12-06: complete. Squashed into 0d6f0d1 (v0.0.18) with its page adapted to chore c9, and
+  merged after the complete gate was green in CI (run 47638972699).
