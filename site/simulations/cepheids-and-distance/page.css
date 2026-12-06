@@ -408,6 +408,15 @@ a {
   font-size: var(--text-sm);
 }
 
+/* On a narrow window the label stands above the control, which then has the whole row. */
+@media (max-width: 520px) {
+  .place-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+}
+
 /* The unit of the map, stated on the picture, at the left of its axis. */
 .scale-unit {
   position: absolute;
