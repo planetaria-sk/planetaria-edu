@@ -5,7 +5,7 @@ export const SLUG = 'cepheids-and-distance';
 export const SIM = `site/simulations/${SLUG}/`;
 export const DAY = 86400;
 export const SPEEDS = [1, 2, 5, 10];
-export const PRESETS = ['equal', 'double', 'tenfold', 'periods', 'flux'];
+export const PRESETS = ['equal', 'double', 'tenfold', 'periods', 'flux', 'smc', 'andromeda', 'v1'];
 /** The parts of the page, in order. */
 export const REGIONS = [
   'title',
@@ -38,6 +38,7 @@ export const ROWS = [
   'ratio-flux-now',
   'ratio-distance',
   'ratio-brightness',
+  'ratio-fainter',
 ];
 export const BODY_LABELS = [
   'sky-a',
@@ -45,6 +46,9 @@ export const BODY_LABELS = [
   'space-observer',
   'space-a',
   'space-b',
+  'space-milkyWay',
+  'space-smc',
+  'space-andromeda',
   'chart-a',
   'chart-b',
 ];

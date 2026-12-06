@@ -27,6 +27,10 @@ export const COLOURS = Object.freeze({
   travelled: '#e4b66b',
   now: 'rgba(237, 243, 250, 0.45)',
   marker: '#ffffff',
+  dots: '#7be0a8',
+  means: '#f4ffee',
+  /** The contacts with the star's edge: planet, rings, moon. Three shapes as well as three colours. */
+  marks: { planet: '#ff8a65', ring: '#c9a7ff', moon: '#6fb7ff' },
 });
 
 /** Under this radius, px, a planet or a moon gets a ring that shows where it is. */
@@ -37,9 +41,11 @@ const LOCATOR = Object.freeze({ planet: 10, moon: 7 });
 const MARGIN = Object.freeze({ left: 66, right: 14, top: 8, bottom: 42 });
 /** The level of no dip lies this far under the top of the plot. */
 const HEAD = 14;
-/** Hours between the marks of the time axis. */
-const HOUR_STEP = Object.freeze({ solar: 12, real: 10, exo: 1, model: 5 });
-const COMMON_TICKS = Object.freeze([0, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1]);
+const COMMON_TICKS = Object.freeze([0, 1e-3, 5e-3, 1e-2]);
+/** The room kept at the top and the bottom of the plot with the fitted axis, px. */
+const FIT_GAP = 4;
+/** The radius of a dot of a simulated measurement, px. */
+const DOT = 2;
 const ENLARGED_TICKS = Object.freeze([0, 25e-6, 50e-6, 75e-6, 100e-6]);
 const TURN = 2 * Math.PI;
 const HOUR = 3600;
@@ -204,26 +210,72 @@ export function curveLayout(state, { width, height }) {
     top: MARGIN.top,
     bottom: height - MARGIN.bottom,
   };
-  const flat = plot.top + HEAD;
-  const half = state.axisHours;
+  // With the simulated measurements the depth axis is linear and fitted to the option and the
+  // telescope, the same each side of the level of no dip, which lies in the middle of the plot.
+  const fitted = state.fitted;
+  const half = (plot.bottom - plot.top - 2 * FIT_GAP) / 2;
+  const flat = fitted ? (plot.top + plot.bottom) / 2 : plot.top + HEAD;
+  const scale = plot.bottom - (plot.top + HEAD);
+  const { from, to } = state.axis;
   /** @param {number} hours */
-  const x = (hours) => plot.left + ((hours + half) / (2 * half)) * (plot.right - plot.left);
+  const x = (hours) => plot.left + ((hours - from) / (to - from)) * (plot.right - plot.left);
   /** @param {number} depth */
   const level = (depth) => (state.enlarged ? depth / ENLARGED_TOP : depthLevel(depth));
   /** @param {number} depth */
-  const y = (depth) => flat + Math.min(level(depth), 1) * (plot.bottom - flat);
-  const step = HOUR_STEP[state.group];
+  const y = (depth) =>
+    fitted ? flat + (depth / fitted.half) * half : flat + Math.min(level(depth), 1) * scale;
   const ticks = {
-    x: Array.from({ length: Math.round((2 * half) / step) + 1 }, (_, i) => {
-      const value = -half + i * step;
-      return { value, x: x(value) };
-    }),
-    y: (state.enlarged ? ENLARGED_TICKS : COMMON_TICKS).map((value) => ({ value, y: y(value) })),
+    x: state.axis.ticks.map((value) => ({ value, x: x(value) })),
+    digits: state.axis.digits,
+    y: (fitted ? fitted.ticks : state.enlarged ? ENLARGED_TICKS : COMMON_TICKS).map((value) => ({
+      value,
+      y: y(value),
+    })),
   };
   const { times, depths } = state.curve;
   const points = times.map((time, i) => ({ time, x: x(time / HOUR), y: y(depths[i]) }));
   const marker = { x: x(state.time / HOUR), y: y(state.depth) };
-  return { plot, ticks, points, marker };
+  const marks = state.marks.map(({ kind, edge, time, depth }) => ({
+    kind,
+    edge,
+    x: x(time / HOUR),
+    y: y(depth),
+  }));
+  // The dots and the hourly means: the axis holds every one of them, so none lies outside.
+  const dots = state.dots.map((dot) => ({ x: x(dot.time / HOUR), y: y(dot.value) }));
+  const means = state.means.map((mean) => ({
+    x0: x(mean.from / HOUR),
+    x1: x(mean.to / HOUR),
+    y: y(mean.value),
+  }));
+  return { plot, x, ticks, points, marker, marks, dots, means };
+}
+
+/** The half-size of the glyph of a contact, px. */
+const MARK = 4.5;
+
+/**
+ * The glyph of a contact: a circle for the planet, a diamond for the rings, a square for the moon,
+ * in the colour of the kind, with a dark edge so that it shows on the curve.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ kind: 'planet' | 'ring' | 'moon', x: number, y: number }} mark
+ */
+function drawMark(ctx, { kind, x, y }) {
+  ctx.beginPath();
+  if (kind === 'planet') ctx.arc(x, y, MARK, 0, TURN);
+  else if (kind === 'ring') {
+    const k = MARK * 1.35;
+    ctx.moveTo(x, y - k);
+    ctx.lineTo(x + k, y);
+    ctx.lineTo(x, y + k);
+    ctx.lineTo(x - k, y);
+    ctx.closePath();
+  } else ctx.rect(x - MARK * 0.9, y - MARK * 0.9, MARK * 1.8, MARK * 1.8);
+  ctx.fillStyle = COLOURS.marks[kind];
+  ctx.fill();
+  ctx.strokeStyle = COLOURS.sky;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 }
 
 /** @param {CanvasRenderingContext2D} ctx @param {Point[]} points */
@@ -235,7 +287,7 @@ function line(ctx, points) {
 
 /** @param {CanvasRenderingContext2D} ctx @param {State} state @param {Size} size */
 export function drawCurve(ctx, state, size) {
-  const { plot, ticks, points, marker } = curveLayout(state, size);
+  const { plot, ticks, points, marker, marks, dots, means } = curveLayout(state, size);
   ctx.fillStyle = COLOURS.sky;
   ctx.fillRect(0, 0, size.width, size.height);
   ctx.strokeStyle = COLOURS.grid;
@@ -263,6 +315,24 @@ export function drawCurve(ctx, state, size) {
   ctx.strokeStyle = COLOURS.travelled;
   ctx.lineWidth = 2.5;
   line(ctx, [...travelled, marker]);
+  if (dots.length) ctx.fillStyle = COLOURS.dots;
+  for (const dot of dots) {
+    ctx.beginPath();
+    ctx.arc(dot.x, dot.y, DOT, 0, TURN);
+    ctx.fill();
+  }
+  // The mean of each hour: a thicker bar across that hour.
+  if (means.length) {
+    ctx.strokeStyle = COLOURS.means;
+    ctx.lineWidth = 3;
+    for (const bar of means) {
+      line(ctx, [
+        { x: bar.x0, y: bar.y },
+        { x: bar.x1, y: bar.y },
+      ]);
+    }
+  }
+  for (const mark of marks) drawMark(ctx, mark);
   ctx.fillStyle = COLOURS.marker;
   circle(ctx, { ...marker, r: 4.5 });
   ctx.fill();

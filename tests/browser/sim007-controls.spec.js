@@ -131,10 +131,33 @@ for (const vp of VIEWPORTS) {
       await expect(tid(page, 'note-widened')).toBeHidden();
       await setPeriod(page, 'a', 2.5);
       await expect(tid(page, 'note-extrapolated')).toBeVisible();
-      await setDistance(page, 'b', 20000);
-      await setPeriod(page, 'b', 2);
+      // Two bright stars alike: the one band is widened upward.
+      await setPeriod(page, 'a', 60);
+      await setDistance(page, 'a', 500);
+      await setDistance(page, 'b', 500);
+      await setPeriod(page, 'b', 60);
       await expect(tid(page, 'note-widened')).toBeVisible();
-      await expect(chart.locator('.tick.magnitude').last()).toHaveText('14');
+      await expect(tid(page, 'note-widened')).toContainText('rozšírená');
+      await expect(chart.locator('.tick.magnitude').first()).toHaveText('2');
+    });
+
+    test('breaks the axis in two bands when the means differ by much, and says by how much', async ({
+      page,
+    }) => {
+      await openSim(page);
+      const chart = page.locator('[data-region="view-chart"]');
+      await expect(chart.locator('.tick.break')).toBeHidden();
+      await setDistance(page, 'b', 20000);
+      await expect(tid(page, 'note-widened')).toBeVisible();
+      await expect(tid(page, 'note-widened')).toContainText('prerušená');
+      await expect(chart.locator('.tick.break').first()).toBeVisible();
+      const s = await state(page);
+      const difference = Math.abs(s.stars.a.apparentMean - s.stars.b.apparentMean);
+      await expect(chart.locator('.tick.break').first()).toHaveText(
+        fill('sim007.chart.break', { value: difference.toFixed(1) }),
+      );
+      await choose(page, 'equal');
+      await expect(chart.locator('.tick.break').first()).toBeHidden();
     });
 
     test('states its time scale and takes another (SIM-007.12)', async ({ page }) => {
@@ -195,7 +218,7 @@ for (const vp of VIEWPORTS) {
     test('works by keyboard, in the order it is seen', async ({ page }) => {
       await openSim(page);
       const seen = [];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 11; i++) {
         await page.keyboard.press('Tab');
         seen.push(await page.evaluate(() => document.activeElement?.dataset?.testid ?? null));
       }
@@ -205,15 +228,16 @@ for (const vp of VIEWPORTS) {
         'distance-a',
         'period-b',
         'distance-b',
+        'place-b',
         'reset',
         'play-toggle',
         'speed',
         'scrub',
         'labels-switch',
       ]);
-      for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+Tab');
+      for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('End');
-      await expect(tid(page, 'distance-b')).toHaveValue('4301');
+      await expect(tid(page, 'distance-b')).toHaveValue('6000');
     });
 
     test('the sliders are named with their star', async ({ page }) => {

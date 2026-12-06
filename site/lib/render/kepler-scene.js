@@ -6,8 +6,9 @@
  * one scale for every eccentricity. To scale: the ellipse, the Sun's place at a focus, the
  * planet's position and the sectors. Not to scale: the Sun and the planet.
  *
- * The comparison draws the same boundary points as the stage, moved and scaled uniformly; before
- * a sector is swept, it shows its outline faintly. When the learner asks, a copy of each sector
+ * The comparison draws the same boundary points as the stage, moved and scaled uniformly. A sector
+ * appears as it is swept: nothing of it before the planet begins, the swept part while it goes,
+ * the whole once it is done. When the learner asks, a copy of each sector
  * moves down while the model transforms it into a rectangle of the sector's computed area. Both
  * rectangles have one width and stand on one line.
  */
@@ -45,8 +46,6 @@ const SECTOR_MIDDLE = 0.88;
 const BASELINE = 2.76;
 /** The equals sign keeps at least this far above the line, logical pixels. */
 const SIGN_RISE = 12;
-/** The opacity of the outline of a sector that has not been swept yet. */
-const WAITING = 0.4;
 
 const COLOURS = {
   orbit: '#8296b4',
@@ -254,7 +253,7 @@ const eased = (s) => s * s * (3 - 2 * s);
 
 /**
  * Where the comparison puts the sectors, the copies on their way and their rectangles. Each
- * sector has its outline from the start and is filled once swept. A copy of it, there once the
+ * sector appears as it is swept (`drawn`) and is filled once swept (`shape`). A copy of it, there once the
  * learner has asked, goes to the rectangle under it; the equals sign stands between the two
  * rectangles at the end.
  * @param {State} state
@@ -274,10 +273,11 @@ export function comparisonLayout(state, size) {
       x: (Math.min(...xs) + Math.max(...xs)) / 2,
       y: (Math.min(...ys) + Math.max(...ys)) / 2,
     };
-    const outline = sector.points.map((p) => ({
+    const place = (/** @type {Point} */ p) => ({
       x: centre + (p.x - middle.x) * pixelsPerMetre,
       y: SECTOR_MIDDLE * perAu - (p.y - middle.y) * pixelsPerMetre,
-    }));
+    });
+    const outline = sector.points.map(place);
     const width = RECTANGLE_WIDTH * pixelsPerMetre;
     const height = (sector.area * pixelsPerMetre ** 2) / width;
     const target = { x: centre - width / 2, y: BASELINE * perAu - height, width, height };
@@ -285,6 +285,8 @@ export function comparisonLayout(state, size) {
       centre,
       outline,
       shape: sector.complete ? outline : null,
+      // What has been swept so far, placed as the whole sector is: null until the sweep begins.
+      drawn: sector.complete ? outline : sector.sweptPoints && sector.sweptPoints.map(place),
       target,
       copy: requested
         ? morphToRectangle({ boundary: outline, rect: target, progress: eased(progress) })
@@ -312,12 +314,12 @@ export function drawComparison(ctx, state, size) {
   const layout = comparisonLayout(state, size);
   ctx.clearRect(0, 0, size.width, size.height);
   for (const name of NAMES) {
-    const { shape, outline: boundary, copy } = layout[name];
+    const { drawn, copy } = layout[name];
     const { fill, line, dash } = SECTORS[name];
-    if (shape) paint(ctx, shape, fill);
-    ctx.globalAlpha = shape ? 1 : WAITING;
-    outline(ctx, boundary, line, dash);
-    ctx.globalAlpha = 1;
+    if (drawn) {
+      paint(ctx, drawn, fill);
+      outline(ctx, drawn, line, dash);
+    }
     if (copy) {
       paint(ctx, copy, fill);
       outline(ctx, copy, line, dash);

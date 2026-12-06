@@ -145,6 +145,76 @@ p {
   visibility: hidden;
 }
 
+/* The legend of the contacts: its line keeps its height whichever bodies cross the star. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  /* Two lines where the words wrap, one where they do not. */
+  min-height: calc(2 * 1.35em);
+}
+
+.legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The same shapes as on the curve: a circle, a diamond, a square. */
+.mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--mark);
+  border: 1px solid var(--color-stage);
+  outline: 1px solid var(--color-border);
+}
+
+.legend-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The bar of the mean of an hour, as drawn on the curve. */
+.bar {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  background: var(--means);
+}
+
+/* The dot of a simulated measurement, as drawn on the curve. */
+.dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dots);
+}
+
+.measure-notes p {
+  margin: var(--space-1) 0 0;
+}
+
+.mark-planet {
+  border-radius: 50%;
+}
+
+.mark-ring {
+  transform: rotate(45deg) scale(0.85);
+}
+
 .choice {
   display: grid;
   gap: var(--space-1);
@@ -251,11 +321,31 @@ select {
   /* The pictures take the height the window leaves for them. */
   .view-star {
     aspect-ratio: auto;
-    height: clamp(220px, 100vh - 500px, 430px);
+    height: clamp(175px, 100vh - 585px, 430px);
+  }
+
+  .legend {
+    min-height: 1.35em;
   }
 
   .view-curve {
-    height: clamp(190px, 100vh - 640px, 270px);
+    height: clamp(190px, 100vh - 660px, 270px);
+  }
+
+  /* With the notes of the simulated measurements shown, the star view gives them room. */
+  .sim-body[data-measuring] .view-star {
+    height: clamp(80px, 100vh - 660px, 430px);
+  }
+
+  .sim-body[data-measuring] .view-curve {
+    height: clamp(172px, 100vh - 660px, 270px);
+  }
+
+  /* On a low window the star view gives the notes of the measurements more room. */
+  @media (max-height: 800px) {
+    .sim-body[data-measuring] .view-star {
+      height: 80px;
+    }
   }
 
   .sim-side {
@@ -292,4 +382,21 @@ select {
   .numeric-panel .value {
     min-height: 1.35em;
   }
+}
+
+/* The switch of the simulated measurements and the telescope, with the notes, under the curve. */
+.measure-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.measure-controls select {
+  width: auto;
+}
+
+.measure-notes .note {
+  font-size: 0.8125rem;
+  line-height: 1.3;
 }

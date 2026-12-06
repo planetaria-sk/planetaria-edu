@@ -71,6 +71,50 @@ for (const { w, h } of SIZES) {
       await scrubTo(page, 0.5);
       await snap(17, 'labels-off');
 
+      // Chore c10: the transits the owner named, at the middle of the transit, on the axis that
+      // fits (the default) and on the common axis of the group.
+      await openSim(page);
+      const NAMED = [
+        ['jupiter', 'jupiter', true],
+        ['saturn-rings', 'saturn', true],
+        ['saturn-bare', 'saturn', false],
+        ['earth-moon', 'earth-moon', true],
+        ['mars', 'mars', true],
+      ];
+      for (const [k, [name, system, rings]] of NAMED.entries()) {
+        await select(page, system);
+        if (system === 'saturn') await tid(page, 'rings-switch').setChecked(rings);
+        await tid(page, 'axis-switch').uncheck();
+        await scrubTo(page, 0.5);
+        await snap(19 + 2 * k, `${name}-fitted`);
+        await tid(page, 'axis-switch').check();
+        await snap(20 + 2 * k, `${name}-common`);
+      }
+      await tid(page, 'axis-switch').uncheck();
+      await select(page, 'earth-moon');
+      await tid(page, 'zoom-switch').check();
+      await scrubTo(page, 0.5);
+      await snap(29, 'earth-moon-enlarged-fitted');
+
+      // The simulated measurements, at the end of the run, for each telescope.
+      await openSim(page);
+      await tid(page, 'measure-switch').check();
+      let order = 30;
+      for (const system of ['jupiter', 'earth']) {
+        await select(page, system);
+        for (const telescope of ['ground', 'space']) {
+          await tid(page, 'precision').selectOption(telescope);
+          await scrubTo(page, 1);
+          await snap(order++, `${system}-dots-${telescope}`);
+        }
+      }
+
+      // The Earth with the Moon, from space: the hourly means, the Moon's step in the noise.
+      await select(page, 'earth-moon');
+      await tid(page, 'precision').selectOption('space');
+      await scrubTo(page, 1);
+      await snap(34, 'earth-moon-dots-space');
+
       await openSim(page, { reducedMotion: true });
       await tid(page, 'step').click();
       await tid(page, 'step').click();

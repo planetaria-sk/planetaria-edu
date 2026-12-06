@@ -1,5 +1,6 @@
 // SIM-005: the values of its sentences.
-import { DEPTH_AXIS, ENLARGED_TOP } from '../../lib/core/transit-state.js';
+import { CUTOFF, DEPTH_AXIS, ENLARGED_TOP, FIT } from '../../lib/core/transit-state.js';
+import { MEASURE_INTERVAL, PRECISION } from '../../lib/physics/photometry.js';
 import { systemById } from '../../lib/physics/transit-systems.js';
 import { centralDuration, depthAt, orbitalSpeed } from '../../lib/physics/transit.js';
 
@@ -28,11 +29,33 @@ export function sentenceValues(formatNumber) {
   const percentOfTop = formatNumber(ENLARGED_TOP * 100, 2);
   const ppmOfTop = formatNumber(ENLARGED_TOP * 1e6, 0);
   return {
-    'sim005.curve.axis.common': {
-      line: formatNumber(DEPTH_AXIS.floor * 1000, 3),
-      floor: formatNumber(DEPTH_AXIS.floor * 100, 4),
+    // The simulated measurements: the figures of both telescopes, from their sources.
+    'sim005.measure.purpose': { ppm: formatNumber(depthAt(earth, 0) * 1e6, 0) },
+    'sim005.measure.note.on': {
+      interval: formatNumber(MEASURE_INTERVAL / 60, 0),
+      cut: formatNumber(CUTOFF, 1),
+      perHour: formatNumber(3600 / MEASURE_INTERVAL, 0),
     },
+    'sim005.measure.source.ground': {
+      sigma: formatNumber(PRECISION.ground.sigma * 100, 2),
+      mag: formatNumber(PRECISION.ground.reference, 3),
+      bright: formatNumber(PRECISION.ground.bright, 1),
+    },
+    'sim005.measure.source.space': {
+      sigma: formatNumber(PRECISION.space.sigma * 1e6, 0),
+      reference: formatNumber(PRECISION.space.reference * 1e6, 0),
+      hours: formatNumber(PRECISION.space.hours, 1),
+      interval: formatNumber(MEASURE_INTERVAL / 60, 0),
+      cut: formatNumber(CUTOFF, 1),
+    },
+    'sim005.explain.measured': {
+      cut: formatNumber(CUTOFF, 1),
+      perHour: formatNumber(3600 / MEASURE_INTERVAL, 0),
+    },
+    'sim005.curve.axis.common': { top: formatNumber(DEPTH_AXIS.top * 100, 0) },
     'sim005.curve.axis.enlarged': { top: percentOfTop, ppm: ppmOfTop },
+    // How long the fitted time axis is, in the duration of the whole transit.
+    'sim005.time.fitted': { factor: formatNumber(FIT, 1) },
     'sim005.panel.note': { ppm: ppmOfTop, percent: percentOfTop },
     'sim005.note.saturn': { tilt },
     'sim005.note.saturn-rings': { tilt },

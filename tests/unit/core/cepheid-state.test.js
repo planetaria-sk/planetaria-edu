@@ -28,17 +28,33 @@ const {
 const at = (preset, time = 0) => computeState({ ...presetParameters(preset), time });
 const session = (options = {}) => createSession({ clock: createSimulationClock(), ...options });
 const extremes = [PERIOD_RANGE.min, PERIOD_RANGE.max].flatMap((period) =>
-  [DISTANCE_RANGE.min, DISTANCE_RANGE.max].map((distance) => ({ period, distance })),
+  [core.DISTANCE_LIMITS.a.min, core.DISTANCE_LIMITS.a.max].map((distance) => ({
+    period,
+    distance,
+  })),
 );
 
 describe('state SIM-007: ranges and presets (SIM-007.2, .3, .8)', () => {
-  it('takes periods from 2 to 60 days and distances from 500 pc to 20 kpc', () => {
+  it('takes periods from 2 to 60 days, distances of A from 500 pc to 20 kpc, of B to Andromeda', () => {
     expect(PERIOD_RANGE).toMatchObject({ min: 2, max: 60, step: 0.1 });
-    expect(DISTANCE_RANGE).toMatchObject({ min: 500, max: 20000 });
+    expect(DISTANCE_RANGE).toMatchObject({ min: 500, max: 1e6 });
+    expect(core.DISTANCE_LIMITS).toEqual({
+      a: { min: 500, max: 20000 },
+      b: { min: 500, max: 1e6 },
+    });
   });
 
   it('offers the five presets of the requirement, the one of equal brightness by default', () => {
-    expect(PRESETS).toEqual(['equal', 'double', 'tenfold', 'periods', 'flux']);
+    expect(PRESETS).toEqual([
+      'equal',
+      'double',
+      'tenfold',
+      'periods',
+      'flux',
+      'smc',
+      'andromeda',
+      'v1',
+    ]);
     expect(DEFAULT_PRESET).toBe('flux');
     expect(() => presetParameters('other')).toThrow(RangeError);
   });
@@ -92,7 +108,8 @@ describe('state SIM-007: ranges and presets (SIM-007.2, .3, .8)', () => {
       { periodA: 1.9 },
       { periodB: 61 },
       { distanceA: 499 },
-      { distanceB: 21000 },
+      { distanceB: 1.1e6 },
+      { distanceA: 21000 },
       { periodA: NaN },
       { daysPerSecond: 3 },
     ]) {
@@ -102,7 +119,8 @@ describe('state SIM-007: ranges and presets (SIM-007.2, .3, .8)', () => {
 
   it('has a logarithmic distance slider that reaches both ends and the round distances', () => {
     expect(distanceOfPosition(DISTANCE_POSITIONS.min)).toBe(500);
-    expect(distanceOfPosition(DISTANCE_POSITIONS.max)).toBe(20000);
+    expect(distanceOfPosition(DISTANCE_POSITIONS.max)).toBe(1e6);
+    expect(distanceOfPosition(core.DISTANCE_POSITIONS_OF.a.max)).toBe(20000);
     for (const d of [1000, 2000, 10000]) {
       expect(distanceOfPosition(Math.round(positionOfDistance(d)))).toBe(d);
     }
@@ -143,35 +161,82 @@ describe('state SIM-007: what the table shows (SIM-007.7)', () => {
   });
 });
 
+/** The drawn levels of one star over a whole pulsation, sampled finely. */
+const levelsOver = (preset, name) => {
+  const star = at(preset).stars[name];
+  return Array.from({ length: 400 }, (_, i) => {
+    const m = magnitudeAt(star, (i / 400) * star.period);
+    return drawnBrightness(m, star.apparentMean);
+  });
+};
+
+// Amended by the owner, 2026-12-05 (chore c10): brighter stars and a swing seen at a glance. The
+// mean of each star goes through one function of its mean flux, the swing through one function of
+// the change of magnitude from that mean, the same for both stars.
 describe('state SIM-007: the drawn brightness (SIM-007.10)', () => {
-  it('is one monotonic function of the apparent magnitude', () => {
+  it('is, for the mean of a star, a monotonic function of its mean magnitude', () => {
     let last = Infinity;
     for (let m = 2; m <= 15; m += 0.05) {
-      const level = drawnBrightness(m);
+      const level = drawnBrightness(m, m);
       expect(level).toBeLessThan(last);
-      expect(level).toBeGreaterThan(0);
+      expect(level).toBeGreaterThan(0.5);
+      expect(level).toBeLessThan(0.8);
       last = level;
     }
   });
 
-  // x / (1 + x) with x the root of the flux over that of a star of magnitude 7.
-  it('is x / (1 + x) of the root of the flux relative to magnitude 7', () => {
-    expect(drawnBrightness(7)).toBeCloseTo(0.5, 12);
-    expect(drawnBrightness(2)).toBeCloseTo(10 / 11, 12);
-    expect(drawnBrightness(12)).toBeCloseTo(0.1 / 1.1, 12);
-    expect(drawnBrightness(-30)).toBeLessThan(1);
+  // 0.5 + 0.3 x / (1 + x), with x the root of the flux over that of a star of magnitude 7.
+  it('puts the mean at 0.5 + 0.3 x / (1 + x), x the root of the flux relative to magnitude 7', () => {
+    expect(drawnBrightness(7, 7)).toBeCloseTo(0.5 + 0.3 * 0.5, 12);
+    expect(drawnBrightness(2, 2)).toBeCloseTo(0.5 + (0.3 * 10) / 11, 12);
+    expect(drawnBrightness(12, 12)).toBeCloseTo(0.5 + (0.3 * 0.1) / 1.1, 12);
   });
 
-  // The pulsation must be seen on the sky: from maximum to minimum light of either star of the
-  // default preset the point changes by more than a twelfth of the whole scale.
-  it('changes visibly over a pulsation of the default stars', () => {
-    const { stars } = at('flux');
-    for (const star of [stars.a, stars.b]) {
-      const levels = Array.from({ length: 100 }, (_, i) =>
-        drawnBrightness(magnitudeAt(star, (i / 100) * star.period)),
-      );
-      expect(Math.max(...levels) - Math.min(...levels)).toBeGreaterThan(1 / 12);
+  it('adds to the mean 0.6 of the level for each magnitude the star is brighter than its mean', () => {
+    for (const mean of [5, 7, 10]) {
+      for (const change of [-0.4, -0.1, 0.25, 0.4]) {
+        expect(drawnBrightness(mean + change, mean)).toBeCloseTo(
+          drawnBrightness(mean, mean) - 0.6 * change,
+          12,
+        );
+      }
     }
+  });
+
+  it('is monotonic in the flux for one star, and stays on the scale for every setting', () => {
+    for (const mean of [5, 7, 11]) {
+      let last = Infinity;
+      for (let m = mean - 0.4; m <= mean + 0.4; m += 0.01) {
+        const level = drawnBrightness(m, mean);
+        expect(level).toBeLessThan(last);
+        last = level;
+      }
+    }
+    for (const { period, distance } of extremes) {
+      const star = computeState({ periodA: period, distanceA: distance }).stars.a;
+      for (let i = 0; i <= 100; i++) {
+        const level = drawnBrightness(
+          magnitudeAt(star, (i / 100) * star.period),
+          star.apparentMean,
+        );
+        expect(level).toBeGreaterThanOrEqual(0);
+        expect(level).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  // The pulsation must be seen at a glance, at every preset, for both stars: from faintest to
+  // brightest light the point changes by at least 0.4 of the whole scale, and the brightest is at
+  // least 1.5 times the faintest drawn (a contrast the eye reads without measuring).
+  const PRESET_STARS = PRESETS.flatMap((preset) => ['a', 'b'].map((name) => [preset, name]));
+  it.each(PRESET_STARS)('has a minimum contrast over a pulsation: %s, star %s', (preset, name) => {
+    const levels = levelsOver(preset, name);
+    const [low, high] = [Math.min(...levels), Math.max(...levels)];
+    expect(high - low).toBeGreaterThanOrEqual(0.4);
+    expect(high / low).toBeGreaterThanOrEqual(1.5);
+    // Bright enough to see at its faintest, and not lost against the sky.
+    expect(low).toBeGreaterThanOrEqual(0.1);
+    expect(high).toBeGreaterThanOrEqual(0.6);
   });
 
   it('never saturates: no setting of the page is brighter than magnitude 2', () => {
@@ -188,37 +253,91 @@ describe('state SIM-007: the drawn brightness (SIM-007.10)', () => {
   it('is what both stars carry', () => {
     const { stars } = at('tenfold', 4 * DAY);
     for (const star of [stars.a, stars.b]) {
-      expect(star.level).toBe(drawnBrightness(star.apparentNow));
+      expect(star.level).toBe(drawnBrightness(star.apparentNow, star.apparentMean));
     }
   });
 });
 
 describe('state SIM-007: the axis of the chart (SIM-007.11)', () => {
-  it('is the same for every preset and every time', () => {
-    for (const preset of PRESETS) {
+  const ONE_BAND = ['equal', 'double', 'periods', 'flux'];
+  const BROKEN = ['tenfold', 'smc', 'andromeda', 'v1'];
+
+  it('is one band, the same for the presets whose stars differ by little, at every time', () => {
+    for (const preset of ONE_BAND) {
       for (const days of [0, 7.3, 120]) {
-        expect(at(preset, days * DAY).axis).toEqual({ ...DEFAULT_AXIS, widened: false });
+        const axis = at(preset, days * DAY).axis;
+        expect(axis).toEqual({
+          ...DEFAULT_AXIS,
+          widened: false,
+          broken: false,
+          difference: axis.difference,
+          bands: [],
+        });
+        expect(axis.difference).toBeLessThanOrEqual(core.BREAK_DIFFERENCE);
+      }
+    }
+  });
+
+  it('is broken into two bands when the means differ by more than a stated amount (owner, 2026-12-06)', () => {
+    expect(core.BREAK_DIFFERENCE).toBe(3);
+    for (const preset of BROKEN) {
+      const state = at(preset, 0);
+      const axis = state.axis;
+      const [ma, mb] = [state.stars.a.apparentMean, state.stars.b.apparentMean];
+      expect(axis.broken).toBe(true);
+      expect(axis.widened).toBe(false);
+      expect(axis.difference).toBeCloseTo(Math.abs(ma - mb), 9);
+      expect(axis.difference).toBeGreaterThan(core.BREAK_DIFFERENCE);
+      expect(axis.bands).toHaveLength(2);
+      // The brighter star on top; each band the same span, so one scale for both.
+      expect(axis.bands.map((band) => band.name)).toEqual(ma <= mb ? ['a', 'b'] : ['b', 'a']);
+      for (const band of axis.bands) {
+        expect(Number.isInteger(band.from)).toBe(true);
+        expect(band.to - band.from).toBe(core.BAND_SPAN);
+      }
+      expect(at(preset, 77 * DAY).axis).toEqual(axis);
+    }
+  });
+
+  it('holds the whole curve of each star in its own band, at every period of the run', () => {
+    for (const preset of BROKEN) {
+      const state = at(preset, 0);
+      for (const band of state.axis.bands) {
+        const star = state.stars[band.name];
+        for (let i = 0; i <= 400; i++) {
+          const m = magnitudeAt(star, (i / 400) * star.period);
+          expect(m).toBeGreaterThanOrEqual(band.from);
+          expect(m).toBeLessThanOrEqual(band.to);
+        }
       }
     }
   });
 
   it('is widened to whole magnitudes only where a curve would leave it', () => {
-    const wide = computeState({ distanceA: 20000, periodA: 2, distanceB: 500, periodB: 60 }).axis;
+    const wide = computeState({ distanceA: 500, periodA: 60, distanceB: 500, periodB: 60 }).axis;
     expect(wide.widened).toBe(true);
+    expect(wide.broken).toBe(false);
     expect(Number.isInteger(wide.bright)).toBe(true);
     expect(Number.isInteger(wide.faint)).toBe(true);
     expect(wide.bright).toBeLessThan(DEFAULT_AXIS.bright);
-    expect(wide.faint).toBeGreaterThan(DEFAULT_AXIS.faint);
+    expect(wide.faint).toBe(DEFAULT_AXIS.faint);
   });
 
-  it('holds both whole curves at every extreme', () => {
+  it('holds both whole curves at every extreme, in one band or in two', () => {
     for (const one of extremes) {
       const state = computeState({ periodA: one.period, distanceA: one.distance });
-      for (const star of [state.stars.a, state.stars.b]) {
+      for (const name of ['a', 'b']) {
+        const star = state.stars[name];
+        const [from, to] = state.axis.broken
+          ? [
+              state.axis.bands.find((b) => b.name === name).from,
+              state.axis.bands.find((b) => b.name === name).to,
+            ]
+          : [state.axis.bright, state.axis.faint];
         for (let i = 0; i <= 200; i++) {
           const m = magnitudeAt(star, (i / 200) * star.period);
-          expect(m).toBeGreaterThanOrEqual(state.axis.bright);
-          expect(m).toBeLessThanOrEqual(state.axis.faint);
+          expect(m).toBeGreaterThanOrEqual(from);
+          expect(m).toBeLessThanOrEqual(to);
         }
       }
     }
@@ -333,5 +452,79 @@ describe('state SIM-007: playback (SIM-007.1, .12)', () => {
     expect(state.preset).toBe('double');
     expect(frameState({ time: 119 * DAY }, 600, 30).time).toBe(RUN);
     expect(frameState({ periodA: 7 }, 0, 30).stars.a.periodDays).toBe(7);
+  });
+});
+
+describe('state SIM-007: the three places, the new presets and B in Andromeda (owner, 2026-12-06)', () => {
+  it('has the presets of the Magellanic Clouds, of Andromeda and of the star V1', () => {
+    expect(presetParameters('smc')).toEqual({
+      periodA: 10,
+      periodB: 10,
+      distanceA: 1000,
+      distanceB: 62440,
+    });
+    expect(presetParameters('andromeda')).toEqual({
+      periodA: 10,
+      periodB: 10,
+      distanceA: 1000,
+      distanceB: 765000,
+    });
+    // V1 of Hubble: the period of 31.4 d of the NASA page cited by the page.
+    expect(presetParameters('v1')).toMatchObject({ periodB: 31.4, distanceB: 765000 });
+  });
+
+  it('says where each star lies; A stays in the Milky Way', () => {
+    expect(at('equal').places).toEqual({ a: 'milkyWay', b: 'milkyWay' });
+    expect(at('smc').places.b).toBe('smc');
+    expect(at('andromeda').places).toEqual({ a: 'milkyWay', b: 'andromeda' });
+    expect(at('v1').places.b).toBe('andromeda');
+  });
+
+  it('puts B in a place by the control, and the slider and the control agree', () => {
+    const s = session();
+    s.setPreset('equal');
+    s.setPlace('b', 'andromeda');
+    expect(s.getState().distanceB).toBe(765000);
+    expect(s.getState().places.b).toBe('andromeda');
+    s.setPlace('b', 'smc');
+    expect(s.getState().distanceB).toBe(62440);
+    s.setPlace('b', 'milkyWay');
+    // Back in the Milky Way, B stands at the distance of A.
+    expect(s.getState().distanceB).toBe(s.getState().distanceA);
+    expect(s.getState().places.b).toBe('milkyWay');
+    s.setDistance('b', 700000);
+    expect(s.getState().places.b).toBe('andromeda');
+    s.setDistance('b', 20000);
+    expect(s.getState().places.b).toBe('milkyWay');
+    s.setPlace('b', 'milkyWay');
+    expect(s.getState().distanceB).toBe(20000);
+    expect(() => s.setPlace('b', 'elsewhere')).toThrow(RangeError);
+    expect(() => s.setPlace('a', 'smc')).toThrow(RangeError);
+  });
+
+  it('computes how many times fainter B in Andromeda is than A', () => {
+    const { ratios, stars } = at('andromeda');
+    // Same period: the flux falls with the square of the distance, 765 times farther.
+    expect(ratios.fainterBy).toBeCloseTo(765 ** 2, 6);
+    expect(ratios.fainterBy).toBeCloseTo(1 / ratios.fluxMean, 6);
+    expect(stars.b.apparentMean - stars.a.apparentMean).toBeCloseTo(5 * Math.log10(765), 9);
+    expect(at('equal').ratios.fainterBy).toBeCloseTo(1, 12);
+  });
+
+  // B in Andromeda is some 14 magnitudes fainter than A, and the page says the screen cannot show
+  // that range: B stays in view and still pulses.
+  it('draws B in Andromeda faint but visible and pulsing, values stated', () => {
+    const levels = [];
+    for (let i = 0; i < 600; i++) levels.push(at('andromeda', (i / 600) * 10 * DAY).stars.b.level);
+    const low = Math.min(...levels);
+    const high = Math.max(...levels);
+    // Measured: 0.259 faintest and 0.718 brightest; A is at 0.445 to 0.903.
+    expect(low).toBeCloseTo(0.26, 2);
+    expect(high).toBeCloseTo(0.72, 2);
+    expect(low).toBeGreaterThanOrEqual(0.15);
+    expect(high - low).toBeGreaterThanOrEqual(0.4);
+    // The mean of B on the screen is much below that of A but not off the scale.
+    expect(at('andromeda').stars.b.level).toBeLessThan(at('andromeda').stars.a.level);
+    expect(at('andromeda').stars.b.level).toBeGreaterThan(0.15);
   });
 });

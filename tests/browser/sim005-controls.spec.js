@@ -115,21 +115,14 @@ for (const vp of VIEWPORTS) {
       expect(await page.locator('[data-region="panel"]').innerText()).toBe(panel);
       await tid(page, 'zoom-switch').uncheck();
       expect((await snapshot(page)).pictures).toEqual(common.pictures);
-      await expect(page.locator('.tick-depth')).toHaveCount(6);
+      await expect(page.locator('.tick-depth')).toHaveCount(4);
     });
 
     test('one depth axis for every system (SIM-005.4)', async ({ page }) => {
       await openSim(page);
       const ticks = () => page.locator('.tick-depth').allInnerTexts();
       const first = await ticks();
-      expect(first).toEqual([
-        '0',
-        '0.001\u00a0%',
-        '0.01\u00a0%',
-        '0.1\u00a0%',
-        '1\u00a0%',
-        '10\u00a0%',
-      ]);
+      expect(first).toEqual(['0', '0.1\u00a0%', '0.5\u00a0%', '1\u00a0%']);
       for (const id of ['mars', 'hd-209458-b', 'model-ring', 'toi-1075-b']) {
         await select(page, id);
         expect(await ticks()).toEqual(first);
@@ -153,11 +146,18 @@ for (const vp of VIEWPORTS) {
       await select(page, 'saturn');
       await tid(page, 'system').focus();
       const seen = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         await page.keyboard.press('Tab');
         seen.push(await page.evaluate(() => document.activeElement.dataset.testid));
       }
-      expect(seen).toEqual(['reset', 'play-toggle', 'scrub', 'rings-switch', 'labels-switch']);
+      expect(seen).toEqual([
+        'reset',
+        'play-toggle',
+        'scrub',
+        'rings-switch',
+        'axis-switch',
+        'labels-switch',
+      ]);
     });
 
     // SIM-005.11

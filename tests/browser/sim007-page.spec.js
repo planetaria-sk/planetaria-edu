@@ -89,7 +89,7 @@ for (const vp of VIEWPORTS) {
       }
       // The distance of the measured star comes from the model that draws the picture.
       await expect(explanation).toContainText(/RS Puppis[\s\S]*1\s7[78]\d\s?pc/);
-      await expect(explanation.locator('a[href^="https://"]')).toHaveCount(6);
+      await expect(explanation.locator('a[href^="https://"]')).toHaveCount(9);
       await expect(page.locator('img')).toHaveCount(0);
     });
 

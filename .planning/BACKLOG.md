@@ -384,3 +384,10 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
 - SIM-013: radio networks (very long baseline interferometry) measure parallaxes more precisely
   than the four instruments of the page; the explanation says so. Why: SIM-013.14 names four
   instruments. Target: not scheduled.
+
+## From chore c10 (SIM-005 simulated measurements), 2026-12-06
+
+- SIM-005: find a source that can be opened and quoted for the photometric precision of a space
+  telescope. The Kepler design value of 20 ppm in 6.5 hours is on the page as unverified and
+  illustrative (the abstract of Koch et al. 2010 does not hold it, and the text of the PDF could
+  be read only in part). Target: not scheduled.

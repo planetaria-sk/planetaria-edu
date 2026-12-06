@@ -91,8 +91,8 @@ export const SIMS = [
     global: 'sim005',
     open: sim005.openSim,
     module: sim005.MODULE,
-    /** Jupiter has no rings and no enlarged view, so the switch follows the time slider. */
-    after: 'scrub',
+    /** Jupiter has no rings and no enlarged view, so the switch follows that of the time axis. */
+    after: 'axis-switch',
     busy: (page) => sim005.scrubTo(page, 0.5),
     frame: [{ system: 'earth-moon' }, 120],
     /** The star and the planet; a moon, where there is one, makes a third. */

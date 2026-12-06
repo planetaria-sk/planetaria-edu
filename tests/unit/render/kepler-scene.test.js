@@ -341,34 +341,49 @@ describe('area comparison, form (c)', () => {
     }
   });
 
-  // The boundary of each sector is there from the start, as a faint outline.
-  it('outlines both sectors before the first sweep, from the boundary of the stage', () => {
+  // Owner review 2026-12-05 (chore c10): no outline of an area before the planet has swept it.
+  it('draws nothing of a sector before the planet has begun to sweep it', () => {
     const start = computeState({ time: 0 });
-    const compare = comparisonLayout(start, VIEW);
-    const end = comparisonLayout(END(), VIEW);
+    const layout = comparisonLayout(start, VIEW);
+    expect(layout.a.drawn).toBeNull();
+    expect(layout.b.drawn).toBeNull();
     const { ctx, log } = recorder();
     drawComparison(ctx, start, VIEW);
-    for (const name of ['a', 'b']) {
-      expect(compare[name].outline.length).toBeGreaterThan(700);
-      // The shape later fills exactly this outline.
-      expect(end[name].shape).toEqual(compare[name].outline);
-    }
     expect(fills(log)).toEqual([]);
-    const strokes = strokesOf(log);
-    expect(strokes.map((s) => s.path)).toEqual([compare.a.outline, compare.b.outline]);
-    for (const { alpha } of strokes) expect(alpha).toBeLessThan(0.6);
+    expect(strokesOf(log)).toEqual([]);
   });
 
-  it('keeps the outline of an unswept sector faint beside the swept one', () => {
+  it('draws a sector as it is swept: the swept part only, from the boundary of the stage', () => {
+    const base = computeState({ time: 0 });
+    const { start, end } = base.sectors.a;
+    const state = computeState({ time: (start + end) / 2 });
+    const layout = comparisonLayout(state, VIEW);
+    const whole = comparisonLayout(END(), VIEW);
+    expect(layout.b.drawn).toBeNull();
+    const { drawn } = layout.a;
+    expect(polygonArea(drawn)).toBeLessThan(0.6 * polygonArea(layout.a.outline));
+    expect(polygonArea(drawn)).toBeGreaterThan(0.4 * polygonArea(layout.a.outline));
+    // The same transformation as the whole sector: its area is the area the model says is swept.
+    const area = state.sectors.a.swept * layout.pixelsPerMetre ** 2;
+    expect(Math.abs(polygonArea(drawn) / area - 1)).toBeLessThan(1e-6);
+    expect(drawn[0]).toEqual(whole.a.outline[0]);
+    const { ctx, log } = recorder();
+    drawComparison(ctx, state, VIEW);
+    expect(fills(log).map((f) => f.path)).toEqual([drawn]);
+    expect(strokesOf(log)).toEqual([{ alpha: 1, path: drawn }]);
+  });
+
+  it('draws the whole sector once it is swept, and nothing of the one still to come', () => {
     const state = computeState({ time: PERIOD / 2 });
     const layout = comparisonLayout(state, VIEW);
+    const end = comparisonLayout(END(), VIEW);
+    expect(layout.a.drawn).toEqual(end.a.outline);
+    expect(layout.a.shape).toEqual(end.a.outline);
+    expect(layout.b.drawn).toBeNull();
     const { ctx, log } = recorder();
     drawComparison(ctx, state, VIEW);
     expect(fills(log).map((f) => f.path)).toEqual([layout.a.shape]);
-    const [swept, waiting] = strokesOf(log);
-    expect(swept).toEqual({ alpha: 1, path: layout.a.shape });
-    expect(waiting.path).toEqual(layout.b.outline);
-    expect(waiting.alpha).toBeLessThan(0.6);
+    expect(strokesOf(log)).toEqual([{ alpha: 1, path: layout.a.shape }]);
   });
 
   it('shows the two sectors and nothing else until the learner asks', () => {

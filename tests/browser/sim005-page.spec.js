@@ -63,7 +63,7 @@ for (const vp of VIEWPORTS) {
       for (const key of ['what', 'depth', 'duration', 'marks', 'massive', 'chosen', 'real']) {
         await expect(explanation).toContainText(SK[`sim005.explain.${key}`]);
       }
-      await expect(explanation.locator('a[href^="https://"]')).toHaveCount(9);
+      await expect(explanation.locator('a[href^="https://"]')).toHaveCount(11);
       await expect(tid(page, 'link-star-field')).toHaveAttribute('href', '../star-field-transits/');
       await expect(page.locator('img')).toHaveCount(0);
     });

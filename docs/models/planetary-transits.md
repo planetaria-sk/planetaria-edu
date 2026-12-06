@@ -60,6 +60,44 @@ from contact to contact.
   Sun: a planet of 0.09 with a moon of 0.065 standing 0.55 behind it; a planet of 0.07 with a
   ring from 0.13 to 0.25, opened 30 degrees, stopping 0.6 of the light.
 
+## Simulated measurements (optional layer, 2026-12-06)
+
+Dots scattered about the computed curve, one for each 600 s, from the seeded generator (mulberry32,
+one fixed seed, the scatter of measurement k depending on the system and k alone). The scatter is a
+normal distribution cut at 2.5 sigma (values beyond the cut are drawn again), so that the room
+needed is known. Each dot is the model depth plus sigma times the scatter; the same scatter serves
+both telescopes. The sigma of one measurement is illustrative:
+
+- ground: 0.004 mag, which is 0.4 % of the flux after dm ln(10) / 2.5, that is 3 684 ppm. Source
+  read in the text of the paper (Pollacco et al. 2006, arXiv:astro-ph/0608454, section 6.4,
+  2026-12-06), exactly as printed: "Stars brighter than V ~ 9.4 have a precision better than 0.004
+  mag." The abstract page does not hold it. The paper does not say whether it is per exposure or per
+  visit; fields are revisited about every 10 minutes, hence the interval of 600 s.
+- space: 20 ppm in 6.5 h for a star of magnitude 12 (Koch et al. 2010, arXiv:1001.0268). **This
+  figure was taken from a summary (a search result) and could not be checked**: it is not in the
+  abstract, and the text of the PDF could be read only in part. The text that was read, exactly as
+  printed, is the caption of Figure 3: "The CDPP is calculated by applying a moving-median filter
+  that is 48 hours wide and then computing the RMS deviation for 6.5-hours. For reference, a
+  grazing one-Earth-size transit (84 ppm) is shown to scale." It gives the 6.5 h and the 84 ppm,
+  not the 20 ppm. The page keeps the label "ilustračná hodnota". The 29 ppm median quoted on
+  Wikipedia was not found in a primary source and is not used.
+- scaling the 6.5 h to 600 s: white noise falls with the root of the time, so the sigma of 600 s is
+  20 ppm times the root of 39 (6.5 h over 600 s), 125 ppm. This assumes the measurements are
+  independent (no red noise, no systematics); the page says so.
+
+While the switch is on the depth axis is linear and fitted, the same each side of the level of no
+dip, which lies in the middle of the plot. Its half is the largest depth of the option plus 2.5
+sigma, rounded up to a multiple of the first of 1, 2 and 5 times a power of ten that leaves at most
+four steps; marks are in percent from half 0.1 % up and in ppm below. Depths are therefore not
+comparable between options while it is on (the caption says so). The mean of each whole hour (six
+measurements of the clock hour) is drawn as a bar across the hour and appears when the hour is
+over; an hour not fully inside the run, and every hour of a transit shorter than an hour, has none.
+The scatter of such a mean is sigma over the root of six if the measurements are independent. The
+Moon's step (the ratio of the areas, 6 ppm) stays below it for both telescopes, and the page says
+so. Measured with the fixed seed, hourly means inside against outside the transit: Earth from
+space 73 ppm lower (1.9 times the scatter of the difference), from the ground not separated
+(under 1), Jupiter from either by over 10 times. Not drawn when the switch is off.
+
 ## References
 
 Opened 2026-12-05.

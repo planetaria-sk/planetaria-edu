@@ -11,6 +11,8 @@ import {
 } from '../_helpers/scan.js';
 import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 import { CHECK_STAR, lightCurveExtent } from '../../../site/lib/physics/cepheid.js';
+import { BRIGHTNESS } from '../../../site/lib/core/cepheid-state.js';
+import { numberFormatter } from '../../../site/lib/core/format.js';
 import { shownStrings } from '../../_shared/sentences.js';
 
 const SLUG = 'cepheids-and-distance';
@@ -66,10 +68,20 @@ describe('policy SIM-007: facts the strings must contain', () => {
     expect(s('assumptions')).toMatch(/jeden tvar/);
   });
 
-  it('says that the screen cannot show the true range of brightness (SIM-007.10)', () => {
-    expect(s('sky.note')).toContain('x / (1 + x)');
-    expect(s('sky.note')).toMatch(/7\. hviezdnej veľkosti/);
-    expect(s('sky.note')).toMatch(/[Oo]brazovka nedokáže/);
+  // Amended 2026-12-05 (chore c10): the swing on the screen is exaggerated, the true values are in
+  // the table, and the figures of the mapping come from the model through the formatter.
+  it('says that the swing on the screen is exaggerated and where the true values are (SIM-007.10)', () => {
+    const { formatNumber } = numberFormatter();
+    const note = s('sky.note');
+    expect(note).toContain('x / (1 + x)');
+    expect(note).toContain(`${formatNumber(BRIGHTNESS.half, 0)}. hviezdnej veľkosti`);
+    for (const value of [BRIGHTNESS.floor, BRIGHTNESS.span, BRIGHTNESS.gain]) {
+      expect(note).toContain(formatNumber(value, 2));
+    }
+    expect(note).toMatch(/[Oo]brazovka nedokáže/);
+    expect(note).toMatch(/prehnan/);
+    expect(note).toMatch(/tabuľke/);
+    expect(note).not.toMatch(/\{[a-z]+\}/);
   });
 
   it('speaks of pulsation and says which way the magnitudes run', () => {
@@ -137,6 +149,73 @@ describe('policy SIM-007: facts the strings must contain', () => {
   it('no em dash', () => {
     expect(Object.keys(strings()).length).toBeGreaterThan(50);
     expect(findEmDash(JSON.stringify(strings()))).toEqual([]);
+  });
+});
+
+describe('policy SIM-007: the map of three places (owner, 2026-12-06)', () => {
+  it('names the three places, the Sun and the control that puts B in one of them', () => {
+    expect(s('label.observer')).toBe('Slnko');
+    expect(s('label.milkyWay')).toBe('Mliečna cesta');
+    expect(s('label.smc')).toMatch(/Magellanov/);
+    expect(s('label.andromeda')).toMatch(/Androm/);
+    expect(s('place.label')).toMatch(/B/);
+    for (const place of ['milkyWay', 'smc', 'andromeda']) expect(s(`place.${place}`)).not.toBe('');
+  });
+
+  it('states on the picture that the scale is logarithmic and that the galaxies are illustrations', () => {
+    expect(s('map.unit')).toMatch(/kpc/);
+    expect(s('map.unit')).toMatch(/log/);
+    expect(s('space.note')).toMatch(/logaritmick/);
+    expect(s('space.note')).toMatch(/ilustráci/);
+    expect(s('space.note')).toMatch(/nie fotografie/);
+    expect(s('stage.space')).toMatch(/Magellanov/);
+  });
+
+  it('puts Leavitts situation in the SMALL Magellanic Cloud, as the history says, not the Large one', () => {
+    for (const key of ['label.smc', 'place.smc', 'preset.smc', 'stage.space', 'explain.places']) {
+      expect(s(key), key).toMatch(/Malé Magellanovo|Malom Magellanovom/);
+      expect(s(key), key).not.toMatch(/Veľk|Large|LMC/);
+    }
+    expect(s('explain.leavitt')).toMatch(/Malom Magellanovom mračne/);
+    expect(s('explain.leavitt')).not.toMatch(/Magellanových mračnách/);
+  });
+
+  it('has the new presets and the row of how many times fainter B is', () => {
+    expect(s('preset.smc')).toMatch(/Magellanov/);
+    expect(s('preset.andromeda')).toMatch(/Androm/);
+    expect(s('preset.v1')).toBe('Hubblova hviezda V1');
+    expect(s('ratio.fainter')).toMatch(/jasnejšia/);
+  });
+
+  it('quotes each distance with its uncertainty as published, and the source of each', () => {
+    const places = s('explain.places');
+    expect(places).toContain('62.44');
+    expect(places).toContain('0.47');
+    expect(places).toContain('0.81');
+    expect(places).toContain('765');
+    expect(places).toContain('28');
+    expect(places).toMatch(/8\D?178/);
+    expect(places).toContain('13');
+    expect(places).toContain('22');
+    for (const who of ['Graczyk', 'Riess', 'GRAVITY']) expect(places, who).toContain(who);
+    expect(places).toMatch(/ilustráci/);
+  });
+
+  it('adds the two or three sentences: Leavitt at one distance, Hubble far outside the Galaxy', () => {
+    const leavitt = s('explain.leavitt');
+    expect(leavitt).toMatch(/jednej vzdialenosti|rovnako vzdialen/);
+    expect(leavitt).toMatch(/preset|nastavenie/i);
+    const hubble = s('explain.hubble');
+    expect(hubble).toMatch(/mimo|za hranicami/);
+    expect(hubble).toMatch(/krát slabšia/);
+    expect(hubble).toContain('V1');
+    // Two or three sentences were added to the two paragraphs together.
+    const count = (text) => text.split(/(?<=[.!?])\s+/).length;
+    expect(count(leavitt) + count(hubble)).toBeLessThanOrEqual(7);
+  });
+
+  it('lists the sources it opened for the three distances', () => {
+    for (const key of ['graczyk', 'riess', 'gravity']) expect(s(`source.${key}`), key).not.toBe('');
   });
 });
 

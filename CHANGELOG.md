@@ -5,6 +5,27 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Cepheids and distance: the stars on the sky are brighter and their pulsation is plain at every
+  preset (one mapping for the mean of a star, one for its swing); the page says the swing is
+  exaggerated. SIM-007.2, .6, .10 amended.
+- Planetary transits: the time axis fits the chosen transit by default, a switch restores the
+  common axis of the group, and the first and last contacts of the planet, the rings and the moon
+  are marked and named in a legend. SIM-005.12 and .7 amended.
+- Planetary transits: the common depth axis is the square root of the depth (0 to 2 %), not
+  logarithmic, so that an ingress is no longer a vertical drop; small planets draw small. SIM-005.4
+  amended.
+- Planetary transits: an optional layer of simulated measurements (dots, seeded, with two
+  illustrative telescopes). While it is on the depth axis is linear and fitted to the option and
+  the telescope, and the mean of each hour is drawn as a bar. SIM-005.10 amended.
+- Cepheids and distance: the distance view is a map of three places (Milky Way, Small Magellanic
+  Cloud, Andromeda) with new presets, a place control for star B and a row of how many times
+  fainter B is; SIM-007.2, .8 and .9 amended. The distances are quoted with their uncertainty.
+  The chart of the light curves is broken into two bands, one for each star, when the means differ
+  by more than 3 mag.
+- Kepler's second law: the comparison draws an area only as the planet sweeps it.
+
 ## [0.0.18] - 2026-12-06
 
 ### Added

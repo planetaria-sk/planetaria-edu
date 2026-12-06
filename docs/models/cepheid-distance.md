@@ -125,6 +125,34 @@ was seen.
 | light echo | svetelná ozvena |
 | overtone pulsator | cefeida pulzujúca vo vyššom tóne |
 
+## The places of the distance map (2026-12-06)
+
+Distances of the three places of the map of SIM-007, with their uncertainty as published. The
+abstract pages of arXiv were read as text on 2026-12-06; the words are exactly as printed:
+
+- Small Magellanic Cloud, the place of Leavitt's stars, Graczyk et al. 2020, ApJ, arXiv:2010.08754:
+  "We derive a distance to the SMC center of D_SMC=62.44 +/- 0.47 (stat.) +/- 0.81 (syst.) kpc".
+- Andromeda galaxy, Riess, Fliri and Valls-Gabaud 2012, ApJ 745, 156, arXiv:1110.3769: "we measure
+  a distance to M31 of mu_0=24.42 +/- 0.05 (statistical) +/- 0.03 (systematic), 765 +/- 28 kpc";
+  the abstract does not say what the 28 kpc is, and it is kept as published.
+- Galactic centre from the Sun, GRAVITY Collaboration 2019, A&A 625, L10, arXiv:1904.05721: "R0 =
+  8178 +- 13(stat.) +- 22(sys.) pc".
+
+The Large Magellanic Cloud (Pietrzynski et al. 2019, arXiv:1903.08096: 49.59 +/- 0.09 (statistical)
++/- 0.54 (systematic) kiloparsecs) is not drawn and not used: Leavitt's 25 stars of 1912 were in the
+Small Cloud (reference 5), and the middle place of the map is that one. The Milky Way's disc is a
+drawing limit (25 kpc), not a measured size.
+
+The chart of the two light curves is broken into two bands, one for each star, when the mean
+apparent magnitudes differ by more than 3 mag: each band spans 2 mag, so that the scale in
+magnitudes per px is the same in both, and the difference of the means is written in the gap. The
+bands start at the whole magnitude below the brightest the star gets, and never change with time.
+
+The validation row for Hubble's star V1 is left out: no opened source states a mean apparent
+magnitude of V1 (one paper, Templeton et al. 2011, arXiv:1111.0262, has "V~19.4" without saying
+it is a mean, and Hubble's maximum of 18.2 is photographic), so the page's relation is not
+compared with the distance of Andromeda through V1.
+
 ## References
 
 All opened 2026-12-05.

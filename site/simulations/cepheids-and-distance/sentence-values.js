@@ -1,4 +1,5 @@
 // SIM-007: the values of its sentences.
+import { BRIGHTNESS, computeState, presetParameters } from '../../lib/core/cepheid-state.js';
 import {
   ABSOLUTE_DISTANCE,
   CHECK_STAR,
@@ -7,6 +8,7 @@ import {
   lightCurveExtent,
 } from '../../lib/physics/cepheid.js';
 import { PARSEC, SECONDS_PER_DAY } from '../../lib/physics/constants.js';
+import { PLACES } from '../../lib/physics/places.js';
 
 /**
  * The measured values that stand in sentences of this page, written through the formatter in the
@@ -26,6 +28,13 @@ export function sentenceValues(formatNumber) {
   const extent = lightCurveExtent();
   return {
     'sim007.chart.extrapolated': sample,
+    // The figures of the mapping from flux to drawn brightness (SIM-007.10).
+    'sim007.sky.note': {
+      floor: formatNumber(BRIGHTNESS.floor, 2),
+      span: formatNumber(BRIGHTNESS.span, 2),
+      half: formatNumber(BRIGHTNESS.half, 0),
+      gain: formatNumber(BRIGHTNESS.gain, 2),
+    },
     'sim007.explain.law': {
       reference: formatNumber(ABSOLUTE_DISTANCE / PARSEC, 0),
       // The fifth of the distance modulus: m - M = 5 log10(d / 10 pc).
@@ -54,7 +63,28 @@ export function sentenceValues(formatNumber) {
       // The uncertainty of that distance (Kervella et al., 2014).
       error: formatNumber(80, 0),
     },
-    // The period of the star V1 in the Andromeda nebula (NASA, 2011).
-    'sim007.explain.hubble': { period: formatNumber(31.4, 1) },
+    // The period of the star V1 in the Andromeda nebula (NASA, 2011), and how much fainter it is
+    // than star A of the preset that shows it, to three figures.
+    'sim007.explain.hubble': {
+      period: formatNumber(31.4, 1),
+      distance: formatNumber(PLACES.andromeda.distance / 1000, 0),
+      factor: formatNumber(
+        Number(computeState(presetParameters('v1')).ratios.fainterBy.toPrecision(3)),
+        0,
+      ),
+    },
+    // The uncertainty in the title of the paper on the distance of the Galactic centre.
+    'sim007.source.gravity': { uncertainty: formatNumber(0.3, 1) },
+    // The distances of the places of the map, as published, each with its uncertainty.
+    'sim007.explain.places': {
+      smc: formatNumber(PLACES.smc.distance / 1000, 2),
+      smcStat: formatNumber(PLACES.smc.statistical / 1000, 2),
+      smcSyst: formatNumber(PLACES.smc.systematic / 1000, 2),
+      m31: formatNumber(PLACES.andromeda.distance / 1000, 0),
+      m31u: formatNumber(PLACES.andromeda.uncertainty / 1000, 0),
+      gc: formatNumber(PLACES.milkyWay.centre, 0),
+      gcStat: formatNumber(PLACES.milkyWay.statistical, 0),
+      gcSyst: formatNumber(PLACES.milkyWay.systematic, 0),
+    },
   };
 }

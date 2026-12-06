@@ -39,6 +39,35 @@
               <div class="ticks" id="ticks"></div>
               <span class="axis axis-time"></span>
             </div>
+            <p class="muted reserve" id="time-note">
+              <span data-testid="time-note"></span>
+            </p>
+            <div class="legend muted" data-testid="legend">
+              <span id="legend-heading"></span>
+              <ul id="legend-list"></ul>
+              <span class="legend-dots" data-testid="legend-dots" hidden>
+                <span class="dot" aria-hidden="true"></span>
+                <span id="legend-dots-text"></span>
+              </span>
+              <span class="legend-dots" data-testid="legend-means" hidden>
+                <span class="bar" aria-hidden="true"></span>
+                <span id="legend-means-text"></span>
+              </span>
+            </div>
+            <div class="measure-notes">
+              <div class="measure-controls">
+                <label class="switch">
+                  <input type="checkbox" role="switch" data-testid="measure-switch" />
+                  <span id="measure-label"></span>
+                </label>
+                <label class="field precision">
+                  <select data-testid="precision" id="precision"></select>
+                </label>
+              </div>
+              <p class="muted" id="measure-purpose"></p>
+              <p class="muted note" data-testid="measure-note" hidden></p>
+              <p class="muted note" data-testid="measure-source" hidden></p>
+            </div>
           </section>
         </div>
         <div class="sim-side card" data-region="side">
@@ -62,8 +91,13 @@
               <input type="checkbox" role="switch" data-testid="zoom-switch" />
               <span id="zoom-label"></span>
             </label>
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="axis-switch" />
+              <span id="axis-common-label"></span>
+            </label>
             <div id="labels"></div>
           </div>
+
           <section data-region="panel" class="panel" aria-labelledby="panel-heading">
             <h2 id="panel-heading"></h2>
             <div id="panel"></div>
@@ -83,6 +117,7 @@
           <p class="muted" id="explain-massive"></p>
           <p class="muted" id="explain-chosen"></p>
           <p class="muted" id="explain-real"></p>
+          <p class="muted" id="explain-measured"></p>
           <p class="muted"><a data-testid="link-star-field" href="../star-field-transits/"></a></p>
           <div class="sources">
             <h3 id="sources-heading"></h3>

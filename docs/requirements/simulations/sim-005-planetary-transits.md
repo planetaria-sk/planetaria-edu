@@ -1,6 +1,9 @@
 # SIM-005 Prechody planét (Planetary transits)
 
-Status: Accepted 2026-12-04 (revision 3) - approved by the owner.
+Status: Accepted 2026-12-04 (revision 3) - approved by the owner. Amended 2026-12-05 and 2026-12-06
+by the owner's instruction (chore c10): SIM-005.12 (the default time axis and the switch),
+SIM-005.4 (the depth axis), SIM-005.7 (the contact marks and their legend) and SIM-005.10 (the
+simulated measurements).
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -31,10 +34,13 @@ measurable fraction of the light, and the size of the dip tells us the size of t
 - SIM-005.2 The default host star is Sun-like. All radii are documented with sources. For
   a named exoplanet the star is its own star, with its own radius.
 - SIM-005.3 Central transit depth for a uniform disc is (Rp/Rs)^2.
-- SIM-005.4 The light curve uses ONE common scale across all options: a logarithmic
-  depth axis with percent labels (owner, 2026-12-04), so that depths can
+- SIM-005.4 The light curve uses ONE common scale across all options: a square-root
+  depth axis with percent labels (owner, 2026-12-06; it replaces the logarithmic axis of
+  2026-12-04, which turned every ingress into a vertical drop), so that depths can
   be compared: the dip is smallest for Mars, a little larger for Earth, and much larger
-  for the bigger planets. The scale need not be exactly proportional (owner, 2026-12-01),
+  for the bigger planets. The root of the depth is proportional to the ratio of the radii,
+  so equal steps are equal steps in that ratio; the page says so, and says that the small
+  dips are small and which switch enlarges them. The scale need not be exactly proportional (owner, 2026-12-01),
   but it must be the same for every option, monotonic, and honestly labelled. The chart
   never auto-normalises each curve to fill the plot (the baseline does; that is a defect).
 - SIM-005.5 The light-curve axis carries percent values; depths are also shown in ppm
@@ -47,21 +53,43 @@ measurable fraction of the light, and the size of the dip tells us the size of t
   step when it enters and leaves the disc at a different moment than the planet, and a
   ring adds shoulders before and after the planet's own dip. For the Earth with the
   Moon these marks are very small; the page offers a labelled enlarged view of the
-  curve so that they can be seen, without changing the common scale of SIM-005.4.
-  Saturn's rings use documented dimensions; their tilt and transparency are stated as
+  curve so that they can be seen, without changing the common scale of SIM-005.4. On the
+  curve the first and the last contact of the planet, of the rings and of the moon with the
+  star's edge are marked (amended 2026-12-06), each kind in its own shape and colour and
+  named in a legend, so that the shoulders of the rings and the step of the moon are
+  identified. Saturn's rings use documented dimensions; their tilt and transparency are stated as
   chosen values, not measurements.
 - SIM-005.8 Displayed: both radii, their ratio, maximum and current depth, relative
   brightness, and the duration of the transit in hours.
 - SIM-005.12 The duration of a central transit is computed for each real planet from the
   diameter of its star and the planet's orbital speed at its documented distance, and is
-  shown in hours. The time axis of the light curve is in hours and is the same for every
-  option of a group, so that the different durations can be compared. For the
-  illustrative models the duration follows from stated, chosen orbits and is labelled as
-  such.
+  shown in hours. The time axis of the light curve is in hours. Amended 2026-12-05: by
+  default it fits the chosen transit, about 1.5 times its total duration (rings or moon
+  included), centred, with round tick values, and it never rescales during playback; a
+  switch restores the common time axis of the group, which is the same for every option of
+  the group, so that the different durations can be compared. For the illustrative models
+  the duration follows from stated, chosen orbits and is labelled as such.
 - SIM-005.9 The star and the planet are drawn to scale with each other. Anything that is
   not (the distance between them, the duration of the transit) is stated near the picture.
 - SIM-005.10 Limb darkening, noise and impact parameter are optional and come only after
-  the basics are correct.
+  the basics are correct. Noise is now part of the page (owner, 2026-12-06) as an optional
+  layer of simulated measurements: the computed curve always shows, and a switch adds dots
+  scattered about it, one for each stated interval of time, from the seeded generator so that
+  every run and every frame is the same, appearing as the playback reaches them. A second
+  control chooses a telescope on the ground or one in space, each with a typical photometric
+  precision per measurement from a quoted source, labelled illustrative. The dots are named
+  simulated in the legend of the chart and in the statement of content, and are never called
+  observations or data; the page says in one sentence what they are for (the dip of Jupiter
+  stands out in both, the 84 ppm of the Earth is lost in the noise from the ground and shows
+  only from space, in the mean of each hour). While the switch is on the depth axis is linear and
+  fitted to the chosen option and telescope by a stated rule (its half is the largest depth plus
+  the cut of the scatter, rounded up to round ticks, the same above the level as below it),
+  labelled in percent or in ppm as fits, and the caption of the chart says that depths are then
+  not comparable between options. Besides the single measurements the mean of each whole hour
+  is drawn as a larger mark, named in the legend as the mean of an hour, and the computed curve
+  is drawn on the same axis. With the switch off the common square-root axis and everything else
+  are as before. (Amended again 2026-12-06: the first form, the square-root axis with room above
+  the level, did not show the 84 ppm of the Earth.)
 - SIM-005.11 Playback controls, the label switch (PL-4.6), and a stepped mode for reduced
   motion.
 

@@ -52,6 +52,17 @@ for (const { w, h } of SIZES) {
       await setDistance(page, 'b', 500);
       await snap(9, 'extremes');
 
+      // The map of three places: star B in each of them, and Hubble's star V1.
+      await openSim(page);
+      await choose(page, 'equal');
+      await snap(14, 'map-b-milky-way');
+      await tid(page, 'place-b').selectOption('smc');
+      await snap(15, 'map-b-smc');
+      await tid(page, 'place-b').selectOption('andromeda');
+      await snap(16, 'map-b-andromeda');
+      await choose(page, 'v1');
+      await snap(17, 'map-v1');
+
       await openSim(page, { reducedMotion: true });
       await scrubTo(page, 12.5 * DAY);
       await snap(10, 'reduced-motion');
@@ -63,6 +74,15 @@ for (const { w, h } of SIZES) {
       await choose(page, 'tenfold');
       await choose(page, 'flux');
       await snap(11, 'wide-font');
+
+      // Chore c10: the swing seen at a glance. Tenfold distance, both stars of period 10 d, at
+      // their brightest light (0 d) and at their faintest (phase 0.692, 6.92 d).
+      await openSim(page);
+      await choose(page, 'tenfold');
+      await scrubTo(page, 0);
+      await snap(12, 'tenfold-brightest');
+      await scrubTo(page, 6.92 * DAY);
+      await snap(13, 'tenfold-faintest');
     });
   });
 }

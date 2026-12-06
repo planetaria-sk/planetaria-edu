@@ -1,11 +1,22 @@
 // SIM-005, planetary transits: wires the state, the drawings and the interface kit.
 // Every user-facing string comes from a locale file.
-import { createSession, createSimulationClock, frameState } from '../../lib/core/transit-state.js';
+import {
+  PRECISIONS,
+  createSession,
+  createSimulationClock,
+  frameState,
+} from '../../lib/core/transit-state.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
 import { SYSTEMS, SYSTEM_GROUPS, systemById } from '../../lib/physics/transit-systems.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
 import { placeFixed } from '../../lib/render/labels.js';
-import { curveLayout, drawCurve, drawStar, starLayout } from '../../lib/render/transit-scene.js';
+import {
+  COLOURS,
+  curveLayout,
+  drawCurve,
+  drawStar,
+  starLayout,
+} from '../../lib/render/transit-scene.js';
 import { el } from '../../lib/ui/dom.js';
 import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
@@ -29,6 +40,8 @@ const SOURCES = [
   ['batalha', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4156715'],
   ['superEarth', 'https://science.nasa.gov/exoplanets/super-earth/'],
   ['gj', 'https://science.nasa.gov/exoplanet-catalog/gj-1214-b/'],
+  ['pollacco', 'https://arxiv.org/abs/astro-ph/0608454'],
+  ['koch', 'https://arxiv.org/abs/1001.0268'],
 ];
 
 const i18n = createI18n({ lang: document.documentElement.lang });
@@ -59,6 +72,13 @@ for (const [selector, key] of [
   ['[data-testid="step"]', 'step'],
   ['#rings-label', 'rings'],
   ['#zoom-label', 'zoom'],
+  ['#axis-common-label', 'axisCommon'],
+  ['#measure-label', 'measure.switch'],
+  ['#measure-purpose', 'measure.purpose'],
+  ['#legend-dots-text', 'legend.dots'],
+  ['#legend-means-text', 'legend.means'],
+  ['#explain-measured', 'explain.measured'],
+  ['#legend-heading', 'legend.heading'],
   ['#panel-heading', 'panel.heading'],
   ['#panel-note', 'panel.note'],
   ['#explain-heading', 'explain.heading'],
@@ -94,6 +114,22 @@ reserve(
   SYSTEMS.map((s) => `sim005.note.${s.id}`),
 );
 reserve('#axis-note', ['sim005.curve.axis.common', 'sim005.curve.axis.enlarged']);
+reserve('#time-note', ['sim005.time.fitted', 'sim005.time.common']);
+
+// The legend names the contacts of the planet, the rings and the moon; each has the shape and the
+// colour it is drawn in on the curve. The kinds that are not there are hidden, so that the line
+// keeps its height.
+const MARK_KINDS = /** @type {const} */ (['planet', 'ring', 'moon']);
+find('#legend-list').append(
+  ...MARK_KINDS.map((kind) => {
+    const swatch = el('span', { class: `mark mark-${kind}`, 'aria-hidden': 'true' });
+    swatch.style.setProperty('--mark', COLOURS.marks[kind]);
+    return el('li', { 'data-kind': kind }, [
+      swatch,
+      el('span', { text: t(`sim005.legend.${kind}`) }),
+    ]);
+  }),
+);
 
 // ---- State ----
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -118,6 +154,19 @@ const rings = byTestId('rings-switch');
 rings.addEventListener('change', () => session.setRings(rings.checked));
 const zoom = byTestId('zoom-switch');
 zoom.addEventListener('change', () => session.setEnlarged(zoom.checked));
+const axisSwitch = byTestId('axis-switch');
+axisSwitch.addEventListener('change', () => session.setCommonAxis(axisSwitch.checked));
+// The simulated measurements: a switch, and the telescope they are simulated for.
+const measureSwitch = byTestId('measure-switch');
+measureSwitch.addEventListener('change', () => session.setMeasurements(measureSwitch.checked));
+const precision = byTestId('precision');
+precision.append(
+  ...PRECISIONS.map((kind) => el('option', { value: kind, text: t(`sim005.measure.${kind}`) })),
+);
+precision.setAttribute('aria-label', t('sim005.measure.precision'));
+precision.addEventListener('change', () => session.setPrecision(precision.value));
+find('.legend-dots .dot').style.setProperty('--dots', COLOURS.dots);
+find('.legend-dots .bar').style.setProperty('--means', COLOURS.means);
 
 const ROWS = [
   'starRadius',
@@ -222,9 +271,22 @@ function showStar() {
 /** What a mark of the depth axis says. @param {number} depth */
 function depthTick(depth) {
   if (depth === 0) return t('sim005.axis.none');
+  const fitted = current.fitted;
+  if (fitted) {
+    // The fitted axis of the measurements: in percent or in ppm, with the digits its step needs.
+    const sign = depth < 0 ? '\u2212' : '';
+    const [value, unit] =
+      fitted.unit === 'ppm' ? [Math.abs(depth) * 1e6, 'ppm'] : [Math.abs(depth) * 100, 'percent'];
+    const step = fitted.unit === 'ppm' ? fitted.step * 1e6 : fitted.step * 100;
+    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    return sign + quantity(Number(value.toPrecision(6)), digits, unit);
+  }
   if (current.enlarged) return quantity(depth * 100, 4, 'percent');
-  const share = depth * 100;
-  return quantity(share, Math.max(0, Math.round(-Math.log10(share))), 'percent');
+  // The marks are 0.1, 0.5 and 1 percent, and above the level, with the simulated measurements,
+  // the same with a minus sign (more light than the star gives): the digits are those the value needs.
+  const share = Number((Math.abs(depth) * 100).toPrecision(6));
+  const text = quantity(share, Math.max(0, -Math.floor(Math.log10(share))), 'percent');
+  return depth < 0 ? `\u2212${text}` : text;
 }
 
 let ticksShown = '';
@@ -233,7 +295,7 @@ function showCurve() {
   const { ctx, width, height } = fit(curveCanvas);
   drawCurve(ctx, current, { width, height });
   const { plot, ticks } = curveLayout(current, { width, height });
-  const key = `${current.group} ${current.enlarged} ${width} ${height}`;
+  const key = `${current.system} ${current.axis.mode} ${current.enlarged} ${current.fitted?.half ?? 0} ${width} ${height}`;
   if (key === ticksShown) return;
   ticksShown = key;
   /** @param {string} kind @param {string} text @param {number} x @param {number} y */
@@ -241,7 +303,9 @@ function showCurve() {
     el('span', { class: `tick ${kind}`, style: `left: ${x}px; top: ${y}px`, text });
   find('#ticks').replaceChildren(
     ...ticks.y.map(({ value, y }) => tick('tick-depth', depthTick(value), plot.left - 6, y)),
-    ...ticks.x.map(({ value, x }) => tick('tick-hour', formatNumber(value, 0), x, plot.bottom + 9)),
+    ...ticks.x.map(({ value, x }) =>
+      tick('tick-hour', formatNumber(value, ticks.digits), x, plot.bottom + 9),
+    ),
   );
 }
 
@@ -252,14 +316,56 @@ function show(state) {
   choice.value = state.system;
   rings.disabled = !state.canRing;
   rings.checked = state.rings;
-  zoom.disabled = !state.canEnlarge;
+  // With the measurements the axis is linear and fitted: the enlarged view is not used.
+  zoom.disabled = !state.canEnlarge || state.measuring;
   zoom.checked = state.enlarged;
+  axisSwitch.checked = state.axis.mode === 'common';
   step.disabled = !state.canStep;
   setText('[data-testid="note"]', t(`sim005.note.${state.system}`));
   setText(
     '[data-testid="axis-note"]',
-    t(`sim005.curve.axis.${state.enlarged ? 'enlarged' : 'common'}`),
+    state.fitted
+      ? t('sim005.curve.axis.fitted', {
+          half: depthTick(state.fitted.half),
+          step: depthTick(state.fitted.step),
+        })
+      : t(`sim005.curve.axis.${state.enlarged ? 'enlarged' : 'common'}`),
   );
+  setText('[data-testid="time-note"]', t(`sim005.time.${state.axis.mode}`));
+  // The simulated measurements, their switch and telescope. The enlarged view is not used with
+  // them: the axis is linear and fitted already, and the note says so.
+  const { asked } = state.measurement;
+  measureSwitch.checked = asked;
+  precision.value = state.measurement.precision;
+  precision.disabled = !state.measuring;
+  const note = byTestId('measure-note');
+  const source = byTestId('measure-source');
+  note.hidden = !state.measuring;
+  note.textContent = note.hidden
+    ? ''
+    : [
+        t('sim005.measure.note.on'),
+        state.enlarged ? t('sim005.measure.note.enlarged') : '',
+        // The step of the Moon against the scatter of an hourly mean, from this telescope.
+        state.moonStep === null
+          ? ''
+          : t('sim005.measure.note.moon', {
+              step: formatNumber(state.moonStep * 1e6, 0),
+              sigma: formatNumber(state.measurement.hourSigma * 1e6, 0),
+            }),
+      ]
+        .filter(Boolean)
+        .join(' ');
+  find('.sim-body').toggleAttribute('data-measuring', !note.hidden);
+  source.hidden = !state.measuring;
+  source.textContent = state.measuring
+    ? t(`sim005.measure.source.${state.measurement.precision}`)
+    : '';
+  byTestId('legend-dots').hidden = !state.measuring;
+  byTestId('legend-means').hidden = !state.measuring;
+  for (const kind of MARK_KINDS) {
+    find(`[data-kind="${kind}"]`).hidden = !state.marks.some((mark) => mark.kind === kind);
+  }
   setText(
     '[data-region="timescale"]',
     reducedMotion

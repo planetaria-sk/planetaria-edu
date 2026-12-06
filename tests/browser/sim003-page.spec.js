@@ -366,13 +366,22 @@ for (const vp of VIEWPORTS) {
         return drawn;
       }, part);
 
-    test('outlines both sectors before the first sweep', async ({ page }) => {
+    // Owner review 2026-12-05 (chore c10): an area appears as it is swept, never before.
+    test('draws no outline of a sector before it is swept, each appears as it is swept', async ({
+      page,
+    }) => {
       await openSim(page);
       const frame = await tid(page, 'comparison-canvas').boundingBox();
-      for (const x of [frame.x, frame.x + frame.width / 2]) {
-        const half = { x, y: frame.y, width: frame.width / 2, height: frame.height };
-        expect(await drawnIn(page, half)).toBeGreaterThan(0);
-      }
+      const left = { x: frame.x, y: frame.y, width: frame.width / 2, height: frame.height };
+      const right = { ...left, x: frame.x + frame.width / 2 };
+      expect(await drawnIn(page, left)).toBe(0);
+      expect(await drawnIn(page, right)).toBe(0);
+      await scrubTo(page, PERIOD / 4);
+      expect(await drawnIn(page, left)).toBeGreaterThan(0);
+      expect(await drawnIn(page, right)).toBe(0);
+      await scrubTo(page, PERIOD);
+      expect(await drawnIn(page, left)).toBeGreaterThan(0);
+      expect(await drawnIn(page, right)).toBeGreaterThan(0);
     });
 
     test('has the button under the sectors, where the rectangles come to lie', async ({ page }) => {

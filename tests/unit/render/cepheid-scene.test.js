@@ -33,6 +33,8 @@ const CHARTS = [
 const at = (preset, days = 0, extra = {}) =>
   computeState({ ...presetParameters(preset), time: days * DAY, ...extra });
 const wide = computeState({ periodA: 2, distanceA: 20000, periodB: 60, distanceB: 500 });
+// Both stars bright enough to leave the usual magnitudes, and alike: one band, widened.
+const widest = computeState({ periodA: 60, distanceA: 500, periodB: 60, distanceB: 500 });
 const draw = (drawing, ...args) => {
   const { ctx, log } = recorder();
   drawing(ctx, ...args);
@@ -74,6 +76,32 @@ describe('SIM-007 the sky (SIM-007.2, .10)', () => {
   });
 });
 
+// Owner review 2026-12-05 (chore c10): what is drawn, not only the state, must pulse visibly. The
+// opacity the sky is drawn at, at the faintest and at the brightest light of each star.
+describe('SIM-007 the sky: the pulsation is drawn at a minimum contrast (SIM-007.10)', () => {
+  const drawnAt = (preset, time) =>
+    calls(
+      draw(drawSky, computeState({ ...presetParameters(preset), time }), SKY[1]),
+      'set globalAlpha',
+    )
+      .slice(0, 2)
+      .map(([alpha]) => alpha);
+  it.each(PRESETS)('differs by at least 0.4 and by a factor of 1.5 at the %s preset', (preset) => {
+    const lows = [Infinity, Infinity];
+    const highs = [0, 0];
+    for (let i = 0; i < 600; i++) {
+      drawnAt(preset, (i / 600) * 60 * DAY).forEach((alpha, k) => {
+        lows[k] = Math.min(lows[k], alpha);
+        highs[k] = Math.max(highs[k], alpha);
+      });
+    }
+    for (const k of [0, 1]) {
+      expect(highs[k] - lows[k]).toBeGreaterThanOrEqual(0.4);
+      expect(highs[k] / lows[k]).toBeGreaterThanOrEqual(1.5);
+    }
+  });
+});
+
 describe('SIM-007 the view with distances (SIM-007.2, .6)', () => {
   it('puts the observer left and each star on its own lane, farther to the right', () => {
     for (const size of SPACE) {
@@ -89,12 +117,13 @@ describe('SIM-007 the view with distances (SIM-007.2, .6)', () => {
 
   it('has a logarithmic axis: equal ratios of distance, equal steps', () => {
     const l = distanceLayout(at('equal'), SPACE[1]);
-    expect(l.ticks.map((t) => t.distance)).toEqual([500, 1000, 2000, 5000, 10000, 20000]);
+    expect(l.ticks.map((t) => t.distance)).toEqual([500, 1000, 10000, 100000, 1000000]);
     const x = (d) => l.ticks.find((t) => t.distance === d).x;
     expect(x(500)).toBeCloseTo(l.axis.from, 9);
-    expect(x(20000)).toBeCloseTo(l.axis.to, 9);
-    expect(x(2000) - x(1000)).toBeCloseTo(x(1000) - x(500), 9);
-    expect(x(20000) - x(10000)).toBeCloseTo(x(2000) - x(1000), 9);
+    expect(x(1e6)).toBeCloseTo(l.axis.to, 9);
+    // Every decade is one step of the same length.
+    expect(x(1e5) - x(1e4)).toBeCloseTo(x(1e6) - x(1e5), 9);
+    expect(x(1e4) - x(1e3)).toBeCloseTo(x(1e5) - x(1e4), 9);
     expect(l.stars[0].x).toBeCloseTo(x(1000), 9);
   });
 
@@ -124,6 +153,9 @@ describe('SIM-007 the view with distances (SIM-007.2, .6)', () => {
       ['observer', 'below'],
       ['a', 'above'],
       ['b', 'above'],
+      ['milkyWay', 'below'],
+      ['smc', 'below'],
+      ['andromeda', 'below'],
     ]);
     const log = draw(drawDistance, at('flux'), SPACE[0]);
     expect(noText(log)).toBe(true);
@@ -133,10 +165,70 @@ describe('SIM-007 the view with distances (SIM-007.2, .6)', () => {
   });
 });
 
+describe('SIM-007 the map of three places (SIM-007.2, owner 2026-12-06)', () => {
+  const SIZES = [SPACE[0], SPACE[1], { width: 560, height: 190 }];
+
+  it('draws the Milky Way with the Sun at the left, the Clouds between, Andromeda at the right', () => {
+    for (const size of SIZES) {
+      const { places, observer, axis } = distanceLayout(at('andromeda'), size);
+      expect(places.milkyWay.left).toBeLessThanOrEqual(observer.x);
+      expect(places.milkyWay.right).toBeLessThan(places.smc.x);
+      expect(places.smc.x).toBeLessThan(places.andromeda.x);
+      expect(places.milkyWay.right).toBeLessThan(places.smc.x - places.smc.radius);
+      expect(places.smc.x + places.smc.radius).toBeLessThan(
+        places.andromeda.x - places.andromeda.radiusX,
+      );
+      expect(places.andromeda.x + places.andromeda.radiusX).toBeLessThan(size.width);
+      expect(places.milkyWay.left).toBeGreaterThanOrEqual(0);
+      expect(axis.to).toBeGreaterThan(places.andromeda.x);
+    }
+  });
+
+  it('puts each place at its published distance on the one logarithmic scale', () => {
+    const l = distanceLayout(at('andromeda'), SPACE[1]);
+    const x = (d) =>
+      l.axis.from + (Math.log10(d / 500) / Math.log10(1e6 / 500)) * (l.axis.to - l.axis.from);
+    expect(l.places.smc.x).toBeCloseTo(x(62440), 9);
+    expect(l.places.andromeda.x).toBeCloseTo(x(765000), 9);
+    expect(l.places.milkyWay.right).toBeCloseTo(x(25000), 9);
+  });
+
+  it('puts B in the place it is in, and keeps A in the Milky Way', () => {
+    for (const size of SIZES) {
+      for (const [preset, place] of [
+        ['equal', 'milkyWay'],
+        ['smc', 'smc'],
+        ['andromeda', 'andromeda'],
+        ['v1', 'andromeda'],
+      ]) {
+        const l = distanceLayout(at(preset), size);
+        const [a, b] = l.stars;
+        expect(a.x).toBeLessThan(l.places.milkyWay.right);
+        const centre = l.places[place].x;
+        if (place === 'milkyWay') expect(b.x).toBeLessThan(l.places.milkyWay.right);
+        else expect(Math.abs(b.x - centre)).toBeLessThan(0.5);
+      }
+    }
+  });
+
+  it('draws the places as shapes, with no text and no picture', () => {
+    const log = draw(drawDistance, at('andromeda'), SPACE[1]);
+    expect(noText(log)).toBe(true);
+    expect(log.some(([name]) => name === 'drawImage')).toBe(false);
+    expect(calls(log, 'ellipse').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('is a function of the state alone: the same picture at every time', () => {
+    expect(draw(drawDistance, at('andromeda', 41), SPACE[0])).toEqual(
+      draw(drawDistance, at('andromeda', 0), SPACE[0]),
+    );
+  });
+});
+
 describe('SIM-007 the chart of both light curves (SIM-007.11)', () => {
   it('has time across, 0 to 120 days, and brighter upward', () => {
     for (const size of CHARTS) {
-      const l = chartLayout(at('tenfold'), size);
+      const l = chartLayout(at('double'), size);
       expect(l.x(0)).toBe(l.plot.left);
       expect(l.x(RUN)).toBeCloseTo(l.plot.right, 9);
       expect(l.y(4)).toBe(l.plot.top);
@@ -147,9 +239,9 @@ describe('SIM-007 the chart of both light curves (SIM-007.11)', () => {
   });
 
   it('takes its ticks from a widened axis', () => {
-    expect([wide.axis.bright, wide.axis.faint]).toEqual([2, 15]);
-    expect(chartLayout(wide, CHARTS[0]).yTicks.map((t) => t.magnitude)).toEqual([
-      2, 4, 6, 8, 10, 12, 14,
+    expect([widest.axis.bright, widest.axis.faint]).toEqual([2, 12]);
+    expect(chartLayout(widest, CHARTS[0]).yTicks.map((t) => t.magnitude)).toEqual([
+      2, 4, 6, 8, 10, 12,
     ]);
   });
 
@@ -176,12 +268,12 @@ describe('SIM-007 the chart of both light curves (SIM-007.11)', () => {
       expect(curve.length).toBeGreaterThanOrEqual(1441);
       expect(curve[0].x).toBe(l.plot.left);
       expect(curve.at(-1).x).toBeCloseTo(l.plot.right, 9);
-      expect(curve[360].y).toBeCloseTo(l.y(magnitudeAt(state.stars[key], RUN / 4)), 9);
+      expect(curve[360].y).toBeCloseTo(l.y(magnitudeAt(state.stars[key], RUN / 4), key), 9);
     }
   });
 
   it('keeps both curves inside the plot for every preset and at the extremes', () => {
-    for (const state of [...PRESETS.map((p) => at(p)), wide]) {
+    for (const state of [...PRESETS.map((p) => at(p)), wide, widest]) {
       for (const size of CHARTS) {
         const l = chartLayout(state, size);
         for (const point of l.curves.flat()) {
@@ -190,6 +282,104 @@ describe('SIM-007 the chart of both light curves (SIM-007.11)', () => {
         }
       }
     }
+  });
+
+  describe('the broken axis (owner, 2026-12-06)', () => {
+    const BROKEN = ['tenfold', 'smc', 'andromeda', 'v1'];
+    const SWING = 12;
+
+    it('draws one band, as before, while the means are close', () => {
+      for (const preset of ['equal', 'double', 'periods', 'flux']) {
+        const l = chartLayout(at(preset), CHARTS[1]);
+        expect(l.bands).toEqual([]);
+        expect(l.break).toBeNull();
+      }
+    });
+
+    it('draws two bands, brighter star on top, with the same scale in magnitudes per px', () => {
+      for (const preset of BROKEN) {
+        for (const size of CHARTS) {
+          const state = at(preset);
+          const l = chartLayout(state, size);
+          expect(l.bands).toHaveLength(2);
+          const [top, low] = l.bands;
+          expect(top.name).toBe(state.axis.bands[0].name);
+          expect(top.top).toBe(l.plot.top);
+          expect(low.bottom).toBeCloseTo(l.plot.bottom, 9);
+          const pxPerMag = (band) => (band.bottom - band.top) / (band.to - band.from);
+          expect(pxPerMag(top)).toBeCloseTo(pxPerMag(low), 9);
+          // A visible break between them.
+          expect(low.top - top.bottom).toBeGreaterThanOrEqual(14);
+          expect(l.break.y).toBeCloseTo((top.bottom + low.top) / 2, 9);
+          expect(l.break.difference).toBeCloseTo(state.axis.difference, 9);
+          // Each band's own magnitudes, from its own edge, up the same way.
+          expect(l.y(top.from, top.name)).toBeCloseTo(top.top, 9);
+          expect(l.y(low.to, low.name)).toBeCloseTo(low.bottom, 9);
+        }
+      }
+    });
+
+    it('has tick labels in each band, whole magnitudes inside it', () => {
+      for (const preset of BROKEN) {
+        const l = chartLayout(at(preset), CHARTS[1]);
+        for (const band of l.bands) {
+          const own = l.yTicks.filter((t) => t.band === band.name);
+          expect(own.length).toBeGreaterThanOrEqual(2);
+          for (const t of own) {
+            expect(Number.isInteger(t.magnitude)).toBe(true);
+            expect(t.y).toBeGreaterThanOrEqual(band.top - 1e-9);
+            expect(t.y).toBeLessThanOrEqual(band.bottom + 1e-9);
+          }
+        }
+      }
+    });
+
+    it('keeps each curve inside its own band', () => {
+      for (const preset of BROKEN) {
+        for (const size of CHARTS) {
+          const l = chartLayout(at(preset), size);
+          for (const [i, name] of ['a', 'b'].entries()) {
+            const band = l.bands.find((b) => b.name === name);
+            for (const point of l.curves[i]) {
+              expect(point.y).toBeGreaterThanOrEqual(band.top - 1e-9);
+              expect(point.y).toBeLessThanOrEqual(band.bottom + 1e-9);
+            }
+          }
+        }
+      }
+    });
+
+    it('draws a swing of each curve of at least 12 px at every preset and size', () => {
+      for (const preset of PRESETS) {
+        for (const size of CHARTS) {
+          const l = chartLayout(at(preset), size);
+          for (const curve of l.curves) {
+            const ys = curve.map((p) => p.y);
+            expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThanOrEqual(SWING);
+          }
+        }
+      }
+    });
+
+    it('does not change with the time, and the marker of each star stays in its band', () => {
+      const first = chartLayout(at('andromeda', 0), CHARTS[1]);
+      const later = chartLayout(at('andromeda', 77), CHARTS[1]);
+      expect(later.bands).toEqual(first.bands);
+      expect(later.yTicks).toEqual(first.yTicks);
+      expect(later.break).toEqual(first.break);
+      for (const [i, name] of ['a', 'b'].entries()) {
+        const band = later.bands.find((b) => b.name === name);
+        expect(later.points[i].y).toBeGreaterThanOrEqual(band.top - 1e-9);
+        expect(later.points[i].y).toBeLessThanOrEqual(band.bottom + 1e-9);
+      }
+    });
+
+    it('draws the break as shapes, no text, and the two bands as separate axes', () => {
+      const log = draw(drawChart, at('andromeda', 40), CHARTS[1]);
+      expect(noText(log)).toBe(true);
+      expect(draw(drawChart, at('andromeda', 40), CHARTS[1])).toEqual(log);
+      expect(log.length).toBeGreaterThan(draw(drawChart, at('double', 40), CHARTS[1]).length - 1);
+    });
   });
 
   it('draws each curve faint over the run and bright up to now, B dashed, and no text', () => {

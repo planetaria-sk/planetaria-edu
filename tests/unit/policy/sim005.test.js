@@ -67,6 +67,24 @@ describe('policy SIM-005: facts the strings must contain', () => {
     }
   });
 
+  // Amended 2026-12-05 (chore c10): the time axis, its switch and the legend of the contacts.
+  it('says what the time axis is and how to have the common one back (SIM-005.12)', () => {
+    expect(s('time.fitted')).toMatch(/prispôsob/);
+    expect(s('time.fitted')).toContain('1.5');
+    expect(s('time.fitted')).not.toMatch(/\{[a-z]+\}/);
+    expect(s('time.common')).toMatch(/[Ss]poločn/);
+    expect(s('time.common')).toMatch(/porovna/);
+    expect(s('axisCommon')).toMatch(/[Ss]poločná časová os/);
+  });
+
+  it('names the contacts of the planet, the rings and the moon in the legend (SIM-005.7)', () => {
+    expect(s('legend.heading')).toMatch(/[Pp]rv\p{L}+ a posledn\p{L}+ dotyk/u);
+    expect(s('legend.heading')).toMatch(/okrajom hviezdy/);
+    expect(s('legend.planet')).toMatch(/planét/);
+    expect(s('legend.ring')).toMatch(/prstenc/);
+    expect(s('legend.moon')).toMatch(/mesiac/);
+  });
+
   it('says its kind, what is to scale and what it assumes (SIM-005.9)', () => {
     expect(s('kind')).toMatch(/[Vv]edecká simulácia/);
     expect(s('kind')).toMatch(/prekryt/);
@@ -80,8 +98,13 @@ describe('policy SIM-005: facts the strings must contain', () => {
     expect(s('panel.note')).toMatch(/ppm/);
     expect(s('panel.note')).toMatch(/milión/);
     expect(s('panel.note')).toContain('0.01');
-    expect(s('curve.axis.common')).toMatch(/logaritmick/);
-    expect(s('curve.axis.common')).toMatch(/desaťnásob/);
+    expect(s('curve.axis.common')).toMatch(/odmocninov/);
+    expect(s('curve.axis.common')).toMatch(/spoločn/);
+    expect(s('curve.axis.common')).toMatch(/pomer\p{L}* polomerov/u);
+    expect(s('curve.axis.common')).not.toMatch(/logaritm|desaťnásob/);
+    // Small dips are small, and the page says which switch shows them in more detail.
+    expect(s('curve.axis.common')).toMatch(/[Mm]alé poklesy/);
+    expect(s('curve.axis.common')).toContain(s('zoom'));
     expect(s('curve.axis.enlarged')).toMatch(/[Zz]väčšen/);
     expect(s('curve.axis.enlarged')).toMatch(/lineárn/);
   });
@@ -92,9 +115,9 @@ describe('policy SIM-005: facts the strings must contain', () => {
     expect(s('explain.marks')).toMatch(/prídavok/);
   });
 
-  it('states where the logarithmic axis ends', () => {
-    expect(s('curve.axis.common')).toContain('0.0001\u00a0%');
-    expect(s('curve.axis.common')).not.toMatch(/každá čiara nadol/);
+  it('states where the depth axis ends', () => {
+    expect(s('curve.axis.common')).toContain('2\u00a0%');
+    expect(s('curve.axis.common')).not.toMatch(/\{[a-z]+\}/);
   });
 
   it('states every chosen value on the page (SIM-005.7)', () => {
@@ -169,6 +192,82 @@ describe('policy SIM-005: facts the strings must contain', () => {
   it('has no em dash', () => {
     expect(Object.keys(strings()).length).toBeGreaterThan(80);
     expect(findEmDash(JSON.stringify(strings()))).toEqual([]);
+  });
+});
+
+describe('policy SIM-005: the simulated measurements (owner, 2026-12-06)', () => {
+  it('names the switch, the telescopes and the legend of the dots as simulated', () => {
+    expect(s('measure.switch')).toBe('Simulované merania');
+    expect(s('measure.ground')).toMatch(/Zem/);
+    expect(s('measure.space')).toMatch(/vesmír/);
+    expect(s('legend.dots')).toMatch(/simulovan/);
+    for (const key of ['measure.switch', 'legend.dots', 'measure.note.on']) {
+      expect(s(key), key).not.toMatch(/(?<!nie )\bpozorovani|\bdáta\b/i);
+    }
+  });
+
+  it('says in one sentence what the dots are for: Jupiter stands out, the 84 ppm of the Earth does not from the ground', () => {
+    const purpose = s('measure.purpose');
+    expect(purpose.split(/[.!?]\s/).length).toBe(1);
+    expect(purpose).toMatch(/Jupiter/);
+    expect(purpose).toMatch(/Zem/);
+    expect(purpose).toContain('84\u00a0ppm');
+    expect(purpose).toMatch(/šum/);
+    expect(purpose).toMatch(/vesmír/);
+    // What the tests of the state show: from space the hourly means show it, single dots do not.
+    expect(purpose).toMatch(/priemer/);
+  });
+
+  it('says that the dots are made up and not observations or data, in the page and under the curve', () => {
+    expect(s('explain.measured')).toMatch(/simulovan/);
+    expect(s('explain.measured')).toMatch(/nie sú pozorovania ani údaje/);
+    expect(s('measure.note.on')).toMatch(/nie pozorovania ani údaje/);
+  });
+
+  it('says what the axis is with the measurements on, and what it costs', () => {
+    // The caption of the axis: linear, fitted, the same room above the level, depths not comparable.
+    const caption = s('curve.axis.fitted');
+    expect(caption).toMatch(/lineárna/);
+    expect(caption).toMatch(/prispôsoben/);
+    expect(caption).toMatch(/nad úrovňou/);
+    expect(caption).toMatch(/nedajú porovnávať/);
+    expect(caption).toContain('{half}');
+    expect(caption).toContain('{step}');
+    // The note under the curve: the dots and the hourly means, and that they assume independence.
+    const note = s('measure.note.on');
+    expect(note).toMatch(/[Pp]riemer za hodinu/);
+    expect(note).toMatch(/nezávisl/);
+    // The statement of content gives the rule of the axis and says short transits have no means.
+    const content = s('explain.measured');
+    expect(content).toMatch(/lineárna/);
+    expect(content).toMatch(/zaokrúhlená nahor/);
+    expect(content).toMatch(/krátkom prechode ho niet/);
+  });
+
+  it('names the hourly mean in the legend and tells of the Moon below the noise', () => {
+    expect(s('legend.means')).toBe('priemer za hodinu');
+    expect(s('measure.note.moon')).toMatch(/Mesiac/);
+    expect(s('measure.note.moon')).toContain('{step}');
+    expect(s('measure.note.moon')).toContain('{sigma}');
+    expect(s('measure.note.moon')).toMatch(/šum/);
+    expect(s('measure.note.moon')).toMatch(/nevidno/);
+  });
+
+  it('quotes where each precision comes from, and calls both illustrative', () => {
+    expect(s('measure.source.ground')).toMatch(/WASP/);
+    expect(s('measure.source.ground')).toMatch(/Pollacco/);
+    expect(s('measure.source.ground')).toMatch(/ilustračn/i);
+    expect(s('measure.source.space')).toMatch(/Kepler/);
+    expect(s('measure.source.space')).toMatch(/Koch/);
+    expect(s('measure.source.space')).toMatch(/ilustračn/i);
+    // The space figure is scaled by the root of the time, which assumes independent measurements.
+    expect(s('measure.source.space')).toMatch(/odmocnin/);
+    expect(s('measure.source.space')).toMatch(/nezávisl/);
+    expect(s('measure.note.enlarged')).toMatch(/[Zz]väčšen/);
+  });
+
+  it('keeps the assumption that the computed curve has no noise; the dots are in the statement of content', () => {
+    expect(s('assumptions')).toMatch(/bez šumu/);
   });
 });
 

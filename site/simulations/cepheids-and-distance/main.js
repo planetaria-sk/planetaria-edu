@@ -2,7 +2,7 @@
 // user-facing string comes from a locale file.
 import {
   DEFAULT_SPEED,
-  DISTANCE_POSITIONS,
+  DISTANCE_POSITIONS_OF,
   PERIOD_RANGE,
   PRESETS,
   SPEEDS,
@@ -18,6 +18,7 @@ import {
 import { createI18n } from '../../lib/i18n/i18n.js';
 import { distanceOfCheckStar } from '../../lib/physics/cepheid.js';
 import { PARSEC, SECONDS_PER_DAY } from '../../lib/physics/constants.js';
+import { PLACE_NAMES } from '../../lib/physics/places.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
 import {
   chartLayout,
@@ -47,6 +48,9 @@ const SOURCES = [
     'https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/gcvs/gcvs_cat&GCVS=U%20Aql&-out.all',
   ],
   ['kervella', 'https://arxiv.org/abs/1408.1697'],
+  ['graczyk', 'https://arxiv.org/abs/2010.08754'],
+  ['riess', 'https://arxiv.org/abs/1110.3769'],
+  ['gravity', 'https://arxiv.org/abs/1904.05721'],
   ['breuval', 'https://arxiv.org/abs/2502.17438'],
   [
     'nasa',
@@ -71,6 +75,7 @@ const RATIOS = /** @type {const} */ ([
   ['flux-now', 'fluxNow'],
   ['distance', 'distance'],
   ['brightness', 'distanceFromBrightness'],
+  ['fainter', 'fainterBy'],
 ]);
 
 const i18n = createI18n({ lang: document.documentElement.lang });
@@ -100,7 +105,7 @@ for (const [selector, key] of [
   ['#space-note', 'space.note'],
   ['#chart-y', 'chart.y'],
   ['#chart-legend', 'chart.legend'],
-  ['[data-testid="note-widened"]', 'chart.widened'],
+  ['[data-testid="note-widened"] [data-kind="widened"]', 'chart.widened'],
   ['[data-testid="note-extrapolated"]', 'chart.extrapolated'],
   ['[data-testid="label-sky-a"]', 'label.a'],
   ['[data-testid="label-sky-b"]', 'label.b'],
@@ -122,6 +127,11 @@ for (const [selector, key] of [
   ['#explain-extinction', 'explain.extinction'],
   ['#explain-leavitt', 'explain.leavitt'],
   ['#explain-hubble', 'explain.hubble'],
+  ['#explain-places', 'explain.places'],
+  ['#map-unit', 'map.unit'],
+  ['[data-testid="label-space-milkyWay"]', 'label.milkyWay'],
+  ['[data-testid="label-space-smc"]', 'label.smc'],
+  ['[data-testid="label-space-andromeda"]', 'label.andromeda'],
   ['#sources-heading', 'sources.heading'],
 ]) {
   find(selector).textContent = s(key);
@@ -148,7 +158,9 @@ let current = session.getState();
 const distanceText = (parsecs) =>
   parsecs < 1000
     ? t('sim007.value.pc', { value: formatNumber(parsecs, 0) })
-    : t('sim007.value.kpc', { value: formatNumber(parsecs / 1000, parsecs < 10000 ? 2 : 1) });
+    : t('sim007.value.kpc', {
+        value: formatNumber(parsecs / 1000, parsecs < 10000 ? 2 : parsecs < 100000 ? 1 : 0),
+      });
 /** @param {number} days */
 const daysText = (days) => t('sim007.value.days', { value: formatNumber(days, 1) });
 /** A ratio to three figures. @param {number} value */
@@ -226,8 +238,8 @@ const sliders = NAMES.map((name) => {
     id: `distance-${name}`,
     testId: `distance-${name}`,
     labelKey: 'sim007.distance',
-    min: DISTANCE_POSITIONS.min,
-    max: DISTANCE_POSITIONS.max,
+    min: DISTANCE_POSITIONS_OF[name].min,
+    max: DISTANCE_POSITIONS_OF[name].max,
     step: 1,
     position: positionOfDistance(initial[`distance${upper}`]),
     decimals: 0,
@@ -242,6 +254,26 @@ const sliders = NAMES.map((name) => {
   find(`#star-${name}`).append(period.element, distance.element);
   return { name, period, distance };
 });
+
+// Star B is put in one of the three places by this control, or by its distance slider; both agree.
+const place = /** @type {HTMLSelectElement} */ (
+  el('select', { 'data-testid': 'place-b', id: 'place-b' }, [
+    ...PLACE_NAMES.map((key) => el('option', { value: key, text: s(`place.${key}`) })),
+  ])
+);
+place.addEventListener('change', () => {
+  session.setPlace('b', place.value);
+  placeSliders();
+});
+place.setAttribute('aria-label', s('place.label'));
+place.title = s('place.label');
+// The control has a row of its own across both stars, wide enough for the longest name.
+find('[data-region="sliders"]').append(
+  el('div', { class: 'place-row' }, [
+    el('label', { class: 'place-name', for: 'place-b', text: s('place.label') }),
+    place,
+  ]),
+);
 
 const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
 find('#labels').append(labels.element);
@@ -330,11 +362,14 @@ function putLabels(prefix, anchors, stage) {
 
 /** The numbers along the axes. They are not names of bodies: the label switch leaves them. */
 const tickPool = new Map(
-  ['distance', 'day', 'magnitude'].map((kind) => [kind, /** @type {HTMLElement[]} */ ([])]),
+  ['distance', 'day', 'magnitude', 'break'].map((kind) => [
+    kind,
+    /** @type {HTMLElement[]} */ ([]),
+  ]),
 );
 
 /**
- * @param {'distance' | 'day' | 'magnitude'} kind
+ * @param {'distance' | 'day' | 'magnitude' | 'break'} kind
  * @param {string} view
  * @param {{ text: string, x: number, y: number }[]} ticks The point each number belongs to.
  */
@@ -350,7 +385,7 @@ function putTicks(kind, view, ticks) {
     node.hidden = tick === undefined;
     if (!tick) return;
     node.textContent = tick.text;
-    const side = kind === 'magnitude';
+    const side = kind === 'magnitude' || kind === 'break';
     const x = tick.x - (side ? node.offsetWidth : node.offsetWidth / 2);
     const y = tick.y - (side ? node.offsetHeight / 2 : 0);
     node.style.transform = `translate(${x}px, ${y}px)`;
@@ -389,6 +424,20 @@ function drawViews() {
       y: graph.plot.bottom + 4,
     })),
   );
+  // The difference of the two means, told in the gap of a broken axis, at its right end.
+  putTicks(
+    'break',
+    '.view-chart',
+    graph.break
+      ? [
+          {
+            text: t('sim007.chart.break', { value: formatNumber(graph.break.difference, 1) }),
+            x: graph.plot.right - 4,
+            y: graph.break.y,
+          },
+        ]
+      : [],
+  );
   putTicks(
     'magnitude',
     '.view-chart',
@@ -407,6 +456,7 @@ function drawViews() {
 function show(state) {
   current = state;
   preset.value = state.preset ?? 'custom';
+  place.value = state.places.b;
   for (const { name, period, distance } of sliders) {
     shownDistance[name] = state.stars[name].distance;
     period.setPosition(state.stars[name].periodDays);
@@ -427,7 +477,14 @@ function show(state) {
     }
     value.textContent = ratioText(state.ratios[field]);
   }
-  byTestId('note-widened').toggleAttribute('data-off', !state.axis.widened);
+  const widenedNote = byTestId('note-widened');
+  widenedNote.toggleAttribute('data-off', !state.axis.widened && !state.axis.broken);
+  // Both texts stay in the page, one over the other, so the note keeps one height for either.
+  widenedNote.querySelector('[data-kind="broken"]').textContent = t('sim007.chart.broken', {
+    value: formatNumber(state.axis.difference, 1),
+  });
+  widenedNote.querySelector('[data-kind="widened"]').toggleAttribute('data-off', state.axis.broken);
+  widenedNote.querySelector('[data-kind="broken"]').toggleAttribute('data-off', !state.axis.broken);
   byTestId('note-extrapolated').toggleAttribute(
     'data-off',
     !NAMES.some((name) => state.stars[name].extrapolated),
@@ -454,7 +511,18 @@ Object.assign(window, {
     session,
     skyLayout: () => ({ labels: skyLayout(sizeOf('stage')).labels }),
     distanceLayout: () => ({ labels: distanceLayout(current, sizeOf('space')).labels }),
-    chartLayout: () => ({ labels: chartLayout(current, sizeOf('chart')).labels }),
+    chartLayout: () => {
+      const {
+        labels,
+        plot,
+        bands,
+        break: mark,
+        curves,
+        yTicks,
+        points,
+      } = chartLayout(current, sizeOf('chart'));
+      return { labels, plot, bands, break: mark, curves, yTicks, points };
+    },
     /**
      * Shows video frame n for a set of parameters, independently of the live clock and of the
      * label switch: labels are shown unless the parameters say otherwise.
