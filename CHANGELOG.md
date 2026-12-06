@@ -5,6 +5,8 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-06
+
 ### Changed
 
 - Cepheids and distance: the stars on the sky are brighter and their pulsation is plain at every

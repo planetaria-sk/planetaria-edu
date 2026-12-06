@@ -2,6 +2,8 @@
 
 Contract status: APPROVED 2026-12-05 by the owner.
 
+Status: Complete - 50fe5bd (v0.0.19), 2026-12-06
+
 ## Scope
 
 Three fixes of published pages (owner, 2026-12-05, from the review of the live site). Branch
@@ -55,13 +57,13 @@ session. A change of the depth scale of SIM-005.
 
 ## Acceptance criteria
 
-- [ ] SIM-007: stars brighter, minimum contrast per star and preset tested; statement on the
+- [x] SIM-007: stars brighter, minimum contrast per star and preset tested; statement on the
       page; SIM-007.2, .6, .10 amended.
-- [ ] SIM-005: default fitted time axis, switch to the common axis, contact marks named in the
+- [x] SIM-005: default fitted time axis, switch to the common axis, contact marks named in the
       legend, rings versus no rings test with widths at 1440 and 390; SIM-005.12 amended; the
       depth axis examined and reported.
-- [ ] SIM-003: no outline of an unswept area in the comparison; final comparison unchanged.
-- [ ] Numbers in texts through the formatter; locale strings listed for the owner's read.
+- [x] SIM-003: no outline of an unswept area in the comparison; final comparison unchanged.
+- [x] Numbers in texts through the formatter; locale strings listed for the owner's read.
 
 ## Amendments (approved mid-chore)
 
@@ -143,6 +145,8 @@ session. A change of the depth scale of SIM-005.
   the text of the paper; the 20 ppm of the space one could not be checked and is said so.
   (6) SIM-005.10 amended again. SIM-007.11 (one common axis for the chart) is NOT amended: the
   broken axis departs from its words, and the amendment waits for the owner's word.
+  Amended afterwards by the owner's instruction at integration (SIM-007.11 now allows the
+  broken axis).
 - [x] 2026-12-06 the commit `e340714` is recorded in `.planning/DEVIATIONS.md`.
 
 

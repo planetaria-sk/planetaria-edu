@@ -38,6 +38,11 @@ number format is a setting of the visitor, decimal point or decimal comma, kept 
 the formatter, the interface kit and every page take it. The control comes with the new site
 shell.
 
+Chore c10, `chores/c10-owner-review-fixes.md`, complete 2026-12-06 (50fe5bd, v0.0.19): the owner's
+review of the live site. Kepler's second law draws no area before it is swept; the transits have
+a fitted time axis, contact marks, a square-root depth axis and simulated measurements; the
+Cepheids have a stronger pulsation, a map of three places and a broken chart axis.
+
 ## M2: Next simulations
 
 Goal: the owner's selection from the later candidates of `docs/requirements/platform.md`
