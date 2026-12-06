@@ -19,7 +19,7 @@ const locales = readdirSync(join(ROOT, 'site/locales/sk'))
   );
 
 const UNITS =
-  '%|°|″|km|ppm|kpc|Mpc|pc(?!\\p{L})|mag(?!\\p{L})|d(?!\\p{L})|dní|dňa|hodín|h(?!\\p{L})|' +
+  '%|°|″|km|ppm|mas(?!\\p{L})|µas|kpc|Mpc|pc(?!\\p{L})|mag(?!\\p{L})|d(?!\\p{L})|dní|dňa|hodín|h(?!\\p{L})|' +
   'min(?!\\p{L})|minút|s(?!\\p{L})|mesiacov|stupňov|polomer|miliárd|miliónov|mil\\.|-krát';
 const QUANTITY = new RegExp(`(\\d+)[\\s\\u00A0\\u202F]?(?:${UNITS})`, 'gu');
 

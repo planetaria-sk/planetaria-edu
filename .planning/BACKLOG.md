@@ -377,3 +377,10 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
   composes them from the locale file on purpose. Found beside the sentence this chore changed.
   Target: the owner's next change of the standard.
 
+## From epic E2.6 (SIM-013, stellar parallax), 2026-12-05
+
+- SIM-013, left out by the contract: the proper motion of the star, real star fields behind it,
+  other distance methods, video files and an English locale. Target: not scheduled.
+- SIM-013: radio networks (very long baseline interferometry) measure parallaxes more precisely
+  than the four instruments of the page; the explanation says so. Why: SIM-013.14 names four
+  instruments. Target: not scheduled.

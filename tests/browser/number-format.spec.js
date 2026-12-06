@@ -54,7 +54,13 @@ for (const [name, address] of [
     await page.goto(address ?? '/site/index.html');
     if (!address) {
       const { RESERVED, templateOf } = await import('./reserved-helpers.js');
-      expect(RESERVED).toEqual([]);
+      // A page that is reserved now is the template as published; with none, one is made up.
+      if (RESERVED.length > 0) {
+        await page.goto(`/site/simulations/${RESERVED[0].slug}/`);
+        await page.waitForFunction(() => document.querySelector('h1')?.textContent);
+        expect(await page.locator('body').innerText()).not.toMatch(POINT);
+        return;
+      }
       const slug = 'a-page-to-come';
       const entry = {
         slug,

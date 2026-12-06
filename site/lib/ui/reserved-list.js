@@ -23,8 +23,8 @@ export const page = (slug, seed) => ({
 });
 
 /**
- * None is reserved now. The next one is listed here, as `page(slug, seed)`, with its directory,
- * its strings in the reserved locale file and its entry in the tests of the reserved pages.
+ * The next one is listed here, as `page(slug, seed)`, with its directory, its strings in the
+ * reserved locale file and its entry in the tests of the reserved pages.
  * @type {readonly ReservedPage[]}
  */
-export const RESERVED_PAGES = [];
+export const RESERVED_PAGES = [page('angles-on-the-sky', 20261219)];

@@ -20,3 +20,4 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `galaxy-rotation.md` | rotation curve of the galaxy NGC 3198 from a disc and a dark halo, and the planets as comparison |
 | `newton-cannon.md` | a shot fired horizontally from near the surface: fall, circle, ellipse, escape, and its drawing |
 | `cepheid-distance.md` | classical Cepheids: period and luminosity, brightness and distance, the shape of the light curve |
+| `stellar-parallax.md` | parallax of a nearby star: the yearly path, real nearby stars, the limits of four instruments |

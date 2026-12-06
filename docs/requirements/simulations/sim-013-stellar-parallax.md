@@ -1,11 +1,11 @@
 # SIM-013 Paralaxa hviezd (Stellar parallax)
 
-Status: PROPOSED 2026-12-04 - pending owner approval.
+Status: Accepted 2026-12-05 - approved by the owner.
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
 
-Slug: `stellar-parallax` (proposed; an address is permanent once the owner approves it) ·
+Slug: `stellar-parallax` (address approved by the owner 2026-12-05; permanent) ·
 Baseline mode: none
 
 Kind of content: Scientific simulation. The direction to the nearer star and its shift on
@@ -88,8 +88,4 @@ universe.
 
 ## Open points
 
-- The address `stellar-parallax` and the title "Paralaxa hviezd" need the owner's approval.
-- Which nearby stars are the presets. Proposed at the first owner STOP with their sources.
-- Whether the proper motion of the star (its own drift across the sky, which turns the
-  yearly ellipse into a wavy line) is shown as an option. Not part of this requirement
-  unless the owner asks.
+See the contract, `.planning/epics/m2-6-stellar-parallax.md`.

@@ -14,8 +14,9 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // published the page on the two models. Epic E2.3 published the page on Jupiter's moons, and
 // epic E2.4 the page on galaxy rotation curves. Epic E1.5 published the one on Newton's cannon,
 // epic E2.1 the one on the gravitational lens, epic E2.9 the page on transits in a star field,
-// epic E1.6 the one on planetary transits and epic E1.7 the one on Cepheids: no page is reserved
-// now. The mechanism and these tests stay for the next one.
+// epic E1.6 the one on planetary transits and epic E1.7 the one on Cepheids. Epic E2.6 published
+// the page on stellar parallax (address approved by the owner 2026-12-05) and reserved the one on
+// angles on the sky, with its title (approved by the owner 2026-12-05).
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -25,6 +26,7 @@ const WITH_SKY = [
   'gravitational-lens',
   'geocentric-heliocentric',
   'mars-retrograde-motion',
+  'stellar-parallax',
 ];
 // The page on image cut-outs and the page on transits in a star field show a real picture: they
 // have no drawn sky and so no seed of one. The page on Jupiter's moons has none either: a drawn
@@ -41,7 +43,7 @@ const PUBLISHED = [
   'cepheids-and-distance',
 ];
 /** @type {[string, string][]} The reserved addresses with their approved titles. */
-const RESERVED = [];
+const RESERVED = [['angles-on-the-sky', 'Uhly na oblohe']];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
@@ -49,7 +51,7 @@ const strings = (name) => JSON.parse(text(`site/locales/sk/${name}.json`) || '{}
 const description = (slug) => strings('reserved')[`reserved.${slug}.description`] ?? '';
 
 describe('policy: the addresses of the simulations', () => {
-  it('site/simulations/ holds exactly the fourteen directories, each with a page', () => {
+  it('site/simulations/ holds exactly the sixteen directories, each with a page', () => {
     const found = readdirSync(join(ROOT, 'site/simulations')).sort();
     expect(found).toEqual([...PUBLISHED, ...SLUGS].sort());
     for (const slug of found) {
@@ -99,11 +101,15 @@ describe('policy: the approved copy', () => {
     }
   });
 
-  it('every description: two or three sentences, no digit, no em dash, addressing nobody', () => {
+  // The page on angles on the sky has one sentence (owner, 2026-12-05).
+  const ONE_SENTENCE = ['angles-on-the-sky'];
+
+  it('every description: its sentences, no digit, no em dash, addressing nobody', () => {
     for (const slug of SLUGS) {
       const sentences = description(slug).split(/(?<=\.)\s+/);
-      expect(sentences.length, slug).toBeGreaterThanOrEqual(2);
-      expect(sentences.length, slug).toBeLessThanOrEqual(3);
+      const one = ONE_SENTENCE.includes(slug);
+      expect(sentences.length, slug).toBeGreaterThanOrEqual(one ? 1 : 2);
+      expect(sentences.length, slug).toBeLessThanOrEqual(one ? 1 : 3);
       expect(description(slug)).toMatch(/\.$/);
       expect(description(slug)).not.toMatch(/\d/);
       expect(findEmDash(description(slug))).toEqual([]);
@@ -171,7 +177,7 @@ describe('policy: the published pages', () => {
   it('the home page links every one', () => {
     const home = text('site/index.html');
     for (const slug of PUBLISHED) expect(home, slug).toContain(`href="simulations/${slug}/"`);
-    expect(PUBLISHED).toHaveLength(14);
+    expect(PUBLISHED).toHaveLength(15);
   });
 
   it('the README lists every one, and previews it from the root and under a subpath', () => {

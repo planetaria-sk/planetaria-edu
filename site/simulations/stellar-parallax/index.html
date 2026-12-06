@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../lib/ui/base.css" />
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <main class="sim">
+      <div class="module">
+        <header class="sim-header">
+          <h1 data-region="title"></h1>
+          <p data-region="kind" class="muted"></p>
+          <p data-region="scale" class="muted reserved"><span></span></p>
+          <p data-region="assumptions" class="muted"></p>
+        </header>
+        <div class="left">
+          <div class="views" data-region="stage">
+            <section data-region="view-top" class="view card" aria-labelledby="top-heading">
+              <h2 id="top-heading"></h2>
+              <div class="view-box">
+                <canvas data-testid="stage" role="img"></canvas>
+                <span class="body-label" data-testid="label-top-sun"></span>
+                <span class="body-label" data-testid="label-top-earth"></span>
+                <span class="body-label" data-testid="label-top-star"></span>
+                <span class="body-label" data-testid="label-top-second"></span>
+                <span class="body-label" data-testid="label-top-background"></span>
+                <span class="body-label" data-testid="label-top-angle"></span>
+              </div>
+              <div class="under">
+                <label class="switch">
+                  <input type="checkbox" role="switch" data-testid="marks-switch" />
+                  <span id="marks-label"></span>
+                </label>
+                <label class="switch">
+                  <input type="checkbox" role="switch" data-testid="second-switch" />
+                  <span id="second-label"></span>
+                </label>
+                <div id="second-control"></div>
+              </div>
+            </section>
+            <section data-region="view-sky" class="view card" aria-labelledby="sky-heading">
+              <h2 id="sky-heading"></h2>
+              <div class="view-box">
+                <canvas data-testid="sky" role="img"></canvas>
+                <span class="body-label" data-testid="label-sky-star"></span>
+                <span class="body-label" data-testid="label-sky-second"></span>
+                <span class="stage-note" data-testid="label-sky-magnification"></span>
+                <span class="stage-note" data-testid="label-sky-scale"></span>
+              </div>
+              <div class="under">
+                <div id="latitude-control"></div>
+                <div class="stack muted">
+                  <p data-testid="uncertainty"></p>
+                  <p class="sizer" aria-hidden="true" id="uncertainty-sizer"></p>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div data-region="notes" class="notes muted">
+            <p data-region="timescale"></p>
+            <p id="legend-top"></p>
+            <p id="legend-sky"></p>
+          </div>
+        </div>
+        <div class="sim-side">
+          <div data-region="playback" id="playback">
+            <button type="button" data-testid="step" hidden></button>
+          </div>
+          <div data-region="distance" class="distance">
+            <div id="distance-control"></div>
+            <div class="limits" id="limits"></div>
+          </div>
+          <div data-region="stars" class="group">
+            <p id="stars-heading"></p>
+            <div class="star-grid" role="group" aria-labelledby="stars-heading"></div>
+            <div class="star-source-line muted">
+              <div class="stack" id="star-notes">
+                <p data-testid="star-note"></p>
+              </div>
+              <a data-testid="star-source"></a>
+            </div>
+          </div>
+          <div data-region="instruments" class="group">
+            <p id="instruments-heading"></p>
+            <div class="instrument-grid" role="group" aria-labelledby="instruments-heading"></div>
+            <p class="muted" id="limit-short"></p>
+          </div>
+          <div data-region="params" class="control-row">
+            <label class="switch">
+              <input type="checkbox" role="switch" data-testid="all-limits" />
+              <span id="all-limits-label"></span>
+            </label>
+            <div id="labels"></div>
+          </div>
+          <section data-region="panel" class="card" aria-labelledby="panel-heading">
+            <h2 id="panel-heading"></h2>
+            <div id="panel"></div>
+          </section>
+        </div>
+      </div>
+      <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+        <h2 id="explain-heading"></h2>
+        <p class="muted" id="explain-idea"></p>
+        <p class="muted" id="explain-geometry"></p>
+        <p class="muted" id="explain-parsec"></p>
+        <p class="muted" id="explain-history"></p>
+        <p class="muted" id="explain-reach"></p>
+        <p class="muted" id="explain-limit"></p>
+        <p class="muted">
+          <span id="angles-lead"></span>
+          <a data-testid="link-angles" href="../angles-on-the-sky/"></a>
+        </p>
+        <p class="muted">
+          <span id="cepheids-lead"></span>
+          <a data-testid="link-cepheids" href="../cepheids-and-distance/"></a>
+        </p>
+        <div class="sources">
+          <h3 id="sources-heading"></h3>
+          <ul id="sources"></ul>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

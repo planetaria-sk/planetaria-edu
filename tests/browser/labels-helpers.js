@@ -13,6 +13,7 @@ import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
 import * as sim011 from './sim011-helpers.js';
 import * as sim012 from './sim012-helpers.js';
+import * as sim013 from './sim013-helpers.js';
 import * as sim015 from './sim015-helpers.js';
 import * as sim016 from './sim016-helpers.js';
 
@@ -170,6 +171,21 @@ export const SIMS = [
     after: 'scrub',
     busy: (page) => sim012.scrubTo(page, 300 * sim012.MEGAYEAR),
     frame: [{ offset: 200 * sim012.MEGAYEAR, amount: 0.5 }, 120],
+  },
+  {
+    name: 'SIM-013',
+    slug: 'stellar-parallax',
+    global: 'sim013',
+    open: sim013.openSim,
+    module: sim013.MODULE,
+    after: 'all-limits',
+    busy: async (page) => {
+      await sim013.run(page, 'setSecond', true);
+      await sim013.run(page, 'setMarks', true);
+      await sim013.run(page, 'setTime', 1);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+    frame: [{ preset: 'vega', time: 8 }, 120],
   },
   {
     name: 'SIM-015',

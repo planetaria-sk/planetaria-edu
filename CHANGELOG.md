@@ -5,6 +5,17 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-013, stellar parallax: the view from above and the view through a telescope as the Earth
+  goes round the Sun, a slider of distance from the nearest star to 10 000 pc, five real stars
+  with their published parallaxes, a second star, the two positions six months apart, and the
+  limits of telescopes on the ground, Hipparcos, Hubble and Gaia with the measurement uncertainty
+  drawn to the scale of the shift. Slovak only (draft wording).
+- The address `angles-on-the-sky/` is reserved, with a page that says it is in preparation.
+- Model: the parallax and the yearly path of a star, and the distance an instrument measures,
+  documented and validated in `docs/models/stellar-parallax.md`.
+
 ### Changed
 
 - Groundwork for a setting of the number format, decimal point or decimal comma, kept in the

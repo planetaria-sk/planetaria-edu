@@ -17,6 +17,7 @@ export const PAGES = [
   'galaxy-rotation-curves',
   'image-cutouts',
   'star-field-transits',
+  'stellar-parallax',
 ];
 
 /**
