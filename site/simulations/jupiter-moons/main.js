@@ -1,6 +1,5 @@
 // SIM-011, Jupiter's four large moons: wires the state, the views and the interface kit. Every
 // user-facing string comes from a locale file.
-import { formatNumber } from '../../lib/core/format.js';
 import {
   DEFAULT_SPEED,
   GALILEO_NIGHTS,
@@ -34,6 +33,11 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 const DRAWINGS = 'https://library.si.edu/digital-library/book/sidereusnuncius00gali';
 const SOURCES = [
@@ -53,7 +57,9 @@ const DAYS = Array.from({ length: 31 }, (_, i) => 1 + i);
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-011');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 /** @param {string} key */
 const s = (key) => t(`sim011.${key}`);
 
@@ -124,6 +130,7 @@ const words = (date) => formatDate(date, t);
 const longestDates = MONTHS.map((month) => words({ year: 2028, month, day: 28 }));
 
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -199,6 +206,7 @@ const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
 find('#labels').append(labels.element);
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {
@@ -215,6 +223,7 @@ const scrub = /** @type {HTMLInputElement} */ (byTestId('scrub'));
 
 const speeds = /** @type {readonly number[]} */ (SPEEDS);
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim011.speed',

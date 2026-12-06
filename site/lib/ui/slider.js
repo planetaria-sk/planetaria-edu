@@ -22,6 +22,7 @@ import { el } from './dom.js';
  *   readoutWidth?: number,
  *   toValue?: (position: number) => number,
  *   format?: (value: number) => string,
+ *   numberFormat?: import('../core/format.js').NumberFormat,
  *   onInput?: (value: number, position: number) => void,
  *   t: (key: string) => string,
  * }} options
@@ -39,6 +40,7 @@ export function createLabeledSlider({
   readoutWidth,
   toValue = (p) => p,
   format,
+  numberFormat,
   onInput,
   t,
 }) {
@@ -72,7 +74,7 @@ export function createLabeledSlider({
   /** @param {number} [at] The exact position, when the input has rounded it to a step. */
   function refresh(at = Number(input.value)) {
     const shown = toValue(at);
-    const text = format ? format(shown) : formatNumber(shown, decimals);
+    const text = format ? format(shown) : formatNumber(shown, decimals, { format: numberFormat });
     // Written only when it differs, so that a readout that is a live region repeats nothing.
     if (value.textContent !== text) value.textContent = text;
     input.setAttribute('aria-valuetext', unitText && !format ? `${text} ${unitText}` : text);

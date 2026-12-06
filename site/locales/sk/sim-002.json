@@ -44,7 +44,7 @@
   "sim002.compare.repeat": "Okno sa zopakuje o",
   "sim002.compare.note": "Učebnicový ideál: kruhové dráhy v jednej rovine.",
   "sim002.explain.heading": "O štartovacích oknách",
-  "sim002.window.what": "Štartovacie okno je obdobie, keď stojí Mars voči Zemi tak, že sa k nemu dá letieť s malou spotrebou paliva. Zem obieha rýchlejšie ako Mars, preto sa takáto poloha opakuje približne raz za 26\u00a0mesiacov.",
+  "sim002.window.what": "Štartovacie okno je obdobie, keď stojí Mars voči Zemi tak, že sa k nemu dá letieť s malou spotrebou paliva. Zem obieha rýchlejšie ako Mars, preto sa takáto poloha opakuje približne raz za {months}\u00a0mesiacov.",
   "sim002.idealised": "Idealizácia: planéty tu nemajú gravitáciu a motory lode sa neukazujú, loď len letí okolo Slnka. Skutočné lety sa líšia a lety s posádkou môžu použiť rýchlejšie dráhy, ktoré stoja viac energie.",
   "sim002.window.limit": "Ako meriame nízku energiu: sčítame rýchlosť lode voči Zemi pri odlete a voči Marsu pri prílete. Okno je otvorené, kým sa dá v daný deň odletieť so súčtom najviac {limit}\u00a0km/s.",
   "sim002.window.wider": "Okná sú tu širšie než štartovacie obdobie jednej skutočnej misie (zužuje ho raketa, miesto pristátia a podmienky príletu). Hranicu sme nastavili tak, aby do nich spadli štarty porovnaných misií.",

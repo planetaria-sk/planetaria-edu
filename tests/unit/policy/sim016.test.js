@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, read, findEmDash } from '../_helpers/scan.js';
+import { shownStrings } from '../../_shared/sentences.js';
 
 const CROP = 'nasa-tess-first-light-crop';
 const ORIGINAL = 'nasa-tess-first-light-strip';
@@ -12,7 +13,8 @@ const PAGE = 'https://science.nasa.gov/svs/nasas-tess-releases-first-science-ima
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
 const json = (path) => JSON.parse(text(path) || '{}');
 const record = (id) => json(`assets/registry/${id}.json`);
-const strings = () => json('site/locales/sk/sim-016.json');
+// As the page says them with nothing stored (chore c9): the values filled in.
+const strings = () => shownStrings('sim-016');
 const s = (key) => strings()[`sim016.${key}`] ?? '';
 const bytes = () =>
   existsSync(join(ROOT, FILE)) ? readFileSync(join(ROOT, FILE)) : Buffer.alloc(24);

@@ -11,6 +11,7 @@ import {
 } from '../_helpers/scan.js';
 import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 import { CHECK_STAR, lightCurveExtent } from '../../../site/lib/physics/cepheid.js';
+import { shownStrings } from '../../_shared/sentences.js';
 
 const SLUG = 'cepheids-and-distance';
 const PAGE = `site/simulations/${SLUG}`;
@@ -23,7 +24,8 @@ const SOURCES = [
   'https://science.nasa.gov/missions/hubble/hubble-views-the-star-that-changed-the-universe',
 ];
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
-const strings = () => JSON.parse(text('site/locales/sk/sim-007.json') || '{}');
+// As the page says them with nothing stored (chore c9): the values filled in.
+const strings = () => shownStrings('sim-007');
 const s = (key) => strings()[`sim007.${key}`] ?? '';
 
 describe('policy SIM-007: the page', () => {

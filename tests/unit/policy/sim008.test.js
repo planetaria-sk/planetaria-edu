@@ -9,9 +9,11 @@ import {
   findNondeterminism,
   findRootAbsoluteUrls,
 } from '../_helpers/scan.js';
+import { shownStrings } from '../../_shared/sentences.js';
 
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
-const strings = () => JSON.parse(text('site/locales/sk/sim-008.json') || '{}');
+// As the page says them with nothing stored (chore c9): the values filled in.
+const strings = () => shownStrings('sim-008');
 const s = (key) => strings()[`sim008.${key}`] ?? '';
 const PAGE = 'site/simulations/gravitational-lens';
 

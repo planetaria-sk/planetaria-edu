@@ -9,7 +9,6 @@ import {
   frameState,
   sceneState,
 } from '../../lib/core/refsdal-scene.js';
-import { formatNumber } from '../../lib/core/format.js';
 import { formatDate } from '../../lib/i18n/date.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
@@ -25,6 +24,10 @@ import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { FACTS, IMAGE, OPENED, SOURCES, VALUES } from './facts.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 const STAR_SEED = 20261207;
 const TELESCOPE_SEED = 20261214;
@@ -138,6 +141,7 @@ const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
 find('#labels').append(labels.element);
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {

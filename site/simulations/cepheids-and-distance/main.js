@@ -1,6 +1,5 @@
 // SIM-007, Cepheids and distance: wires the state, the views and the interface kit. Every
 // user-facing string comes from a locale file.
-import { formatNumber } from '../../lib/core/format.js';
 import {
   DEFAULT_SPEED,
   DISTANCE_POSITIONS,
@@ -34,6 +33,11 @@ import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 const SOURCES = [
   ['benedict', 'https://arxiv.org/abs/astro-ph/0612465'],
@@ -72,7 +76,9 @@ const RATIOS = /** @type {const} */ ([
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-007');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 /** @param {string} key */
 const s = (key) => t(`sim007.${key}`);
 
@@ -200,6 +206,7 @@ const sliders = NAMES.map((name) => {
   const letter = s(`label.${name}`);
   const upper = /** @type {'A' | 'B'} */ (name.toUpperCase());
   const period = createLabeledSlider({
+    numberFormat,
     id: `period-${name}`,
     testId: `period-${name}`,
     labelKey: 'sim007.period',
@@ -215,6 +222,7 @@ const sliders = NAMES.map((name) => {
   });
   period.input.setAttribute('aria-label', t('sim007.period.aria', { star: letter }));
   const distance = createLabeledSlider({
+    numberFormat,
     id: `distance-${name}`,
     testId: `distance-${name}`,
     labelKey: 'sim007.distance',
@@ -249,6 +257,7 @@ function placeSliders() {
 const shownClock = Object.create(clock, { time: { get: () => session.getState().time } });
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock: shownClock,
   t,
   onReset: () => {
@@ -273,6 +282,7 @@ buttons.append(step);
 
 const speeds = /** @type {readonly number[]} */ (SPEEDS);
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim007.speed',

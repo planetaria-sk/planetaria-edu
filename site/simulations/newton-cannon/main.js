@@ -1,6 +1,5 @@
 // SIM-004, Newton's cannon: wires the state, the renderer and the interface kit. Every
 // user-facing string comes from a locale file.
-import { formatNumber, formatQuantity } from '../../lib/core/format.js';
 import {
   CIRCULAR_SPEED,
   ESCAPE_SPEED,
@@ -29,6 +28,11 @@ import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber, formatQuantity } = pageNumbers();
 
 const STAR_SEED = 20261205;
 const STAR_COUNT = 260;
@@ -41,7 +45,9 @@ const SCRUB_STEPS = 1000;
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-004');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 
 /** @param {string} selector @returns {any} */
 const find = (selector) => document.querySelector(selector);
@@ -176,6 +182,7 @@ const buttons = PRESET_IDS.map((preset) => {
 find('.preset-grid').prepend(...buttons.map(({ button }) => button));
 
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -229,6 +236,7 @@ function timeText(/** @type {number} */ time) {
 }
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {

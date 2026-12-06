@@ -1,6 +1,5 @@
 // SIM-008, the gravitational lens: wires the state, the two views and the interface kit. Every
 // user-facing string comes from a locale file.
-import { formatNumber, formatQuantity } from '../../lib/core/format.js';
 import {
   PRESETS,
   PRESET_IDS,
@@ -33,6 +32,11 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber, formatQuantity } = pageNumbers();
 
 const STAR_SEED = 20261209;
 /** The sky of the observer's view is another one. */
@@ -58,7 +62,9 @@ const SOURCES = [
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-008');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 
 /** @param {string} selector @returns {any} */
 const find = (selector) => document.querySelector(selector);
@@ -171,6 +177,7 @@ const buttons = PRESET_IDS.map((preset) => {
 find('.preset-grid').append(...buttons.map(({ button }) => button));
 
 const mass = createLabeledSlider({
+  numberFormat,
   id: 'mass',
   testId: 'mass',
   labelKey: 'sim008.mass',
@@ -201,9 +208,10 @@ const DISTANCES = [
   distanceText('galaxy', 8888 * MEGAPARSEC),
   distanceText('star', 8.88 * KILOPARSEC),
 ];
-const ANGLES = ['−0.000000″', '−888.8″'];
+const ANGLES = [`−${formatNumber(0, 6)}″`, `−${formatNumber(888.8, 1)}″`];
 const MASSES = [massText('star', 0.888), massText('galaxy', 8.88e12), massText('cluster', 888e12)];
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -234,6 +242,7 @@ const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
 find('#labels').append(labels.element);
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {

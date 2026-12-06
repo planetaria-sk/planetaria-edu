@@ -9,13 +9,12 @@ import {
   findNondeterminism,
   findRootAbsoluteUrls,
 } from '../_helpers/scan.js';
+import { shownStrings } from '../../_shared/sentences.js';
 
 const MODULES = ['lambert', 'two-body', 'launch-windows', 'launch-window-table'];
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
-const strings = () => {
-  const raw = text('site/locales/sk/sim-002.json');
-  return raw ? JSON.parse(raw) : {};
-};
+// As the page says them with nothing stored (chore c9): the values filled in.
+const strings = () => shownStrings('sim-002');
 const s = (key) => strings()[`sim002.${key}`] ?? '';
 
 describe('policy SIM-002: modules and page', () => {

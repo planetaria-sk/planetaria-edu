@@ -4,6 +4,18 @@
 
 export const OPENED = Object.freeze({ year: 2026, month: 12, day: 4 });
 
+/** The measured values of the cited sentences, as their sources give them. */
+export const VALUES = Object.freeze({
+  /** How much a planet like Jupiter dims a star like the Sun, percent: "about". */
+  depthPercent: 1,
+  /** The strip of sky the four cameras watch, degrees, and for how long, days. */
+  stripWidth: 24,
+  stripHeight: 90,
+  sectorDays: 27,
+  /** The length of the exposure of the first science image, minutes. */
+  imageMinutes: 30,
+});
+
 export const SOURCES = Object.freeze([
   { id: 'image', url: 'https://science.nasa.gov/svs/nasas-tess-releases-first-science-image/' },
   {

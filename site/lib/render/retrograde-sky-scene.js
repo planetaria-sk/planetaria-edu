@@ -17,6 +17,8 @@ const RAD = Math.PI / 180;
 const WIDE = 44;
 const HIGH = 11;
 export const FIELD = Object.freeze({ longitude: WIDE * RAD, latitude: HIGH * RAD });
+/** How much the axis of latitude is stretched against that of longitude, in the box of 4:3. */
+export const LATITUDE_STRETCH = (WIDE * 3) / (HIGH * 4);
 const TICK_STEP = { longitude: 5, latitude: 2 };
 const TICK_LENGTH = 6;
 /** Radius of the symbol of Mars and of a marker, logical pixels, on a wide chart. */

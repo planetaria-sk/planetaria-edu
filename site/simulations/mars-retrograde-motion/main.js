@@ -1,7 +1,6 @@
 // SIM-010, the apparent retrograde motion of Mars: wires the state, the two views and the
 // interface kit. Every user-facing string comes from a locale file.
 import { dateOfTime } from '../../lib/core/calendar.js';
-import { formatNumber } from '../../lib/core/format.js';
 import {
   DEFAULT_SPEED,
   SPEEDS,
@@ -25,6 +24,11 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 /** The illustrative star fields: this seed above, this seed plus the opposition for the sky. */
 const STAR_SEED = 20261213;
@@ -48,7 +52,9 @@ const OTHERS = ['jupiter', 'saturn'];
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-010');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 
 /** @param {string} selector @returns {any} */
 const find = (selector) => document.querySelector(selector);
@@ -118,6 +124,7 @@ const dateRow = (key) => ({
 });
 
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -148,6 +155,7 @@ const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
 find('#labels').append(labels.element);
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {
@@ -165,6 +173,7 @@ find('#playback').append(playback.element);
 // ahead of the date scrub, so that the keyboard meets the controls in the order they are seen.
 const speeds = /** @type {readonly number[]} */ (SPEEDS);
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim010.speed',

@@ -17,7 +17,7 @@ import { createRng } from './rng.js';
 /** Length of the run, days. */
 export const DURATION = 400;
 /** Days of the run per real second. */
-const DAYS_PER_SECOND = 20;
+export const DAYS_PER_SECOND = 20;
 /** No dip overlaps this last stretch of the run, days: every dip is over when it ends. */
 const QUIET_END = 1;
 /** No two first dips begin closer together than this, days. */

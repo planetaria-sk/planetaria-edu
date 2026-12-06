@@ -1,6 +1,5 @@
 // SIM-003, Kepler's second law: wires the state, the renderer and the interface kit.
 // Every user-facing string comes from a locale file.
-import { formatNumber, formatQuantity } from '../../lib/core/format.js';
 import {
   DEFAULT_ECCENTRICITY,
   DEFAULT_INTERVAL,
@@ -30,6 +29,10 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber, formatQuantity } = pageNumbers();
 
 const STAR_SEED = 20261204;
 const STAR_COUNT = 260;
@@ -94,6 +97,7 @@ const comparisonClock = createComparisonClock();
 const session = createSession({ clock, comparisonClock, reducedMotion });
 
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -129,6 +133,7 @@ find('#labels').append(labels.element);
 const wholeDays = (time) => Math.floor(time / SECONDS_PER_DAY + 1e-9);
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {
@@ -146,6 +151,7 @@ find('#playback').append(playback.element);
 // The time scale: the slider holds the index of a step. It sits beside the playback buttons,
 // ahead of the time scrub, so that the keyboard meets the controls in the order they are seen.
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim003.speed',
@@ -164,6 +170,7 @@ speed.element.classList.add('speed');
 playback.element.querySelector('.playback-buttons')?.after(speed.element);
 
 const eccentricity = createLabeledSlider({
+  numberFormat,
   id: 'eccentricity',
   testId: 'eccentricity',
   labelKey: 'sim003.eccentricity',
@@ -175,6 +182,7 @@ const eccentricity = createLabeledSlider({
   t,
 });
 const interval = createLabeledSlider({
+  numberFormat,
   id: 'interval',
   testId: 'interval',
   labelKey: 'sim003.interval',

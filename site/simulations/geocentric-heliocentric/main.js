@@ -1,7 +1,6 @@
 // SIM-009, a model with the Sun in the middle beside a model with the Earth in the middle:
 // wires the state, the views of its two scenes, Mars and Venus, and the interface kit. Every
 // user-facing string comes from a locale file.
-import { formatNumber } from '../../lib/core/format.js';
 import {
   DEFAULT_SPEED,
   SPEEDS,
@@ -35,6 +34,10 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 /**
  * The illustrative star fields: seeds from that of the address. The two skies have one seed: it
@@ -201,6 +204,7 @@ const shareRow = (key, labelKey) => ({
 /** Each scene has its panel; the one of the chosen scene is on the page. */
 const panels = {
   mars: createNumericPanel({
+    numberFormat,
     t,
     labelledBy: 'panel-heading',
     rows: [
@@ -215,6 +219,7 @@ const panels = {
     ],
   }),
   venus: createNumericPanel({
+    numberFormat,
     t,
     labelledBy: 'panel-heading',
     rows: [
@@ -234,6 +239,7 @@ find('#labels').append(labels.element);
 const days = (seconds) => `${formatNumber(seconds / SECONDS_PER_DAY, 0)}\u00a0${t('units.day')}`;
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {
@@ -251,6 +257,7 @@ find('#playback').append(playback.element);
 // ahead of the time scrub, so that the keyboard meets the controls in the order they are seen.
 const speeds = /** @type {readonly number[]} */ (SPEEDS);
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim009.speed',

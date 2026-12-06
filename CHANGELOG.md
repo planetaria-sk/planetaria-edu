@@ -5,6 +5,13 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Groundwork for a setting of the number format, decimal point or decimal comma, kept in the
+  visitor's browser: the formatter, the interface kit and every page take it, and measured values
+  reach the sentences through the formatter. There is no control for it yet, and with nothing
+  stored every page reads as before. The scientific and localisation standards say so.
+
 ## [0.0.17] - 2026-12-05
 
 ### Changed

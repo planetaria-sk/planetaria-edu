@@ -1,11 +1,11 @@
 /**
  * The single number and unit formatter (docs/standards/scientific.md, section 2, item 4).
  *
- * One format everywhere, in every language, never switched by locale:
- * - a decimal point;
- * - a narrow no-break space (U+202F) as the thousands separator, in groups of three counted
- *   from the decimal point leftward, four-digit integers included (`1 234`);
- * - digits after the decimal point are not grouped;
+ * Two formats, a setting of the visitor, never derived from a language, a browser or a machine:
+ * - a decimal point (the default) or a decimal comma, as the caller states;
+ * - in both, a narrow no-break space (U+202F) as the thousands separator, in groups of three
+ *   counted from the decimal mark leftward, four-digit integers included (`1 234`);
+ * - digits after the decimal mark are not grouped;
  * - a proper minus sign (U+2212) for negative numbers; a value that rounds to zero shows no sign;
  * - value and unit are joined by a no-break space (U+00A0).
  *
@@ -26,6 +26,22 @@ const SEPARATOR = ' ';
 const MINUS = '−';
 const UNIT_JOINER = ' ';
 const MAX_DECIMALS = 20;
+
+/** @typedef {'point' | 'comma'} NumberFormat */
+
+/** @type {readonly NumberFormat[]} */
+export const NUMBER_FORMATS = Object.freeze(['point', 'comma']);
+/** @type {NumberFormat} */
+export const DEFAULT_NUMBER_FORMAT = 'point';
+const MARKS = Object.freeze({ point: '.', comma: ',' });
+
+/** @param {unknown} format @returns {string} The decimal mark of the format. */
+function markOf(format) {
+  if (!NUMBER_FORMATS.includes(/** @type {NumberFormat} */ (format))) {
+    throw new RangeError(`format must be one of ${NUMBER_FORMATS.join(', ')}, got ${format}`);
+  }
+  return MARKS[/** @type {NumberFormat} */ (format)];
+}
 
 /**
  * The plain decimal expansion of a non-negative finite number, from its shortest round-trip
@@ -50,10 +66,12 @@ function expand(abs) {
 
 /**
  * @param {number} value A finite number.
- * @param {number} decimals Number of digits after the decimal point, an integer from 0 to 20.
+ * @param {number} decimals Number of digits after the decimal mark, an integer from 0 to 20.
+ * @param {{ format?: NumberFormat }} [options]
  * @returns {string}
  */
-export function formatNumber(value, decimals) {
+export function formatNumber(value, decimals, { format = DEFAULT_NUMBER_FORMAT } = {}) {
+  const mark = markOf(format);
   if (typeof value !== 'number') throw new TypeError(`value must be a number, got ${typeof value}`);
   if (!Number.isFinite(value)) throw new RangeError(`value must be finite, got ${value}`);
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > MAX_DECIMALS) {
@@ -69,7 +87,7 @@ export function formatNumber(value, decimals) {
   const intPart = kept.slice(0, kept.length - decimals);
   const fracPart = kept.slice(kept.length - decimals);
   const grouped = intPart.replace(/\B(?=(\d{3})+$)/g, SEPARATOR);
-  const body = decimals > 0 ? `${grouped}.${fracPart}` : grouped;
+  const body = decimals > 0 ? `${grouped}${mark}${fracPart}` : grouped;
   const isZero = /^0*$/.test(kept);
   return value < 0 && !isZero ? MINUS + body : body;
 }
@@ -80,9 +98,24 @@ export function formatNumber(value, decimals) {
  * @param {number} value
  * @param {number} decimals
  * @param {string} [unit]
+ * @param {{ format?: NumberFormat }} [options]
  * @returns {string}
  */
-export function formatQuantity(value, decimals, unit) {
-  const number = formatNumber(value, decimals);
+export function formatQuantity(value, decimals, unit, options) {
+  const number = formatNumber(value, decimals, options);
   return unit ? number + UNIT_JOINER + unit : number;
+}
+
+/**
+ * Both functions for one setting: what a page makes once, at its start.
+ * @param {NumberFormat} [format]
+ */
+export function numberFormatter(format = DEFAULT_NUMBER_FORMAT) {
+  markOf(format);
+  return Object.freeze({
+    /** @param {number} value @param {number} decimals */
+    formatNumber: (value, decimals) => formatNumber(value, decimals, { format }),
+    /** @param {number} value @param {number} decimals @param {string} [unit] */
+    formatQuantity: (value, decimals, unit) => formatQuantity(value, decimals, unit, { format }),
+  });
 }

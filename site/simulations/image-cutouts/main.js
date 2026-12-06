@@ -12,7 +12,6 @@ import {
   rove,
 } from '../../lib/core/cutouts-scene.js';
 import { DETECTION, findObjects } from '../../lib/core/find-objects.js';
-import { formatNumber } from '../../lib/core/format.js';
 import { formatDate } from '../../lib/i18n/date.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
@@ -27,6 +26,10 @@ import { el } from '../../lib/ui/dom.js';
 import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { IMAGE, OPENED, SOURCES, VALUES } from './facts.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { formatNumber } = pageNumbers();
 
 /** The room between the border of a slot of the library and the square a cut-out is fitted into. */
 const INSET = 2;

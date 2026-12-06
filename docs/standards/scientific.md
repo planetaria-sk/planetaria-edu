@@ -29,17 +29,18 @@ the experience, not a burden of footnotes placed on the learner.
 2. Precision matches what the model supports. No false precision: a two-body approximation
    does not show six significant figures.
 3. Units are always shown, separated from the value by a space.
-4. **One number format everywhere, in every language.** A decimal point, and a space as
-   the thousands separator, for example `1 234 567.891 km`. A comma never appears in a
-   number: it would read as a thousands separator to some readers and as a decimal mark
-   to others. This is an owner decision (2026-12-01) to keep the whole platform consistent
-   with scientific notation (the SI convention); it applies to Slovak pages too and is
-   never switched by locale.
+4. **Two number formats, chosen by the visitor.** A decimal point (the default) or a decimal
+   comma. Both use a space as the thousands separator, for example `1 234 567.891 km` or
+   `1 234 567,891 km`; a comma or a point never separates thousands. This is an owner decision
+   (2026-12-05, in place of one format with a decimal point, 2026-12-01). The format is a
+   setting of the visitor, never derived from the language, the browser or the machine; it is
+   never switched by locale. It is passed in explicitly, so that the same state and setting
+   always give the same frame.
    - The separator is a narrow no-break space (U+202F), so a number never wraps across
-     lines. Groups of three digits, counted from the decimal point leftward; digits after
-     the decimal point are not grouped.
+     lines. Groups of three digits, counted from the decimal mark leftward; digits after the
+     decimal mark are not grouped.
    - Four-digit integers are grouped as well (`1 234`), so that columns align.
-   - In code, all numeric display goes through one shared formatter fixed to this format.
+   - In code, all numeric display goes through one shared formatter, which takes the format.
 
 ## 3. Scale honesty
 

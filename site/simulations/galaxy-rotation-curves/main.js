@@ -1,6 +1,5 @@
 // SIM-012, galaxy rotation curves: wires the state, the three drawings and the interface kit.
 // Every user-facing string comes from a locale file.
-import { formatNumber } from '../../lib/core/format.js';
 import {
   AMOUNT,
   DEFAULT_SPEED,
@@ -30,6 +29,11 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 /** Where the numbers of the model and the history in the explanation were read. */
 const SOURCES = [
@@ -50,7 +54,9 @@ const SCRUB_STEP = 5;
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-012');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 
 /** @param {string} selector @returns {any} */
 const find = (selector) => document.querySelector(selector);
@@ -112,6 +118,7 @@ const clock = createSimulationClock();
 const session = createSession({ clock, reducedMotion });
 
 const dark = createLabeledSlider({
+  numberFormat,
   id: 'dark',
   testId: 'dark',
   labelKey: 'sim012.dark',
@@ -128,6 +135,7 @@ const dark = createLabeledSlider({
 find('#dark-field').prepend(dark.element);
 
 const distance = createLabeledSlider({
+  numberFormat,
   id: 'distance',
   testId: 'distance',
   labelKey: 'sim012.distance',
@@ -155,6 +163,7 @@ const row = (key, unit, decimals) => ({
   decimals,
 });
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -176,6 +185,7 @@ find('#share-sizer').textContent = t('sim012.share', { share: '88' });
 find('#stepped').hidden = !reducedMotion;
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {
@@ -201,6 +211,7 @@ clock.subscribe(holdThumb);
 // ahead of the time scrub, so that the keyboard meets the controls in the order they are seen.
 const speeds = /** @type {readonly number[]} */ (SPEEDS);
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim012.speed',

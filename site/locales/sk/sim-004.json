@@ -47,7 +47,7 @@
   "sim004.unit.km": "km",
   "sim004.explain.heading": "O Newtonovej hore",
   "sim004.explain.idea": "Isaac Newton si predstavil delo na vrchole veľmi vysokej hory. Čím rýchlejšie vyletí guľa vodorovne, tým ďalej dopadne. Pri kruhovej rýchlosti sa povrch Zeme pod ňou zakrivuje práve tak, ako ona padá: obeh je pád, ktorý stále míňa Zem.",
-  "sim004.explain.speeds": "Medzi kruhovou a únikovou rýchlosťou obieha guľa po elipse: pri dele je najnižšie a najrýchlejšia, na opačnej strane najvyššie a najpomalšia. Pri únikovej rýchlosti sa po parabole vzďaľuje a už sa nevráti; pri ešte väčšej, napríklad 13\u00a0km/s, letí po hyperbole.",
+  "sim004.explain.speeds": "Medzi kruhovou a únikovou rýchlosťou obieha guľa po elipse: pri dele je najnižšie a najrýchlejšia, na opačnej strane najvyššie a najpomalšia. Pri únikovej rýchlosti sa po parabole vzďaľuje a už sa nevráti; pri ešte väčšej, napríklad {speed}\u00a0km/s, letí po hyperbole.",
   "sim004.explain.model": "Model počíta s guľou a so Zemou, nič iné na guľu nepôsobí. Výšky sa merajú od povrchu. Pri páde je apogeum v mieste výstrelu; perigeum a obežná doba nemajú hodnotu, lebo guľa predtým dopadne.",
   "sim004.explain.drawing": "Pod delom sú výšky na obrázku natiahnuté, aby bolo horu vidieť; uhly okolo stredu Zeme sú presné. Nad delom sa všetky vzdialenosti od stredu zväčšujú rovnakým pomerom, preto má kružnica, elipsa aj parabola svoj skutočný tvar.",
   "sim004.sources": "Zdroje (v angličtine)",

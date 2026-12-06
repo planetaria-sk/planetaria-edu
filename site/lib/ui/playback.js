@@ -39,6 +39,7 @@ export function createPlaybackButtons({ t }) {
  *   scrubStep?: number,
  *   scrubLabelKey?: string,
  *   formatScrub?: (time: number) => string,
+ *   numberFormat?: import('../core/format.js').NumberFormat,
  *   onSeek?: (time: number) => void,
  * }} options
  */
@@ -51,6 +52,7 @@ export function createPlaybackControls({
   scrubStep,
   scrubLabelKey = 'controls.scrub',
   formatScrub,
+  numberFormat,
   onSeek = (time) => clock.seek(time),
 }) {
   if (!Number.isFinite(clock.endTime)) {
@@ -70,6 +72,7 @@ export function createPlaybackControls({
     decimals: scrubDecimals,
     readoutWidth: 12,
     format: formatScrub,
+    numberFormat,
     onInput: (_value, position) => onSeek(position),
     t,
   });

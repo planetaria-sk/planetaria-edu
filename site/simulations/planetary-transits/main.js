@@ -1,6 +1,5 @@
 // SIM-005, planetary transits: wires the state, the drawings and the interface kit.
 // Every user-facing string comes from a locale file.
-import { formatNumber, formatQuantity } from '../../lib/core/format.js';
 import { createSession, createSimulationClock, frameState } from '../../lib/core/transit-state.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
 import { SYSTEMS, SYSTEM_GROUPS, systemById } from '../../lib/physics/transit-systems.js';
@@ -12,6 +11,11 @@ import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber, formatQuantity } = pageNumbers();
 
 const HOUR = 3600;
 const METRES_PER_KM = 1000;
@@ -30,7 +34,9 @@ const SOURCES = [
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-005');
-const t = i18n.t;
+const written = sentenceValues(formatNumber);
+/** @param {string} key @param {Record<string, string | number>} [tokens] */
+const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
 
 /** @param {string} selector @returns {any} */
 const find = (selector) => document.querySelector(selector);
@@ -125,6 +131,7 @@ const ROWS = [
   'duration',
 ];
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: ROWS.map((key) => ({
@@ -157,6 +164,7 @@ const ppm = (depth, s) =>
 const percent = (share, s) => quantity(share * 100, s.percentDigits, 'percent');
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {

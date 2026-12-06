@@ -365,3 +365,15 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
 - SIM-007: the pulsation of the points on the sky is subtle (the opacity of a default star goes
   from about 0.49 to 0.58), and a star of 14 mag is nearly invisible. Why: one monotonic mapping
   has to hold the whole range of the page. Target: not scheduled.
+
+## From chore c9 (number format setting), 2026-12-05
+
+- The switch of the number format: a control, and what a page already open does on a change (it
+  reads the setting once, at its start). Target: the new site shell.
+- With the comma, lists of numbers set apart by commas read less well ("0,07°, 0,2°"), and the
+  reference marks "1,2" of the page on Supernova Refsdal look like a number. Target: the copy
+  pass or the chore of the switch.
+- `docs/standards/i18n.md`, rule 3, says dates are formatted with `Intl`; `lib/i18n/date.js`
+  composes them from the locale file on purpose. Found beside the sentence this chore changed.
+  Target: the owner's next change of the standard.
+

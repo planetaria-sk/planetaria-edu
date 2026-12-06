@@ -2,7 +2,6 @@
 // stars dim comes from the shared detection on the pixels of the image and from a seeded choice.
 // Every user-facing string comes from a locale file.
 import { findObjects } from '../../lib/core/find-objects.js';
-import { formatNumber, formatQuantity } from '../../lib/core/format.js';
 import {
   DURATION,
   STAR_DETECTION,
@@ -32,6 +31,11 @@ import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { FACTS, IMAGE, OPENED, SOURCES, CONFIRM_SOURCES } from './facts.js';
+import { sentenceValues } from './sentence-values.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber, formatQuantity } = pageNumbers();
 
 /** Chooses the periods, the first dips and the stars: the same on every visit. */
 const STAR_SEED = 20261217;
@@ -79,8 +83,9 @@ function fit(canvas) {
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-016');
+const written = sentenceValues(formatNumber);
 /** @param {string} key @param {Record<string, string | number>} [tokens] */
-const s = (key, tokens) => i18n.t(`sim016.${key}`, tokens);
+const s = (key, tokens) => i18n.t(`sim016.${key}`, { ...written[`sim016.${key}`], ...tokens });
 
 const main = /** @type {HTMLElement} */ (document.querySelector('main'));
 const image = await loadImage();
@@ -234,6 +239,7 @@ const status = el('p', { class: 'status muted', 'data-testid': 'status', 'aria-l
 // ---- Controls ----
 const labels = createLabelsSwitch({ t: i18n.t, stage });
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t: (key) => (key === 'controls.play' ? s('start') : i18n.t(key)),
   onReset: () => {

@@ -10,11 +10,13 @@ import {
   findRootAbsoluteUrls,
 } from '../_helpers/scan.js';
 import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
+import { shownStrings } from '../../_shared/sentences.js';
 
 const SLUG = 'mars-retrograde-motion';
 const PAGE = `site/simulations/${SLUG}`;
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
-const strings = () => JSON.parse(text('site/locales/sk/sim-010.json') || '{}');
+// As the page says them with nothing stored (chore c9): the values filled in.
+const strings = () => shownStrings('sim-010');
 const s = (key) => strings()[`sim010.${key}`] ?? '';
 
 describe('policy SIM-010: the page', () => {

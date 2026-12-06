@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { TEST_SUBPATH_PORT } from './ports.js';
+import { shownStrings } from '../_shared/sentences.js';
 
 export const VIEWPORTS = [
   { name: '1440x900', width: 1440, height: 900 },
@@ -27,19 +28,19 @@ export const SK = {
   ...readJson('site/locales/sk/common.json'),
   ...readJson('tests/showcase/locales/sk/showcase.json'),
   ...readJson('site/locales/sk/sim-001.json'),
-  ...readJson('site/locales/sk/sim-002.json'),
+  ...shownStrings('sim-002'),
   ...readJson('site/locales/sk/sim-003.json'),
-  ...readJson('site/locales/sk/sim-004.json'),
-  ...readJson('site/locales/sk/sim-005.json'),
+  ...shownStrings('sim-004'),
+  ...shownStrings('sim-005'),
   ...readJson('site/locales/sk/sim-006.json'),
-  ...readJson('site/locales/sk/sim-007.json'),
-  ...readJson('site/locales/sk/sim-008.json'),
+  ...shownStrings('sim-007'),
+  ...shownStrings('sim-008'),
   ...readJson('site/locales/sk/sim-009.json'),
-  ...readJson('site/locales/sk/sim-010.json'),
-  ...readJson('site/locales/sk/sim-011.json'),
-  ...readJson('site/locales/sk/sim-012.json'),
+  ...shownStrings('sim-010'),
+  ...shownStrings('sim-011'),
+  ...shownStrings('sim-012'),
   ...readJson('site/locales/sk/sim-015.json'),
-  ...readJson('site/locales/sk/sim-016.json'),
+  ...shownStrings('sim-016'),
   ...readJson('site/locales/sk/landing.json'),
   ...readJson('site/locales/sk/reserved.json'),
 };

@@ -32,9 +32,10 @@ import { el } from './dom.js';
  *   rows: PanelRow[],
  *   t: (key: string) => string,
  *   labelledBy?: string,
+ *   numberFormat?: import('../core/format.js').NumberFormat,
  * }} options
  */
-export function createNumericPanel({ rows, t, labelledBy }) {
+export function createNumericPanel({ rows, t, labelledBy, numberFormat }) {
   /** @type {Map<string, { value: HTMLElement, unit: HTMLElement, spec: PanelRow }>} */
   const cells = new Map();
   const element = el('div', {
@@ -97,7 +98,8 @@ export function createNumericPanel({ rows, t, labelledBy }) {
         cell.unit.textContent = '';
         return;
       }
-      cell.value.textContent = formatNumber(number, /** @type {number} */ (cell.spec.decimals));
+      const decimals = /** @type {number} */ (cell.spec.decimals);
+      cell.value.textContent = formatNumber(number, decimals, { format: numberFormat });
       cell.unit.textContent = cell.spec.unitKey ? t(cell.spec.unitKey) : '';
     },
   };

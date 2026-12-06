@@ -270,6 +270,9 @@ export function drawSolar(ctx, size) {
   for (const planet of l.planets) dot(ctx, planet, planet.radius, COLOURS.planet);
 }
 
+/** The radii of the circles drawn about the centre of the galaxy, kpc. */
+export const RING_RADII = Object.freeze([10, 20, 30]);
+
 /** @param {CanvasRenderingContext2D} ctx @param {State} state @param {Size} size */
 export function drawGalaxy(ctx, state, size) {
   ctx.clearRect(0, 0, size.width, size.height);
@@ -277,7 +280,7 @@ export function drawGalaxy(ctx, state, size) {
   const { x, y } = l.centre;
   ctx.strokeStyle = COLOURS.grid;
   ctx.lineWidth = 1;
-  for (const radius of [10, 20, 30]) {
+  for (const radius of RING_RADII) {
     ctx.beginPath();
     ctx.arc(x, y, radius * l.scale, 0, TURN);
     ctx.stroke();

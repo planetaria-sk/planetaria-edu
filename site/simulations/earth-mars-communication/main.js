@@ -10,7 +10,6 @@ import {
   frameState,
   signalRate,
 } from '../../lib/core/earth-mars-state.js';
-import { formatNumber } from '../../lib/core/format.js';
 import { formatDate } from '../../lib/i18n/date.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
 import { SECONDS_PER_DAY } from '../../lib/physics/constants.js';
@@ -23,6 +22,10 @@ import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { createNumericPanel } from '../../lib/ui/panel.js';
 import { createPlaybackControls } from '../../lib/ui/playback.js';
 import { createLabeledSlider } from '../../lib/ui/slider.js';
+import { pageNumbers } from '../../lib/ui/number-format-setting.js';
+
+/** The format the visitor has set, read once as the page starts. */
+const { numberFormat, formatNumber } = pageNumbers();
 
 const STAR_SEED = 20261202;
 const STAR_COUNT = 260;
@@ -71,6 +74,7 @@ for (const room of document.querySelectorAll('[data-note]')) {
 }
 
 const panel = createNumericPanel({
+  numberFormat,
   t,
   labelledBy: 'panel-heading',
   rows: [
@@ -92,6 +96,7 @@ const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
 find('#labels').append(labels.element);
 
 const playback = createPlaybackControls({
+  numberFormat,
   clock,
   t,
   onReset: () => {
@@ -109,6 +114,7 @@ find('#playback').append(playback.element);
 // ahead of the date scrub, so that the keyboard meets the controls in the order they are seen.
 const speeds = /** @type {readonly number[]} */ (ORBITAL_STEPS);
 const speed = createLabeledSlider({
+  numberFormat,
   id: 'speed',
   testId: 'speed',
   labelKey: 'sim001.speed',

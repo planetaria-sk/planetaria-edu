@@ -5,7 +5,8 @@
  * placeholders. The default base is `site/locales/`, resolved from this module's own URL, so
  * it works from any page depth and under any repository subpath: no root-absolute URL is built.
  *
- * Numbers are not localised here: every language uses the one format of `core/format.js`.
+ * Numbers are not localised here: they arrive as tokens, written by `core/format.js` in the
+ * format the visitor has set.
  * Sentences are never assembled from fragments in code (docs/standards/i18n.md).
  */
 

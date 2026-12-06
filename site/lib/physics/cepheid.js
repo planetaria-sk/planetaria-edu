@@ -9,7 +9,7 @@ import { PARSEC, SECONDS_PER_DAY } from './constants.js';
 import { findExtrema } from './extrema.js';
 
 /** The distance at which the apparent magnitude of a star is its absolute one: 10 pc. */
-const ABSOLUTE_DISTANCE = 10 * PARSEC;
+export const ABSOLUTE_DISTANCE = 10 * PARSEC;
 
 /**
  * M_V = zeroPoint + slope * log10(P / pivotPeriod), the mean absolute visual magnitude of a

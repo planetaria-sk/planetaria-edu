@@ -11,11 +11,13 @@ import {
 } from '../_helpers/scan.js';
 import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 import { SYSTEMS } from '../../../site/lib/physics/transit-systems.js';
+import { shownStrings } from '../../_shared/sentences.js';
 
 const SLUG = 'planetary-transits';
 const PAGE = `site/simulations/${SLUG}`;
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
-const strings = () => JSON.parse(text('site/locales/sk/sim-005.json') || '{}');
+// As the page says them with nothing stored (chore c9): the values filled in.
+const strings = () => shownStrings('sim-005');
 const s = (key) => strings()[`sim005.${key}`] ?? '';
 const doc005 = () => text('docs/models/planetary-transits.md');
 
