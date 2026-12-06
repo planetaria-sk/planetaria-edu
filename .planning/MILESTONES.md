@@ -43,6 +43,11 @@ review of the live site. Kepler's second law draws no area before it is swept; t
 a fitted time axis, contact marks, a square-root depth axis and simulated measurements; the
 Cepheids have a stronger pulsation, a map of three places and a broken chart axis.
 
+Version 1.0.0, 2026-12-06: the first baseline of the platform, approved by the owner after the
+review of the live site: fifteen published simulations and one page in preparation (angles on the
+sky, `angles-on-the-sky/`). Chore c11, `chores/c11-slow-unit-tests.md`, made the unit tests fast
+before it (untagged).
+
 ## M2: Next simulations
 
 Goal: the owner's selection from the later candidates of `docs/requirements/platform.md`

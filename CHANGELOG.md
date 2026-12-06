@@ -5,6 +5,20 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+### Added
+
+- The first baseline of the platform, reviewed by the owner on the live site. It has fifteen
+  simulations, in the order of the home page: Komunikácia Zem - Mars; Cesta na Mars a štartovacie
+  okná; Druhý Keplerov zákon; Newtonova hora; Prechody planét; Supernova Refsdal; Cefeidy a
+  vzdialenosť; Gravitačná šošovka; Geocentrický a heliocentrický model; Zdanlivý spätný pohyb
+  Marsu; Jupiterove mesiace; Rotačné krivky galaxií; Paralaxa hviezd; Od snímky ku knižnici
+  objektov; Od hviezdneho poľa k exoplanéte. One more page, Uhly na oblohe, is in preparation.
+- Later versions follow semantic versioning: a new simulation or a new capability of a page is a
+  minor version, a fix or a round of the owner's tweaks a patch version, and a major version only
+  when the owner asks.
+
 ## [0.0.19] - 2026-12-06
 
 ### Changed

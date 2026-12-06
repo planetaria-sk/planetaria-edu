@@ -122,8 +122,9 @@ the browser tests; the on-demand screenshot capture is excluded and runs with
   worktree (WORKFLOW rule 0). The primary checkout stays on `main`.
 - Squash-merge only, after the owner's explicit approval. `git push` always asks first.
 - Small docs-only chores may commit directly to `main`.
-- Semver tags: feature and fix merges get a PATCH tag, chores merge untagged, MINOR and
-  MAJOR only on the owner's explicit request. First tag is `v0.0.1`.
+- Semver tags: from `v1.0.0` on, a merge that adds a simulation or a new capability to a page
+  gets a MINOR tag; fixes and the owner's rounds of tweaks get a PATCH tag; chores merge
+  untagged; MAJOR only on the owner's explicit request. First tag was `v0.0.1`.
 - Never: force-push, rewrite history, `git reset --hard`, `git clean`, `--no-verify`,
   change repository settings or visibility.
 
