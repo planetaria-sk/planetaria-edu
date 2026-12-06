@@ -38,22 +38,38 @@ const morph = ({ boundary, rect }, progress) => morphToRectangle({ boundary, rec
 
 const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
 
-/** Whether any two sides of a closed outline cross one another. Sides of no length are left out. */
+/**
+ * Whether any two sides of a closed outline cross one another. Sides of no length are left out,
+ * and so are sides that follow one another. The sides are taken in the order of their left ends,
+ * so that a side is set against only those whose span in x meets its own: the pairs that are
+ * left out cannot cross, and the others are judged as before.
+ */
 function crossesItself(points) {
   const q = points.filter((a, i) => {
     const b = points[(i + 1) % points.length];
     return Math.hypot(a.x - b.x, a.y - b.y) > 1e-12;
   });
-  const sides = q.map((a, i) => {
-    const b = q[(i + 1) % q.length];
-    return [a, b, Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.y, b.y), Math.max(a.y, b.y)];
-  });
-  for (let i = 0; i < sides.length; i++) {
-    const [a, b, x0, x1, y0, y1] = sides[i];
-    for (let j = i + 2; j < sides.length; j++) {
-      if (i === 0 && j === sides.length - 1) continue;
-      const [c, d, u0, u1, v0, v1] = sides[j];
-      if (u1 < x0 || u0 > x1 || v1 < y0 || v0 > y1) continue;
+  const sides = q
+    .map((a, i) => {
+      const b = q[(i + 1) % q.length];
+      return {
+        i,
+        a,
+        b,
+        x0: Math.min(a.x, b.x),
+        x1: Math.max(a.x, b.x),
+        y0: Math.min(a.y, b.y),
+        y1: Math.max(a.y, b.y),
+      };
+    })
+    .sort((m, n) => m.x0 - n.x0);
+  for (let k = 0; k < sides.length; k++) {
+    const { i: first, a, b, x1, y0, y1 } = sides[k];
+    for (let l = k + 1; l < sides.length && sides[l].x0 <= x1; l++) {
+      const { i: second, a: c, b: d, y0: v0, y1: v1 } = sides[l];
+      const [low, high] = first < second ? [first, second] : [second, first];
+      if (high - low < 2 || (low === 0 && high === sides.length - 1)) continue;
+      if (v1 < y0 || v0 > y1) continue;
       if (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0) return true;
     }
   }

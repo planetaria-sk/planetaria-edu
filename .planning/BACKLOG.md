@@ -391,3 +391,16 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
   telescope. The Kepler design value of 20 ppm in 6.5 hours is on the page as unverified and
   illustrative (the abstract of Koch et al. 2010 does not hold it, and the text of the PDF could
   be read only in part). Target: not scheduled.
+
+## From chore c11 (slow unit tests), 2026-12-06
+
+- Many render and state tests still make one `expect` call per element of a long array
+  (`star-field-state`, `retrograde-state`, `earth-mars-state`, the scene tests of the pages).
+  They are fast enough now (each file under 2.5 s with coverage, even with the other files
+  running); a reduction to one assertion per array would cut them further. Target: when one of
+  them goes over 1 s.
+- `kepler-scene.test.js` (1.7 s) and `star-field-state.test.js` (2.4 s) are within the aim on an
+  idle machine and were left as they are; on a busy machine their slowest tests take 1.3 s.
+- The curve of a system with rings costs about 0.1 ms a point (2400 points). The common time
+  axis of a group is asked for with the curve; a state without the curve would need a change of
+  `transit-state.js`, which this chore did not make. Target: not scheduled.

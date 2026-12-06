@@ -1,107 +1,23 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { describe, it, expect } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+  GUARD_FILES,
+  LINK,
+  NONE,
+  REJECTED,
+  clearRepositoriesAfterEach,
+  expectAccepted,
+  expectRejected,
+  repository,
+} from '../_helpers/guard-repository.js';
 import { ROOT, read } from '../_helpers/scan.js';
 
-// Owner rule: no link to an AI session in any commit message or tracked file. The hooks run
-// here in a scratch repository, with a stand-in denylist. The link is put together from parts,
-// so that this file does not hold the text it tests for.
-const LINK = ['https://claude', 'ai/code/session_example'].join('.');
-const REJECTED = new RegExp(['claude', 'ai/'].join('[.]'), 'i');
-const NONE = '0'.repeat(40);
-const GUARD_FILES = [
-  '.repo-visibility',
-  'scripts/guard.sh',
-  'scripts/hooks/commit-msg',
-  'scripts/hooks/pre-push',
-];
-
-/** @type {string[]} */
-const scratch = [];
-afterEach(() => {
-  while (scratch.length) rmSync(scratch.pop(), { recursive: true, force: true });
-});
-
-/** A repository holding a copy of the guard, cut off from the machine's git configuration. */
-function repository() {
-  const dir = mkdtempSync(join(tmpdir(), 'guard-'));
-  const outside = mkdtempSync(join(tmpdir(), 'guard-list-'));
-  scratch.push(dir, outside);
-  const denylist = join(outside, 'denylist.txt');
-  writeFileSync(denylist, 'zzz-stand-in-term\n');
-  const env = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
-    GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_CONFIG_NOSYSTEM: '1',
-    // A UTF-8 locale, as on a developer's machine: the guard must not depend on it.
-    LC_ALL: 'en_US.UTF-8',
-    GIT_AUTHOR_NAME: 'Test',
-    GIT_AUTHOR_EMAIL: 'test@example.invalid',
-    GIT_COMMITTER_NAME: 'Test',
-    GIT_COMMITTER_EMAIL: 'test@example.invalid',
-    PLANETARIA_DENYLIST: denylist,
-  };
-  const git = (...args) => execFileSync('git', args, { cwd: dir, env, encoding: 'utf8' }).trim();
-  git('init', '-q', '-b', 'main');
-  for (const file of GUARD_FILES) {
-    mkdirSync(dirname(join(dir, file)), { recursive: true });
-    copyFileSync(join(ROOT, file), join(dir, file));
-    chmodSync(join(dir, file), 0o755);
-  }
-  const write = (name, content) => writeFileSync(join(dir, name), content);
-  const commit = (message) => {
-    git('add', '-A');
-    git('commit', '-q', '--allow-empty', '-m', message);
-    return git('rev-parse', 'HEAD');
-  };
-  const hook = (name, args, input) =>
-    spawnSync(join(dir, 'scripts/hooks', name), args, {
-      cwd: dir,
-      env,
-      input,
-      encoding: 'utf8',
-    });
-  return {
-    git,
-    write,
-    commit,
-    message(text) {
-      write('message.txt', text);
-      return hook('commit-msg', ['message.txt']);
-    },
-    /** Pushes `local` over `remote`; NONE as `remote` is a branch the remote does not have. */
-    push(local, remote) {
-      return this.pushAll([[local, remote]]);
-    },
-    /** One push of several refs, as git hands them to the hook: a line each. */
-    pushAll(refs) {
-      const lines = refs.map(
-        ([local, remote], i) => `refs/heads/work${i} ${local} refs/heads/work${i} ${remote}\n`,
-      );
-      return hook('pre-push', ['origin', 'https://example.invalid/repo.git'], lines.join(''));
-    },
-  };
-}
-
-function expectRejected(result) {
-  expect(result.stderr).toMatch(/guard: BLOCKED - session link/);
-  expect(result.status).toBe(1);
-}
-
-function expectAccepted(result) {
-  expect(result.stderr).toBe('');
-  expect(result.status).toBe(0);
-}
+// Owner rule: no link to an AI session in any commit message or tracked file; see the helper.
+// The tests of the pre-push hook are in session-links-push.test.js and session-links-push-more.test.js,
+// so that no file is long; the tests of the repository itself below read all three.
+clearRepositoriesAfterEach();
 
 describe('policy: commit-msg refuses session links', () => {
   it('rejects a link in the subject', () => {
@@ -120,110 +36,6 @@ describe('policy: commit-msg refuses session links', () => {
 
   it('accepts a clean message, also one that names Claude without a link', () => {
     expectAccepted(repository().message('docs: describe how Claude sessions work (CLAUDE.md)\n'));
-  });
-});
-
-describe('policy: pre-push refuses session links', () => {
-  /** A repository whose base commit the remote already has. */
-  function pushed(message = 'chore: base') {
-    const repo = repository();
-    repo.write('a.txt', 'one\n');
-    const base = repo.commit(message);
-    repo.git('update-ref', 'refs/remotes/origin/main', base);
-    return { repo, base };
-  }
-
-  it('rejects a new commit with the link in its message', () => {
-    const { repo, base } = pushed();
-    expectRejected(repo.push(repo.commit(`feat: more\n\n${LINK}`), base));
-  });
-
-  it('rejects a new commit that adds a line with the link', () => {
-    const { repo, base } = pushed();
-    repo.write('a.txt', `one\nsee ${LINK}\n`);
-    expectRejected(repo.push(repo.commit('feat: more'), base));
-  });
-
-  it('rejects it for a branch the remote does not have yet', () => {
-    const { repo } = pushed();
-    repo.write('b.txt', `${LINK}\n`);
-    expectRejected(repo.push(repo.commit('feat: more'), NONE));
-  });
-
-  it('rejects it in a file that holds a NUL byte', () => {
-    const { repo, base } = pushed();
-    repo.write('b.bin', `\0\n${LINK}\n`);
-    expectRejected(repo.push(repo.commit('feat: more'), base));
-  });
-
-  it('rejects a line that only a merge commit adds', () => {
-    const { repo, base } = pushed();
-    repo.git('switch', '-q', '-c', 'side');
-    repo.write('side.txt', 'side\n');
-    repo.commit('feat: side');
-    repo.git('switch', '-q', 'main');
-    repo.git('merge', '-q', '--no-ff', '--no-commit', 'side');
-    repo.write('merged.txt', `${LINK}\n`);
-    expectRejected(repo.push(repo.commit('chore: merge'), base));
-  });
-
-  it.each([
-    ['a branch the remote has', false],
-    ['a new branch', true],
-  ])('rejects a link in an earlier commit of the push, on %s', (_name, isNew) => {
-    const inMessage = pushed();
-    inMessage.repo.commit(`feat: first\n\n${LINK}`);
-    const later = inMessage.repo.commit('feat: second');
-    expectRejected(inMessage.repo.push(later, isNew ? NONE : inMessage.base));
-
-    // Added and taken out again: the history still holds it.
-    const inLine = pushed();
-    inLine.repo.write('b.txt', `${LINK}\n`);
-    inLine.repo.commit('feat: first');
-    inLine.repo.write('b.txt', 'clean\n');
-    const head = inLine.repo.commit('feat: second');
-    expectRejected(inLine.repo.push(head, isNew ? NONE : inLine.base));
-  });
-
-  it('checks every ref of a push', () => {
-    const { repo, base } = pushed();
-    const clean = repo.commit('feat: clean');
-    const bad = repo.commit(`feat: bad\n\n${LINK}`);
-    expectRejected(
-      repo.pushAll([
-        [clean, base],
-        [bad, clean],
-      ]),
-    );
-  });
-
-  it('does not read again what the remote already has, also for a new branch', () => {
-    const { repo } = pushed(`chore: base\n\n${LINK}`);
-    expectAccepted(repo.push(repo.commit('feat: more'), NONE));
-  });
-
-  it('accepts clean commits', () => {
-    const { repo, base } = pushed();
-    repo.write('a.txt', 'one\ntwo\n');
-    const head = repo.commit('feat: more');
-    expectAccepted(repo.push(head, base));
-    expectAccepted(repo.push(head, NONE));
-  });
-
-  it('accepts a commit that only removes such a line', () => {
-    const repo = repository();
-    repo.write('a.txt', `one\n${LINK}\n`);
-    const base = repo.commit('chore: base');
-    repo.git('update-ref', 'refs/remotes/origin/main', base);
-    repo.write('a.txt', 'one\n');
-    expectAccepted(repo.push(repo.commit('fix: take it out'), base));
-  });
-
-  it('blocks when the range of the push cannot be read', () => {
-    const { repo, base } = pushed();
-    const result = repo.push(base, 'f'.repeat(40));
-    expect(result.stderr).toMatch(/guard: BLOCKED - cannot read/);
-    expect(result.status).toBe(1);
   });
 });
 
@@ -265,8 +77,14 @@ describe('policy: neither the encoding nor the shape of a history hides a link',
 });
 
 describe('policy: the repository itself', () => {
-  it('the hooks, the guard and this test do not hold the rejected text', () => {
-    const files = [...GUARD_FILES, 'tests/unit/policy/session-links.test.js'];
+  it('the hooks, the guard and these tests do not hold the rejected text', () => {
+    const files = [
+      ...GUARD_FILES,
+      'tests/unit/_helpers/guard-repository.js',
+      'tests/unit/policy/session-links.test.js',
+      'tests/unit/policy/session-links-push.test.js',
+      'tests/unit/policy/session-links-push-more.test.js',
+    ];
     for (const file of files) expect(read(join(ROOT, file)), file).not.toMatch(REJECTED);
   });
 

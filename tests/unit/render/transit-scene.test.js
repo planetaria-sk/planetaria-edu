@@ -10,6 +10,7 @@ import {
 import { AXIS_HOURS, computeState, depthLevel } from '../../../site/lib/core/transit-state.js';
 import { SYSTEMS, systemById } from '../../../site/lib/physics/transit-systems.js';
 import { recorder } from '../_helpers/recorder.js';
+import { once } from '../_helpers/memo.js';
 
 const STAR_SIZES = [
   { width: 342, height: 180 },
@@ -22,7 +23,10 @@ const CURVE_SIZES = [
   { width: 840, height: 290 },
 ];
 const IDS = SYSTEMS.map((s) => s.id);
-const state = (system, progress = 0, extra = {}) => computeState({ system, progress, ...extra });
+// The states are only read, and a curve is the dearest part of one: each is built once.
+const state = once((system, progress = 0, extra = {}) =>
+  computeState({ system, progress, ...extra }),
+);
 const draw = (drawing, ...args) => {
   const { ctx, log } = recorder();
   drawing(ctx, ...args);
@@ -32,28 +36,26 @@ const values = (log, name) => log.filter(([n]) => n === `set ${name}`).map(([, v
 const noText = (log) => !log.some(([n]) => n === 'fillText' || n === 'strokeText');
 
 describe('SIM-005 the star and what crosses it (SIM-005.9)', () => {
-  it('draws star, planet, moon and rings to one scale', () => {
+  it.each(IDS)('%s: draws star, planet, moon and rings to one scale', (id) => {
     for (const size of STAR_SIZES) {
       const scale = Math.min(
         size.width / (2 * STAR_VIEW.halfWidth),
         size.height / (2 * STAR_VIEW.halfHeight),
       );
-      for (const id of IDS) {
-        const s = state(id, 0.5);
-        const layout = starLayout(s, size);
-        const perMetre = scale / s.starRadius;
-        expect(layout.star.r).toBeCloseTo(scale, 9);
-        expect(layout.planet.r).toBeCloseTo(s.planetRadius * perMetre, 9);
-        expect(layout.planet.x - layout.star.x).toBeCloseTo(s.scene.discs[0].x * perMetre, 9);
-        expect(layout.moon === undefined).toBe(s.scene.discs.length === 1);
-        if (layout.moon) {
-          expect(layout.moon.r).toBeCloseTo(s.scene.discs[1].radius * perMetre, 9);
-        }
-        if (layout.ring) {
-          const outer = Math.max(...s.scene.ring.bands.map((b) => b.outer)) * perMetre;
-          expect(Math.max(...layout.ring.bands.map((b) => b.outer))).toBeCloseTo(outer, 9);
-          expect(layout.ring.squeeze).toBe(Math.sin(s.scene.ring.tilt));
-        }
+      const s = state(id, 0.5);
+      const layout = starLayout(s, size);
+      const perMetre = scale / s.starRadius;
+      expect(layout.star.r).toBeCloseTo(scale, 9);
+      expect(layout.planet.r).toBeCloseTo(s.planetRadius * perMetre, 9);
+      expect(layout.planet.x - layout.star.x).toBeCloseTo(s.scene.discs[0].x * perMetre, 9);
+      expect(layout.moon === undefined).toBe(s.scene.discs.length === 1);
+      if (layout.moon) {
+        expect(layout.moon.r).toBeCloseTo(s.scene.discs[1].radius * perMetre, 9);
+      }
+      if (layout.ring) {
+        const outer = Math.max(...s.scene.ring.bands.map((b) => b.outer)) * perMetre;
+        expect(Math.max(...layout.ring.bands.map((b) => b.outer))).toBeCloseTo(outer, 9);
+        expect(layout.ring.squeeze).toBe(Math.sin(s.scene.ring.tilt));
       }
     }
   });
@@ -157,16 +159,14 @@ describe('SIM-005 the light curve (SIM-005.4, .5, .12)', () => {
     expect(l.marker.y).toBeCloseTo(flat + depthLevel(s.depth) * (l.plot.bottom - flat), 9);
   });
 
-  it('has the time axis in hours, the same for every option of a group, behind the switch', () => {
-    for (const id of IDS) {
-      const s = state(id, 0.5, { commonAxis: true });
-      const l = curveLayout(s, CURVE_SIZES[1]);
-      const half = AXIS_HOURS[s.group];
-      expect(l.ticks.x[0]).toEqual({ value: -half, x: l.plot.left });
-      expect(l.ticks.x.at(-1).value).toBe(half);
-      expect(l.ticks.x.at(-1).x).toBeCloseTo(l.plot.right, 9);
-      expect(l.ticks.x.map((t) => t.value)).toContain(0);
-    }
+  it.each(IDS)('%s: has the time axis in hours of its group, behind the switch', (id) => {
+    const s = state(id, 0.5, { commonAxis: true });
+    const l = curveLayout(s, CURVE_SIZES[1]);
+    const half = AXIS_HOURS[s.group];
+    expect(l.ticks.x[0]).toEqual({ value: -half, x: l.plot.left });
+    expect(l.ticks.x.at(-1).value).toBe(half);
+    expect(l.ticks.x.at(-1).x).toBeCloseTo(l.plot.right, 9);
+    expect(l.ticks.x.map((t) => t.value)).toContain(0);
   });
 
   // Amended 2026-12-05 (chore c10): by default the axis fits the transit.
@@ -193,12 +193,14 @@ describe('SIM-005 the light curve (SIM-005.4, .5, .12)', () => {
       for (const id of IDS) {
         for (const enlarged of [false, true]) {
           const l = curveLayout(state(id, 0.7, { enlarged }), size);
-          for (const p of [...l.points, l.marker]) {
-            expect(p.x).toBeGreaterThanOrEqual(l.plot.left - 1e-9);
-            expect(p.x).toBeLessThanOrEqual(l.plot.right + 1e-9);
-            expect(p.y, id).toBeGreaterThanOrEqual(l.plot.top);
-            expect(p.y, id).toBeLessThanOrEqual(l.plot.bottom + 1e-9);
-          }
+          // The extremes of the curve and the marker together: all are inside when these are.
+          const every = [...l.points, l.marker];
+          const xs = every.map((p) => p.x);
+          const ys = every.map((p) => p.y);
+          expect(Math.min(...xs)).toBeGreaterThanOrEqual(l.plot.left - 1e-9);
+          expect(Math.max(...xs)).toBeLessThanOrEqual(l.plot.right + 1e-9);
+          expect(Math.min(...ys), id).toBeGreaterThanOrEqual(l.plot.top);
+          expect(Math.max(...ys), id).toBeLessThanOrEqual(l.plot.bottom + 1e-9);
         }
       }
     }
@@ -229,10 +231,13 @@ describe('SIM-005 the light curve (SIM-005.4, .5, .12)', () => {
               (l.plot.right - l.plot.left);
           expect(l.marker.x, id).toBeCloseTo(x(s.time), 9);
           expect(l.points).toHaveLength(s.curve.times.length);
-          l.points.forEach((point, i) => {
-            expect(point.time).toBe(s.curve.times[i]);
-            expect(point.x).toBeCloseTo(x(point.time), 9);
-          });
+          // Each point at the time of the curve, and at most 5e-10 px from its place on the axis
+          // (what toBeCloseTo(..., 9) allows): the first that fails is named.
+          const off = l.points.findIndex(
+            (point, i) =>
+              point.time !== s.curve.times[i] || !(Math.abs(point.x - x(point.time)) < 5e-10),
+          );
+          expect(off, id).toBe(-1);
         }
       }
     }

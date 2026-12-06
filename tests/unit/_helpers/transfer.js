@@ -34,11 +34,32 @@ export function excess(departure, duration) {
   return { departure: out, arrival: into, cost: out + into, c3: out * out };
 }
 
-/** The cheapest cost of a departure by a plain scan of whole-day flight times, 100 to 450 d. */
+/** Mars at an arrival: its position and its velocity by the central difference, kept once. */
+const marsAt = new Map();
+function marsOn(arrival) {
+  let state = marsAt.get(arrival);
+  if (!state) {
+    state = { position: positionAt('mars', arrival), velocity: velocityOf('mars', arrival) };
+    marsAt.set(arrival, state);
+  }
+  return state;
+}
+
+/**
+ * The cheapest cost of a departure by a plain scan of whole-day flight times, 100 to 450 d. The
+ * Earth is taken once for the departure, and Mars once for each arrival (the departures of a
+ * sweep share most of them); the arithmetic is that of `excess`, value for value.
+ */
 export function bruteBestCost(departure, lastArrival) {
+  const from = positionAt('earth', departure);
+  const earth = velocityOf('earth', departure);
   let best = Infinity;
   for (let days = 100; days <= 450 && departure + days * DAY <= lastArrival; days++) {
-    const { cost } = excess(departure, days * DAY);
+    const duration = days * DAY;
+    const mars = marsOn(departure + duration);
+    const r = lambert({ from, to: mars.position, duration, mu: GM });
+    const cost =
+      norm(sub(r.departureVelocity, earth)) + norm(sub(r.arrivalVelocity, mars.velocity));
     if (cost < best) best = cost;
   }
   return best;

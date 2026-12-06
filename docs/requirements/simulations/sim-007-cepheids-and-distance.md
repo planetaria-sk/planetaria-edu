@@ -2,8 +2,8 @@
 
 Status: Accepted 2026-12-04 (revision 2) - approved by the owner. Amended 2026-12-05 by the owner's
 instruction (chore c10): SIM-007.2, .6 and .10 (the drawn pulsation on the sky). Amended 2026-12-06
-by the owner's instruction (chore c10): SIM-007.2 (the map of three places), .8 (the new presets)
-and .9 (the added sentences).
+by the owner's instruction (chore c10): SIM-007.2 (the map of three places), .8 (the new presets),
+.9 (the added sentences) and .11 (the broken axis of the chart).
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.

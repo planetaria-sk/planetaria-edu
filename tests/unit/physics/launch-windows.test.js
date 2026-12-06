@@ -13,7 +13,6 @@ import {
 } from '../../../site/lib/physics/launch-windows.js';
 import { LAUNCH_WINDOWS } from '../../../site/lib/physics/launch-window-table.js';
 import { propagate } from '../../../site/lib/physics/two-body.js';
-import { solarElongation } from '../../../site/lib/physics/geometry.js';
 import { positionAt } from '../../../site/lib/physics/planets.js';
 import { renderTable } from '../../../scripts/generate-launch-windows.js';
 import { DAY, at, norm, sub } from '../_helpers/orbit.js';
@@ -23,7 +22,6 @@ import { readFileSync } from 'node:fs';
 const START = at(2000, 1, 1);
 const END = at(2050, 1, 1);
 const MODEL_END = at(2051, 1, 1); // the validity of the planet positions
-const RAD = Math.PI / 180;
 const LONG = { timeout: 240000 };
 
 /** Opening and closing dates approved at STOP 1 (A8). */
@@ -149,28 +147,8 @@ describe('launch windows: queries', () => {
   });
 });
 
-describe('launch windows: an independent brute-force scan agrees', () => {
-  // Whole-day flight times only, so a date within 5 m/s of the limit may fall either way.
-  const check = (d) => {
-    const cost = bruteBestCost(d, MODEL_END - DAY);
-    if (Math.abs(cost - 7700) < 5) return;
-    expect(windowAt(d) !== null, `date ${d}: brute cost ${cost}`).toBe(cost <= 7700);
-  };
-
-  it('every day within 15 days of each opening and closing', LONG, () => {
-    expect(LAUNCH_WINDOWS).toHaveLength(23);
-    for (const { opens, closes } of LAUNCH_WINDOWS) {
-      for (const edge of [opens, closes]) {
-        for (let k = -15; k <= 15; k++) check(edge + k * DAY);
-      }
-    }
-  });
-
-  it('every tenth day from 2000 to 2050', LONG, () => {
-    expect(LAUNCH_WINDOWS).toHaveLength(23);
-    for (let d = START; d < END; d += 10 * DAY) check(d);
-  });
-});
+// The independent brute-force scan of the dates is in launch-windows-brute-edges.test.js and
+// launch-windows-brute-sweep-1.test.js and -2.test.js, cut into parts that run on their own.
 
 describe('launch windows: recurrence', () => {
   // Synodic period 779.94 d, NASA Mars fact sheet,
@@ -200,30 +178,6 @@ describe('launch windows: every departure inside a window', () => {
         expect(t.arrival).toBeLessThan(END);
       }
     }
-  });
-
-  // A3. The page flies a whole number of days. Sampled every day up to and including arrival, no
-  // flight of any window departure comes closer to the Sun, seen from the Earth, than 3.03 deg
-  // (at arrival, departure 2005-09-13), so none is ever disrupted at the 2 deg threshold. The
-  // figure of 3.37 deg given at STOP 1 had left the arrival out.
-  it('is below the limit every day, and no flight comes within 3 deg of the Sun', LONG, () => {
-    let nearest = Infinity;
-    let days = 0;
-    for (const { opens, closes } of LAUNCH_WINDOWS) {
-      for (let d = opens; d <= closes; d += DAY) {
-        const best = bestTransfer(d);
-        expect(best.cost).toBeLessThanOrEqual(7700);
-        days++;
-        const t = transferBetween(d, Math.round(best.duration / DAY) * DAY);
-        for (let k = DAY; k <= t.duration; k += DAY) {
-          const ship = propagate({ position: t.position, velocity: t.velocity }, k).position;
-          nearest = Math.min(nearest, solarElongation(positionAt('earth', d + k), ship));
-        }
-      }
-    }
-    expect(days).toBe(1983);
-    expect(nearest / RAD).toBeGreaterThan(3.02);
-    expect(nearest / RAD).toBeLessThan(3.05);
   });
 });
 

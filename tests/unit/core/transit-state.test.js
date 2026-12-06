@@ -13,10 +13,12 @@ import {
 } from '../../../site/lib/core/transit-state.js';
 import { SYSTEMS, systemById } from '../../../site/lib/physics/transit-systems.js';
 import { depthAt } from '../../../site/lib/physics/transit.js';
+import { once } from '../_helpers/memo.js';
 
 const HOUR = 3600;
 const IDS = SYSTEMS.map((s) => s.id);
-const at = (system, progress, extra = {}) => computeState({ system, progress, ...extra });
+// The states are only read, and a curve is the dearest part of one: each is built once.
+const at = once((system, progress, extra = {}) => computeState({ system, progress, ...extra }));
 const speedOf = (state) => state.speed;
 
 // Owner, 2026-12-06 (chore c10): the common depth axis is the square root of the depth, which is
@@ -45,11 +47,14 @@ describe('the common depth axis (SIM-005.4, amended)', () => {
   });
 
   // The small dips are small on this axis; they stand clear of the level of no dip all the same.
-  it('shows the dips of Mars and of the Earth, and keeps every dip of the page inside the axis', () => {
+  it('shows the dips of Mars and of the Earth', () => {
     expect(depthLevel(at('mars', 0).maxDepth)).toBeGreaterThan(0.03);
     expect(depthLevel(at('earth', 0).maxDepth)).toBeGreaterThan(0.06);
-    const largest = Math.max(...IDS.map((id) => at(id, 0).maxDepth));
-    expect(depthLevel(largest)).toBeLessThan(0.97);
+  });
+
+  // The largest dip of the page is inside the axis when each dip of the page is.
+  it.each(IDS)('%s: its dip is inside the axis', (id) => {
+    expect(depthLevel(at(id, 0).maxDepth)).toBeLessThan(0.97);
   });
 
   // The ingress is not a wall: the points of the curve lie closer together at the contacts, where
@@ -67,10 +72,13 @@ describe('the common depth axis (SIM-005.4, amended)', () => {
   it.each(IDS)('%s: no step between neighbouring points is over 4 % of the depth drawn', (id) => {
     const { curve, maxDepth } = at(id, 0);
     const top = depthLevel(maxDepth);
+    // The largest step of the whole curve, and where it is.
+    let [worst, where] = [0, 0];
     for (let i = 1; i < curve.depths.length; i++) {
       const step = Math.abs(depthLevel(curve.depths[i]) - depthLevel(curve.depths[i - 1]));
-      expect(step / top, `${id} ${i}`).toBeLessThan(0.04);
+      if (step > worst) [worst, where] = [step, i];
     }
+    expect(worst / top, `${id} ${where}`).toBeLessThan(0.04);
   });
 });
 
@@ -124,19 +132,20 @@ describe('the state of a system', () => {
   });
 
   // SIM-005.12 as amended 2026-12-05: the common axis of a group is the one behind the switch.
-  it('gives every option of a group the same time axis when the common axis is asked for', () => {
+  it('has the common time axes of the four groups', () => {
     expect(AXIS_HOURS).toEqual({ solar: 48, real: 30, exo: 3, model: 15 });
-    for (const id of IDS) {
-      const state = at(id, 0, { commonAxis: true });
-      expect(state.axisHours).toBe(AXIS_HOURS[state.group]);
-      expect(state.axis).toMatchObject({
-        mode: 'common',
-        from: -AXIS_HOURS[state.group],
-        to: AXIS_HOURS[state.group],
-      });
-      expect(state.run.start, id).toBeGreaterThanOrEqual(-state.axisHours * HOUR);
-      expect(state.run.end, id).toBeLessThanOrEqual(state.axisHours * HOUR);
-    }
+  });
+
+  it.each(IDS)('%s: has the time axis of its group when the common axis is asked for', (id) => {
+    const state = at(id, 0, { commonAxis: true });
+    expect(state.axisHours).toBe(AXIS_HOURS[state.group]);
+    expect(state.axis).toMatchObject({
+      mode: 'common',
+      from: -AXIS_HOURS[state.group],
+      to: AXIS_HOURS[state.group],
+    });
+    expect(state.run.start, id).toBeGreaterThanOrEqual(-state.axisHours * HOUR);
+    expect(state.run.end, id).toBeLessThanOrEqual(state.axisHours * HOUR);
   });
 
   it('states one speed of the animation for each group', () => {
@@ -156,7 +165,7 @@ describe('the light curve (SIM-005.6)', () => {
     expect(times[times.length - 1]).toBe(state.axis.to * HOUR);
     expect(times.length).toBe(depths.length);
     expect(times.length).toBeGreaterThan(400);
-    for (let i = 1; i < times.length; i++) expect(times[i]).toBeGreaterThan(times[i - 1]);
+    expect(times.findIndex((time, i) => i > 0 && !(time > times[i - 1]))).toBe(-1);
     expect(depths[0]).toBe(0);
     expect(depths[depths.length - 1]).toBe(0);
     const system = systemById(id);
@@ -583,8 +592,9 @@ describe('video frames (PL-5.2)', () => {
 });
 
 describe('simulated measurements (SIM-005.10, amended by the owner 2026-12-06)', () => {
-  const on = (system, extra = {}) =>
-    computeState({ system, measurements: true, progress: 1, ...extra });
+  const on = once((system, extra = {}) =>
+    computeState({ system, measurements: true, progress: 1, ...extra }),
+  );
   const stat = (state) => {
     const inside = state.dots.filter((d) => d.truth > 0);
     const outside = state.dots.filter((d) => d.truth === 0);
@@ -725,8 +735,9 @@ describe('simulated measurements (SIM-005.10, amended by the owner 2026-12-06)',
 });
 
 describe('simulated measurements: the fitted linear axis (SIM-005.10, owner 2026-12-06)', () => {
-  const on = (system, extra = {}) =>
-    computeState({ system, measurements: true, progress: 1, ...extra });
+  const on = once((system, extra = {}) =>
+    computeState({ system, measurements: true, progress: 1, ...extra }),
+  );
   const SYSTEMS = ['jupiter', 'saturn', 'earth', 'mars', 'earth-moon', 'hd-209458-b', 'gj-1214-b'];
 
   it('has no fitted axis while the switch is off: the common square root axis stays', () => {
