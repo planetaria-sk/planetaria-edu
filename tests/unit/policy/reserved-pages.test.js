@@ -17,7 +17,8 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // epic E1.6 the one on planetary transits and epic E1.7 the one on Cepheids. Epic E2.6 published
 // the page on stellar parallax (address approved by the owner 2026-12-05) and reserved the one on
 // angles on the sky, with its title (approved by the owner 2026-12-05).
-// Epic E2.5 published the page on angles on the sky.
+// Epic E2.5 published the page on angles on the sky. Epic M2-10 (SIM-022) reserved the address on
+// the crisis in cosmology, with its title (approved by the owner 2026-12-07).
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -47,7 +48,7 @@ const PUBLISHED = [
   'cosmic-distance-ladder',
 ];
 /** @type {[string, string][]} The reserved addresses with their approved titles. */
-const RESERVED = [];
+const RESERVED = [['crisis-in-cosmology', 'Kríza v kozmológii']];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
@@ -55,7 +56,7 @@ const strings = (name) => JSON.parse(text(`site/locales/sk/${name}.json`) || '{}
 const description = (slug) => strings('reserved')[`reserved.${slug}.description`] ?? '';
 
 describe('policy: the addresses of the simulations', () => {
-  it('site/simulations/ holds exactly the sixteen directories, each with a page', () => {
+  it('site/simulations/ holds exactly the published directories and the reserved ones, each with a page', () => {
     const found = readdirSync(join(ROOT, 'site/simulations')).sort();
     expect(found).toEqual([...PUBLISHED, ...SLUGS].sort());
     for (const slug of found) {
