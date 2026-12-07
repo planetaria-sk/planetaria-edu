@@ -17,8 +17,9 @@ export const LINE_END = 1.5 * EDGE.distance;
 export const SQUEEZE_SHARE = 0.1;
 
 /** Where the parts begin and end, as shares of the width. */
-const SUN_END = 0.07;
-const NEAR_START = 0.1;
+const SUN_START = 0.03;
+const SUN_END = 0.075;
+const NEAR_START = 0.115;
 const LINE_RIGHT = 0.98;
 const NEAR_DECADES = 6;
 
@@ -54,7 +55,7 @@ export function tickDistances(from, to) {
  * @param {number} width
  */
 export function lineScale(width) {
-  const sun = { id: 'sun', x0: 0, x1: SUN_END * width };
+  const sun = { id: 'sun', x0: SUN_START * width, x1: SUN_END * width };
   const farDecades = Math.log10(LINE_END / (1e6 * LY));
   const tight = ((LINE_RIGHT - NEAR_START) * width) / (NEAR_DECADES + DECADE_RATIO * farDecades);
   const near = {

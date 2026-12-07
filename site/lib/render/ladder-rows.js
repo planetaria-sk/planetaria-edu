@@ -101,5 +101,6 @@ export const boxesOf = (places, { rows, aligns }, width, labelWidth) =>
     id: place.id,
     x: place.x,
     row: rows[place.id],
+    align: aligns[place.id],
     ...span(place.x, labelWidth, width, aligns[place.id]),
   }));

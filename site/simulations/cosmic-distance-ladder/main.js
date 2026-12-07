@@ -1,722 +1,663 @@
-// SIM-022, the cosmic distance ladder: wires the state, the picture of the ladder, the enlarged
-// view of the range and the interface kit. Every user-facing string comes from a locale file.
-import {
-  KEY_STEP,
-  STEPS,
-  createSession,
-  examples,
-  frameState,
-} from '../../lib/core/ladder-state.js';
+// SIM-022, the cosmic distance ladder: two views, "Rebrík" (the ladder and the detail of a rung)
+// and "Kde ten objekt naozaj je" (one distance line, seven objects as bars, five sliders). Wires the
+// state, the layouts and drawing of the scene and the interface kit. Every user-facing string comes
+// from a locale file; every measured value goes through the formatter.
+import { createSession, examples, travelTime, computeState } from '../../lib/core/ladder-state.js';
+import { distanceUnit } from '../../lib/core/ladder-axes.js';
+import { PICTURES } from '../../lib/core/ladder-pictures.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
+import { LIGHT_YEAR, SECONDS_PER_DAY, SPEED_OF_LIGHT } from '../../lib/physics/constants.js';
 import {
-  ASTRONOMICAL_UNIT,
-  LIGHT_YEAR,
-  PARSEC,
-  SECONDS_PER_DAY,
-} from '../../lib/physics/constants.js';
-import { AXIS, OBJECTS, RUNGS, RUNG_IDS, SLIDER_RANGE } from '../../lib/physics/ladder-data.js';
-import { rungsReaching } from '../../lib/physics/ladder.js';
+  COSMOLOGY,
+  EDGE,
+  FURTHER_METHODS,
+  MEGAPARSEC,
+  OBJECTS,
+  RUNGS,
+  RUNG_IDS,
+  SLIDER_RANGE,
+} from '../../lib/physics/ladder-data.js';
 import { fitCanvas } from '../../lib/render/canvas.js';
 import {
-  RUNG_COLORS,
-  drawLadder,
-  drawRange,
-  labelBoxes,
-  ladderLayout,
-  rangeLayout,
+  COLORS,
+  PICTURE,
+  detailLayout,
+  drawDetail,
+  drawWhere,
+  whereLayout,
 } from '../../lib/render/ladder-scene.js';
-import { placeFixed } from '../../lib/render/labels.js';
 import { el } from '../../lib/ui/dom.js';
-import { createFrameDriver } from '../../lib/ui/frame-driver.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
 import { pageNumbers } from '../../lib/ui/number-format-setting.js';
-import { createNumericPanel } from '../../lib/ui/panel.js';
-import { createLabeledSlider } from '../../lib/ui/slider.js';
 import { sentenceValues } from './sentence-values.js';
 
-/** The format the visitor has set, read once as the page starts. */
-const { numberFormat, formatNumber } = pageNumbers();
-
-const YEAR = 365.25 * SECONDS_PER_DAY;
-const MEGAPARSEC = 1e6 * PARSEC;
-const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const { formatNumber } = pageNumbers();
 const NO_BREAK = ' ';
-
-/** The sources the page names, in the order it lists them. */
-const byId = (/** @type {string} */ id) =>
-  /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id)).source;
-const SOURCES = [
-  ['moon', byId('moon')],
-  ['saturn', byId('saturn')],
-  ['au', byId('sun')],
-  ['proxima', byId('proxima')],
-  ['pleiades', byId('pleiades')],
-  ['centre', byId('centre')],
-  ['smc', byId('smc')],
-  ['andromeda', byId('andromeda')],
-  ['virgo', byId('virgo')],
-  ['coma', byId('coma')],
-  ['distant', byId('distant')],
-  ['radar', RUNGS[0].source],
-  ['gaiaLimit', RUNGS[1].source],
-  ['hosts', RUNGS[2].source],
-  ['pantheon', RUNGS[3].source],
-  ['calibration', 'https://arxiv.org/abs/2012.08534'],
-  ['planck', 'https://arxiv.org/abs/1807.06209'],
-];
-/** The page of each method, where there is one (relative addresses). */
-const LINKS = {
-  radar: '../earth-mars-communication/',
-  parallax: '../stellar-parallax/',
-  cepheids: '../cepheids-and-distance/',
-};
+/** The width of the label of the edge of the observable universe. */
+const EDGE_WIDTH = 300;
+const YEAR = 365.25 * SECONDS_PER_DAY;
+const MAS = Math.PI / 648000000;
 
 const i18n = createI18n({ lang: document.documentElement.lang });
 await i18n.load('common');
 await i18n.load('sim-022');
 const written = sentenceValues(formatNumber);
 /** @param {string} key @param {Record<string, string | number>} [tokens] */
-const t = (key, tokens) => i18n.t(key, { ...written[key], ...tokens });
-/** @param {string} key @param {Record<string, string | number>} [tokens] */
-const say = (key, tokens) => t(`sim022.${key}`, tokens);
+const say = (key, tokens) => i18n.t(`sim022.${key}`, { ...written[`sim022.${key}`], ...tokens });
 
 /** @param {string} selector @returns {any} */
 const find = (selector) => document.querySelector(selector);
-/** @param {string} id */
-const byTestId = (id) => find(`[data-testid="${id}"]`);
 /** @param {string} selector @param {string} text */
 const setText = (selector, text) => {
   find(selector).textContent = text;
 };
 
-// ---- Numbers: three figures unless told otherwise, in one of the units of distance ----
-/** A positive number to a number of significant figures, three unless told otherwise. */
-function figures(/** @type {number} */ value, significant = 3) {
+// ---- Numbers: through the formatter, in the visitor's format ----
+/** @param {number} value @param {number} [significant] */
+function figures(value, significant = 3) {
   if (value === 0) return formatNumber(0, 0);
   const rounded = Number(value.toPrecision(significant));
   return formatNumber(rounded, Math.max(0, significant - 1 - Math.floor(Math.log10(rounded))));
 }
-
-/**
- * The unit a distance reads in: kilometres to a little under the Earth's orbit, astronomical
- * units to a hundred of them, then parsecs, kiloparsecs, megaparsecs and gigaparsecs.
- * @param {number} metres
- */
-function distanceUnit(metres) {
-  if (metres < 1e11) return { name: 'km', size: 1000 };
-  if (metres < 100 * ASTRONOMICAL_UNIT) return { name: 'au', size: ASTRONOMICAL_UNIT };
-  if (metres < 1e3 * PARSEC) return { name: 'pc', size: PARSEC };
-  if (metres < 1e6 * PARSEC) return { name: 'kpc', size: 1e3 * PARSEC };
-  if (metres < 1e9 * PARSEC) return { name: 'Mpc', size: MEGAPARSEC };
-  return { name: 'Gpc', size: 1e9 * PARSEC };
+const distanceText = (/** @type {number} */ metres) => {
+  const unit = distanceUnit(metres);
+  return `${figures(metres / unit.size)}${NO_BREAK}${say(`unit.${unit.name}`)}`;
+};
+/** The uncertainty in per cent: three decimals under 0.01, one otherwise. */
+const percentText = (/** @type {number} */ percent) =>
+  formatNumber(percent, percent < 0.01 ? 3 : 1);
+/** The range of a distance, with as many figures as it takes for its ends to differ. */
+function rangeText(/** @type {number} */ low, /** @type {number} */ high, distance) {
+  const unit = distanceUnit(distance);
+  for (let significant = 3; significant < 8; significant++) {
+    const a = figures(low / unit.size, significant);
+    const b = figures(high / unit.size, significant);
+    if (a !== b || significant === 7) {
+      return say('label.range', { low: a, high: b, unit: say(`unit.${unit.name}`) });
+    }
+  }
+  return '';
 }
-const unitName = (/** @type {string} */ name) => name.toLowerCase();
-const distanceText = (
-  /** @type {number} */ metres,
-  /** @type {{ name: string, size: number }} */ unit = distanceUnit(metres),
-) => `${figures(metres / unit.size)}${NO_BREAK}${say(`unit.${unitName(unit.name)}`)}`;
-
-/** The time light needs, in the unit it reads in. @param {number} seconds */
+/** A time in years, in the unit it reads in. @param {number} seconds */
 function timeText(seconds) {
-  /** @type {[number, string][]} */
-  const steps = [
-    [60, 's'],
-    [3600, 'min'],
-    [SECONDS_PER_DAY, 'h'],
-    [YEAR, 'd'],
-    [1e3 * YEAR, 'y'],
-    [1e6 * YEAR, 'ky'],
-    [1e9 * YEAR, 'my'],
-  ];
-  const sizes = {
-    s: 1,
-    min: 60,
-    h: 3600,
-    d: SECONDS_PER_DAY,
-    y: YEAR,
-    ky: 1e3 * YEAR,
-    my: 1e6 * YEAR,
-    gy: 1e9 * YEAR,
-  };
-  const name = /** @type {keyof typeof sizes} */ (
-    steps.find(([limit]) => seconds < limit)?.[1] ?? 'gy'
-  );
-  return `${figures(seconds / sizes[name])}${NO_BREAK}${say(`unit.${name}`)}`;
+  const years = seconds / YEAR;
+  return years >= 1e9
+    ? `${figures(years / 1e9)}${NO_BREAK}mld. rokov`
+    : `${figures(years / 1e6)}${NO_BREAK}mil. rokov`;
+}
+/** The tick of an axis: the number, and the unit as an abbr with its full meaning. */
+function tickNode(/** @type {number} */ distance) {
+  const unit = distanceUnit(distance);
+  const n = distance / unit.size;
+  const decimals = n < 1 ? Math.round(-Math.log10(n)) : 0;
+  return el('span', {}, [
+    `${formatNumber(Number(n.toPrecision(3)), decimals)}${NO_BREAK}`,
+    el('abbr', { title: say(`unit.full.${unit.name}`), text: say(`unit.${unit.name}`) }),
+  ]);
 }
 
-/** The distance in kilometres as a number times a power of ten. @param {number} kilometres */
-function kilometresText(kilometres) {
-  const exponent = Math.floor(Math.log10(kilometres));
-  const mantissa = Number((kilometres / 10 ** exponent).toPrecision(3));
-  const digits = [...String(Math.abs(exponent))]
-    .map((digit) => SUPERSCRIPT[Number(digit)])
-    .join('');
-  return say('kilometres', {
-    mantissa: formatNumber(mantissa, 2),
-    exponent: `${exponent < 0 ? '⁻' : ''}${digits}`,
+const objectName = (/** @type {string} */ id) => say(`object.${id}`);
+const rungName = (/** @type {string} */ id) => say(`rung.${id}`);
+const byId = (/** @type {string} */ id) =>
+  /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id));
+
+/** @param {string} pictureId @param {string} name */
+function pictureNode(pictureId, name) {
+  const picture = PICTURES[pictureId];
+  return el('img', {
+    class: 'pic',
+    src: `../../assets/images/${picture.file}`,
+    alt: say(`alt.${picture.kind}`, { name }),
+    'data-kind': picture.kind,
+    width: String(PICTURE),
+    height: String(PICTURE),
+    loading: 'lazy',
   });
-}
-
-/** The per cent of an uncertainty, two figures. */
-const percent = (/** @type {number} */ value) => figures(value, 2);
-const rate = (/** @type {number} */ value, /** @type {number} */ decimals) =>
-  formatNumber(value, decimals);
-
-// ---- Static texts ----
-document.title = say('title');
-for (const [selector, key] of [
-  ['[data-region="title"]', 'title'],
-  ['[data-region="kind"]', 'kind'],
-  ['#scale-note', 'scale'],
-  ['#picture-heading', 'picture.heading'],
-  ['#range-heading', 'range.heading'],
-  ['#object-label', 'select.label'],
-  ['#rungs-hint', 'rungs.hint'],
-  ['#objects-hint', 'objects.hint'],
-  ['#panel-heading', 'panel.heading'],
-  ['#chain-heading', 'chain.heading'],
-  ['#chain-below', 'chain.below'],
-  ['#sliders-heading', 'sliders.heading'],
-  ['#sliders-hint', 'sliders.hint'],
-  ['#explain-shared', 'explain.shared'],
-  ['#explain-range', 'explain.range'],
-  ['#sliders-starts', 'sliders.starts'],
-  ['#closing-heading', 'closing.heading'],
-  ['#closing-statement', 'closing.statement'],
-  ['#explain-heading', 'explain.heading'],
-  ['#explain-idea', 'explain.idea'],
-  ['#explain-calibration', 'explain.calibration'],
-  ['#explain-sources', 'explain.sources'],
-  ['#explain-far', 'explain.far'],
-  ['#explain-examples', 'explain.examples'],
-  ['#explain-start', 'explain.start'],
-  ['#sources-heading', 'sources.heading'],
-  ['#marks-note', 'marks'],
-]) {
-  setText(selector, say(key));
-}
-setText('[data-testid="reset"]', t('controls.reset'));
-byTestId('stage').setAttribute('aria-label', say('picture.label'));
-byTestId('range').setAttribute('aria-label', say('range.label'));
-find('#sources').append(
-  ...SOURCES.map(([id, href]) =>
-    el('li', {}, [el('a', { class: 'muted', href, text: say(`source.${id}`) })]),
-  ),
-);
-
-/**
- * A text that keeps the room of the longest of its variants: they lie hidden under it.
- * @param {HTMLElement} node @param {string[]} variants
- * @returns {(text: string) => void}
- */
-function stacked(node, variants) {
-  node.classList.add('stack');
-  const now = el('span', { class: 'now' });
-  node.append(
-    now,
-    ...[...new Set(variants)].map((text) =>
-      el('span', { class: 'sizer', 'aria-hidden': 'true', text }),
-    ),
-  );
-  return (text) => {
-    now.textContent = text;
-  };
 }
 
 // ---- State ----
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const session = createSession({ reducedMotion });
-let current = session.getState();
+const session = createSession();
 const sample = examples();
+const module_ = find('.module');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const rungName = (/** @type {string} */ id) => say(`rung.${id}`);
-const objectName = (/** @type {string} */ id) => say(`object.${id}`);
+// ---- Static text ----
+document.title = say('title');
+setText('[data-region="title"]', say('title'));
+setText('[data-region="kind"]', say('kind'));
+setText('[data-testid="reset"]', i18n.t('controls.reset'));
+setText('#ladder-near', say('ladder.near'));
+setText('#ladder-edge', say('ladder.edge'));
+setText('#ladder-edge-value', say('ladder.edge.value', { distance: distanceText(EDGE.distance) }));
+find('#ladder').setAttribute('aria-label', say('ladder.label'));
+setText('#further-note', say('further.note'));
+setText('#further-hidden', say('further.hidden'));
+setText('#sliders-heading', say('sliders.heading'));
+setText('#sliders-together', say('sliders.together'));
+setText('#sliders-rule', `${say('sliders.rule')} ${say('sliders.starts')}`);
+setText('#sliders-reset', say('sliders.reset'));
+setText('#explain-heading', say('explain.heading'));
+for (const key of ['idea', 'far', 'cosmology', 'limits', 'shared', 'differ']) {
+  setText(`#explain-${key}`, say(`explain.${key}`));
+}
+setText('#crisis-heading', say('crisis.heading'));
+setText('#crisis-text', say('crisis.text'));
+setText('#crisis-link', say('crisis.link'));
+setText('#sources-heading', say('sources.heading'));
+setText('#pictures-heading', say('pictures.heading'));
+setText('#pictures-intro', say('pictures.intro'));
+find('#where-canvas').setAttribute('aria-label', say('where.label'));
+find('#axis-canvas').setAttribute('aria-label', say('axis.label'));
 
-// ---- Choices ----
-const select = /** @type {HTMLSelectElement} */ (byTestId('object-select'));
-select.append(
-  el('option', { value: '', text: say('select.free'), hidden: '' }),
-  ...OBJECTS.map(({ id }) => el('option', { value: id, text: objectName(id) })),
-);
-select.addEventListener('change', () => {
-  if (select.value) session.chooseObject(select.value);
-});
+// The label switch (PL-4.6) hides the text labels of both views.
+const labels = createLabelsSwitch({ t: (key) => i18n.t(key), stage: module_ });
+find('#labels').append(labels.element);
 
-const stepButtons = STEPS.map((id) => {
+// ---- Controls ----
+const viewButtons = ['ladder', 'where'].map((id) => {
   const button = el('button', {
     type: 'button',
-    class: 'step',
-    'data-testid': `step-${id}`,
-    text: say(`step.${id}`),
+    'data-testid': `view-${id}`,
+    text: say(`view.${id}`),
   });
-  button.addEventListener('click', () => session.chooseStep(id));
+  button.addEventListener('click', () => session.chooseView(id));
   return { id, button };
 });
-find('#steps').setAttribute('aria-label', say('steps.label'));
-find('#steps').append(...stepButtons.map(({ button }) => button));
+find('#views').setAttribute('aria-label', say('views.label'));
+find('#views').append(...viewButtons.map(({ button }) => button));
 
-const rungButtons = RUNG_IDS.map((id) => {
+const rungButtons = RUNG_IDS.map((id, index) => {
   const button = el('button', {
     type: 'button',
-    class: 'preset rung',
+    class: 'rung',
     'data-testid': `rung-${id}`,
-    text: rungName(id),
+    style: `background:${COLORS[/** @type {keyof typeof COLORS} */ (id)]}55`,
   });
-  button.style.borderLeftColor = /** @type {Record<string, string>} */ (RUNG_COLORS)[id];
+  button.append(el('span', { class: 'name', text: rungName(id) }), el('span', { class: 'reach' }));
   button.addEventListener('click', () => session.chooseRung(id));
+  const item = el('li', { class: 'rung-item' }, [button]);
+  const items = [item];
+  if (index > 0) {
+    items.unshift(
+      el('li', { class: 'link-item', 'aria-hidden': 'true' }, [
+        el('span', { text: say(`link.${id}`) }),
+      ]),
+    );
+  }
+  find('#ladder').append(...items);
   return { id, button };
 });
-find('#rung-group').setAttribute('aria-label', say('rungs.hint'));
-find('#rung-group').append(...rungButtons.map(({ button }) => button));
+/** The reach of each rung in words, from the data. */
+function reachText(/** @type {string} */ id) {
+  const rung = /** @type {(typeof RUNGS)[number]} */ (RUNGS.find((one) => one.id === id));
+  return say(`reach.${id}`, { from: distanceText(rung.from), to: distanceText(rung.to) });
+}
+for (const { id, button } of rungButtons) {
+  button.querySelector('.reach')?.append(reachText(id));
+}
 
-// ---- The worked examples, by the numbers of the models ----
+const furtherSwitch = el('input', {
+  type: 'checkbox',
+  role: 'switch',
+  'data-testid': 'further-switch',
+});
+find('#further-switch-wrap').append(furtherSwitch, el('span', { text: say('further.switch') }));
+furtherSwitch.addEventListener('change', () =>
+  session.setFurther(/** @type {HTMLInputElement} */ (furtherSwitch).checked),
+);
+const methodButtons = FURTHER_METHODS.map(({ id }) => {
+  const button = el('button', { type: 'button', 'data-testid': `method-${id}` }, [
+    el('span', { class: 'name', text: say(`method.${id}`) }),
+    el('span', { class: 'sub', text: say(`method.${id}.sub`) }),
+  ]);
+  button.addEventListener('click', () => session.chooseMethod(id));
+  find('#further').append(el('li', {}, [button]));
+  return { id, button };
+});
+
+find('[data-testid="reset"]').addEventListener('click', () => {
+  session.reset();
+  labels.reset();
+});
+find('#sliders-reset').addEventListener('click', () => session.resetSigmas());
+
+// The sliders of uncertainty: logarithmic, from 0.001 to 20 per cent.
+const sliderParts = RUNG_IDS.map((id, index) => {
+  const input = /** @type {HTMLInputElement} */ (
+    el('input', {
+      type: 'range',
+      id: `slider-${id}`,
+      'data-testid': `slider-${id}`,
+      min: String(Math.log10(SLIDER_RANGE.min)),
+      max: String(Math.log10(SLIDER_RANGE.max)),
+      step: '0.01',
+    })
+  );
+  const own = el('span', { class: 'own' });
+  const sum = el('span', { class: 'sum' });
+  input.addEventListener('input', () => session.setSigma(index, 10 ** Number(input.value)));
+  find('#sliders').append(
+    el('div', { class: 'sl' }, [
+      el('label', { for: `slider-${id}` }, [
+        el('span', {
+          class: 'swatch',
+          style: `background:${COLORS[/** @type {keyof typeof COLORS} */ (id)]}`,
+        }),
+        say(`slider.${id}`),
+      ]),
+      input,
+      el('div', { class: 'readout', 'aria-live': 'off' }, [own, sum]),
+    ]),
+  );
+  return { input, own, sum };
+});
+
+// ---- The detail of a rung (view 1) ----
+const LINKS = {
+  radar: '../earth-mars-communication/',
+  parallax: '../stellar-parallax/',
+  cepheids: '../cepheids-and-distance/',
+};
 /** @param {string} id */
 function exampleText(id) {
   const e = /** @type {any} */ (sample)[id];
   switch (id) {
     case 'radar':
       return say('example.radar', {
-        time: formatNumber(e.roundTrip, 2),
-        distance: figures(e.distance / 1000),
+        time: figures(e.roundTrip),
+        distance: distanceText(e.found),
       });
     case 'parallax':
       return say('example.parallax', {
-        parallax: formatNumber(e.parallax / (Math.PI / 180 / 3600 / 1000), 2),
-        error: formatNumber(e.error / (Math.PI / 180 / 3600 / 1000), 2),
-        distance: figures(e.distance / PARSEC),
-        years: figures(e.distance / LIGHT_YEAR),
+        parallax: figures(e.parallax / MAS),
+        distance: distanceText(e.distance),
       });
     case 'cepheids':
       return say('example.cepheids', {
-        period: formatNumber(e.periodDays, 1),
+        period: figures(e.periodDays),
         absolute: formatNumber(e.absolute, 2),
         apparent: formatNumber(e.apparent, 2),
-        modulus: formatNumber(e.modulus, 2),
-        distance: figures(e.distance / (1e3 * PARSEC)),
+        distance: distanceText(e.found),
       });
     case 'supernovae':
       return say('example.supernovae', {
         apparent: formatNumber(e.apparent, 3),
         absolute: formatNumber(e.absolute, 3),
-        modulus: formatNumber(e.modulus, 3),
-        distance: figures(e.distance / MEGAPARSEC),
-        published: figures(e.published / MEGAPARSEC),
+        distance: distanceText(e.distance),
+        published: distanceText(e.published),
       });
     default:
       return say('example.redshift', {
         z: formatNumber(e.z, 4),
         speed: figures(e.speed / 1000),
         h0: formatNumber((e.h0 * MEGAPARSEC) / 1000, 2),
-        distance: figures(e.distance / MEGAPARSEC),
-        full: figures(e.full / MEGAPARSEC),
+        distance: distanceText(e.distance),
       });
   }
 }
-const setObjectLine = stacked(find('#rungs-object'), [
-  say('rungs.free'),
-  ...OBJECTS.map(({ id }) => say('rungs.object', { name: say(`label.${id}`) })),
-]);
-const setHeading = stacked(
-  find('#rung-heading'),
-  RUNG_IDS.map((id) => say('rungpanel.heading', { name: rungName(id) })),
-);
-const setHow = stacked(
-  find('#rung-how'),
-  RUNG_IDS.map((id) => say(`how.${id}`)),
-);
-const setExample = stacked(find('#rung-example'), RUNG_IDS.map(exampleText));
-const linkNode = find('#rung-link');
-const noLink = find('#rung-nolink');
-const setLink = stacked(
-  noLink,
-  [say('link.none'), ...Object.keys(LINKS).map((id) => say(`link.${id}`))].map(String),
-);
-
-// ---- What reaches the distance, and the chain beneath ----
-/** @param {string[]} ids */
-function reachText(ids) {
-  const names = ids.map(rungName);
-  if (names.length === 0) return say('chain.none');
-  if (names.length === 1) return say('chain.reach.one', { a: names[0] });
-  return say('chain.reach.two', { a: names.slice(0, -1).join(', '), b: names[names.length - 1] });
-}
-const setReach = stacked(find('#chain-reach'), [
-  reachText([]),
-  ...OBJECTS.map((one) => reachText(rungsReaching(one.distance))),
-]);
-const chainItems = [...RUNG_IDS].reverse().map((id) => {
-  const item = el('li', { 'data-testid': `chain-${id}`, text: say(`chain.${id}`) });
-  return { id, item };
-});
-find('#chain-list').append(...chainItems.map(({ item }) => item));
-// All five lie hidden under the list, so that it has the room of the longest chain.
-find('#chain-list').after(
-  el(
-    'ol',
-    { class: 'chain-list sizer', 'aria-hidden': 'true', id: 'chain-sizer' },
-    RUNG_IDS.map((id) => el('li', { text: say(`chain.${id}`) })),
-  ),
-);
-
-// ---- The numeric panel ----
-const textRow = (/** @type {string} */ key, /** @type {string[]} */ reserve) => ({
-  key,
-  labelKey: `sim022.panel.${key}`,
-  type: /** @type {const} */ ('text'),
-  reserve,
-});
-const UNIT_NAMES = ['km', 'au', 'pc', 'kpc', 'Mpc', 'Gpc'];
-const widest = UNIT_NAMES.map(
-  (name) => `1${NO_BREAK}000${NO_BREAK}${say(`unit.${unitName(name)}`)}`,
-);
-widest.push(`100${NO_BREAK}000${NO_BREAK}000${NO_BREAK}${say('unit.km')}`);
-const panel = createNumericPanel({
-  numberFormat,
-  t,
-  labelledBy: 'panel-heading',
-  rows: [
-    textRow('distance', widest),
-    textRow('kilometres', [kilometresText(9.99e23), kilometresText(3.84e5)]),
-    textRow('lightTime', [timeText(2.5e16), `1${NO_BREAK}000${NO_BREAK}${say('unit.ky')}`]),
-  ],
-});
-find('#panel').append(panel.element);
-
-// ---- The sliders of uncertainty ----
-const sliders = RUNG_IDS.map((id, index) => {
-  const slider = createLabeledSlider({
-    numberFormat,
-    id: `uncertainty-${id}`,
-    testId: `slider-${id}`,
-    labelKey: `sim022.rung.${id}`,
-    min: Math.log10(SLIDER_RANGE.min),
-    max: Math.log10(SLIDER_RANGE.max),
-    step: 'any',
-    position: Math.log10(current.sigmas[index]),
-    decimals: 3,
-    readoutWidth: 9,
-    toValue: (at) => Math.min(Math.max(10 ** at, SLIDER_RANGE.min), SLIDER_RANGE.max),
-    format: (value) => `${percent(value)}${NO_BREAK}%`,
-    onInput: (value) => session.setUncertainty(id, value),
-    t,
-  });
-  find('#sliders').append(slider.element);
-  return { id, slider };
-});
-
-// ---- The conclusion: the two rates and the learner's ----
-const rateText = (
-  /** @type {number} */ value,
-  /** @type {number} */ error,
-  /** @type {number} */ decimals,
-) =>
-  `${say('closing.rate', { value: rate(value, decimals), error: rate(error, decimals) })}${NO_BREAK}${say('closing.unit')}`;
-const rangeRateText = (/** @type {number} */ low, /** @type {number} */ high) =>
-  `${say('closing.range', { low: rate(low, 1), high: rate(high, 1) })}${NO_BREAK}${say('closing.unit')}`;
-const closingRow = (/** @type {string} */ key, /** @type {string[]} */ reserve) => ({
-  key,
-  labelKey: `sim022.closing.${key}`,
-  type: /** @type {const} */ ('text'),
-  reserve,
-});
-const closing = createNumericPanel({
-  numberFormat,
-  t,
-  labelledBy: 'closing-heading',
-  rows: [
-    closingRow('ladder', [rateText(current.rate.ladder.value, current.rate.ladder.error, 2)]),
-    closingRow('early', [rateText(current.rate.early.value, current.rate.early.error, 1)]),
-    closingRow('yours', [rangeRateText(0, 999.9)]),
-  ],
-});
-find('#closing-panel').append(closing.element);
-const setNeeds = stacked(find('#closing-needs'), [
-  say('closing.needs', { percent: formatNumber(99.9, 1) }),
-]);
-const setReaches = stacked(find('#closing-reach'), [say('closing.reaches'), say('closing.apart')]);
-
-// ---- Labels, pictures ----
-const labels = createLabelsSwitch({ t, stage: find('[data-region="stage"]') });
-find('#labels').append(labels.element);
-
-const stageBox = find('[data-region="stage"]');
-const LABEL_IDS = [
-  ...OBJECTS.map((one) => `object-${one.id}`),
-  ...RUNG_IDS.flatMap((id) => [`rung-${id}`, `unc-${id}`]),
-  'band-0',
-  'band-1',
-  'band-2',
-  'arrow',
-  ...['au', 'pc', 'kpc', 'mpc', 'gpc'].map((id) => `tick-${id}`),
-  'marker',
-];
-/** @type {Record<string, HTMLElement>} */
-const labelNodes = {};
-for (const id of LABEL_IDS) {
-  const node = el('span', { class: 'body-label', 'data-testid': `label-${id}` });
-  labelNodes[id] = node;
-  stageBox.insertBefore(node, byTestId('marker-handle'));
-}
-for (const one of OBJECTS) labelNodes[`object-${one.id}`].textContent = say(`label.${one.id}`);
-for (const id of RUNG_IDS) labelNodes[`rung-${id}`].textContent = rungName(id);
-for (const [index] of [0, 1, 2].entries()) labelNodes[`band-${index}`].textContent = say('band');
-labelNodes.arrow.textContent = say('arrow');
-for (const id of ['au', 'pc', 'kpc', 'mpc', 'gpc']) {
-  labelNodes[`tick-${id}`].textContent = say(`tick.${id}`);
-}
-
-const stageCanvas = byTestId('stage');
-const handle = byTestId('marker-handle');
-/** @type {ReturnType<typeof ladderLayout> | null} */
-let layout = null;
-let lastSizes = '';
-/** @type {ReturnType<typeof labelBoxes>} */
-let lastBoxes = [];
-
-function paintLadder() {
-  const { width, height } = stageCanvas.getBoundingClientRect();
-  if (width === 0) return;
-  const ctx = fitCanvas(stageCanvas, { width, height, dpr: window.devicePixelRatio });
-  const size = { width, height };
-  /** @type {Record<string, { width: number, height: number }>} */
-  const sizes = {};
-  for (const id of LABEL_IDS) {
-    sizes[id] = { width: labelNodes[id].offsetWidth, height: labelNodes[id].offsetHeight };
-  }
-  lastSizes = JSON.stringify(sizes);
-  layout = ladderLayout(size, sizes, current);
-  drawLadder(ctx, current, size, layout);
-  lastBoxes = labelBoxes(layout, sizes, size);
-  for (const box of lastBoxes) {
-    const node = labelNodes[box.id];
-    node.hidden = !box.shown;
-    node.style.transform = `translate(${box.x}px, ${box.y}px)`;
-  }
-  handle.style.transform = `translateX(${layout.marker.x}px)`;
-}
-
-const rangeCanvas = byTestId('range');
-const rangeBox = rangeCanvas.parentElement;
-const RANGE_IDS = ['range-low', 'range-high', 'range-centre'];
-/** @type {Record<string, HTMLElement>} */
-const rangeNodes = {};
-for (const id of RANGE_IDS) {
-  rangeNodes[id] = el('span', { class: 'stage-note', 'data-testid': `label-${id}` });
-  rangeBox.append(rangeNodes[id]);
-}
-
-function paintRange() {
-  const { width, height } = rangeCanvas.getBoundingClientRect();
-  if (width === 0) return;
-  const ctx = fitCanvas(rangeCanvas, { width, height, dpr: window.devicePixelRatio });
-  const size = { width, height };
-  const unit = distanceUnit(current.distance);
-  rangeNodes['range-low'].textContent = say('range.low', {
-    low: distanceText(current.range.low, unit),
-  });
-  rangeNodes['range-high'].textContent = say('range.high', {
-    high: distanceText(current.range.high, unit),
-  });
-  rangeNodes['range-centre'].textContent = say('range.centre', {
-    distance: distanceText(current.distance, unit),
-  });
-  const now = rangeLayout(size, current);
-  drawRange(ctx, current, size, now);
-  for (const { id, anchor } of now.labels) {
-    const node = rangeNodes[id];
-    const { x, y } = placeFixed(
-      anchor,
-      { width: node.offsetWidth, height: node.offsetHeight },
-      size,
+/** @param {string} id The object. */
+function captionText(id) {
+  const one = byId(id);
+  const parts = [say(`caption.${id}`)];
+  if (one.redshift !== undefined) {
+    parts.push(
+      say('caption.redshift', {
+        z: formatNumber(one.redshift, one.redshift < 1 ? 3 : 2),
+        time: timeText(/** @type {number} */ (travelTime(id))),
+      }),
     );
-    node.style.transform = `translate(${x}px, ${y}px)`;
   }
+  return parts.join(' ');
 }
 
-new ResizeObserver(() => {
-  paintLadder();
-  paintRange();
-}).observe(stageCanvas);
-new ResizeObserver(paintRange).observe(rangeCanvas);
-// A label that changes its width, as when the fonts arrive, places everything again.
-const labelWatch = new ResizeObserver(() => {
-  const sizes = JSON.stringify(
-    Object.fromEntries(
-      LABEL_IDS.map((id) => [
-        id,
-        { width: labelNodes[id].offsetWidth, height: labelNodes[id].offsetHeight },
-      ]),
-    ),
+/** @param {HTMLElement} overlay @param {ReturnType<typeof detailLayout>} layout */
+function buildDetailOverlay(overlay, layout) {
+  overlay.replaceChildren();
+  for (const box of layout.boxes) {
+    const one = byId(box.id);
+    const name = objectName(box.id);
+    overlay.append(
+      el(
+        'div',
+        {
+          class: 'otext body-label',
+          'data-testid': `object-${box.id}`,
+          'data-align': box.align,
+          style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - PICTURE - 6}px`,
+        },
+        [
+          el('span', { class: 'name', text: name }),
+          el('span', { class: 'dist', text: distanceText(one.distance) }),
+        ],
+      ),
+    );
+    const pic = pictureNode(one.picture, name);
+    pic.style.left = `${box.x - PICTURE / 2}px`;
+    pic.style.top = `${box.y1 - PICTURE - 2}px`;
+    overlay.append(pic);
+  }
+  for (const tick of layout.scale.ticks) {
+    const node = tickNode(tick.distance);
+    node.className = 'tick';
+    node.style.left = `${tick.x}px`;
+    node.style.top = `${layout.axisY + 9}px`;
+    overlay.append(node);
+  }
+  overlay.append(
+    el('span', {
+      class: 'note body-label',
+      style: `left:4px;top:${layout.axisY + 30}px`,
+      text: say('axis.near'),
+    }),
+    el('span', {
+      class: 'note body-label',
+      style: `right:4px;top:${layout.axisY + 30}px;text-align:right`,
+      text: say('axis.far'),
+    }),
   );
-  if (sizes !== lastSizes) paintLadder();
-});
-for (const id of LABEL_IDS) labelWatch.observe(labelNodes[id]);
-document.fonts?.ready.then(() => {
-  paintLadder();
-  paintRange();
-});
-
-// ---- The marker: a key, a finger or a mouse moves it ----
-/** @param {PointerEvent} event */
-function positionAt(event) {
-  const box = stageCanvas.getBoundingClientRect();
-  const { axis } = /** @type {NonNullable<typeof layout>} */ (layout);
-  const share = (event.clientX - box.left - axis.x0) / (axis.x1 - axis.x0);
-  return AXIS.min + share * (AXIS.max - AXIS.min);
 }
-/** How near a tap must be to the dot of an object to take it, px. */
-const TAP = 14;
-stageBox.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
-  const lay = layout;
-  if (event.button !== 0 || !lay) return;
-  const box = stageCanvas.getBoundingClientRect();
-  const x = event.clientX - box.left;
-  const y = event.clientY - box.top;
-  if (current.step === 'rungs') {
-    const hit = lay.rungs.find((r) => x >= r.x0 && x <= r.x1 && y >= r.top && y <= r.bottom);
-    if (hit) session.chooseRung(hit.id);
+
+let axisSignature = '';
+/** @param {ReturnType<typeof computeState>} state */
+function showDetail(state) {
+  const detail = state.detail;
+  const isMethod = detail.kind === 'method';
+  find('#detail-rung').hidden = isMethod;
+  find('#detail-method').hidden = !isMethod;
+  const link = find('#detail-link');
+  if (isMethod) {
+    const id = detail.id;
+    setText('#detail-title', say(`method.${id}`));
+    link.hidden = true;
+    setText('#method-text', say(`method.${id}.text`));
+    setText('#method-independent', say('method.independent'));
+    const source = find('#method-source');
+    source.setAttribute(
+      'href',
+      /** @type {{ source: string }} */ (FURTHER_METHODS.find((m) => m.id === id)).source,
+    );
+    source.textContent = say('method.source');
     return;
   }
-  // The name of an object, or its dot on the axis, takes the object.
-  const named = lastBoxes.find(
-    (b) =>
-      b.id.startsWith('object-') &&
-      x >= b.x &&
-      x <= b.x + b.width &&
-      y >= b.y &&
-      y <= b.y + b.height,
+  const id = detail.id;
+  setText('#detail-title', rungName(id));
+  find('#detail-title').style.color = COLORS[/** @type {keyof typeof COLORS} */ (id)];
+  const page = /** @type {Record<string, string>} */ (LINKS)[id];
+  link.hidden = !page;
+  if (page) {
+    link.setAttribute('href', page);
+    link.textContent = `${say('detail.open', { name: say(`detail.link.${id}`) })} →`;
+  }
+  setText('#detail-how', say(`how.${id}`));
+  const calib = [
+    /** @type {string | null} */ (detail.calibratedBy)
+      ? say('calib.by', { name: rungName(/** @type {string} */ (detail.calibratedBy)) })
+      : say('calib.base'),
+    /** @type {string | null} */ (detail.calibrates)
+      ? say('calib.to', { name: rungName(/** @type {string} */ (detail.calibrates)) })
+      : say('calib.end'),
+  ];
+  setText('#detail-calib', calib.join(' '));
+  setText('#axis-note', say('axis.note'));
+  setText('#detail-example', `${say('example.heading')}: ${exampleText(id)}`);
+
+  setText('#captions-heading', `${say('captions.heading')}: ${rungName(id)}`);
+  const list = find('#captions');
+  list.replaceChildren(
+    .../** @type {string[]} */ (detail.objects).map((objectId) => {
+      const one = byId(objectId);
+      const kind = PICTURES[one.picture].kind;
+      return el('li', {}, [
+        el('strong', { text: objectName(objectId) }),
+        `: ${distanceText(one.distance)}. ${captionText(objectId)} (${say(`pictures.${kind}`)}) `,
+        el('a', { href: one.distanceSource, text: say('captions.source') }),
+        ', ',
+        el('a', { href: one.methodSource, text: say('captions.method') }),
+      ]);
+    }),
   );
-  if (named) {
-    session.chooseObject(named.id.slice('object-'.length));
-    return;
+
+  const stage = find('#axis-stage');
+  const width = Math.floor(stage.clientWidth);
+  if (width <= 0) return;
+  const layout = detailLayout(/** @type {any} */ (detail), width);
+  const canvas = find('#axis-canvas');
+  canvas.style.height = `${layout.height}px`;
+  const ctx = fitCanvas(canvas, {
+    width,
+    height: layout.height,
+    dpr: window.devicePixelRatio || 1,
+  });
+  drawDetail(ctx, layout, COLORS[/** @type {keyof typeof COLORS} */ (id)]);
+  stage.style.height = `${layout.height}px`;
+  const signature = `${id}|${width}`;
+  if (signature !== axisSignature) {
+    axisSignature = signature;
+    buildDetailOverlay(find('#axis-overlay'), layout);
   }
-  const dot = lay.objects
-    .filter((o) => Math.abs(y - lay.axis.y) <= TAP && Math.abs(x - o.x) <= TAP)
-    .sort((a, b) => Math.abs(x - a.x) - Math.abs(x - b.x))[0];
-  if (dot) {
-    session.chooseObject(dot.id);
-    return;
-  }
-  event.preventDefault();
-  stageBox.setPointerCapture(event.pointerId);
-  session.setPosition(positionAt(event));
-  handle.focus({ preventScroll: true });
-});
-stageBox.addEventListener('pointermove', (/** @type {PointerEvent} */ event) => {
-  if (layout && current.step !== 'rungs' && stageBox.hasPointerCapture(event.pointerId))
-    session.setPosition(positionAt(event));
-});
-handle.addEventListener('keydown', (/** @type {KeyboardEvent} */ event) => {
-  /** @type {Record<string, () => void>} */
-  const keys = {
-    ArrowRight: () => session.moveBy(KEY_STEP),
-    ArrowUp: () => session.moveBy(KEY_STEP),
-    ArrowLeft: () => session.moveBy(-KEY_STEP),
-    ArrowDown: () => session.moveBy(-KEY_STEP),
-    PageUp: () => session.moveBy(1),
-    PageDown: () => session.moveBy(-1),
-    Home: () => session.setPosition(AXIS.min),
-    End: () => session.setPosition(AXIS.max),
-  };
-  const act = keys[event.key];
-  if (!act) return;
-  event.preventDefault();
-  act();
-});
-handle.setAttribute('role', 'slider');
-handle.setAttribute('aria-orientation', 'horizontal');
-handle.setAttribute('aria-label', say('marker.label'));
-handle.setAttribute('aria-valuemin', String(AXIS.min));
-handle.setAttribute('aria-valuemax', String(AXIS.max));
+  currentLayout = layout;
+}
 
-byTestId('reset').addEventListener('click', () => {
-  labels.reset();
-  session.reset();
-});
+// ---- View 2: where the object really is ----
+/** @type {ReturnType<typeof whereLayout> | ReturnType<typeof detailLayout> | null} */
+let currentLayout = null;
+let whereSignature = '';
+/** @type {Record<string, { text: HTMLElement, bar: HTMLElement }>} */
+let whereParts = {};
+/** @type {{ bar: HTMLElement, value: HTMLElement }} */
+let edgeParts;
 
-/**
- * Shows one state: texts, controls, panel and pictures.
- * @param {typeof current} state
- */
-function show(state) {
-  current = state;
-  const unit = distanceUnit(state.distance);
-  panel.setText('distance', distanceText(state.distance, unit));
-  panel.setText('kilometres', kilometresText(state.panel.kilometres));
-  panel.setText('lightTime', timeText(state.panel.lightSeconds));
-
-  const chosenName = state.objectId ? objectName(state.objectId) : null;
-  select.value = state.objectId ?? '';
-  for (const { id, button } of stepButtons)
-    button.setAttribute('aria-pressed', String(id === state.step));
-  find('.module').dataset.step = state.step;
-  for (const part of document.querySelectorAll('[data-for]')) {
-    const side = /** @type {HTMLElement} */ (part);
-    side.hidden = side.dataset.for !== state.step;
-  }
-  find('[data-region="range"]').hidden = state.step !== 'errors';
-  byTestId('marks-note').hidden = !(state.step === 'rungs' && state.rung === 'parallax');
-  handle.hidden = state.step === 'rungs';
-  setObjectLine(
-    state.objectId
-      ? say('rungs.object', { name: say(`label.${state.objectId}`) })
-      : say('rungs.free'),
-  );
-  for (const { id, button } of rungButtons)
-    button.setAttribute('aria-pressed', String(id === state.rung));
-
-  const text = chosenName
-    ? say('marker.named', {
-        name: say(`label.${state.objectId}`),
-        distance: distanceText(state.distance, unit),
-      })
-    : say('marker.free', { distance: distanceText(state.distance, unit) });
-  labelNodes.marker.textContent = text;
-  labelNodes.marker.hidden = state.step === 'rungs';
-  handle.setAttribute('aria-valuenow', String(state.position));
-  handle.setAttribute('aria-valuetext', text);
-  for (const one of OBJECTS)
-    labelNodes[`object-${one.id}`].dataset.chosen = String(one.id === state.objectId);
-  for (const [index, id] of RUNG_IDS.entries()) {
-    labelNodes[`rung-${id}`].dataset.dim = String(!state.reaching.includes(id));
-    labelNodes[`unc-${id}`].textContent = say('unc.label', {
-      total: percent(state.accumulated[index]),
+/** @param {HTMLElement} overlay @param {ReturnType<typeof whereLayout>} layout */
+function buildWhereOverlay(overlay, layout) {
+  overlay.replaceChildren();
+  whereParts = {};
+  for (const box of layout.boxes) {
+    const name = objectName(box.id);
+    const text = el('div', {
+      class: 'otext body-label',
+      'data-testid': `where-${box.id}`,
+      'data-align': box.align,
+      style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - PICTURE - 6}px`,
     });
-    labelNodes[`unc-${id}`].hidden = state.step !== 'errors';
+    overlay.append(text);
+    const pic = pictureNode(byId(box.id).picture, name);
+    pic.style.left = `${box.x - PICTURE / 2}px`;
+    pic.style.top = `${box.y1 - PICTURE - 2}px`;
+    overlay.append(pic);
+    const bar = el('div', { class: 'bar', 'data-testid': `bar-${box.id}` });
+    overlay.append(bar);
+    whereParts[box.id] = { text, bar };
   }
-
-  setReach(reachText(state.reaching));
-  for (const { id, item } of chainItems) item.dataset.inChain = String(state.chain.includes(id));
-
-  setHeading(say('rungpanel.heading', { name: rungName(state.rung) }));
-  setHow(say(`how.${state.rung}`));
-  setExample(exampleText(state.rung));
-  const link = /** @type {Record<string, string>} */ (LINKS)[state.rung];
-  linkNode.hidden = !link;
-  setLink(link ? '' : say('link.none'));
-  if (link) {
-    linkNode.setAttribute('href', link);
-    linkNode.textContent = say(`link.${state.rung}`);
+  const bandStyle = (/** @type {string} */ extra) =>
+    `top:${layout.bandY + 3}px;height:${layout.bandHeight - 6}px;${extra}`;
+  const edgeBar = el('div', { class: 'bar', 'data-edge': 'true', 'data-testid': 'bar-edge' });
+  edgeBar.style.cssText += bandStyle('');
+  overlay.append(edgeBar);
+  for (const [id, bar] of Object.entries(whereParts)) {
+    bar.bar.style.cssText = bandStyle('');
+    void id;
   }
+  const edgeValue = el('span', { class: 'edge-value', 'data-testid': 'edge-value' });
+  const edgeLabel = el(
+    'div',
+    {
+      class: 'edge-label body-label',
+      'data-testid': 'edge-label',
+      style: `top:${layout.edgeLabelY + 8}px;width:${EDGE_WIDTH}px`,
+    },
+    [say('where.edge'), el('br'), edgeValue],
+  );
+  edgeLabel.style.left = `${Math.min(Math.max(layout.edge.x - EDGE_WIDTH + 4, 0), layout.width - EDGE_WIDTH)}px`;
+  overlay.append(edgeLabel);
+  edgeParts = { bar: edgeBar, value: edgeValue };
 
-  for (const [index, { slider }] of sliders.entries())
-    slider.setPosition(Math.log10(state.sigmas[index]));
-
-  closing.setText('ladder', rateText(state.rate.ladder.value, state.rate.ladder.error, 2));
-  closing.setText('early', rateText(state.rate.early.value, state.rate.early.error, 1));
-  closing.setText('yours', rangeRateText(state.rate.low, state.rate.high));
-  setNeeds(say('closing.needs', { percent: percent(state.rate.percentNeeded) }));
-  setReaches(say(state.rate.reachesEarly ? 'closing.reaches' : 'closing.apart'));
-
-  paintLadder();
-  paintRange();
+  for (const tick of layout.scale.ticks) {
+    const node = tickNode(tick.distance);
+    node.className = 'tick';
+    node.style.left = `${tick.x}px`;
+    node.style.top = `${layout.axisY + 9}px`;
+    overlay.append(node);
+  }
+  for (const note of layout.notes) {
+    const node = el('span', {
+      class: 'note body-label',
+      'data-testid': `note-${note.id}`,
+      style: `left:${note.x}px;top:${note.y}px;white-space:nowrap`,
+      text: say(`where.part.${note.id}`),
+    });
+    if (note.align === 'centre') node.style.transform = 'translateX(-50%)';
+    overlay.append(node);
+  }
+  for (const strip of layout.strips) {
+    const name = el('span', {
+      class: 'strip-name body-label',
+      'data-testid': `strip-${strip.id}`,
+      style: `top:${strip.y - 1}px;color:${COLORS[/** @type {keyof typeof COLORS} */ (strip.id)]}`,
+      text: rungName(strip.id),
+    });
+    // The name stands after the strip where there is room, else before it.
+    const room = layout.width - strip.x1;
+    if (room > rungName(strip.id).length * 9 + 8) name.style.left = `${strip.x1 + 6}px`;
+    else name.style.right = `${layout.width - strip.x0 + 6}px`;
+    overlay.append(name);
+  }
 }
 
-session.subscribe(() => show(session.getState()));
-show(current);
+/** @param {ReturnType<typeof computeState>} state */
+function showWhere(state) {
+  const stage = find('#where-stage');
+  const width = Math.floor(stage.clientWidth);
+  if (width <= 0) return;
+  const layout = whereLayout(state, width);
+  const canvas = find('#where-canvas');
+  canvas.style.height = `${layout.height}px`;
+  stage.style.height = `${layout.height}px`;
+  const ctx = fitCanvas(canvas, {
+    width,
+    height: layout.height,
+    dpr: window.devicePixelRatio || 1,
+  });
+  drawWhere(ctx, layout);
+  const signature = `${width}`;
+  if (signature !== whereSignature) {
+    whereSignature = signature;
+    buildWhereOverlay(find('#where-overlay'), layout);
+  }
+  for (const one of state.where.objects) {
+    const parts = whereParts[one.id];
+    const bar = /** @type {(typeof layout.bars)[number]} */ (
+      layout.bars.find((b) => b.id === one.id)
+    );
+    parts.bar.style.left = `${bar.x0}px`;
+    parts.bar.style.width = `${bar.x1 - bar.x0}px`;
+    parts.bar.style.background = COLORS[/** @type {keyof typeof COLORS} */ (one.rung)];
+    parts.text.replaceChildren(
+      el('span', { class: 'name', text: objectName(one.id) }),
+      el('span', {
+        class: 'dist',
+        text:
+          one.id === 'sun'
+            ? `${figures(one.distance / distanceUnit(one.distance).size, 1)}${NO_BREAK}${say('unit.au')} (${say('label.minutes', { value: figures(one.distance / SPEED_OF_LIGHT / 60, 2) })})`
+            : distanceText(one.distance),
+      }),
+      el('span', {
+        style: `color:${COLORS[/** @type {keyof typeof COLORS} */ (one.rung)]};font-weight:700`,
+        text: say('label.percent', { percent: percentText(one.percent) }),
+      }),
+      el('span', {
+        style: `color:${COLORS[/** @type {keyof typeof COLORS} */ (one.rung)]}`,
+        text: rangeText(one.low, one.high, one.distance),
+      }),
+    );
+  }
+  edgeParts.bar.style.left = `${layout.edge.x0}px`;
+  edgeParts.bar.style.width = `${layout.edge.x1 - layout.edge.x0}px`;
+  edgeParts.value.textContent = say('where.edge.value', {
+    distance: distanceText(state.where.edge.distance),
+    percent: percentText(state.where.edge.percent),
+  });
+  currentLayout = layout;
+}
 
-// ---- Time: nothing moves by itself; the frame driver only lets the marker glide ----
-createFrameDriver({ clock: session }).start();
+// ---- Show ----
+/** @param {ReturnType<typeof computeState>} state */
+function show(state) {
+  module_.dataset.view = state.view;
+  for (const { id, button } of viewButtons) {
+    button.setAttribute('aria-pressed', String(state.view === id));
+  }
+  find('#view-ladder').hidden = state.view !== 'ladder';
+  find('#view-where').hidden = state.view !== 'where';
+  find('.ladder-grid').dataset.further = state.further ? 'on' : 'off';
+  furtherSwitch.checked = state.further;
+  find('#further-col').hidden = !state.further;
+  find('#further-hidden').hidden = state.further;
+  for (const { id, button } of rungButtons) {
+    button.setAttribute(
+      'aria-pressed',
+      String(state.detail.kind === 'rung' && state.detail.id === id),
+    );
+  }
+  for (const { id, button } of methodButtons) {
+    button.setAttribute('aria-pressed', String(state.method === id));
+  }
+  for (const [index, { input, own, sum }] of sliderParts.entries()) {
+    if (
+      document.activeElement !== input ||
+      Number(input.value) !== Math.log10(state.sigmas[index])
+    ) {
+      input.value = String(Math.log10(state.sigmas[index]));
+    }
+    own.textContent = say('slider.value', { percent: percentText(state.sigmas[index]) });
+    sum.textContent = say('slider.together', { percent: percentText(state.accumulated[index]) });
+    input.setAttribute('aria-valuetext', `${own.textContent}, ${sum.textContent}`);
+  }
+  if (state.view === 'ladder') showDetail(state);
+  else showWhere(state);
+}
+
+session.subscribe(show);
+// The first draw waits for the layout, so that the stage has its width.
+await new Promise((done) => requestAnimationFrame(done));
+show(session.getState());
+new ResizeObserver(() => {
+  axisSignature = '';
+  whereSignature = '';
+  show(session.getState());
+}).observe(find('.body'));
+
+// ---- Sources and credits ----
+find('#sources').append(
+  ...OBJECTS.map((one) =>
+    el('li', {}, [
+      `${say('sources.line', { name: objectName(one.id) })}: `,
+      el('a', { href: one.distanceSource, text: say('captions.source') }),
+      ', ',
+      el('a', { href: one.methodSource, text: say('captions.method') }),
+    ]),
+  ),
+  el('li', { text: say('sources.rates') }),
+);
+const usedBy = new Map();
+for (const one of OBJECTS) {
+  usedBy.set(one.picture, [...(usedBy.get(one.picture) ?? []), objectName(one.id)]);
+}
+find('#pictures').append(
+  ...[...usedBy].map(([id, names]) => {
+    const picture = PICTURES[id];
+    const tokens = {
+      name: names.join(', '),
+      kind: say(`pictures.${picture.kind}`),
+      credit: picture.credit,
+      licence: picture.licence,
+    };
+    return el('li', {}, [
+      say(picture.kind === 'photo' ? 'pictures.line' : 'pictures.line.drawing', tokens),
+      ...(picture.page ? [' ', el('a', { href: picture.page, text: '↗' })] : []),
+    ]);
+  }),
+);
+void [LIGHT_YEAR, COSMOLOGY, reducedMotion];
 
 // Used by the browser tests and by frame capture.
 Object.assign(window, {
@@ -724,15 +665,15 @@ Object.assign(window, {
     /** The page has no clock: the stub lets the shared tests treat it as one that is stopped. */
     clock: { time: 0, state: 'stopped' },
     session,
-    layout: () => layout,
+    layout: () => currentLayout,
     /**
      * Shows one state of the page, independently of the session and of the label switch: labels
      * are shown unless the parameters say otherwise.
-     * @param {Parameters<typeof frameState>[0] & { labels?: boolean }} parameters
+     * @param {Parameters<typeof computeState>[0] & { labels?: boolean }} parameters
      */
     renderFrame(parameters) {
       labels.set(parameters.labels ?? true);
-      const state = frameState(parameters);
+      const state = computeState(parameters);
       show(state);
       return state;
     },

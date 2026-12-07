@@ -11,99 +11,95 @@
   </head>
   <body>
     <main class="sim">
-      <div class="module" data-step="ladder">
+      <div class="module" data-view="ladder">
         <header class="sim-header">
           <div class="head-row">
             <h1 data-region="title"></h1>
-            <div data-region="steps" class="steps-grid" role="group" id="steps"></div>
             <div data-region="params" class="control-row">
               <button type="button" data-testid="reset"></button>
               <div id="labels"></div>
             </div>
           </div>
-          <p data-region="kind" class="muted"></p>
         </header>
-        <div class="left">
-          <section data-region="view" class="card view" aria-labelledby="picture-heading">
-            <h2 id="picture-heading" class="sr-only"></h2>
-            <div class="ladder-box" data-region="stage">
-              <canvas data-testid="stage" role="img"></canvas>
-              <div class="marker-handle" data-testid="marker-handle" tabindex="0"></div>
+        <div class="body">
+          <div data-region="views" class="views" role="group" id="views"></div>
+          <section data-region="ladder" class="view-ladder" id="view-ladder">
+            <div class="ladder-top">
+              <span class="muted" id="further-hidden"></span>
+              <label class="switch more" id="further-switch-wrap"></label>
+            </div>
+            <div class="ladder-grid" data-testid="ladder-grid">
+              <div class="ladder-col" data-region="rungs">
+                <p class="end muted" id="ladder-near"></p>
+                <ol class="ladder" id="ladder" aria-label=""></ol>
+                <div class="ladder-foot">
+                  <p class="end-name" id="ladder-edge"></p>
+                  <p class="muted" id="ladder-edge-value"></p>
+                </div>
+              </div>
+              <div class="further-col" data-region="further" id="further-col" hidden>
+                <p class="muted" id="further-note"></p>
+                <ul class="further" id="further"></ul>
+              </div>
+              <article class="card detail" data-region="detail" aria-labelledby="detail-title">
+                <div class="detail-head">
+                  <h2 id="detail-title" data-testid="detail-title"></h2>
+                  <a id="detail-link" data-testid="detail-link" hidden></a>
+                </div>
+                <div id="detail-rung">
+                  <p id="detail-how"></p>
+                  <p class="muted" id="detail-calib"></p>
+                  <div class="axis-stage" id="axis-stage" data-testid="axis-stage">
+                    <canvas id="axis-canvas" data-testid="axis-canvas" role="img"></canvas>
+                    <div class="overlay" id="axis-overlay"></div>
+                  </div>
+                  <p class="muted" id="axis-note"></p>
+                  <p id="detail-example" data-testid="detail-example"></p>
+                </div>
+                <div id="detail-method" hidden>
+                  <p id="method-text"></p>
+                  <p class="muted" id="method-independent"></p>
+                  <p><a id="method-source" data-testid="method-source"></a></p>
+                </div>
+              </article>
             </div>
           </section>
-          <div data-region="scale" class="notes muted">
-            <p id="scale-note"></p>
-            <p id="marks-note" data-testid="marks-note" hidden></p>
-          </div>
-          <section data-region="range" class="card view" aria-labelledby="range-heading" hidden>
-            <h2 id="range-heading" class="sr-only"></h2>
-            <div class="range-box">
-              <canvas data-testid="range" role="img"></canvas>
+          <section data-region="where" class="view-where" id="view-where" hidden>
+            <div class="where-stage" id="where-stage" data-testid="where-stage">
+              <canvas id="where-canvas" data-testid="where-canvas" role="img"></canvas>
+              <div class="overlay" id="where-overlay"></div>
+            </div>
+            <div class="card sliders" data-region="sliders" aria-labelledby="sliders-heading">
+              <div class="sliders-head">
+                <h2 id="sliders-heading"></h2>
+                <p class="muted" id="sliders-together"></p>
+                <button type="button" data-testid="sliders-reset" id="sliders-reset"></button>
+              </div>
+              <div class="slider-row" id="sliders"></div>
             </div>
           </section>
-        </div>
-        <div class="sim-side">
-          <div class="step-side" data-for="ladder">
-            <section data-region="objects" class="group">
-              <label for="object-select" id="object-label"></label>
-              <select id="object-select" data-testid="object-select"></select>
-              <p class="muted" id="objects-hint"></p>
-            </section>
-            <section data-region="panel" class="card" aria-labelledby="panel-heading">
-              <h2 id="panel-heading"></h2>
-              <div id="panel"></div>
-            </section>
-            <section data-region="chain" class="card" aria-labelledby="chain-heading">
-              <h2 id="chain-heading"></h2>
-              <p id="chain-reach"></p>
-              <p class="muted" id="chain-below"></p>
-              <div class="chain-wrap"><ol class="chain-list" id="chain-list"></ol></div>
-            </section>
-          </div>
-          <div class="step-side" data-for="rungs" hidden>
-            <section data-region="rungs" class="card" aria-labelledby="rung-heading">
-              <div class="rung-grid" role="group" aria-label="" id="rung-group"></div>
-              <p class="muted" id="rungs-hint"></p>
-              <h2 id="rung-heading"></h2>
-              <p class="muted" id="rung-how"></p>
-              <p id="rung-example"></p>
-              <p class="muted">
-                <a data-testid="rung-link" id="rung-link"></a><span id="rung-nolink"></span>
-              </p>
-              <p class="muted" id="rungs-object"></p>
-            </section>
-          </div>
-          <div class="step-side" data-for="errors" hidden>
-            <section data-region="sliders" class="card group" aria-labelledby="sliders-heading">
-              <h2 id="sliders-heading" class="sr-only"></h2>
-              <div id="sliders"></div>
-              <p class="muted" id="sliders-hint"></p>
-              <p class="muted" id="sliders-starts"></p>
-            </section>
-            <section data-region="result" class="card closing" aria-labelledby="closing-heading">
-              <h2 id="closing-heading"></h2>
-              <div id="closing-panel"></div>
-              <p class="muted" id="closing-needs"></p>
-              <p class="muted" id="closing-reach"></p>
-              <p id="closing-statement"></p>
-            </section>
-          </div>
         </div>
       </div>
       <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
         <h2 id="explain-heading"></h2>
+        <p class="muted" data-region="kind"></p>
         <p class="muted" id="explain-idea"></p>
-        <p class="muted" id="explain-calibration"></p>
-        <p class="muted" id="explain-sources"></p>
         <p class="muted" id="explain-far"></p>
-        <p class="muted" id="explain-examples"></p>
+        <p class="muted" id="explain-cosmology" data-testid="explain-cosmology"></p>
+        <p class="muted" id="explain-limits"></p>
         <p class="muted" id="explain-shared"></p>
-        <p class="muted" id="explain-start"></p>
-        <p class="muted" id="explain-range"></p>
-        <div class="sources">
-          <h3 id="sources-heading"></h3>
-          <ul id="sources"></ul>
-        </div>
+        <p class="muted" id="explain-differ"></p>
+        <p class="muted" id="sliders-rule"></p>
+        <h3 id="crisis-heading"></h3>
+        <p id="crisis-text" data-testid="crisis-text"></p>
+        <p><a id="crisis-link" data-testid="crisis-link" href="../crisis-in-cosmology/"></a></p>
+        <h3 id="captions-heading"></h3>
+        <ul class="captions" id="captions" data-testid="captions"></ul>
+        <h3 id="sources-heading"></h3>
+        <ul id="sources" data-testid="sources"></ul>
+        <h3 id="pictures-heading"></h3>
+        <p class="muted" id="pictures-intro"></p>
+        <ul id="pictures" data-testid="pictures"></ul>
       </section>
     </main>
   </body>

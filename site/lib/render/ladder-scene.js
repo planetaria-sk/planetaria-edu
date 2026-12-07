@@ -21,31 +21,37 @@ const LINE = '#8aa0c2';
 const FAINT = '#2c3d5a';
 const HATCH = '#43587c';
 
-/** The height of one row of labels: the text and the picture, in logical pixels. */
-export const ROW = 112;
+/** The height of one row of labels of view 2: four lines of text and the picture. */
+export const ROW = 116;
+/** The same in view 1, where a label has a name and a distance. */
+export const DETAIL_ROW = 84;
 /** The diameter of the picture of an object. */
 export const PICTURE = 36;
 const PAD = 8;
-const BAND = 30;
-const STRIP = 14;
-const STRIP_GAP = 7;
-/** The room under the line for the labels of its ticks and its notes. */
-const TICKS = 54;
+const BAND = 26;
+const STRIP = 12;
+const STRIP_GAP = 4;
+/** The room under the line for the labels of its ticks and its notes, on a wide and a narrow stage. */
+const TICKS = 80;
+const TICKS_STACKED = 110;
+/** A stage narrower than this stacks the notes on the parts of the line, one to a row. */
+const STACK_BELOW = 700;
 /** The room under the strips for the label of the edge of the observable universe. */
-const EDGE_ROOM = 84;
+const EDGE_ROOM = 44;
 const MIN_BAR = 3;
 
 /** @param {number} width The width of a stage, in logical pixels. */
-export const labelWidthFor = (width) => Math.min(150, Math.max(100, Math.floor(width / 8.4)));
+export const labelWidthFor = (width) => Math.min(150, Math.max(100, Math.floor(width / 6.5)));
 
 /**
  * @param {ReturnType<typeof boxesOf>} boxes
  * @param {number} rows
+ * @param {number} rowHeight
  */
-const placeRows = (boxes, rows) =>
+const placeRows = (boxes, rows, rowHeight) =>
   boxes.map((box) => {
-    const y0 = PAD + (rows - 1 - box.row) * ROW;
-    return { ...box, y0, y1: y0 + ROW };
+    const y0 = PAD + (rows - 1 - box.row) * rowHeight;
+    return { ...box, y0, y1: y0 + rowHeight };
   });
 
 /**
@@ -60,7 +66,7 @@ export function whereLayout(state, width) {
   const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true);
   const rows = assignment.count;
-  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows);
+  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, ROW);
   const bandY = PAD + rows * ROW;
   const axisY = bandY + BAND + 10;
   /** @param {{ id?: string, distance: number, low: number, high: number }} one */
@@ -72,7 +78,25 @@ export function whereLayout(state, width) {
   };
   const bars = state.where.objects.map((one) => ({ ...bar(one), rung: one.rung }));
   const edge = bar(state.where.edge);
-  const stripsY = axisY + TICKS;
+  const stacked = width < STACK_BELOW;
+  const stripsY = axisY + (stacked ? TICKS_STACKED : TICKS);
+  const [sunPart, nearPart, farPart] = scale.parts;
+  const noteY = axisY + 28;
+  // On a wide stage a note stands at its part, the one on the break a row lower; on a narrow one
+  // the notes stand one under another.
+  const notes = stacked
+    ? ['sun', 'break', 'near', 'far'].map((id, index) => ({
+        id,
+        x: 4,
+        y: noteY + index * 15,
+        align: 'left',
+      }))
+    : [
+        { id: 'sun', x: sunPart.x0, y: noteY + 15, align: 'left' },
+        { id: 'break', x: sunPart.x0, y: noteY + 30, align: 'left' },
+        { id: 'near', x: nearPart.x0 + 4, y: noteY, align: 'left' },
+        { id: 'far', x: farPart.x0 + 6, y: noteY, align: 'left' },
+      ];
   const strips = RUNGS.map((rung, index) => ({
     id: rung.id,
     x0: scale.x(rung.from),
@@ -94,6 +118,7 @@ export function whereLayout(state, width) {
     bandHeight: BAND,
     axisY,
     strips,
+    notes,
     edgeLabelY: stripsEnd,
   };
 }
@@ -112,11 +137,11 @@ export function detailLayout(detail, width) {
   const places = mine.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true);
   const rows = assignment.count;
-  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows);
+  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, DETAIL_ROW);
   const squeezed = OBJECTS.filter((one) => one.rung !== detail.id)
     .map((one) => ({ id: one.id, rung: one.rung, x: scale.x(one.distance) }))
     .filter((dot) => dot.x < scale.core.x0 || dot.x > scale.core.x1);
-  const axisY = PAD + rows * ROW + 14;
+  const axisY = PAD + rows * DETAIL_ROW + 14;
   return { width, height: axisY + TICKS, scale, labelWidth, rows, boxes, squeezed, axisY };
 }
 
