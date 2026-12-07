@@ -69,14 +69,28 @@ describe('policy SIM-022: facts the strings must contain', () => {
     expect(s('scale')).toMatch(/nie kresby v mierke/);
   });
 
-  it('says that independent errors add as squares and a shared one is carried whole', () => {
+  it('says near the sliders that independent errors add as squares', () => {
     expect(s('sliders.hint')).toMatch(/druhé mocniny/);
-    expect(s('sliders.shared')).toMatch(/prenáša sa nahor celá/);
   });
 
-  it('says the examples and three of the starting uncertainties are not published figures', () => {
+  it('says below that a shared error is carried whole, and which starting values are examples', () => {
+    expect(s('explain.shared')).toMatch(/prenáša sa nahor celá/);
     expect(s('explain.start')).toMatch(/príklad/);
+    // One line near the sliders, since the figures there look like published ones.
     expect(s('sliders.starts')).toMatch(/príklady/);
+    expect(s('sliders.starts').length).toBeLessThan(90);
+  });
+
+  it('the page has three steps, with the names the owner chose', () => {
+    expect([s('step.ladder'), s('step.rungs'), s('step.errors')]).toEqual([
+      'Rebrík',
+      'Priečky',
+      'Chyby',
+    ]);
+  });
+
+  it('the sentence on the marks of the instruments is its own, for the step of the rungs', () => {
+    expect(s('marks')).toMatch(/Hipparcos/);
   });
 
   it('closes with both rates, and claims no cause', () => {

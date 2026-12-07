@@ -244,8 +244,8 @@ export const SIMS = [
       await page.evaluate(() => window.scrollTo(0, 0));
     },
     frame: [{ object: 'virgo' }, 0],
-    /** Nothing here is played: choosing an object stands in for starting. */
-    start: 'object-virgo',
+    /** Nothing here is played: going to another step stands in for starting. */
+    start: 'step-errors',
   },
 ];
 

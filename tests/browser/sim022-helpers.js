@@ -18,8 +18,16 @@ export const OBJECTS = [
   'distant',
 ];
 export const RUNGS = ['radar', 'parallax', 'cepheids', 'supernovae', 'redshift'];
-/** What must be visible without scrolling on the wide windows. */
-export const MODULE = ['title', 'kind', 'scale', 'view', 'objects', 'params', 'panel'];
+export const STEPS = ['ladder', 'rungs', 'errors'];
+/** What must be visible without scrolling on the wide windows, step by step. */
+const HEAD = ['title', 'kind', 'steps', 'params', 'view', 'scale'];
+export const MODULES = {
+  ladder: [...HEAD, 'objects', 'panel', 'chain'],
+  rungs: [...HEAD, 'rungs'],
+  errors: [...HEAD, 'range', 'sliders', 'result'],
+};
+/** The first step is what the shared tests of the label switch see. */
+export const MODULE = MODULES.ladder;
 export const FONTS = [null, "Verdana, 'DejaVu Sans', sans-serif"];
 
 export const text = (key, tokens = {}) =>
@@ -44,7 +52,7 @@ export async function openSim(page, { base = '/', reducedMotion = false } = {}) 
   const response = await page.goto(`${base}${SIM}`);
   expect(response.status(), 'the simulation page is served').toBe(200);
   await expect(page.locator('html')).toHaveAttribute('data-ready', 'true', { timeout: 5000 });
-  await expect(tid(page, 'object-andromeda')).toBeVisible({ timeout: 2000 });
+  await expect(tid(page, 'step-ladder')).toBeVisible({ timeout: 2000 });
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
   );
@@ -53,7 +61,8 @@ export async function openSim(page, { base = '/', reducedMotion = false } = {}) 
 export const useFont = (page, family) =>
   family ? page.addStyleTag({ content: `:root { --font-body: ${family}; }` }) : null;
 export const state = (page) => page.evaluate(() => window.sim022.session.getState());
-export const choose = (page, object) => tid(page, `object-${object}`).click();
+export const choose = (page, object) => tid(page, 'object-select').selectOption(object);
+export const goStep = (page, step) => tid(page, `step-${step}`).click();
 /** Lets the glide of the marker end. */
 export const settle = (page) =>
   page.waitForFunction(() => !window.sim022.session.getState().animating, null, {

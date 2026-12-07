@@ -6,6 +6,7 @@ import {
   DEFAULTS,
   KEY_STEP,
   SNAP,
+  STEPS,
   computeState,
   createSession,
   examples,
@@ -354,5 +355,50 @@ describe('SIM-022 a frame for video and for the tests', () => {
     expect(a).toEqual(frameState({ object: 'virgo', rung: 'supernovae' }));
     expect(a.shown).toBe(a.position);
     expect(a.animating).toBe(false);
+  });
+});
+
+describe('SIM-022.12 the three steps', () => {
+  it('are the ladder, the rungs and the errors, and the page opens on the first', () => {
+    expect(STEPS).toEqual(['ladder', 'rungs', 'errors']);
+    expect(DEFAULTS.step).toBe('ladder');
+    expect(computeState({}).step).toBe('ladder');
+  });
+
+  it('a step changes nothing but the step: object, rung and sliders are kept', () => {
+    const session = createSession({ reducedMotion: true });
+    session.chooseObject('coma');
+    session.chooseRung('radar');
+    session.setUncertainty('parallax', 7);
+    const before = session.getState();
+    let calls = 0;
+    session.subscribe(() => calls++);
+    for (const step of STEPS) {
+      session.chooseStep(step);
+      expect(session.getState()).toEqual({ ...before, step });
+    }
+    expect(calls).toBe(3);
+  });
+
+  it('the marker keeps its place across steps', () => {
+    const session = createSession({ reducedMotion: true });
+    session.setPosition(20.5);
+    const place = session.getState().position;
+    session.chooseStep('errors');
+    session.chooseStep('rungs');
+    expect(session.getState().position).toBe(place);
+  });
+
+  it('refuses a step it does not know; reset goes back to the first', () => {
+    const session = createSession({ reducedMotion: true });
+    expect(() => session.chooseStep('quiz')).toThrow(RangeError);
+    expect(() => computeState({ step: 'quiz' })).toThrow(RangeError);
+    session.chooseStep('errors');
+    session.reset();
+    expect(session.getState().step).toBe('ladder');
+  });
+
+  it('a frame takes the step as a parameter', () => {
+    expect(frameState({ object: 'virgo', step: 'errors' }).step).toBe('errors');
   });
 });

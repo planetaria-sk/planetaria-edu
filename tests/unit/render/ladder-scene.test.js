@@ -11,7 +11,7 @@ import {
   ladderLayout,
   rangeLayout,
 } from '../../../site/lib/render/ladder-scene.js';
-import { computeState } from '../../../site/lib/core/ladder-state.js';
+import { STEPS, computeState } from '../../../site/lib/core/ladder-state.js';
 import { AXIS, OBJECTS, PARALLAX_MARKS, RUNGS } from '../../../site/lib/physics/ladder-data.js';
 import { bandBetween } from '../../../site/lib/physics/ladder.js';
 import { ASTRONOMICAL_UNIT, PARSEC } from '../../../site/lib/physics/constants.js';
@@ -49,7 +49,7 @@ function sizes(scale = 1) {
   for (const [id, name] of Object.entries(NAMES)) out[`object-${id}`] = sizeOf(name, scale);
   RUNGS.forEach((r, i) => {
     out[`rung-${r.id}`] = sizeOf(RUNG_NAMES[i], scale);
-    out[`unc-${r.id}`] = sizeOf('± 1,0 % · spolu ± 1,4 %', scale);
+    out[`unc-${r.id}`] = sizeOf('± 21 %', scale);
   });
   for (let i = 0; i < 3; i++) out[`band-${i}`] = sizeOf('kalibrácia', scale);
   out.arrow = sizeOf('základňa paralaxy: 1 au', scale);
@@ -62,6 +62,7 @@ function sizes(scale = 1) {
 
 const SIZES = [
   { width: 340, height: 760 },
+  { width: 578, height: 440 },
   { width: 640, height: 600 },
   { width: 1000, height: 560 },
   { width: 1180, height: 640 },
@@ -180,43 +181,73 @@ describe('SIM-022.9 and the label rule: no two labels on each other, for any obj
   const overlap = (a, b) =>
     a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+  /** What each step shows of the labels that are not the names of the objects. */
+  const SHOWN = {
+    ladder: ['object', 'rung', 'tick', 'marker'],
+    rungs: ['object', 'rung', 'tick'],
+    errors: ['object', 'rung', 'unc', 'tick', 'marker'],
+  };
+
   for (const size of SIZES) {
     for (const scale of [1, 1.3]) {
-      it(`${size.width} px wide, font ${scale} times: none of the labels of any object lie on each other`, () => {
-        const widths = sizes(scale);
-        for (const object of OBJECTS) {
-          const state = computeState({ object: object.id });
-          const l = ladderLayout(size, widths, state);
-          const boxes = labelBoxes(l, widths, size);
-          const shown = boxes.filter((b) => b.shown);
-          expect(shown.length, object.id).toBeGreaterThan(20);
-          for (let i = 0; i < shown.length; i++) {
-            for (let j = i + 1; j < shown.length; j++) {
+      for (const step of STEPS) {
+        it(`${size.width} x ${size.height}, font ${scale} times, step ${step}: none of the labels of any object lie on each other`, () => {
+          const widths = sizes(scale);
+          for (const object of OBJECTS) {
+            const state = computeState({ object: object.id, step });
+            const l = ladderLayout(size, widths, state);
+            const boxes = labelBoxes(l, widths, size);
+            const shown = boxes.filter((b) => b.shown);
+            expect(shown.length, object.id).toBeGreaterThan(18);
+            for (let i = 0; i < shown.length; i++) {
+              for (let j = i + 1; j < shown.length; j++) {
+                expect(
+                  overlap(shown[i], shown[j]),
+                  `${object.id}: ${shown[i].id} on ${shown[j].id}`,
+                ).toBe(false);
+              }
+            }
+            for (const b of shown) {
+              expect(b.x, b.id).toBeGreaterThanOrEqual(0);
+              expect(b.y, b.id).toBeGreaterThanOrEqual(0);
+              expect(b.x + b.width, b.id).toBeLessThanOrEqual(size.width);
+              expect(b.y + b.height, b.id).toBeLessThanOrEqual(size.height);
+            }
+            // What the step shows is shown, and what it does not show is not in the layout.
+            const kinds = (id) => id.replace(/-.*/, '');
+            const ids = l.labels.map((x) => x.id);
+            for (const kind of ['object', 'rung', 'unc', 'tick', 'marker']) {
+              const wanted = SHOWN[step].includes(kind);
               expect(
-                overlap(shown[i], shown[j]),
-                `${object.id}: ${shown[i].id} on ${shown[j].id}`,
-              ).toBe(false);
+                ids.some((id) => kinds(id) === kind),
+                `${object.id}: ${kind} in step ${step}`,
+              ).toBe(wanted);
+            }
+            if (step === 'errors') {
+              expect(ids.filter((id) => id.startsWith('unc-'))).toHaveLength(5);
             }
           }
-          for (const b of shown) {
-            expect(b.x, b.id).toBeGreaterThanOrEqual(0);
-            expect(b.y, b.id).toBeGreaterThanOrEqual(0);
-            expect(b.x + b.width, b.id).toBeLessThanOrEqual(size.width);
-            expect(b.y + b.height, b.id).toBeLessThanOrEqual(size.height);
-          }
-          // The names of the objects and of the rungs and the numbers beside the rungs are never left out.
-          for (const id of Object.keys(widths).filter((k) =>
-            /^(object|rung|unc|tick|marker)/.test(k),
-          )) {
-            expect(
-              shown.some((b) => b.id === id),
-              `${object.id}: ${id} is shown`,
-            ).toBe(true);
-          }
-        }
-      });
+        });
+      }
     }
   }
+
+  it('puts the number of a rung at its right end, or at its left where the picture has no room', () => {
+    const widths = sizes();
+    for (const size of SIZES) {
+      const l = ladderLayout(size, widths, computeState({ step: 'errors' }));
+      for (const r of l.rungs) {
+        const { anchor } = l.labels.find((x) => x.id === `unc-${r.id}`);
+        const w = widths[`unc-${r.id}`].width;
+        if (r.x1 + 6 + w <= size.width - 4) {
+          expect([anchor.side, anchor.x]).toEqual(['right', r.x1 + 6]);
+        } else {
+          expect([anchor.side, anchor.x]).toEqual(['left', r.x0 - 6]);
+        }
+        expect(anchor.y).toBeCloseTo(r.y, 9);
+      }
+    }
+  });
 
   it('a line from an object to its label crosses no label of another object', () => {
     for (const size of SIZES) {
@@ -241,9 +272,14 @@ describe('SIM-022.9 and the label rule: no two labels on each other, for any obj
   it('keeps every label at one offset from what it names: the layout does not depend on the state', () => {
     const size = SIZES[2];
     const widths = sizes();
-    const a = ladderLayout(size, widths, computeState({ object: 'moon' }));
-    const b = ladderLayout(size, widths, computeState({ object: 'coma', sigmas: [5, 5, 5, 5, 5] }));
+    const a = ladderLayout(size, widths, computeState({ object: 'moon', step: 'errors' }));
+    const b = ladderLayout(
+      size,
+      widths,
+      computeState({ object: 'coma', step: 'errors', sigmas: [5, 5, 5, 5, 5] }),
+    );
     const anchors = (l) => l.labels.filter((x) => x.id !== 'marker').map((x) => [x.id, x.anchor]);
+    expect(anchors(a).length).toBeGreaterThan(20);
     expect(anchors(a)).toEqual(anchors(b));
   });
 
@@ -305,6 +341,28 @@ describe('SIM-022 the drawing', () => {
     for (const call of draw(computeState({}))) {
       expect(['fillText', 'strokeText']).not.toContain(call[0]);
     }
+  });
+
+  it('draws another picture in each step, and the line of the object only where the step has it', () => {
+    const frames = STEPS.map((step) =>
+      JSON.stringify(draw(computeState({ object: 'virgo', step }))),
+    );
+    expect(new Set(frames).size).toBe(3);
+    // The marker is where the dashes of the line are drawn: in the step of the rungs there is none.
+    const dashes = (step) =>
+      draw(computeState({ object: 'virgo', step })).filter(
+        (call) => call[0] === 'setLineDash' && call[1][0] === 6,
+      ).length;
+    expect(dashes('ladder')).toBeGreaterThan(0);
+    expect(dashes('errors')).toBeGreaterThan(0);
+    expect(dashes('rungs')).toBe(0);
+  });
+
+  it('marks the limits of the instruments only in the step of the rungs, with the parallax rung chosen', () => {
+    const marks = (state) => draw(state).filter((c) => c[0] === 'stroke').length;
+    const on = marks(computeState({ step: 'rungs', rung: 'parallax' }));
+    expect(on).toBeGreaterThan(marks(computeState({ step: 'rungs', rung: 'radar' })));
+    expect(on).toBeGreaterThan(marks(computeState({ step: 'ladder', rung: 'parallax' })));
   });
 
   it('draws the marker where it glides, not where it will arrive', () => {
