@@ -44,6 +44,7 @@ const PUBLISHED = [
   'star-field-transits',
   'cepheids-and-distance',
   'angles-on-the-sky',
+  'cosmic-distance-ladder',
 ];
 /** @type {[string, string][]} The reserved addresses with their approved titles. */
 const RESERVED = [];
@@ -179,7 +180,7 @@ describe('policy: the published pages', () => {
   it('the home page links every one', () => {
     const home = text('site/index.html');
     for (const slug of PUBLISHED) expect(home, slug).toContain(`href="simulations/${slug}/"`);
-    expect(PUBLISHED).toHaveLength(16);
+    expect(PUBLISHED).toHaveLength(17);
   });
 
   it('the README lists every one, and previews it from the root and under a subpath', () => {

@@ -19,6 +19,7 @@ const PUBLISHED = [
   'stellar-parallax',
   'image-cutouts',
   'star-field-transits',
+  'cosmic-distance-ladder',
 ];
 const hrefs = (links) => links.evaluateAll((all) => all.map((a) => a.getAttribute('href')));
 

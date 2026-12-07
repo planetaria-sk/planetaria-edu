@@ -17,6 +17,7 @@ import * as sim014 from './sim014-helpers.js';
 import * as sim013 from './sim013-helpers.js';
 import * as sim015 from './sim015-helpers.js';
 import * as sim016 from './sim016-helpers.js';
+import * as sim022 from './sim022-helpers.js';
 
 export const SIMS = [
   {
@@ -229,6 +230,22 @@ export const SIMS = [
     /** No star is marked until it dims. */
     atStart: 0,
     start: 'play-toggle',
+  },
+  {
+    name: 'SIM-022',
+    slug: 'cosmic-distance-ladder',
+    global: 'sim022',
+    open: sim022.openSim,
+    module: sim022.MODULE,
+    after: 'reset',
+    busy: async (page) => {
+      await sim022.choose(page, 'virgo');
+      await sim022.settle(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+    frame: [{ object: 'virgo' }, 0],
+    /** Nothing here is played: choosing an object stands in for starting. */
+    start: 'object-virgo',
   },
 ];
 

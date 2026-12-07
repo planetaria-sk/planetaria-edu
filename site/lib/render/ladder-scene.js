@@ -32,7 +32,11 @@ const APART = 6;
 const CLEAR = 2;
 const MAX_ROWS = 14;
 /** A bound on the search of the rows, which a font of any width finds an answer within. */
-const MAX_VISITS = 400000;
+const MAX_VISITS = 30000;
+/** The last arrangement of the names, which the same sizes ask for again. */
+let lastKey = '';
+/** @type {{ objects: any[], rows: number } | null} */
+let lastResult = null;
 /** Per cent of uncertainty to the length of its bar, px. */
 const UNCERTAINTY_PX = 4.5;
 
@@ -86,21 +90,28 @@ const overlap = (a, b, gap) =>
  * @param {number} axisY
  */
 function placeObjects(objects, sizes, stage, axisY) {
+  const key = JSON.stringify([
+    objects,
+    objects.map((o) => sizeOf(sizes, `object-${o.id}`)),
+    stage.width,
+    axisY,
+  ]);
+  if (key === lastKey) return /** @type {NonNullable<typeof lastResult>} */ (lastResult);
   /** @type {{ x: number, row: number, box: Box, align: 'center' | 'start' | 'end', anchor: Anchor }[]} */
   const placed = [];
   let visited = 0;
+  let rows = 1;
 
   /** @param {number} i The object to place; the nearer ones are placed. @returns {boolean} */
   function search(i) {
     if (i === objects.length) return true;
     const object = objects[i];
     const size = sizeOf(sizes, `object-${object.id}`);
-    for (let row = 0; row < MAX_ROWS; row++) {
+    for (let row = 0; row < rows; row++) {
       const top = axisY + NEAR + row * ROW;
       const centre = top + ROW / 2;
       for (const align of /** @type {const} */ (['center', 'start', 'end'])) {
-        if (++visited > MAX_VISITS)
-          throw new RangeError('no arrangement of the names of the objects');
+        if (++visited > MAX_VISITS) return false;
         /** @type {Anchor} */
         const anchor =
           align === 'center'
@@ -122,7 +133,15 @@ function placeObjects(objects, sizes, stage, axisY) {
     return false;
   }
 
-  if (!search(0)) throw new RangeError(`no room for the names of the objects in ${MAX_ROWS} rows`);
+  // The fewest rows in which every name finds a place; the search of each number is bounded.
+  while (rows <= MAX_ROWS) {
+    visited = 0;
+    placed.length = 0;
+    if (search(0)) break;
+    rows++;
+  }
+  if (rows > MAX_ROWS)
+    throw new RangeError(`no room for the names of the objects in ${MAX_ROWS} rows`);
   const out = objects.map((object, i) => {
     const { row, align, anchor } = placed[i];
     const top = axisY + NEAR + row * ROW;
@@ -132,14 +151,12 @@ function placeObjects(objects, sizes, stage, axisY) {
       row,
       align,
       anchor,
-      leader: {
-        x: object.x,
-        y0: axisY,
-        y1: align === 'center' ? top : top + ROW / 2,
-      },
+      leader: { x: object.x, y0: axisY, y1: align === 'center' ? top : top + ROW / 2 },
     };
   });
-  return { objects: out, rows: Math.max(0, ...out.map((o) => o.row + 1)) };
+  lastKey = key;
+  lastResult = { objects: out, rows: Math.max(0, ...out.map((o) => o.row + 1)) };
+  return lastResult;
 }
 
 /**

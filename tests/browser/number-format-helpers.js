@@ -19,6 +19,7 @@ export const PAGES = [
   'star-field-transits',
   'stellar-parallax',
   'angles-on-the-sky',
+  'cosmic-distance-ladder',
 ];
 
 /**

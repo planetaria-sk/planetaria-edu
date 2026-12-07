@@ -22,3 +22,4 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `newton-cannon.md` | a shot fired horizontally from near the surface: fall, circle, ellipse, escape, and its drawing |
 | `cepheid-distance.md` | classical Cepheids: period and luminosity, brightness and distance, the shape of the light curve |
 | `stellar-parallax.md` | parallax of a nearby star: the yearly path, real nearby stars, the limits of four instruments |
+| `cosmic-distance-ladder.md` | the five rungs of the distance ladder, what each reaches, shared bands, accumulated uncertainty, the rate of expansion against the distances |

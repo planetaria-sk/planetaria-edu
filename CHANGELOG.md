@@ -5,6 +5,14 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- SIM-022, the cosmic distance ladder (Rebrík kozmických vzdialeností): eleven objects on a
+  logarithmic axis, five rungs (radar, parallax, Cepheids, type Ia supernovae, redshift) with their
+  reach and the bands they share, the chain under each distance, a slider of uncertainty for each
+  rung with the accumulated value, an enlarged linear view of the range, and the two published
+  rates of expansion with the range of the ladder. Slovak only (draft wording).
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

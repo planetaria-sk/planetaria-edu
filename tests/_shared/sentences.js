@@ -14,6 +14,7 @@ import { sentenceValues as sim012 } from '../../site/simulations/galaxy-rotation
 import { sentenceValues as sim013 } from '../../site/simulations/stellar-parallax/sentence-values.js';
 import { sentenceValues as sim014 } from '../../site/simulations/angles-on-the-sky/sentence-values.js';
 import { sentenceValues as sim016 } from '../../site/simulations/star-field-transits/sentence-values.js';
+import { sentenceValues as sim022 } from '../../site/simulations/cosmic-distance-ladder/sentence-values.js';
 
 const VALUES = {
   'sim-002': sim002,
@@ -27,6 +28,7 @@ const VALUES = {
   'sim-013': sim013,
   'sim-014': sim014,
   'sim-016': sim016,
+  'sim-022': sim022,
 };
 
 /**

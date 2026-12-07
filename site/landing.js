@@ -33,6 +33,7 @@ text('[data-testid="link-sim014"]', 'landing.link.sim014');
 text('[data-testid="link-sim013"]', 'landing.link.sim013');
 text('[data-testid="link-sim015"]', 'landing.link.sim015');
 text('[data-testid="link-sim016"]', 'landing.link.sim016');
+text('[data-testid="link-sim022"]', 'landing.link.sim022');
 text('#group-published', 'landing.group.published');
 
 // The group of the reserved pages is there only while a page is reserved.

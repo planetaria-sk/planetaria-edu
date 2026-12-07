@@ -98,4 +98,30 @@ code): no formula of another page is written a second time. Model page in `docs/
 
 ## Amendments (decisions made while building, and anything approved later)
 
+Decisions made by the implementer, 2026-12-07, for the owner's review at the checkpoint:
+
+- A1, the objects: eleven, nearest first: Mesiac, Slnko, Saturn, Proxima Centauri, Plejády, stred
+  Galaxie, Malý Magellanov mrak, Andromeda, kopa v Panne, kopa vo Vlasoch Bereniky, vzdialená
+  galaxia. Saturn replaces Neptune: the source of radar says only "at least as far as the orbit of
+  Saturn". The farthest galaxy is placed by its spectroscopic redshift z = 14.32 and is not named.
+- A2, the bars: radar from the Moon to the orbit of Saturn; parallax from Proxima to the limit of
+  Gaia (`1 au / tan(10 sigma)`, 3.3 kpc); Cepheids from delta Cephei to z = 0.01; supernovae from
+  z = 0.001 to 2.26; redshift from z = 0.0233 to 14.32. Bands: parallax with Cepheids, Cepheids
+  with supernovae, supernovae with redshift. Radar and parallax share none: a dotted arrow, "základňa
+  paralaxy: 1 au".
+- A3, the sliders: 0.001 to 20 per cent, logarithmic. Starting values: radar 0.001 and Cepheids 1.0
+  and redshift 0.5 are examples; parallax 1.0 (Riess et al. 2021) and supernovae 1.24 (0.027 mag)
+  are published. They are not the published error budget, which the page says.
+- A4, the accumulated uncertainty is the quadrature sum from the bottom rung up to the rung that is
+  the top of the chosen object; the rate range uses the sum of all five rungs.
+- A5, the marker is a slider on the axis (arrow keys 0.1 decade, Page keys 1 decade, Home and End),
+  drag on the picture, snap within 0.06 decade of an object, a glide of 0.12 s unless motion is
+  reduced. Nothing moves by itself.
+- A6, the enlarged view is linear from half to one and a half times the chosen distance, under the
+  picture.
+- A7, the cosmology of the page: flat, H0 = 73.04 km/s/Mpc, Omega_m = 0.315; with the early rate the
+  far distances would be about 8 per cent greater, which the page says.
+- A8, the worked examples: Moon (radar), Proxima (parallax), star V1 of Andromeda (Cepheids), Coma
+  (supernovae, 98.4 Mpc against the published 98.5 ± 2.2) and z = 0.0233 (redshift).
+
 ## Status
