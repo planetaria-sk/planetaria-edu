@@ -156,7 +156,7 @@
   "sim014.chart.proxima": "Neptún a paralaxa Proxima Centauri",
   "sim014.chart.detail": "zväčšené {factor}-krát",
   "sim014.chart.bar": "{angle}″",
-  "sim014.chart.coin": "Minca 1 euro: 1″ z {arcsecond} km, 1 mas z {milliarcsecond} km",
+  "sim014.chart.coin": "Minca 1 euro: 1″ z {arcsecond} km,\n1 mas z {milliarcsecond} km",
   "sim014.chart.venusNote": "Venuša od najďalej po najbližšie: zdanlivý priemer aj osvetlená časť sa počítajú z jednej geometrie, z uhla Slnko - Venuša - Zem. Dráhy sú v tomto výpočte kružnice, preto sa najväčší nakreslený priemer ({nearest}″) líši od zverejneného maxima ({most}″).",
   "sim014.chart.saturnNote": "Pri Saturne je kotúč ({disc}″ najviac) aj väčší obrazec prstencov ({rings}″ najviac). Cassiniho delenie leží medzi prstencami B a A. Sklon prstencov je na obrázku ilustrácia.",
   "sim014.chart.proximaNote": "Paralaxa Proxima Centauri je {parallax}″ ({mas} mas), asi {share} priemeru Neptúna ({neptune}″). V detaile je zväčšená {factor}-krát.",

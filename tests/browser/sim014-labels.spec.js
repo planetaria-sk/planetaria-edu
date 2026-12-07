@@ -6,6 +6,8 @@ import { openSim } from './sim014-helpers.js';
 
 /** The CI machine has wider fonts than a developer's: every state is also read with one. */
 const WIDER = "Verdana, 'DejaVu Sans', sans-serif";
+/** The same with the letters spaced a little, for margin: about 8 per cent wider again. */
+const SPACING = '0.05em';
 
 const STATES = [
   ['day circle', { part: 'day', step: 'circle' }],
@@ -82,13 +84,17 @@ for (const vp of VIEWPORTS) {
 
     for (const [name, parameters, family] of STATES.flatMap((state) => [
       [...state, null],
-      [state[0] + ', wider font', state[1], WIDER],
+      [state[0] + ', wider font', state[1], { font: WIDER, spacing: 'normal' }],
+      [state[0] + ', widest font', state[1], { font: WIDER, spacing: SPACING }],
     ])) {
       test(`${name}: no label on another, all inside their picture, the same after a repaint`, async ({
         page,
       }) => {
         await openSim(page);
-        if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
+        if (family)
+          await page.addStyleTag({
+            content: `:root { --font-body: ${family.font}; } body { letter-spacing: ${family.spacing}; }`,
+          });
         await page.evaluate((p) => window.sim014.renderFrame(p), parameters);
         await page.waitForTimeout(50);
         const first = await readLabels(page);

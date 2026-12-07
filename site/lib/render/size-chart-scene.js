@@ -14,8 +14,13 @@ import { ARCSECOND, MILLIARCSECOND } from '../physics/angles.js';
 const MARGIN = 16;
 const GAP = 12;
 const LABEL_ROOM = 64;
-/** The width of the two lines of figures under a disc of Venus, px. */
-const VENUS_LABEL = 52;
+/**
+ * The width of the two lines of figures under a disc of Venus, px: room for a wide font, as on a
+ * machine with other fonts than the developer's.
+ */
+const VENUS_LABEL = 72;
+/** The width of the words under a group of planets ("largest ... smallest ..."), px, likewise. */
+const GROUP_LABEL = 124;
 /** Below this width the chart is laid out in a column: the planets and the pairs in more rows. */
 const COMPACT = 560;
 /** Between the enlarged disc and each of its two bars. */
@@ -55,20 +60,25 @@ export function chartLayout(chart, { width }) {
   const total = venusRow.reduce((a, b) => a + b, 0);
   // The gap between two discs of Venus is at least GAP, and wide enough that the two lines of
   // figures under two neighbours stand apart, which matters when the chart is narrow.
+  // The words under the first and the last disc must not be pushed off the picture, so those two
+  // discs stand at least half a label from the edge.
+  let [edgeLeft, edgeRight] = [MARGIN, MARGIN];
   let scale = (width - 2 * MARGIN - GAP * (venusRow.length - 1)) / total;
   let gaps = venusRow.slice(1).map(() => GAP);
-  for (let round = 0; round < 6; round++) {
+  for (let round = 0; round < 8; round++) {
     gaps = venusRow
       .slice(1)
       .map((d, i) => Math.max(GAP, VENUS_LABEL - ((venusRow[i] + d) * scale) / 2));
-    scale = (width - 2 * MARGIN - gaps.reduce((a, b) => a + b, 0)) / total;
+    edgeLeft = Math.max(MARGIN, VENUS_LABEL / 2 - (venusRow[0] * scale) / 2);
+    edgeRight = Math.max(MARGIN, VENUS_LABEL / 2 - (venusRow[venusRow.length - 1] * scale) / 2);
+    scale = (width - edgeLeft - edgeRight - gaps.reduce((a, b) => a + b, 0)) / total;
   }
   const compact = width < COMPACT;
   let top = MARGIN;
 
   // Row 1: Venus in five states.
   const venusR = Math.max(...venusRow) * scale;
-  let x = MARGIN;
+  let x = edgeLeft;
   const venus = chart.venus.map((v, i) => {
     const r = (v.diameter * scale) / 2;
     const item = {
@@ -92,10 +102,21 @@ export function chartLayout(chart, { width }) {
     const members = chart.planets.filter((p) => ids.includes(p.id));
     const widthOf = (/** @type {number} */ angle, /** @type {any} */ p) =>
       angle * scale * (p.rings ? p.rings.aOuter : 1);
-    const needed = members.reduce(
-      (sum, p) => sum + widthOf(p.largest, p) + widthOf(p.smallest, p) + 2 * GAP,
-      0,
-    );
+    /** How far the words under a group reach beyond its discs, to the left and to the right. */
+    const pads = (/** @type {any} */ p) => {
+      const reach = (/** @type {number} */ angle) =>
+        (angle * scale * (p.rings ? p.rings.aOuter : 1)) / 2;
+      const [ra, rb] = [reach(p.largest), reach(p.smallest)];
+      // The words are centred between the middles of the two discs.
+      return {
+        left: Math.max(0, GROUP_LABEL / 2 - (1.5 * ra + GAP / 2 + rb / 2)),
+        right: Math.max(0, GROUP_LABEL / 2 - (0.5 * ra + GAP / 2 + 1.5 * rb)),
+      };
+    };
+    const needed = members.reduce((sum, p) => {
+      const pad = pads(p);
+      return sum + widthOf(p.largest, p) + widthOf(p.smallest, p) + 2 * GAP + pad.left + pad.right;
+    }, 0);
     const tall = Math.max(...members.map((p) => p.largest * scale));
     // The groups share what is left of the row, so that their labels stand apart.
     const between =
@@ -103,6 +124,7 @@ export function chartLayout(chart, { width }) {
     let cursor = MARGIN;
     const y = top + tall / 2;
     const placed = members.map((p) => {
+      cursor += pads(p).left;
       /** @param {number} angle @param {string} tag */
       const place = (angle, tag) => {
         const r = (angle * scale) / 2;
@@ -127,7 +149,7 @@ export function chartLayout(chart, { width }) {
         largest: place(p.largest, 'largest'),
         smallest: place(p.smallest, 'smallest'),
       };
-      cursor += between;
+      cursor += between + pads(p).right;
       return group;
     });
     top += tall + room;
@@ -217,7 +239,7 @@ export function chartLayout(chart, { width }) {
   // The scale bar and the coin.
   const barLength = chart.bar * scale;
   const bar = { x1: MARGIN, x2: MARGIN + barLength, y: top, angle: chart.bar };
-  const coin = { x: MARGIN, y: top + 40 };
+  const coin = { x: MARGIN, y: top + 56 };
   const size = { width, height: top + 90 };
   return { size, scale, venus, planets, lyrae, proxima, bar, coin, chart, rowTop };
 }
