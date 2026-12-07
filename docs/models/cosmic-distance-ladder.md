@@ -47,8 +47,14 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
   supernovae (0.027 mag) are published.
 - The distance of 3C 273, the Bullet Cluster and JADES-GS-z14-0 is computed from the published
   redshift by the model above. No opened source states these distances; the page says so.
-- SN 1994D: Jha et al. 2007 give `mu0 + 5 log h65 = 31.187 +/- 0.067`. What `h65` means was not
-  verified; the value is read at `h65 = 1` (17.3 Mpc). Flagged.
+- SN 1994D: Jha et al. 2007, Table 4, give `mu0 + 5 log h65 = 31.187 +/- 0.067`, with "the standard
+  notation h65 = H0 / (65 km/s/Mpc)" (opened 2026-12-07). The value is a modulus on the scale
+  H0 = 65, so the distance, 17.3 Mpc, rests on an assumed rate of expansion; the caption says so.
+- Enlarged strips of view 2: a linear track of +/-25 per cent of the distance each side (the slider
+  reaches 20), the same for every object and for the edge; the filled part is the accumulated
+  share of that object. The line itself stays to scale.
+- Pictures: 76 px where the module is 1200 px wide or more, 56 px from 700 px, 48 px below. The
+  size that two rows of labels allow in a 1024 x 768 window is 56 px.
 
 ## Sources (opened entries)
 
@@ -61,11 +67,12 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 | Betelgeuse | Harper et al. 2008 | parallax 6.56 mas |
 | Delta Cephei | Gaia DR3, Benedict et al. 2002 | parallax 3.5551 mas |
 | 47 Tucanae | Chen et al. 2018 | 4.45 kpc |
+| Cepheids of the Galactic centre | Matsunaga et al. 2011, Nature 477, 188, arXiv:1111.6359 | "The mean distance is 7.9 kiloparsecs (kpc), with standard error of the mean +-0.2 kpc", Cepheids within 40 pc of the central black hole |
 | Large Magellanic Cloud | Inno et al. 2016 | mu = 18.48 (Cepheids) |
 | Andromeda | Riess et al. 2012 | 765 kpc |
 | M101 | Shappee and Stanek 2011, arXiv:1012.3747 | 6.4 Mpc |
-| Virgo cluster | Freedman et al. 2001, Table 8 | 14.6 +/- 0.3 Mpc (row not checked against the tables) |
-| SN 1994D | Jha et al. 2007 | see above |
+| Virgo cluster | Freedman et al. 2001, Table 8 | Table 8, "Virgo Cluster 30.81 0.04 14.6 0.3" (mu0, D in Mpc), from Cepheids in NGC 4321, 4496A, 4535, 4536, 4548 |
+| SN 1994D | Jha et al. 2007, Table 4 | mu0 + 5 log h65 = 31.187 +/- 0.067; see above |
 | Coma cluster | Scolnic et al. 2025, arXiv:2409.14546 | 98.5 +/- 2.2 Mpc |
 | 3C 273, Bullet Cluster, JADES-GS-z14-0 | redshifts 0.158339, 0.296, 14.32 (Carniani et al. 2024) | distance computed |
 | Ladder rate, peak magnitude | Riess et al. 2022, arXiv:2112.04510 | 73.04 +/- 1.04; M = -19.253 +/- 0.027 |

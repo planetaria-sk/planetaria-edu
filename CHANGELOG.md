@@ -15,6 +15,11 @@ Versioning: Semantic Versioning.
   the Sun to the edge of the observable universe with seven objects as bars, the reach of each
   method, and five sliders of uncertainty. Distances of far objects and the edge come from the
   flat model of the platform. Slovak only (draft wording).
+- SIM-022 after the owner's look: the two views are tabs on top of one panel; the further methods
+  are dashed rungs of the ladder; the pictures are larger (76 px at 1440 x 900) and stand without a
+  ring, drawings marked "kresba"; each range of the second view has an enlarged strip; the Cepheids of
+  the Galactic centre (Matsunaga et al. 2011) are on the Cepheid rung; Virgo confirmed in its table;
+  the caption of SN 1994D says its distance rests on H0 = 65.
 - The reserved page "Kríza v kozmológii" (`crisis-in-cosmology/`).
 - `flat-cosmology.js`: radiation density, the particle horizon, the age of the universe and the
   light travel time.

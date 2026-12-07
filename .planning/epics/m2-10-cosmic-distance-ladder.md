@@ -216,4 +216,28 @@ and this amendment replaces the Scope, the Decisions and the acceptance line "SI
 - B8, the view keeps its labels at any width; narrow screens use more rows, never overlap. The
   switch of labels hides all text of both views.
 
+### Round after the owner's look at the checkpoint (implementer, 2026-12-07)
+
+Requirement amended by the owner (tabs, further methods inside the ladder, larger pictures, enlarged
+strips). Decisions made:
+
+- C1, tabs: one panel, a tab list with automatic activation (arrow keys, Home, End, roving tab stop),
+  the two panels labelled by their tabs. The reset and the label switch stand at the right end of the
+  tab row.
+- C2, the further methods are rungs of the ladder after the redshift, dashed, no calibration link,
+  each marked "nezávislé od predchádzajúcich". All eight fit 1440 x 900 and 1024 x 768, also in a wider font.
+- C3, pictures: 76 px at 1440 x 900 in both views; 56 px at 1024 x 768 (two rows of labels at 76 px do
+  not fit the height of the window with the sliders); 48 px at 390. No ring, no disc, no backing square
+  (the drawings were regenerated without it; their hashes in the registry are updated). A drawing carries the
+  word "kresba" on it and in the credits. The photographs are 192 px, sharp at 76 px on a 2x screen.
+- C4, enlarged strips: +/-25 per cent of the distance each side, linear, the same for all seven objects
+  and the edge; each stands inside its label, between the text and the picture; the edge's stands at the
+  left of its label. A note under the strips names them as enlarged.
+- C5, sources: the Galactic place is back, "cefeidy pri strede Galaxie", 7.9 kpc, Matsunaga et al. 2011
+  (opened text: Cepheid period-luminosity distance to Cepheids within 40 pc of the Galactic centre).
+  Virgo confirmed in Table 8 of Freedman et al. 2001 (14.6 +/- 0.3 Mpc, five galaxies). SN 1994D: h65 is
+  H0 / 65 in Jha et al. 2007, so the distance rests on an assumed rate; the caption says so and the value stays.
+- C6, a stage keeps 30 px free at both ends of the distance line on a narrow stage, so that a picture is
+  never cut.
+
 ## Status
