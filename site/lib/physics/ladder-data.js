@@ -49,6 +49,13 @@ export const REDSHIFTS = Object.freeze({
   farthest: 14.32,
 });
 
+/**
+ * The standardised brightness of the 12 supernovae of type Ia in the Coma cluster, magnitudes:
+ * Scolnic et al. 2025, arXiv:2409.14546, "mean standardized brightness of m_B^0=15.712+-0.041
+ * mag".
+ */
+export const COMA_SUPERNOVAE = Object.freeze({ magnitude: 15.712, error: 0.041 });
+
 /** The axis, log10 of metres: from a little inside the Moon to a little beyond the farthest. */
 export const AXIS = Object.freeze({ min: 8.4, max: 26.7 });
 
