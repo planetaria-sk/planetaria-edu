@@ -72,3 +72,35 @@ export function particleHorizon(cosmology) {
   for (let i = 1; i < STEPS; i++) sum += (i % 2 ? 4 : 2) * f(i * h);
   return (SPEED_OF_LIGHT / h0) * ((sum * h) / 3);
 }
+
+/**
+ * The age of the universe at redshift z, s: the time since the beginning, for a flat universe of
+ * matter, radiation and a cosmological constant. In the scale factor a = 1 / (1 + z) it is
+ * `1 / H0 * integral from 0 to a of a' da' / sqrt(omegaM a' + omegaR + omegaLambda a'^4)`. The
+ * radiation is needed for the integral to start at the beginning.
+ * @param {number} z
+ * @param {Cosmology} cosmology
+ */
+export function cosmicAge(z, cosmology) {
+  if (!(z >= 0) || !Number.isFinite(z)) throw new RangeError(`redshift must be >= 0, got ${z}`);
+  const { h0, omegaM, omegaR = 0 } = cosmology;
+  const lambda = checked(cosmology);
+  if (!(omegaR > 0)) throw new RangeError('the age needs radiation: omegaR must be positive');
+  const top = 1 / (1 + z);
+  // The substitution a = top * u^2 takes the steep start near a = 0 out of the integrand.
+  const f = (/** @type {number} */ u) => {
+    const a = top * u * u;
+    return (a * 2 * top * u) / Math.sqrt(omegaM * a + omegaR + lambda * a ** 4);
+  };
+  const h = 1 / STEPS;
+  let sum = f(0) + f(1);
+  for (let i = 1; i < STEPS; i++) sum += (i % 2 ? 4 : 2) * f(i * h);
+  return (1 / h0) * ((sum * h) / 3);
+}
+
+/**
+ * The time light has travelled from redshift z to us, s.
+ * @param {number} z
+ * @param {Cosmology} cosmology
+ */
+export const lookbackTime = (z, cosmology) => cosmicAge(0, cosmology) - cosmicAge(z, cosmology);

@@ -12,7 +12,7 @@ import {
   apparentMagnitude,
   distanceFromMagnitudes,
 } from '../physics/cepheid.js';
-import { comovingDistance } from '../physics/flat-cosmology.js';
+import { comovingDistance, lookbackTime } from '../physics/flat-cosmology.js';
 import { distanceOfParallax } from '../physics/parallax.js';
 import { STARS } from '../physics/parallax-data.js';
 import {
@@ -145,6 +145,15 @@ function makeExamples() {
       full: comovingDistance(z, COSMOLOGY),
     }),
   });
+}
+
+/**
+ * The time light has travelled from an object placed by its redshift, s; null for the others.
+ * @param {string} id
+ */
+export function travelTime(id) {
+  const { redshift } = objectOf(id);
+  return redshift === undefined ? null : lookbackTime(redshift, COSMOLOGY);
 }
 
 const EXAMPLES = makeExamples();

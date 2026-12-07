@@ -7,6 +7,7 @@ import {
   computeState,
   createSession,
   examples,
+  travelTime,
 } from '../../../site/lib/core/ladder-state.js';
 import { EDGE, OBJECTS, RUNG_IDS, UNCERTAINTY } from '../../../site/lib/physics/ladder-data.js';
 import { PARSEC } from '../../../site/lib/physics/constants.js';
@@ -182,5 +183,21 @@ describe('SIM-022 the session', () => {
     stop();
     session.chooseView('where');
     expect(heard).toBe(3);
+  });
+});
+
+describe('SIM-022.12 the light travel time beside a distance today', () => {
+  it('is given for the objects placed by their redshift, and only for them', () => {
+    expect(travelTime('moon')).toBeNull();
+    expect(travelTime('coma')).toBeNull();
+    const years = (id) => travelTime(id) / (365.25 * 86400);
+    // Light from z = 14.32 left about 290 million years after the beginning (ESA/Webb), so it
+    // travelled all but that of the age of the universe, 12.8 Gyr for the rate of the ladder.
+    expect(years('jades')).toBeGreaterThan(12.3e9);
+    expect(years('jades')).toBeLessThan(13.1e9);
+    expect(years('quasar3c273')).toBeGreaterThan(1.8e9);
+    expect(years('quasar3c273')).toBeLessThan(2.1e9);
+    expect(years('quasar3c273')).toBeLessThan(years('bullet'));
+    expect(years('bullet')).toBeLessThan(years('jades'));
   });
 });

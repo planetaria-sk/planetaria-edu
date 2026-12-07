@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { comovingDistance, particleHorizon } from '../../../site/lib/physics/flat-cosmology.js';
+import {
+  comovingDistance,
+  cosmicAge,
+  lookbackTime,
+  particleHorizon,
+} from '../../../site/lib/physics/flat-cosmology.js';
 import { LIGHT_YEAR, PARSEC } from '../../../site/lib/physics/constants.js';
 
 const MPC = 1e6 * PARSEC;
@@ -41,5 +46,37 @@ describe('radiation in the flat cosmology (SIM-022, the edge of the observable u
     expect(() => particleHorizon({ h0: 2e-18, omegaM: 0.3, omegaR: -1 })).toThrow(RangeError);
     expect(() => particleHorizon({ h0: 2e-18, omegaM: 0.3, omegaR: 0 })).toThrow(RangeError);
     expect(() => comovingDistance(1, { h0: 2e-18, omegaM: 0.3, omegaR: 0.9 })).toThrow(RangeError);
+  });
+});
+
+const GYR = 1e9 * 365.25 * 86400;
+
+describe('the age of the universe and the light travel time (SIM-022.12)', () => {
+  // Planck 2018 VI, arXiv:1807.06209, Table 2: the age of the universe 13.797 +- 0.023 Gyr, for
+  // H0 = 67.4 and Omega_m = 0.315 (with the radiation and neutrinos the paper models; ours has
+  // only the radiation of Gott et al., so a tolerance of 0.1 Gyr).
+  const planck = { h0: kmsMpc(67.4), omegaM: 0.315, omegaR: 9.1e-5 };
+
+  it('gives the age of the universe that Planck publishes', () => {
+    expect(Math.abs(cosmicAge(0, planck) / GYR - 13.797)).toBeLessThan(0.1);
+  });
+
+  // ESA/Webb for JADES-GS-z14-0, z = 14.32: "only 290 million years after the Big Bang".
+  it('gives the age at the redshift of the farthest galaxy that ESA publishes', () => {
+    const age = cosmicAge(14.32, planck) / GYR;
+    expect(age).toBeGreaterThan(0.27);
+    expect(age).toBeLessThan(0.31);
+  });
+
+  it('the light travel time is the age now less the age then, and shorter than the comoving distance over c', () => {
+    const z = 2.26;
+    expect(lookbackTime(z, planck)).toBeCloseTo(cosmicAge(0, planck) - cosmicAge(z, planck), 3);
+    expect(lookbackTime(0, planck)).toBe(0);
+    expect(299792458 * lookbackTime(z, planck)).toBeLessThan(comovingDistance(z, planck));
+  });
+
+  it('refuses a redshift below zero or a universe without radiation', () => {
+    expect(() => cosmicAge(-1, planck)).toThrow(RangeError);
+    expect(() => cosmicAge(1, { ...planck, omegaR: 0 })).toThrow(RangeError);
   });
 });
