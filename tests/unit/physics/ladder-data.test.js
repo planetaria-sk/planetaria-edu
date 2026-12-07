@@ -5,6 +5,8 @@ import { describe, it, expect } from 'vitest';
 import {
   AXIS,
   COSMOLOGY,
+  EDGE,
+  FURTHER_METHODS,
   H0_EARLY,
   H0_LADDER,
   MEGAPARSEC,
@@ -18,7 +20,7 @@ import {
   SLIDER_RANGE,
   UNCERTAINTY,
 } from '../../../site/lib/physics/ladder-data.js';
-import { comovingDistance } from '../../../site/lib/physics/flat-cosmology.js';
+import { comovingDistance, particleHorizon } from '../../../site/lib/physics/flat-cosmology.js';
 import { ASTRONOMICAL_UNIT, PARSEC } from '../../../site/lib/physics/constants.js';
 
 const KPC = 1e3 * PARSEC;
@@ -31,85 +33,129 @@ const close = (value, reference, relative, what = '') =>
 const distanceOf = (id) => OBJECTS.find((o) => o.id === id).distance;
 const rung = (id) => RUNGS.find((r) => r.id === id);
 
-describe('SIM-022 the objects on the axis', () => {
-  it('has the eleven objects of the requirement, nearest first', () => {
+describe('SIM-022 the objects, each on the rung of the method that measured it', () => {
+  it('has the seventeen objects, each with a rung, a picture and two sources', () => {
     expect(OBJECT_IDS).toEqual([
       'moon',
       'sun',
       'saturn',
       'proxima',
-      'pleiades',
-      'centre',
-      'smc',
+      'betelgeuse',
+      'tuc47',
+      'delCep',
+      'lmc',
       'andromeda',
+      'm101',
       'virgo',
+      'sn1994d',
       'coma',
-      'distant',
+      'sn1997ff',
+      'quasar3c273',
+      'bullet',
+      'jades',
     ]);
-    const distances = OBJECTS.map((o) => o.distance);
-    expect([...distances].sort((a, b) => a - b)).toEqual(distances);
-    for (const object of OBJECTS) expect(object.source, object.id).toMatch(/^https?:\/\//);
+    for (const object of OBJECTS) {
+      expect(RUNG_IDS, object.id).toContain(object.rung);
+      expect(object.distanceSource, object.id).toMatch(/^https:\/\//);
+      expect(object.methodSource, object.id).toMatch(/^https:\/\//);
+      expect(object.picture, object.id).toMatch(/^[a-z0-9-]+$/);
+      expect(object.distance, object.id).toBeGreaterThan(0);
+    }
+    expect(new Set(OBJECT_IDS).size).toBe(OBJECT_IDS.length);
   });
 
-  // NASA Moon Fact Sheet, "Semimajor axis (10^6 km) 0.3844" (updated 11 January 2024). Exact as
-  // published: 4 figures.
-  it('puts the Moon at 384 400 km', () => close(distanceOf('moon'), 384400e3, 1e-12));
+  it('puts each object on the rung of the method the sources name', () => {
+    const rungOf = (id) => OBJECTS.find((o) => o.id === id).rung;
+    expect(['moon', 'sun', 'saturn'].map(rungOf)).toEqual(['radar', 'radar', 'radar']);
+    expect(['proxima', 'betelgeuse', 'tuc47', 'delCep'].map(rungOf)).toEqual(Array(4).fill('parallax'));
+    expect(['lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(Array(4).fill('cepheids'));
+    expect(['sn1994d', 'coma', 'sn1997ff'].map(rungOf)).toEqual(Array(3).fill('supernovae'));
+    expect(['quasar3c273', 'bullet', 'jades'].map(rungOf)).toEqual(Array(3).fill('redshift'));
+  });
 
+  it('keeps every object inside the reach of its rung', () => {
+    for (const object of OBJECTS) {
+      const { from, to } = RUNGS.find((r) => r.id === object.rung);
+      expect(object.distance, object.id).toBeGreaterThanOrEqual(from * 0.999999);
+      expect(object.distance, object.id).toBeLessThanOrEqual(to * 1.000001);
+    }
+  });
+
+  // Murphy 2013, arXiv:1309.6294: "the time-averaged distance between Earth and Moon centers is
+  // 385,000.6 km".
+  it('puts the Moon at 385 000.6 km', () => close(distanceOf('moon'), 385000.6e3, 1e-12));
   // IAU 2012 Resolution B2: 1 au = 149 597 870 700 m, exact.
   it('puts the Sun at 1 au', () => expect(distanceOf('sun')).toBe(149597870700));
-
-  // NASA Saturn Fact Sheet, "Semimajor axis (AU) 9.53707032" (updated 18 March 2025).
+  // NASA Saturn Fact Sheet: "Semimajor axis (AU) 9.53707032".
   it('puts Saturn at 9.53707032 au', () =>
     close(distanceOf('saturn'), 9.53707032 * 149597870700, 1e-12));
-
-  // Gaia DR3 parallax of Proxima, 768.0665 mas (VizieR I/355): d = 1 / p = 1.30196 pc. The
-  // arithmetic is that of the definition of the parsec, 1 au / tan(p); 1e-9 for tan against p.
+  // Gaia EDR3: 768.066539 mas (Reyle et al. 2021, arXiv:2104.14972): 1.3020 pc.
   it('puts Proxima Centauri at 1 / 768.0665 mas', () =>
     close(distanceOf('proxima'), PARSEC / 0.7680665, 1e-9));
-
-  // Melis et al. 2014, Science 345, 1029, arXiv:1408.6544: "This distance of 136.2+/-1.2 pc".
-  it('puts the Pleiades at 136.2 pc', () => close(distanceOf('pleiades'), 136.2 * PARSEC, 1e-12));
-
-  // GRAVITY 2019, arXiv:1904.05721: "R0 = 8178 +- 13(stat.) +- 22(sys.) pc"; Graczyk et al. 2020,
-  // arXiv:2010.08754: "D_SMC=62.44 ... kpc"; Riess et al. 2012, arXiv:1110.3769: "765 +/- 28 kpc"
-  // (the same values and sources as the page on Cepheids).
-  it('puts the centre of the Galaxy, the Small Magellanic Cloud and Andromeda where SIM-007 does', () => {
-    close(distanceOf('centre'), 8178 * PARSEC, 1e-12);
-    close(distanceOf('smc'), 62.44 * KPC, 1e-12);
-    close(distanceOf('andromeda'), 765 * KPC, 1e-12);
+  // Hipparcos, van Leeuwen 2007, as quoted by Harper et al. 2017, arXiv:1706.06020: 6.56 +- 0.83
+  // mas, "152 pc".
+  it('puts Betelgeuse at 1 / 6.56 mas, about 152 pc', () => {
+    close(distanceOf('betelgeuse'), PARSEC / 6.56e-3, 1e-9);
+    close(distanceOf('betelgeuse'), 152 * PARSEC, 3e-3);
   });
-
-  // Mei et al. 2007, ApJ 655, 144, arXiv:astro-ph/0702510: "our adopted mean distance of
-  // 16.5+/-0.1 (random mean error) +/-1.1 Mpc (systematic)".
-  it('puts the Virgo cluster at 16.5 Mpc', () => close(distanceOf('virgo'), 16.5 * MPC, 1e-12));
-
-  // Scolnic et al. 2025, arXiv:2409.14546: "Calibrating the absolute magnitude of SNe Ia with the
-  // HST distance ladder yields D_Coma=98.5+-2.2 Mpc".
+  // Chen et al. 2018, arXiv:1807.07089: "The distance to 47 Tuc was found to be 4.45 kpc".
+  it('puts 47 Tucanae at 4.45 kpc', () => close(distanceOf('tuc47'), 4.45 * KPC, 1e-12));
+  // Gaia DR3, 3.5551 mas, as on the page on parallax: 281 pc.
+  it('puts delta Cephei at 1 / 3.5551 mas', () =>
+    close(distanceOf('delCep'), PARSEC / 3.5551e-3, 1e-9));
+  // Inno et al. 2016, arXiv:1609.03554: mu0 = 18.48 mag, 10^(18.48/5 + 1) pc = 49.7 kpc.
+  it('puts the Large Magellanic Cloud at 18.48 mag, 49.7 kpc', () => {
+    close(distanceOf('lmc'), 10 ** (18.48 / 5 + 1) * PARSEC, 1e-12);
+    close(distanceOf('lmc'), 49.66 * KPC, 1e-3);
+  });
+  // Riess et al. 2012, arXiv:1110.3769: 765 kpc.
+  it('puts Andromeda at 765 kpc', () => close(distanceOf('andromeda'), 765 * KPC, 1e-12));
+  // Shappee and Stanek 2011, arXiv:1012.3747: "D = 6.4 +- 0.2 (random) +- 0.5 (systematic) Mpc".
+  it('puts M101 at 6.4 Mpc', () => close(distanceOf('m101'), 6.4 * MPC, 1e-12));
+  // Freedman et al. 2001, arXiv:astro-ph/0012376, Table 8, Virgo: 14.6 +- 0.3 Mpc.
+  it('puts the Virgo cluster at 14.6 Mpc', () => close(distanceOf('virgo'), 14.6 * MPC, 1e-12));
+  // Jha et al. 2007, arXiv:astro-ph/0612666, Table 4: mu0 + 5 log h65 = 31.187 +- 0.067, read at
+  // h65 = 1: 10^((31.187 - 25) / 5) Mpc = 17.3 Mpc.
+  it('puts SN 1994D at 17.3 Mpc', () =>
+    close(distanceOf('sn1994d'), 10 ** ((31.187 - 25) / 5) * MPC, 1e-12));
+  // Scolnic et al. 2025, arXiv:2409.14546: "D_Coma=98.5+-2.2 Mpc".
   it('puts the Coma cluster at 98.5 Mpc', () => close(distanceOf('coma'), 98.5 * MPC, 1e-12));
 
-  // Carniani et al. 2024, arXiv:2405.18485: "a redshift of z=14.32". The distance is the comoving
-  // distance of a flat universe (Hogg, eq. 15), here integrated by 20000 steps of the midpoint
-  // rule, independently of the module: with the rate 73.04 km/s/Mpc and the matter density 0.315.
-  it('puts the distant galaxy at the comoving distance of z = 14.32', () => {
-    const c = 299792458;
-    const h0 = (73.04 * 1000) / MPC;
-    let sum = 0;
-    const steps = 20000;
-    for (let i = 0; i < steps; i++) {
-      const z = ((i + 0.5) * 14.32) / steps;
-      sum += 1 / Math.sqrt(0.315 * (1 + z) ** 3 + 0.685);
-    }
-    close(distanceOf('distant'), (c / h0) * sum * (14.32 / steps), 1e-6);
-    // About 9.6 Gpc, which the axis has to reach.
-    expect(distanceOf('distant')).toBeGreaterThan(9.4e3 * MPC);
-    expect(distanceOf('distant')).toBeLessThan(9.7e3 * MPC);
+  // The distance today of an object placed by its redshift, from a separate integration of the
+  // comoving distance (flat, H0 = 73.04, Omega_m = 0.315, Omega_r = 9.1e-5; Simpson's rule in
+  // ln(1 + z), 200 000 steps): 0.158339 -> 624.99 Mpc, 0.296 -> 1126.9 Mpc, 14.32 -> 9557.3 Mpc.
+  // The page uses Omega_r = 8.35e-5 (Gott et al. 2005): the difference is under 0.1 per cent.
+  it('puts the objects of the redshift at the distance today of their redshift', () => {
+    close(distanceOf('quasar3c273'), 624.99 * MPC, 1e-3);
+    close(distanceOf('bullet'), 1126.9 * MPC, 1e-3);
+    close(distanceOf('jades'), 9557.3 * MPC, 1e-3);
+    close(distanceOf('jades'), comovingDistance(14.32, COSMOLOGY), 1e-12);
+    close(distanceOf('sn1997ff'), comovingDistance(1.7, COSMOLOGY), 1e-12);
   });
 
-  it('has the axis from the Moon to a little beyond the distant galaxy, in log10 of metres', () => {
+  // The edge of the observable universe: the particle horizon for the cosmology of the page,
+  // 13054 Mpc by the same separate integration (Omega_r = 9.1e-5); with the early rate 67.4,
+  // 14146 Mpc, 46.1 Gly.
+  it('computes the edge by the cosmology, and the edge for the early rate', () => {
+    close(EDGE.distance, 13054 * MPC, 2e-3);
+    close(EDGE.early, 14146 * MPC, 2e-3);
+    close(EDGE.distance, particleHorizon(COSMOLOGY), 1e-12);
+    expect(EDGE.distance).toBeLessThan(EDGE.early);
+    expect(EDGE.distance).toBeGreaterThan(distanceOf('jades'));
+  });
+
+  it('has the axis from the Moon to a little beyond the edge, in log10 of metres', () => {
     expect(AXIS.min).toBeLessThan(Math.log10(distanceOf('moon')));
-    expect(AXIS.max).toBeGreaterThan(Math.log10(distanceOf('distant')));
+    expect(AXIS.max).toBeGreaterThan(Math.log10(EDGE.distance));
     expect(AXIS.max - AXIS.min).toBeGreaterThan(17);
     expect(AXIS.max - AXIS.min).toBeLessThan(19);
+  });
+});
+
+describe('SIM-022 the three further methods, independent of the ladder', () => {
+  it('are standard sirens, baryon acoustic oscillations and the microwave background', () => {
+    expect(FURTHER_METHODS.map((m) => m.id)).toEqual(['sirens', 'bao', 'cmb']);
+    for (const method of FURTHER_METHODS) expect(method.source, method.id).toMatch(/^https:\/\//);
   });
 });
 
@@ -157,10 +203,11 @@ describe('SIM-022 the five rungs and their reach', () => {
   // Proxima, the nearest star, to the limit of Gaia of the page on stellar parallax: the
   // parallax of 10 sigma with sigma = 0.03 mas (Lindegren et al. 2021, arXiv:2012.03380), that is
   // 0.3 mas, at 1 au / tan(0.3 mas) = 3333 pc.
-  it('parallax: from Proxima to 3.33 kpc', () => {
+  // Single stars reach 3.33 kpc; a cluster averages the parallaxes of many stars, and Chen et al.
+  // 2018 measure 47 Tucanae at 4.45 kpc, so the bar runs to there.
+  it('parallax: from Proxima to the cluster 47 Tucanae at 4.45 kpc', () => {
     close(rung('parallax').from, PARSEC / 0.7680665, 1e-9);
-    close(rung('parallax').to, ASTRONOMICAL_UNIT / Math.tan((0.3e-3 * Math.PI) / 648000), 1e-12);
-    close(rung('parallax').to, 3333.3 * PARSEC, 1e-3);
+    close(rung('parallax').to, 4.45 * KPC, 1e-12);
   });
 
   it('marks inside the parallax rung the four limits of the page on parallax, in order', () => {
@@ -171,12 +218,12 @@ describe('SIM-022 the five rungs and their reach', () => {
     close(pc[1], 103.1, 2e-3);
     close(pc[2], 2222, 2e-3);
     close(pc[3], 3333, 2e-3);
-    expect(PARALLAX_MARKS.at(-1).distance).toBe(rung('parallax').to);
+    expect(PARALLAX_MARKS.at(-1).distance).toBeLessThan(rung('parallax').to);
   });
 
   // Delta Cephei, the nearest Cepheid among the stars of the page on parallax: 3.5551 mas.
   // Riess et al. 2022: "Cepheids in the hosts of 42 SNe Ia ... at z<0.01".
-  it('Cepheids: from delta Cephei to the hosts at z = 0.01, 41 Mpc', () => {
+  it('Cepheids: from the nearest calibrator, delta Cephei, to the hosts at z = 0.01, 41 Mpc', () => {
     close(rung('cepheids').from, PARSEC / 3.5551e-3, 1e-9);
     close(rung('cepheids').to, 40.95 * MPC, 1e-3);
   });
@@ -192,7 +239,7 @@ describe('SIM-022 the five rungs and their reach', () => {
   // measured by a spectrum, z=14.32 (Carniani et al. 2024).
   it('the redshift with the law of Hubble: from z = 0.0233 to z = 14.32', () => {
     close(rung('redshift').from, 95.1 * MPC, 2e-3);
-    expect(rung('redshift').to).toBe(distanceOf('distant'));
+    expect(rung('redshift').to).toBe(distanceOf('jades'));
     expect(REDSHIFTS).toEqual({
       supernovaeFirst: 0.001,
       supernovaeLast: 2.26,
