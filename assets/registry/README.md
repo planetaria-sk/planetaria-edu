@@ -23,9 +23,12 @@ depends on means the asset is not used.
 | `ladder-sn1994d.json` | Supernova 1994D in NGC 4526 (opo9919i) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
 | `ladder-quasar3c273.json` | Quasar 3C 273 (opo0303a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
 | `ladder-jades.json` | JADES-GS-z14-0, pull-out of the NIRCam image (jades4) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-drawing-star.json` | Drawing of star, schematic on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-drawing-globular.json` | Drawing of globular, schematic on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-drawing-irregular.json` | Drawing of irregular, schematic on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-drawing-spiral.json` | Drawing of spiral, schematic on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-drawing-cluster.json` | Drawing of cluster, schematic on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-drawing-supernova.json` | Drawing of supernova, schematic on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-delcep.json` | Bow shock around the star Delta Cephei, Spitzer infrared (ssc2011-01a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-tuc47.json` | Globular cluster 47 Tucanae, VLT/FORS1 (eso0620a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-galcentre.json` | The Galactic centre region in infrared light, VLT/NACO (eso0226a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-lmc.json` | The Large Magellanic Cloud in near-infrared light, VISTA (eso1914a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-andromeda.json` | Andromeda galaxy, Hubble PHAT mosaic (heic1502a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-virgo.json` | The halo of Messier 87 and the core of the Virgo cluster, Burrell Schmidt telescope (eso1525a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-coma.json` | The core of the Coma cluster, Hubble ACS (heic0813a) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-bullet.json` | The Bullet Cluster, Webb NIRCam infrared image (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-sn1997ff.json` | Hubble Deep Field North, where SN 1997ff was found (opo0109b) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |

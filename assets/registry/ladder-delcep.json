@@ -1,0 +1,32 @@
+{
+  "id": "ladder-delcep",
+  "title": "Bow shock around the star Delta Cephei, Spitzer infrared (ssc2011-01a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/JPL-Caltech/M. Marengo (Iowa State)",
+  "source_url": "https://www.spitzer.caltech.edu/image/ssc2011-01a-standard-candle-in-the-wind",
+  "download_url": "https://www.spitzer.caltech.edu/system/avm_images/binaries/3470/larger/ssc2011-01a.jpg",
+  "attribution": "NASA/JPL-Caltech/M. Marengo (Iowa State)",
+  "licence": {
+    "name": "Spitzer Image Use Policy",
+    "url": "https://www.spitzer.caltech.edu/page/image-use-policy"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "Spitzer Image Use Policy: images may be used for any purpose without prior permission, unless otherwise noted; Caltech makes no statement about third-party copyright and none is named on the image page. Cropped to the left picture of the 1024 x 819 pixel layout (the picture without the diagram) and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-delcep.jpg",
+    "tier": "repository",
+    "sha256": "86d7ae6c0f3d3de644391b7c54afa1aa94a9340056eda994cf5496516d27fd80"
+  }
+}

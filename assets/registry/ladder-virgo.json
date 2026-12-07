@@ -1,0 +1,32 @@
+{
+  "id": "ladder-virgo",
+  "title": "The halo of Messier 87 and the core of the Virgo cluster, Burrell Schmidt telescope (eso1525a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "Chris Mihos (Case Western Reserve University)/ESO",
+  "source_url": "https://eso.org/public/images/eso1525a/",
+  "download_url": "https://cdn.eso.org/images/screen/eso1525a.jpg",
+  "attribution": "Chris Mihos (Case Western Reserve University)/ESO",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESO terms as for 47 Tucanae. Cropped to 900 x 900 pixels around the centre of the 1280 x 1280 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-virgo.jpg",
+    "tier": "repository",
+    "sha256": "e31d47aca058f7cce8ec9f65703670cd0aefcf18e3af3eb9b54315c01f08cd08"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "ladder-sn1997ff",
+  "title": "Hubble Deep Field North, where SN 1997ff was found (opo0109b) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/ESA, Adam Riess (Space Telescope Science Institute, Baltimore, MD)",
+  "source_url": "https://esahubble.org/images/opo0109b/",
+  "download_url": "https://cdn.esahubble.org/archives/images/large/opo0109b.jpg",
+  "attribution": "NASA/ESA, Adam Riess (Space Telescope Science Institute, Baltimore, MD)",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms as for the Andromeda galaxy; no separate copyright is named. Cropped to 762 x 762 pixels of the 1526 x 762 pixel large size and reduced to 192 x 192 pixels. The supernova is not marked in this picture.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-sn1997ff.jpg",
+    "tier": "repository",
+    "sha256": "58210658371f8fd86261b57c75612b94fb6142e088c335b0ddf913289250a89d"
+  }
+}

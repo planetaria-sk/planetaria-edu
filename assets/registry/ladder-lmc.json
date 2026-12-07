@@ -1,0 +1,32 @@
+{
+  "id": "ladder-lmc",
+  "title": "The Large Magellanic Cloud in near-infrared light, VISTA (eso1914a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "ESO/VMC Survey",
+  "source_url": "https://eso.org/public/images/eso1914a/",
+  "download_url": "https://cdn.eso.org/images/screen/eso1914a.jpg",
+  "attribution": "ESO/VMC Survey",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESO terms as for 47 Tucanae. Cropped to 1100 x 1100 pixels around the centre of the 1280 x 1430 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-lmc.jpg",
+    "tier": "repository",
+    "sha256": "f99c173e51217ff501cd352f1866b02f856c3a99c3f2a2548d799d4b4f8a70b2"
+  }
+}

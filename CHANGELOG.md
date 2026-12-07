@@ -7,6 +7,8 @@ Versioning: Semantic Versioning.
 
 ### Added
 
+- SIM-022: real photographs (ESO, ESA/Hubble, ESA/Webb, Spitzer) in place of the nine drawings, each with a
+  registry record, a credit and a few words on what it shows; the edge label has more room.
 - SIM-022, the cosmic distance ladder (Rebrík kozmických vzdialeností), revision 2: two views.
   "Rebrík" is an upright ladder of five rungs (radar, parallax, Cepheids, type Ia supernovae,
   redshift), further methods (gravitational sirens, baryon acoustic oscillations, the cosmic

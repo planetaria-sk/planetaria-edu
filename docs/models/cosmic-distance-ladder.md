@@ -50,6 +50,10 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 - SN 1994D: Jha et al. 2007, Table 4, give `mu0 + 5 log h65 = 31.187 +/- 0.067`, with "the standard
   notation h65 = H0 / (65 km/s/Mpc)" (opened 2026-12-07). The value is a modulus on the scale
   H0 = 65, so the distance, 17.3 Mpc, rests on an assumed rate of expansion; the caption says so.
+  Looked for once more (2026-12-07): Hatt et al. 2018, arXiv:1806.02900, Table 3, give NGC 4526 by the tip of
+  the red giant branch, mu = 30.98 +/- 0.03 +/- 0.06, 15.7 +/- 0.2 +/- 0.4 Mpc, anchored on the LMC eclipsing
+  binary, with no rate of expansion. It is not a distance by supernova light, so the page keeps the Jha value
+  and its caveat; the owner may decide to use the red giant value for this object.
 - Enlarged strips of view 2: a linear track of +/-25 per cent of the distance each side (the slider
   reaches 20), the same for every object and for the edge; the filled part is the accumulated
   share of that object. The line itself stays to scale.

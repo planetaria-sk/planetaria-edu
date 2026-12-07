@@ -1,0 +1,32 @@
+{
+  "id": "ladder-tuc47",
+  "title": "Globular cluster 47 Tucanae, VLT/FORS1 (eso0620a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "ESO",
+  "source_url": "https://eso.org/public/images/eso0620a/",
+  "download_url": "https://cdn.eso.org/images/screen/eso0620a.jpg",
+  "attribution": "ESO",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESO terms (https://www.eso.org/public/outreach/copyright/): images are licensed under Creative Commons Attribution 4.0 International unless specifically noted; none is noted for this image. Cropped to the 1280 x 1280 pixel centre of the 1280 x 1300 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-tuc47.jpg",
+    "tier": "repository",
+    "sha256": "ef0e22feee80257478b3fa8fdf2330c6338ca38242ed147d71ad90f050fc4d09"
+  }
+}

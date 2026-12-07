@@ -1,11 +1,12 @@
 /**
- * The pictures of the objects of SIM-022 (SIM-022.6): a real photograph where one exists with a
- * licence verified on the source's own page, otherwise a drawing, which the page labels as one.
+ * The pictures of the objects of SIM-022 (SIM-022.6): a real photograph with a licence
+ * verified on the source's own page (a drawing, which the page labels as one, only where none exists;
+ * `shows` marks a picture whose credit names in a few words what it shows).
  * Every entry has a record in assets/registry/ (`ladder-<id>.json`) with the page and the terms.
  * The files are reduced copies of 192 x 192 pixels, a few kilobytes each.
  */
 
-/** @typedef {{ file: string, kind: 'photo' | 'drawing', credit: string, page: string, licence: string }} Picture */
+/** @typedef {{ file: string, kind: 'photo' | 'drawing', credit: string, page: string, licence: string, shows?: boolean }} Picture */
 
 /** @type {Readonly<Record<string, Readonly<Picture>>>} */
 export const PICTURES = Object.freeze({
@@ -74,46 +75,79 @@ export const PICTURES = Object.freeze({
     page: 'https://esawebb.org/images/jades4/',
     licence: 'Creative Commons Attribution 4.0 International',
   }),
-  'drawing-star': Object.freeze({
-    file: 'ladder-drawing-star.svg',
-    kind: 'drawing',
-    credit: 'Planetaria.sk',
-    page: '',
-    licence: 'CC0',
+  delcep: Object.freeze({
+    file: 'ladder-delcep.jpg',
+    kind: 'photo',
+    credit: 'NASA/JPL-Caltech/M. Marengo (Iowa State)',
+    page: 'https://www.spitzer.caltech.edu/image/ssc2011-01a-standard-candle-in-the-wind',
+    licence: 'Spitzer Image Use Policy',
+    shows: true,
   }),
-  'drawing-globular': Object.freeze({
-    file: 'ladder-drawing-globular.svg',
-    kind: 'drawing',
-    credit: 'Planetaria.sk',
-    page: '',
-    licence: 'CC0',
+  tuc47: Object.freeze({
+    file: 'ladder-tuc47.jpg',
+    kind: 'photo',
+    credit: 'ESO',
+    page: 'https://eso.org/public/images/eso0620a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
-  'drawing-irregular': Object.freeze({
-    file: 'ladder-drawing-irregular.svg',
-    kind: 'drawing',
-    credit: 'Planetaria.sk',
-    page: '',
-    licence: 'CC0',
+  galcentre: Object.freeze({
+    file: 'ladder-galcentre.jpg',
+    kind: 'photo',
+    credit: 'ESO',
+    page: 'https://eso.org/public/images/eso0226a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
-  'drawing-spiral': Object.freeze({
-    file: 'ladder-drawing-spiral.svg',
-    kind: 'drawing',
-    credit: 'Planetaria.sk',
-    page: '',
-    licence: 'CC0',
+  lmc: Object.freeze({
+    file: 'ladder-lmc.jpg',
+    kind: 'photo',
+    credit: 'ESO/VMC Survey',
+    page: 'https://eso.org/public/images/eso1914a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
-  'drawing-cluster': Object.freeze({
-    file: 'ladder-drawing-cluster.svg',
-    kind: 'drawing',
-    credit: 'Planetaria.sk',
-    page: '',
-    licence: 'CC0',
+  andromeda: Object.freeze({
+    file: 'ladder-andromeda.jpg',
+    kind: 'photo',
+    credit:
+      'NASA, ESA, J. Dalcanton (University of Washington, USA), B. F. Williams (University of Washington, USA), L. C. Johnson (University of Washington, USA), the PHAT team, and R. Gendler',
+    page: 'https://esahubble.org/images/heic1502a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
-  'drawing-supernova': Object.freeze({
-    file: 'ladder-drawing-supernova.svg',
-    kind: 'drawing',
-    credit: 'Planetaria.sk',
-    page: '',
-    licence: 'CC0',
+  virgo: Object.freeze({
+    file: 'ladder-virgo.jpg',
+    kind: 'photo',
+    credit: 'Chris Mihos (Case Western Reserve University)/ESO',
+    page: 'https://eso.org/public/images/eso1525a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
+  coma: Object.freeze({
+    file: 'ladder-coma.jpg',
+    kind: 'photo',
+    credit:
+      'NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: D. Carter (Liverpool John Moores University) and the Coma HST ACS Treasury Team',
+    page: 'https://esahubble.org/images/heic0813a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
+  bullet: Object.freeze({
+    file: 'ladder-bullet.jpg',
+    kind: 'photo',
+    credit:
+      'NASA, ESA, CSA, STScI, J. Jee (Yonsei University, UC Davis), S. Cha (Yonsei University), K. Finner (Caltech/IPAC)',
+    page: 'https://esawebb.org/images/bullet-cluster/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
+  sn1997ff: Object.freeze({
+    file: 'ladder-sn1997ff.jpg',
+    kind: 'photo',
+    credit: 'NASA/ESA, Adam Riess (Space Telescope Science Institute, Baltimore, MD)',
+    page: 'https://esahubble.org/images/opo0109b/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
 });

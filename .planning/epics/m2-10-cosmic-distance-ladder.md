@@ -241,3 +241,8 @@ strips). Decisions made:
   never cut.
 
 ## Status
+- C7, photographs: the nine objects that were drawings now show real photographs (ESO, ESA/Hubble, ESA/Webb,
+  Spitzer), each with its own registry record, a credit and, in the credit line, a few words on what it shows
+  (infrared, the host or a part, a field and not the object). No drawing is left; the six drawings and their
+  records were removed. The last line under the edge label has room (EDGE_ROOM 48). SN 1994D: no distance by
+  supernova light without an assumed rate was found; the caveat stays (see the model document).

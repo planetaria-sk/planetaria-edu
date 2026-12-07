@@ -739,7 +739,7 @@ find('#pictures').append(
     const picture = PICTURES[id];
     const tokens = {
       name: names.join(', '),
-      kind: say(`pictures.${picture.kind}`),
+      kind: `${say(`pictures.${picture.kind}`)}${picture.shows ? `, ${say(`pictures.shows.${id}`)}` : ''}`,
       credit: picture.credit,
       licence: picture.licence,
     };

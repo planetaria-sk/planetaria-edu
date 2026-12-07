@@ -1,0 +1,32 @@
+{
+  "id": "ladder-bullet",
+  "title": "The Bullet Cluster, Webb NIRCam infrared image (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, ESA, CSA, STScI, J. Jee (Yonsei University, UC Davis), S. Cha (Yonsei University), K. Finner (Caltech/IPAC)",
+  "source_url": "https://esawebb.org/images/bullet-cluster/",
+  "download_url": "https://cdn.esawebb.org/archives/images/screen/bullet-cluster.jpg",
+  "attribution": "NASA, ESA, CSA, STScI, J. Jee (Yonsei University, UC Davis), S. Cha (Yonsei University), K. Finner (Caltech/IPAC)",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Webb terms (https://esawebb.org/copyright/): released under Creative Commons Attribution 4.0 International; no third-party copyright is named, and the image uses no X-ray data. Cropped to the centre, 537 x 537 pixels of the 1280 x 537 pixel screen size, and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-bullet.jpg",
+    "tier": "repository",
+    "sha256": "d22ee77f4f8b73e76db123168c1477e8ea4faf9cdbf80eaaebfd31220d927dc8"
+  }
+}

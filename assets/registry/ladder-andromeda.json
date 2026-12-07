@@ -1,0 +1,32 @@
+{
+  "id": "ladder-andromeda",
+  "title": "Andromeda galaxy, Hubble PHAT mosaic (heic1502a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, ESA, J. Dalcanton (University of Washington, USA), B. F. Williams (University of Washington, USA), L. C. Johnson (University of Washington, USA), the PHAT team, and R. Gendler",
+  "source_url": "https://esahubble.org/images/heic1502a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/screen/heic1502a.jpg",
+  "attribution": "NASA, ESA, J. Dalcanton (University of Washington, USA), B. F. Williams (University of Washington, USA), L. C. Johnson (University of Washington, USA), the PHAT team, and R. Gendler",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms (https://esahubble.org/copyright/): released under Creative Commons Attribution 4.0 International; no separate copyright is named on the image page (R. Gendler is credited in the full credit line, which is kept). Cropped to 300 x 300 pixels beside the nucleus of the 1280 x 409 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-andromeda.jpg",
+    "tier": "repository",
+    "sha256": "1b110b99a0be5217b828f89c569178da6d3b96e2c07f2edc32cf06840dc8f3de"
+  }
+}

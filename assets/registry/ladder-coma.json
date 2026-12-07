@@ -1,0 +1,32 @@
+{
+  "id": "ladder-coma",
+  "title": "The core of the Coma cluster, Hubble ACS (heic0813a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: D. Carter (Liverpool John Moores University) and the Coma HST ACS Treasury Team",
+  "source_url": "https://esahubble.org/images/heic0813a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/screen/heic0813a.jpg",
+  "attribution": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: D. Carter (Liverpool John Moores University) and the Coma HST ACS Treasury Team",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms as for the Andromeda galaxy; no separate copyright is named. Cropped to 909 x 909 pixels of the 1280 x 909 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-coma.jpg",
+    "tier": "repository",
+    "sha256": "d8440a010a00c5fd3f181769093310d12650a29093916ac3ecb17e0aee66167b"
+  }
+}
