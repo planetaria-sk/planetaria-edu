@@ -1,0 +1,32 @@
+{
+  "id": "ladder-polaris",
+  "title": "Polaris A and its close companion, Hubble ACS near-ultraviolet (opo0602d) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, ESA, N. Evans (Harvard-Smithsonian CfA), and H. Bond (STScI)",
+  "source_url": "https://esahubble.org/images/opo0602d/",
+  "download_url": "https://cdn.esahubble.org/archives/images/screen/opo0602d.jpg",
+  "attribution": "NASA, ESA, N. Evans (Harvard-Smithsonian CfA), and H. Bond (STScI)",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms (https://esahubble.org/copyright/): released under Creative Commons Attribution 4.0 International; no separate copyright is named on the image page. Near-ultraviolet, 220 nm. Cropped to the central 800 x 800 pixels of the 1280 x 1280 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-polaris.jpg",
+    "tier": "repository",
+    "sha256": "84d0e10d040ba854bc14a7cd0a3cf04bdbdb5f1b226ed93966e1fcacc05be319"
+  }
+}

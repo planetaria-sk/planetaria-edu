@@ -38,13 +38,6 @@ export const PICTURES = Object.freeze({
     page: 'https://esahubble.org/images/potw1343a/',
     licence: 'Creative Commons Attribution 4.0 International',
   }),
-  betelgeuse: Object.freeze({
-    file: 'ladder-betelgeuse.jpg',
-    kind: 'photo',
-    credit: "ALMA (ESO/NAOJ/NRAO)/E. O'Gorman/P. Kervella",
-    page: 'https://eso.org/public/images/potw1726a/',
-    licence: 'Creative Commons Attribution 4.0 International',
-  }),
   m101: Object.freeze({
     file: 'ladder-m101.jpg',
     kind: 'photo',
@@ -91,14 +84,6 @@ export const PICTURES = Object.freeze({
     licence: 'Creative Commons Attribution 4.0 International',
     shows: true,
   }),
-  galcentre: Object.freeze({
-    file: 'ladder-galcentre.jpg',
-    kind: 'photo',
-    credit: 'ESO',
-    page: 'https://eso.org/public/images/eso0226a/',
-    licence: 'Creative Commons Attribution 4.0 International',
-    shows: true,
-  }),
   lmc: Object.freeze({
     file: 'ladder-lmc.jpg',
     kind: 'photo',
@@ -110,10 +95,9 @@ export const PICTURES = Object.freeze({
   andromeda: Object.freeze({
     file: 'ladder-andromeda.jpg',
     kind: 'photo',
-    credit:
-      'NASA, ESA, J. Dalcanton (University of Washington, USA), B. F. Williams (University of Washington, USA), L. C. Johnson (University of Washington, USA), the PHAT team, and R. Gendler',
-    page: 'https://esahubble.org/images/heic1502a/',
-    licence: 'Creative Commons Attribution 4.0 International',
+    credit: 'Astrobond',
+    page: 'https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_M31.jpg',
+    licence: 'Creative Commons Attribution-ShareAlike 4.0 International',
     shows: true,
   }),
   virgo: Object.freeze({
@@ -127,9 +111,8 @@ export const PICTURES = Object.freeze({
   coma: Object.freeze({
     file: 'ladder-coma.jpg',
     kind: 'photo',
-    credit:
-      'NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: D. Carter (Liverpool John Moores University) and the Coma HST ACS Treasury Team',
-    page: 'https://esahubble.org/images/heic0813a/',
+    credit: 'Taavi Niittee/Tõrva Astronoomiaklubi',
+    page: 'https://commons.wikimedia.org/wiki/File:Coma_cluster_from_Estonia.jpg',
     licence: 'Creative Commons Attribution 4.0 International',
     shows: true,
   }),
@@ -149,5 +132,44 @@ export const PICTURES = Object.freeze({
     page: 'https://esahubble.org/images/opo0109b/',
     licence: 'Creative Commons Attribution 4.0 International',
     shows: true,
+  }),
+  venus: Object.freeze({
+    file: 'ladder-venus.jpg',
+    kind: 'photo',
+    credit: 'NASA/JPL',
+    page: 'https://science.nasa.gov/photojournal/venus-computer-simulated-global-view-centered-at-180-degrees-east-longitude',
+    licence: 'JPL Image Use Policy',
+    shows: true,
+  }),
+  polaris: Object.freeze({
+    file: 'ladder-polaris.jpg',
+    kind: 'photo',
+    credit: 'NASA, ESA, N. Evans (Harvard-Smithsonian CfA), and H. Bond (STScI)',
+    page: 'https://esahubble.org/images/opo0602d/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
+  vega: Object.freeze({
+    file: 'ladder-vega.jpg',
+    kind: 'photo',
+    credit: 'Chuck Ayoub',
+    page: 'https://commons.wikimedia.org/wiki/File:Star-Vega.png',
+    licence: 'Creative Commons Zero 1.0 Universal',
+    shows: true,
+  }),
+  abell370: Object.freeze({
+    file: 'ladder-abell370.jpg',
+    kind: 'photo',
+    credit: 'NASA, ESA/Hubble, HST Frontier Fields',
+    page: 'https://esahubble.org/images/heic1711a/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
+  'drawing-star': Object.freeze({
+    file: 'ladder-drawing-star.svg',
+    kind: 'drawing',
+    credit: 'Planetaria.sk',
+    page: '',
+    licence: 'CC0',
   }),
 });

@@ -237,7 +237,8 @@ p {
 .otext[data-align='right'] {
   text-align: right;
 }
-.otext .name {
+.otext .name,
+.otext .alias {
   font-weight: 700;
 }
 .otext .dist {

@@ -246,3 +246,9 @@ strips). Decisions made:
   (infrared, the host or a part, a field and not the object). No drawing is left; the six drawings and their
   records were removed. The last line under the edge label has room (EDGE_ROOM 48). SN 1994D: no distance by
   supernova light without an assumed rate was found; the caveat stays (see the model document).
+- C8, objects and pictures, round 4: Venus on the radar rung (least distance, 38.2 million km); Polaris (Hubble
+  parallax of Polaris B) and Vega on the parallax rung in place of Betelgeuse; Abell 370 on the redshift rung;
+  Coma renamed "kopa galaxií Coma"; the Bullet Cluster named 1E 0657-56 with "(Bullet Cluster)" on a second line;
+  the redshift beside every distance beyond 1 Gly. Pictures: Coma (Niittee, CC BY 4.0), Andromeda with M32 and
+  M110 (Astrobond, CC BY-SA 4.0), Abell 370 (ESA/Hubble, CC BY 4.0), Venus (Magellan radar, NASA/JPL), Polaris
+  (Hubble, near-ultraviolet), Vega (Ayoub, CC0); the Cepheids of the Galactic centre are one drawn star.

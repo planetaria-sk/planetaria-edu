@@ -97,6 +97,7 @@ const object = (id, rung, distance, picture, distanceSource, methodSource, redsh
 
 const gaia = (/** @type {number} */ index) => distanceOfParallax(STARS[index].parallax);
 const delCepIndex = STARS.findIndex((star) => star.id === 'delCep');
+const vegaIndex = STARS.findIndex((star) => star.id === 'vega');
 
 /**
  * Nearest first, within each rung. The sources were opened on 2026-12-07;
@@ -110,6 +111,14 @@ export const OBJECTS = Object.freeze([
     'moon',
     'https://arxiv.org/abs/1309.6294',
     'https://arxiv.org/abs/1309.6294',
+  ),
+  object(
+    'venus',
+    'radar',
+    38.2e9,
+    'venus',
+    `${NASA}venusfact.html`,
+    'https://www.nasa.gov/directorates/heo/scan/images/history/March1961.html',
   ),
   object(
     'sun',
@@ -136,12 +145,20 @@ export const OBJECTS = Object.freeze([
     'https://arxiv.org/abs/2104.14972',
   ),
   object(
-    'betelgeuse',
+    'vega',
     'parallax',
-    PARSEC / 6.56e-3,
-    'betelgeuse',
-    'https://arxiv.org/abs/1706.06020',
-    'https://arxiv.org/abs/1706.06020',
+    gaia(vegaIndex),
+    'vega',
+    STARS[vegaIndex].source,
+    STARS[vegaIndex].source,
+  ),
+  object(
+    'polaris',
+    'parallax',
+    PARSEC / 6.26e-3,
+    'polaris',
+    'https://arxiv.org/abs/1712.08139',
+    'https://arxiv.org/abs/1712.08139',
   ),
   object(
     'delCep',
@@ -163,7 +180,7 @@ export const OBJECTS = Object.freeze([
     'galcentre',
     'cepheids',
     7.9e3 * PARSEC,
-    'galcentre',
+    'drawing-star',
     'https://arxiv.org/abs/1111.6359',
     'https://arxiv.org/abs/1111.6359',
   ),
@@ -241,6 +258,15 @@ export const OBJECTS = Object.freeze([
     'https://arxiv.org/abs/astro-ph/0608407',
     'https://arxiv.org/abs/2112.04510',
     0.296,
+  ),
+  object(
+    'abell370',
+    'redshift',
+    toDistance(0.375),
+    'abell370',
+    'https://arxiv.org/abs/1805.08789',
+    'https://arxiv.org/abs/1805.08789',
+    0.375,
   ),
   object(
     'jades',

@@ -1,0 +1,32 @@
+{
+  "id": "ladder-venus",
+  "title": "Venus, Magellan radar mosaic in simulated colour (PIA00104) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/JPL",
+  "source_url": "https://science.nasa.gov/photojournal/venus-computer-simulated-global-view-centered-at-180-degrees-east-longitude",
+  "download_url": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia00/pia00104/PIA00104.jpg",
+  "attribution": "NASA/JPL",
+  "licence": {
+    "name": "JPL Image Use Policy",
+    "url": "https://www.jpl.nasa.gov/jpl-image-use-policy/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "JPL Image Use Policy: images may be used for any purpose without prior permission, unless otherwise noted; the image page names no third-party copyright. A computer-simulated global view built from Magellan synthetic aperture radar mosaics; the colour is simulated. Reduced from 4096 x 4096 to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-venus.jpg",
+    "tier": "repository",
+    "sha256": "017982bc2da31b1e3bd9a848499f5e2028c561c6b737224072de07ba4a242a6f"
+  }
+}

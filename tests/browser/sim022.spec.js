@@ -466,6 +466,9 @@ test.describe('SIM-022 behaviour', () => {
   }
 
   // SIM-022.5: an object farther than 1 Gly shows the redshift of its source beside its distance.
+  const zPattern = (digits) =>
+    new RegExp(String.raw`Gly\s*\(z\s*=\s*${digits.replace(',', '[.,]')}\)`);
+
   test('objects farther than 1 Gly show their published redshift, in both views', async ({
     page,
   }) => {
@@ -479,16 +482,16 @@ test.describe('SIM-022 behaviour', () => {
     };
     await tid(page, 'rung-redshift').click();
     for (const id of ['quasar3c273', 'bullet', 'abell370', 'jades']) {
-      await expect(tid(page, `object-${id}`)).toContainText(`(z\u00a0=\u00a0${Z[id]})`);
+      await expect(tid(page, `object-${id}`)).toHaveText(zPattern(Z[id]));
     }
     await tid(page, 'rung-supernovae').click();
-    await expect(tid(page, 'object-sn1997ff')).toContainText(`(z\u00a0=\u00a0${Z.sn1997ff})`);
-    await expect(tid(page, 'object-coma')).not.toContainText('z\u00a0=');
-    await expect(tid(page, 'object-sn1994d')).not.toContainText('z\u00a0=');
+    await expect(tid(page, 'object-sn1997ff')).toHaveText(zPattern(Z.sn1997ff));
+    await expect(tid(page, 'object-coma')).not.toContainText('(z');
+    await expect(tid(page, 'object-sn1994d')).not.toContainText('(z');
     await goView(page, 'where');
-    await expect(tid(page, 'where-quasar3c273')).toContainText(`(z\u00a0=\u00a0${Z.quasar3c273})`);
-    await expect(tid(page, 'where-jades')).toContainText(`(z\u00a0=\u00a0${Z.jades})`);
-    await expect(tid(page, 'where-proxima')).not.toContainText('z\u00a0=');
+    await expect(tid(page, 'where-quasar3c273')).toHaveText(zPattern(Z.quasar3c273));
+    await expect(tid(page, 'where-jades')).toHaveText(zPattern(Z.jades));
+    await expect(tid(page, 'where-proxima')).not.toContainText('(z');
   });
 
   test('the Bullet Cluster is named 1E 0657-56, with its other name on a second line', async ({

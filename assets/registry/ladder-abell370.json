@@ -1,0 +1,32 @@
+{
+  "id": "ladder-abell370",
+  "title": "The galaxy cluster Abell 370, Hubble Frontier Fields (heic1711a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, ESA/Hubble, HST Frontier Fields",
+  "source_url": "https://esahubble.org/images/heic1711a/",
+  "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/The_last_of_the_Frontier_Fields_%E2%80%94_Abell_370.jpg/960px-The_last_of_the_Frontier_Fields_%E2%80%94_Abell_370.jpg",
+  "attribution": "NASA, ESA/Hubble, HST Frontier Fields",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms (https://esahubble.org/copyright/): released under Creative Commons Attribution 4.0 International, and the Wikimedia Commons file page of the same image states CC BY 4.0 with the source heic1711a. Visible and near-infrared light. Cropped to 960 x 960 pixels of the 960 x 1068 pixel Commons reduction and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-abell370.jpg",
+    "tier": "repository",
+    "sha256": "0069bbfed30f4e0d71e00df5910a682c21da71f033e75ca2943e288dc8d5e670"
+  }
+}

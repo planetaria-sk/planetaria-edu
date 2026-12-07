@@ -1,0 +1,32 @@
+{
+  "id": "ladder-vega",
+  "title": "Vega, amateur photograph by Chuck Ayoub, 2025 (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "Chuck Ayoub",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Star-Vega.png",
+  "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Star-Vega.png",
+  "attribution": "Chuck Ayoub",
+  "licence": {
+    "name": "Creative Commons Zero 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "Dedicated to the public domain under CC0 1.0 on the Wikimedia Commons file page by the author (Celestron RASA, ZWO ASI533MC colour camera, 3 hours, 20 March 2025); no condition. Credit given as a courtesy. Reduced from 2477 x 2689 to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-vega.jpg",
+    "tier": "repository",
+    "sha256": "abbc9128220ad41c742e7b4008423389c5d442d66b5243639eedb7d7c626e99c"
+  }
+}

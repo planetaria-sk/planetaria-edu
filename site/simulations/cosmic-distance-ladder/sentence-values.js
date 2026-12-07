@@ -17,6 +17,7 @@ export function sentenceValues(formatNumber) {
       error: formatNumber(0.2, 1),
       unit: 'kpc',
     },
+    'sim022.caption.polaris': { hst: formatNumber(6.26, 2), hip: formatNumber(7.54, 2) },
     'sim022.caption.sn1994d': { rate: formatNumber(65, 0) },
     'sim022.crisis.text': {
       ladder: formatNumber(H0_LADDER.value, 2),

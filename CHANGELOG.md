@@ -7,6 +7,10 @@ Versioning: Semantic Versioning.
 
 ### Added
 
+- SIM-022, round 4: Venus, Vega, Polaris and Abell 370 as objects (Betelgeuse removed), 1E 0657-56 and
+  "kopa galaxií Coma" as names, the published redshift after each distance beyond 1 Gly, a wide photograph of
+  the Andromeda galaxy with M32 and M110, new pictures with registry records, and one drawn star for the
+  Cepheids of the Galactic centre.
 - SIM-022: real photographs (ESO, ESA/Hubble, ESA/Webb, Spitzer) in place of the nine drawings, each with a
   registry record, a credit and a few words on what it shows; the edge label has more room.
 - SIM-022, the cosmic distance ladder (Rebrík kozmických vzdialeností), revision 2: two views.

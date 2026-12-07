@@ -104,6 +104,20 @@ function tickNode(/** @type {number} */ distance) {
 }
 
 const objectName = (/** @type {string} */ id) => say(`object.${id}`);
+/** Objects that carry a second name, on a second line of the label. */
+const ALIASED = new Set(['bullet']);
+/** The name of an object for a label: its name and, where it has one, the other name below. */
+const nameNodes = (/** @type {string} */ id) => [
+  el('span', { class: 'name', text: objectName(id) }),
+  ...(ALIASED.has(id) ? [el('span', { class: 'alias', text: say(`object.${id}.alias`) })] : []),
+];
+/** A redshift with as many decimals as its source prints. @param {number} z */
+const redshiftText = (z) => formatNumber(z, String(z).split('.')[1]?.length ?? 0);
+/** The distance of an object; beyond 1 Gly its published redshift follows (SIM-022.5). */
+const objectDistance = (/** @type {{ distance: number, redshift?: number }} */ one) =>
+  one.redshift !== undefined && one.distance > 1e9 * LIGHT_YEAR
+    ? `${distanceText(one.distance)} ${say('label.redshift', { z: redshiftText(one.redshift) }).replaceAll(' ', NO_BREAK)}`
+    : distanceText(one.distance);
 const rungName = (/** @type {string} */ id) => say(`rung.${id}`);
 const byId = (/** @type {string} */ id) =>
   /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id));
@@ -367,7 +381,7 @@ function captionText(id) {
   if (one.redshift !== undefined) {
     parts.push(
       say('caption.redshift', {
-        z: formatNumber(one.redshift, one.redshift < 1 ? 3 : 2),
+        z: redshiftText(one.redshift),
         time: timeText(/** @type {number} */ (travelTime(id))),
       }),
     );
@@ -390,10 +404,7 @@ function buildDetailOverlay(overlay, layout) {
           'data-align': box.align,
           style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
         },
-        [
-          el('span', { class: 'name', text: name }),
-          el('span', { class: 'dist', text: distanceText(one.distance) }),
-        ],
+        [...nameNodes(box.id), el('span', { class: 'dist', text: objectDistance(one) })],
       ),
     );
     const pic = pictureNode(one.picture, name, layout.picture);
@@ -472,7 +483,7 @@ function showDetail(state) {
       const kind = PICTURES[one.picture].kind;
       return el('li', {}, [
         el('strong', { text: objectName(objectId) }),
-        `: ${distanceText(one.distance)}. ${captionText(objectId)} (${say(`pictures.${kind}`)}) `,
+        `: ${objectDistance(one)}. ${captionText(objectId)} (${say(`pictures.${kind}`)}) `,
         el('a', { href: one.distanceSource, text: say('captions.source') }),
         ', ',
         el('a', { href: one.methodSource, text: say('captions.method') }),
@@ -637,13 +648,13 @@ function showWhere(state) {
     setZoom(parts.zoom, one.percent);
     parts.bar.style.background = COLORS[/** @type {keyof typeof COLORS} */ (one.rung)];
     parts.text.replaceChildren(
-      el('span', { class: 'name', text: objectName(one.id) }),
+      ...nameNodes(one.id),
       el('span', {
         class: 'dist',
         text:
           one.id === 'sun'
             ? `${figures(one.distance / distanceUnit(one.distance).size, 1)}${NO_BREAK}${say('unit.au')} (${say('label.minutes', { value: figures(one.distance / SPEED_OF_LIGHT / 60, 2) })})`
-            : distanceText(one.distance),
+            : objectDistance({ distance: one.distance, redshift: byId(one.id).redshift }),
       }),
       el('span', {
         style: `color:${COLORS[/** @type {keyof typeof COLORS} */ (one.rung)]};font-weight:700`,

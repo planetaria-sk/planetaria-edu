@@ -1,0 +1,30 @@
+{
+  "id": "ladder-drawing-star",
+  "title": "Drawing of star, schematic",
+  "class": "original",
+  "kind": "illustration",
+  "author": "Planetaria.sk",
+  "attribution": "Planetaria.sk",
+  "licence": {
+    "name": "Creative Commons Zero 1.0 Universal (public domain dedication)",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "yes",
+    "modification": "yes",
+    "localisation": "yes",
+    "animation": "yes",
+    "redistribution": "yes"
+  },
+  "restrictions": "Drawn for this page. A schematic drawing, not a photograph of an object and not to scale; the page says so.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-drawing-star.svg",
+    "tier": "repository",
+    "sha256": "d312618f0f34665cde6760928584fd204965c0e7ce3de644fd22394186a70086"
+  }
+}

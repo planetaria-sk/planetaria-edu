@@ -107,7 +107,7 @@ export function labelTicks(ticks, gap = TICK_GAP) {
 export const detailRowFor = (
   /** @type {number} */ labelWidth,
   /** @type {number} */ picture = PICTURE,
-) => picture + 6 + (labelWidth >= 125 ? 46 : 62);
+) => picture + 6 + (labelWidth >= 125 ? 46 : 78);
 
 /** @param {number} width The width of a stage, in logical pixels. */
 export const labelWidthFor = (width) => Math.min(176, Math.max(100, Math.floor(width / 5.6)));

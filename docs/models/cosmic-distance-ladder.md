@@ -65,10 +65,12 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 | Value | Source | Entry |
 |---|---|---|
 | Moon | Murphy 2013, arXiv:1309.6294 | mean distance 385 000.6 km; round trip 2.56 s |
+| Venus | NSSDC Venus Fact Sheet; method: NASA, "March 1961 - Antennas Conducted Radar Experiments" (JPL radar experiments "to determine Venus' distance from the Earth") | minimum distance from the Earth, 38.2 million km |
 | Sun, astronomical unit | IAU 2012 Resolution B2 | exactly 149 597 870 700 m |
 | Saturn | Di Ruscio et al. 2020 (Cassini radio ranging) | semimajor axis 9.53707032 au |
 | Proxima Centauri | Gaia DR3 | parallax 768.0665 mas |
-| Betelgeuse | Harper et al. 2008 | parallax 6.56 mas |
+| Vega | Hipparcos, HIP 91262 (VizieR I/239), as on the page on parallax | parallax 128.93 +/- 0.55 mas |
+| Polaris | Bond et al. 2018, arXiv:1712.08139, abstract | Hubble parallax of Polaris B, the companion of the Cepheid, 6.26 +/- 0.24 mas (Hipparcos 7.54 +/- 0.11 mas); Polaris is a classical Cepheid (Evans et al. 2008, arXiv:0806.4904) |
 | Delta Cephei | Gaia DR3, Benedict et al. 2002 | parallax 3.5551 mas |
 | 47 Tucanae | Chen et al. 2018 | 4.45 kpc |
 | Cepheids of the Galactic centre | Matsunaga et al. 2011, Nature 477, 188, arXiv:1111.6359 | "The mean distance is 7.9 kiloparsecs (kpc), with standard error of the mean +-0.2 kpc", Cepheids within 40 pc of the central black hole |
@@ -77,8 +79,8 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 | M101 | Shappee and Stanek 2011, arXiv:1012.3747 | 6.4 Mpc |
 | Virgo cluster | Freedman et al. 2001, Table 8 | Table 8, "Virgo Cluster 30.81 0.04 14.6 0.3" (mu0, D in Mpc), from Cepheids in NGC 4321, 4496A, 4535, 4536, 4548 |
 | SN 1994D | Jha et al. 2007, Table 4 | mu0 + 5 log h65 = 31.187 +/- 0.067; see above |
-| Coma cluster | Scolnic et al. 2025, arXiv:2409.14546 | 98.5 +/- 2.2 Mpc |
-| 3C 273, Bullet Cluster, JADES-GS-z14-0 | redshifts 0.158339, 0.296, 14.32 (Carniani et al. 2024) | distance computed |
+| Coma cluster ("kopa galaxií Coma") | Scolnic et al. 2025, arXiv:2409.14546 | 98.5 +/- 2.2 Mpc |
+| 3C 273, 1E 0657-56 (Bullet Cluster), Abell 370, JADES-GS-z14-0 | redshifts 0.158339 (NED), 0.296 (Clowe et al. 2006), 0.375 (Strait et al. 2018, arXiv:1805.08789; Lagattuta et al. 2017, arXiv:1611.01513), 14.32 (Carniani et al. 2024) | distance computed |
 | Ladder rate, peak magnitude | Riess et al. 2022, arXiv:2112.04510 | 73.04 +/- 1.04; M = -19.253 +/- 0.027 |
 | Early rate, matter density | Planck 2018 VI, arXiv:1807.06209 | 67.4 +/- 0.5; Omega_m = 0.315 |
 | Radiation density | Gott et al. 2005 | 8.35e-5 |
@@ -105,3 +107,12 @@ rebrík kozmických vzdialeností (distance ladder), priečka (rung), kalibráci
 paralaxa, cefeidy, supernovy typu Ia, červený posun (redshift), Hubblova konštanta, neistota
 (uncertainty), kopa galaxií (galaxy cluster), okraj pozorovateľného vesmíru (edge of the observable
 universe), gravitačné vlny (gravitational waves), baryónové akustické oscilácie.
+
+## Redshift beside the distance (round 4)
+
+An object farther than 1 Gly shows its published redshift after the distance, "31.2 Gly (z = 14.32)", with as
+many decimals as the source prints: 3C 273 0.158339, 1E 0657-56 0.296, Abell 370 0.375, JADES-GS-z14-0 14.32 and
+SN 1997ff 1.7 (Riess et al. 2001, abstract: "z=1.7+/-0.1" from the photometry; its host has a "very tentative
+spectroscopic redshift of 1.755", which the page does not use). Venus is at its least distance (the object does
+not move on the page). SN 1994D keeps the Jha et al. distance (owner, round 4); the tip of the red giant branch
+distance of Hatt et al. 2018 is another method and stays only in this note.
