@@ -2,7 +2,8 @@
 
 Milestone: M2
 
-Contract status: APPROVED 2026-12-07 by the owner, with the requirement file
+Contract status: APPROVED 2026-12-07 by the owner, amended the same day for revision 2 of
+the requirement (see Amendments), with the requirement file
 `docs/requirements/simulations/sim-022-cosmic-distance-ladder.md`, the title "Rebrík
 kozmických vzdialeností" and the address `cosmic-distance-ladder/`.
 
@@ -97,5 +98,38 @@ code): no formula of another page is written a second time. Model page in `docs/
       fresh read-only agent; CI green on the commit that is merged.
 
 ## Amendments (decisions made while building, and anything approved later)
+
+### Revision 2 of the requirement, 2026-12-07 (owner)
+
+The owner reviewed the built page (one picture, then three steps) and asked for a new
+design, approved from a second sketch. Requirement revision 2 replaces revision 1 in full,
+and this amendment replaces the Scope, the Decisions and the acceptance line "SIM-022.1 to
+.11" above. Everything else in this contract stands.
+
+- Scope: the page has two views, "Rebrík" (an upright ladder with the detail of a chosen
+  rung) and "Kde ten objekt naozaj je" (one distance line with seven objects as bars and
+  five live sliders). In addition a reserved page at `site/simulations/crisis-in-cosmology/`
+  with the title "Kríza v kozmológii", made the way the platform's reserved pages are made,
+  listed on the home page under "Pripravujeme".
+- The work continues on the existing branch. Model code, sources and tests that still
+  apply are kept; the three steps, the horizontal ladder and their tests are removed. No
+  history is rewritten.
+- Decided: rungs run from top to bottom; the further methods are beside the ladder and
+  hidden by default; the default rung is the Cepheids; errors add in quadrature; units are
+  au, then ly, kly, Mly, Gly; far objects by their distance today; the Hubble constant is a
+  link and not a rung; the Small Magellanic Cloud is not in view 2 (it would lie on the
+  Large one).
+- Decide and record, in addition: for every object, the source that shows by which method
+  its distance was measured (SIM-022.5); which place inside the Galaxy stands on the
+  Cepheid rung and with what caption; the parameters of the cosmology used for the
+  distances today and for the edge; for every picture the photograph, its licence as
+  verified on the source's own page, and its registry record, or the decision to draw it
+  (SIM-022.6); the size of each picture file, kept small.
+- Acceptance: SIM-022.1 to .17 each demonstrated by a named test or capture; a test proves
+  that no labels of view 2 lie on each other at 1440, 1024 and 390, also with a wider font;
+  a test proves that the bars, the ranges and the edge follow the sliders; the link to
+  `crisis-in-cosmology/` opens the reserved page; every photograph has a registry record
+  and a credit.
+- Version on merge: `v0.10.0`.
 
 ## Status
