@@ -63,11 +63,11 @@ export function labelTicks(ticks, gap = TICK_GAP) {
   return kept;
 }
 
-/** @param {number} width The width of a stage, in logical pixels. */
 /** The height of a row of view 1 for a label of this width. */
 export const detailRowFor = (/** @type {number} */ labelWidth) =>
   labelWidth >= 125 ? DETAIL_ROW : DETAIL_ROW + 16;
 
+/** @param {number} width The width of a stage, in logical pixels. */
 export const labelWidthFor = (width) => Math.min(150, Math.max(100, Math.floor(width / 6.5)));
 
 /**
@@ -194,7 +194,7 @@ export function detailLayout(detail, width) {
   };
 }
 
-/** @param {CanvasRenderingContext2D} ctx @param {number} x0 @param {number} x1 @param {number} y */
+/** @param {CanvasRenderingContext2D} ctx @param {number} x0 @param {number} x1 @param {number} y @param {number} height */
 function hatched(ctx, x0, x1, y, height) {
   ctx.save();
   ctx.beginPath();

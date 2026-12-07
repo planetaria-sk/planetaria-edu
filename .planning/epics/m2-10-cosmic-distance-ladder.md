@@ -187,4 +187,33 @@ and this amendment replaces the Scope, the Decisions and the acceptance line "SI
   and a credit.
 - Version on merge: `v0.10.0`.
 
+### Decisions made while building revision 2 (implementer, 2026-12-07), for the owner's review
+
+- B1, objects: seventeen, five rungs. Radar: Mesiac, Slnko, Saturn. Parallax: Proxima Centauri,
+  Betelgeuse, delta Cephei, 47 Tucanae. Cepheids: Veľký Magellanov mrak, Andromeda, M101, kopa vo
+  Panne. Supernovae: SN 1994D, kopa vo Vlasoch Bereniky, SN 1997ff. Redshift: 3C 273, Bullet
+  Cluster, JADES-GS-z14-0. View 2 shows seven of them: Slnko, Proxima, Veľký Magellanov mrak,
+  Andromeda, SN 1994D, 3C 273, JADES-GS-z14-0.
+- B2, no place inside our Galaxy stands on the Cepheid rung: no opened source gives a distance of a
+  Galactic place derived from Cepheids. The place was dropped. Delta Cephei is a parallax and
+  cluster-membership distance and stands on the parallax rung, with the caption saying so. The
+  parallax rung reaches 47 Tucanae (4.45 kpc, Chen et al. 2018).
+- B3, Saturn is located by Cassini radio ranging; radar is only stated to reach at least as far.
+  The caption says so.
+- B4, the edge of the observable universe is the particle horizon of the page's cosmology (flat,
+  H0 73.04, Omega_m 0.315, Omega_r 8.35e-5 from Gott et al. 2005): 42.6 Gly. The usual 46.5 Gly is
+  not reproduced (46.1 Gly with H0 67.4). The page shows 42.6 Gly and says it depends on H0.
+- B5, labels take two heights by turns (the sketch), widths fixed by the stage width, rows taller
+  for narrower labels; two places of one height keep 40 px apart so that pictures do not touch.
+- B6, pictures: photographs only where the agency's terms page shows free use (Moon, Sun, Saturn,
+  Proxima, M101, SN 1994D, 3C 273, Betelgeuse, JADES-GS-z14-0); drawings (own, CC0) for the rest.
+  The Betelgeuse picture is an ALMA radio image, the Moon picture a Clementine mosaic, the 3C 273
+  picture a coronagraph image; the captions say what each is.
+- B7, unsourced: that the distance of 3C 273, the Bullet Cluster and JADES-GS-z14-0 follows from the
+  redshift (the page says "computed by the model of the page"); the meaning of h65 for SN 1994D
+  (read at h65 = 1); the row of Virgo in Freedman et al. 2001 Table 8 (not checked against the
+  tables); no published distance of JADES-GS-z14-0; Omega_r from Gott, not Planck.
+- B8, the view keeps its labels at any width; narrow screens use more rows, never overlap. The
+  switch of labels hides all text of both views.
+
 ## Status

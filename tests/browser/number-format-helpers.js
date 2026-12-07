@@ -32,6 +32,7 @@ export const NAMES = [
   'MACSJ1149.5+2223',
   // The licence of the images and the edition of a catalogue.
   'CC BY 4.0',
+  'Creative Commons Attribution 4.0 International',
   'General Catalogue of Variable Stars 5.1',
   // The epoch of a frame of reference.
   'J2000.0',

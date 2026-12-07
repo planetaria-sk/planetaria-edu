@@ -21,7 +21,7 @@ import {
   UNCERTAINTY,
 } from '../../../site/lib/physics/ladder-data.js';
 import { comovingDistance, particleHorizon } from '../../../site/lib/physics/flat-cosmology.js';
-import { ASTRONOMICAL_UNIT, PARSEC } from '../../../site/lib/physics/constants.js';
+import { PARSEC } from '../../../site/lib/physics/constants.js';
 
 const KPC = 1e3 * PARSEC;
 const MPC = 1e6 * PARSEC;

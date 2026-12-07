@@ -67,7 +67,11 @@ const distanceText = (/** @type {number} */ metres) => {
 const percentText = (/** @type {number} */ percent) =>
   formatNumber(percent, percent < 0.01 ? 3 : 1);
 /** The range of a distance, with as many figures as it takes for its ends to differ. */
-function rangeText(/** @type {number} */ low, /** @type {number} */ high, distance) {
+function rangeText(
+  /** @type {number} */ low,
+  /** @type {number} */ high,
+  /** @type {number} */ distance,
+) {
   const unit = distanceUnit(distance);
   for (let significant = 3; significant < 8; significant++) {
     const a = figures(low / unit.size, significant);
@@ -210,7 +214,9 @@ const methodButtons = FURTHER_METHODS.map(({ id }) => {
     el('span', { class: 'name', text: say(`method.${id}`) }),
     el('span', { class: 'sub', text: say(`method.${id}.sub`) }),
   ]);
-  button.addEventListener('click', () => session.chooseMethod(id));
+  button.addEventListener('click', () => {
+    if (session.getState().further) session.chooseMethod(id);
+  });
   find('#further').append(el('li', {}, [button]));
   return { id, button };
 });
@@ -589,7 +595,7 @@ function show(state) {
   find('#view-ladder').hidden = state.view !== 'ladder';
   find('#view-where').hidden = state.view !== 'where';
   find('.ladder-grid').dataset.further = state.further ? 'on' : 'off';
-  furtherSwitch.checked = state.further;
+  /** @type {HTMLInputElement} */ (furtherSwitch).checked = state.further;
   find('#further-col').hidden = !state.further;
   find('#further-hidden').hidden = state.further;
   for (const { id, button } of rungButtons) {
@@ -623,8 +629,6 @@ session.subscribe((state) => {
   shownFrame = null;
   show(state);
 });
-// The first draw waits for the layout, so that the stage has its width.
-await new Promise((done) => requestAnimationFrame(done));
 show(currentState());
 new ResizeObserver(() => {
   axisSignature = '';

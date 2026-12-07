@@ -41,10 +41,10 @@ import { presetParameters } from './cepheid-state.js';
 
 /** The page opens on the ladder with the Cepheids chosen, as the owner decided (SIM-022.3). */
 export const DEFAULTS = Object.freeze({
-  view: 'ladder',
-  rung: 'cepheids',
-  further: false,
-  method: null,
+  view: /** @type {string} */ ('ladder'),
+  rung: /** @type {string} */ ('cepheids'),
+  further: /** @type {boolean} */ (false),
+  method: /** @type {string | null} */ (null),
 });
 export const VIEWS = Object.freeze(['ladder', 'where']);
 /** The seven objects on the distance line of view 2 (SIM-022.8), nearest first. */

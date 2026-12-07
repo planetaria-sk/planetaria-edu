@@ -7,11 +7,17 @@ Versioning: Semantic Versioning.
 
 ### Added
 
-- SIM-022, the cosmic distance ladder (Rebrík kozmických vzdialeností): eleven objects on a
-  logarithmic axis, five rungs (radar, parallax, Cepheids, type Ia supernovae, redshift) with their
-  reach and the bands they share, the chain under each distance, a slider of uncertainty for each
-  rung with the accumulated value, an enlarged linear view of the range, and the two published
-  rates of expansion with the range of the ladder. Slovak only (draft wording).
+- SIM-022, the cosmic distance ladder (Rebrík kozmických vzdialeností), revision 2: two views.
+  "Rebrík" is an upright ladder of five rungs (radar, parallax, Cepheids, type Ia supernovae,
+  redshift), further methods (gravitational sirens, baryon acoustic oscillations, the cosmic
+  microwave background) that a switch shows, and the detail of the chosen rung on a logarithmic
+  axis with pictures, distances and sources. "Kde ten objekt naozaj je" is one distance line from
+  the Sun to the edge of the observable universe with seven objects as bars, the reach of each
+  method, and five sliders of uncertainty. Distances of far objects and the edge come from the
+  flat model of the platform. Slovak only (draft wording).
+- The reserved page "Kríza v kozmológii" (`crisis-in-cosmology/`).
+- `flat-cosmology.js`: radiation density, the particle horizon, the age of the universe and the
+  light travel time.
 
 ## [0.9.0] - 2026-12-07
 
