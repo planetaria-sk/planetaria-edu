@@ -30,7 +30,7 @@ describe('SIM-022 the state of the page', () => {
     const cepheids = computeState({ rung: 'cepheids' }).detail;
     expect(cepheids.calibratedBy).toBe('parallax');
     expect(cepheids.calibrates).toBe('supernovae');
-    expect(cepheids.objects).toEqual(['lmc', 'andromeda', 'm101', 'virgo']);
+    expect(cepheids.objects).toEqual(['galcentre', 'lmc', 'andromeda', 'm101', 'virgo']);
     const radar = computeState({ rung: 'radar' }).detail;
     expect(radar.calibratedBy).toBeNull();
     expect(radar.calibrates).toBe('parallax');

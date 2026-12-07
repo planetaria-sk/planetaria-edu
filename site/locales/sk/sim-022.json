@@ -75,7 +75,7 @@
   "sim022.caption.andromeda": "Vzdialenosť z klasických cefeíd, merané Hubblovým teleskopom v blízkej infračervenej oblasti.",
   "sim022.caption.m101": "Vzdialenosť z cefeíd tejto galaxie, ukotvená na geometrickú vzdialenosť galaxie NGC 4258 z maserov.",
   "sim022.caption.virgo": "Priemer z cefeidových vzdialeností galaxií v kope, z projektu Hubblovho teleskopu na meranie H₀.",
-  "sim022.caption.sn1994d": "Vzdialenosť zo svetelnej krivky supernovy typu Ia v galaxii NGC 4526; hodnota z tabuľky závisí od normovania H₀ a stránka ju číta tak, ako je.",
+  "sim022.caption.sn1994d": "Vzdialenosť zo svetelnej krivky supernovy typu Ia v galaxii NGC 4526. Hodnota z tabuľky je modul vzdialenosti na stupnici s H₀ = {rate} km/s/Mpc, takže závisí od predpokladanej rýchlosti rozpínania; stránka ju číta tak, ako je.",
   "sim022.caption.coma": "Vzdialenosť z 12 supernov typu Ia v kope, ktorých jasnosť kalibruje rebrík Hubblovho teleskopu.",
   "sim022.caption.sn1997ff": "Supernova typu Ia pri z okolo 1,7, v čase objavu najvzdialenejšia; vzdialenosť dnes sa počíta z červeného posunu.",
   "sim022.caption.quasar3c273": "Vzdialenosť sa počíta z červeného posunu podľa modelu stránky; nie je to samostatné meranie.",
@@ -161,5 +161,7 @@
   "sim022.pictures.line": "{name} ({kind}): {credit}; licencia: {licence}; upravené: výrez a zmenšenie.",
   "sim022.pictures.line.drawing": "{name} ({kind}): {credit}; licencia: {licence}.",
   "sim022.alt.photo": "{name}, fotografia",
-  "sim022.alt.drawing": "{name}, kresba"
+  "sim022.alt.drawing": "{name}, kresba",
+  "sim022.object.galcentre": "cefeidy pri strede Galaxie",
+  "sim022.caption.galcentre": "Tri klasické cefeidy v jadrovej výduti Galaxie, v tesnej blízkosti stredu: stredná vzdialenosť z ich vzťahu medzi periódou a jasnosťou je {distance} {unit} s chybou strednej hodnoty {error} {unit} (Matsunaga a kol. 2011)."
 }

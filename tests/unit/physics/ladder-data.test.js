@@ -43,6 +43,7 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
       'betelgeuse',
       'delCep',
       'tuc47',
+      'galcentre',
       'lmc',
       'andromeda',
       'm101',
@@ -70,7 +71,9 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
     expect(['proxima', 'betelgeuse', 'tuc47', 'delCep'].map(rungOf)).toEqual(
       Array(4).fill('parallax'),
     );
-    expect(['lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(Array(4).fill('cepheids'));
+    expect(['galcentre', 'lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(
+      Array(5).fill('cepheids'),
+    );
     expect(['sn1994d', 'coma', 'sn1997ff'].map(rungOf)).toEqual(Array(3).fill('supernovae'));
     expect(['quasar3c273', 'bullet', 'jades'].map(rungOf)).toEqual(Array(3).fill('redshift'));
   });
@@ -115,6 +118,11 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
   // Shappee and Stanek 2011, arXiv:1012.3747: "D = 6.4 +- 0.2 (random) +- 0.5 (systematic) Mpc".
   it('puts M101 at 6.4 Mpc', () => close(distanceOf('m101'), 6.4 * MPC, 1e-12));
   // Freedman et al. 2001, arXiv:astro-ph/0012376, Table 8, Virgo: 14.6 +- 0.3 Mpc.
+  // Matsunaga et al. 2011, Nature 477, 188, arXiv:1111.6359: the Cepheids of the nuclear bulge,
+  // "The mean distance is 7.9 kiloparsecs (kpc), with standard error of the mean +-0.2 kpc".
+  it('puts the Cepheids of the Galactic centre at 7.9 kpc', () =>
+    close(distanceOf('galcentre'), 7.9 * KPC, 1e-12));
+
   it('puts the Virgo cluster at 14.6 Mpc', () => close(distanceOf('virgo'), 14.6 * MPC, 1e-12));
   // Jha et al. 2007, arXiv:astro-ph/0612666, Table 4: mu0 + 5 log h65 = 31.187 +- 0.067, read at
   // h65 = 1: 10^((31.187 - 25) / 5) Mpc = 17.3 Mpc.

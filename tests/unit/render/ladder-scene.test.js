@@ -128,7 +128,7 @@ describe('SIM-022.4 view 1: the detail of a rung', () => {
         for (const dot of layout.squeezed) {
           expect(dot.x < layout.scale.core.x0 || dot.x > layout.scale.core.x1).toBe(true);
         }
-        expect(layout.squeezed.length + layout.boxes.length).toBeLessThanOrEqual(17);
+        expect(layout.squeezed.length + layout.boxes.length).toBeLessThanOrEqual(18);
         expect(layout.squeezed.length).toBeGreaterThan(0);
       });
     }

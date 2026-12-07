@@ -10,6 +10,12 @@ import { COSMOLOGY, EDGE, H0_EARLY, H0_LADDER } from '../../lib/physics/ladder-d
 export function sentenceValues(formatNumber) {
   const gly = (/** @type {number} */ metres) => formatNumber(metres / (1e9 * LIGHT_YEAR), 1);
   return {
+    'sim022.caption.galcentre': {
+      distance: formatNumber(7.9, 1),
+      error: formatNumber(0.2, 1),
+      unit: 'kpc',
+    },
+    'sim022.caption.sn1994d': { rate: formatNumber(65, 0) },
     'sim022.crisis.text': {
       ladder: formatNumber(H0_LADDER.value, 2),
       ladderError: formatNumber(H0_LADDER.error, 2),

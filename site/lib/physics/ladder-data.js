@@ -160,6 +160,14 @@ export const OBJECTS = Object.freeze([
     'https://arxiv.org/abs/1807.07089',
   ),
   object(
+    'galcentre',
+    'cepheids',
+    7.9e3 * PARSEC,
+    'drawing-cluster',
+    'https://arxiv.org/abs/1111.6359',
+    'https://arxiv.org/abs/1111.6359',
+  ),
+  object(
     'lmc',
     'cepheids',
     10 ** (18.48 / 5 + 1) * PARSEC,
