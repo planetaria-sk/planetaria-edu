@@ -59,12 +59,13 @@ The picture of each view has the whole width of the module.
   universe.
 - SIM-022.5 Typical objects of the chosen rung stand on that axis at their published
   distances, each with a picture, its name and its distance, joined to its place on the
-  axis by a vertical line. At least: for radar and laser the Moon, the Sun and Saturn; for
-  parallax Proxima Centauri, Betelgeuse and one globular cluster; for the Cepheids one
+  axis by a vertical line. At least: for radar and laser the Moon, Venus, the Sun and Saturn; for
+  parallax Proxima Centauri, Vega, Polaris and one globular cluster; for the Cepheids one
   place inside the Galaxy where a source supports it, a Magellanic Cloud, the
   Andromeda galaxy, one galaxy with a supernova of type Ia, and the Virgo cluster; for the
   supernovae SN 1994D in NGC 4526 and two farther hosts; for the redshift the quasar 3C 273,
-  one cluster of galaxies and JADES-GS-z14-0. An object stands on a rung only if a source
+  two clusters of galaxies and JADES-GS-z14-0. Every object farther than 1 Gly also carries
+  its published redshift beside its distance, for example "31.2 Gly (z = 14.32)". An object stands on a rung only if a source
   shows that its distance has been measured by that method; where the method is a variant
   (for example Cepheids of type II), the caption says so.
 - SIM-022.6 The pictures are large enough to recognise the object, at least 72 px across at
