@@ -59,7 +59,7 @@ const TICKS_STACKED = 110;
 /** A stage narrower than this stacks the notes on the parts of the line, one to a row. */
 const STACK_BELOW = 700;
 /** The room under the strips for the label of the edge of the observable universe. */
-const EDGE_ROOM = 38;
+const EDGE_ROOM = 48;
 /** A stage narrower than this puts the note on the enlarged strips above the label of the edge. */
 const NOTE_STACK_BELOW = 900;
 const NOTE_ROOM = 18;

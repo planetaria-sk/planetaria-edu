@@ -443,4 +443,25 @@ test.describe('SIM-022 behaviour', () => {
       );
     }
   });
+
+  for (const [name, family] of [
+    ['system font', FONTS[0]],
+    ['wide font', FONTS[1]],
+  ]) {
+    test(`the last line of the edge label has room above the bottom of the picture, ${name}`, async ({
+      page,
+    }) => {
+      await openSim(page);
+      await useFont(page, family);
+      await goView(page, 'where');
+      const room = await page.evaluate(() => {
+        const stage = document.querySelector('[data-testid="stage"]').getBoundingClientRect();
+        const label = document.querySelector('[data-testid="edge-label"]');
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return stage.bottom - range.getBoundingClientRect().bottom;
+      });
+      expect(room).toBeGreaterThanOrEqual(6);
+    });
+  }
 });
