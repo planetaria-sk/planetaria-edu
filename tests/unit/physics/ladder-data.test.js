@@ -41,8 +41,8 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
       'saturn',
       'proxima',
       'betelgeuse',
-      'tuc47',
       'delCep',
+      'tuc47',
       'lmc',
       'andromeda',
       'm101',
@@ -67,7 +67,9 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
   it('puts each object on the rung of the method the sources name', () => {
     const rungOf = (id) => OBJECTS.find((o) => o.id === id).rung;
     expect(['moon', 'sun', 'saturn'].map(rungOf)).toEqual(['radar', 'radar', 'radar']);
-    expect(['proxima', 'betelgeuse', 'tuc47', 'delCep'].map(rungOf)).toEqual(Array(4).fill('parallax'));
+    expect(['proxima', 'betelgeuse', 'tuc47', 'delCep'].map(rungOf)).toEqual(
+      Array(4).fill('parallax'),
+    );
     expect(['lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(Array(4).fill('cepheids'));
     expect(['sn1994d', 'coma', 'sn1997ff'].map(rungOf)).toEqual(Array(3).fill('supernovae'));
     expect(['quasar3c273', 'bullet', 'jades'].map(rungOf)).toEqual(Array(3).fill('redshift'));
@@ -196,7 +198,7 @@ describe('SIM-022 the five rungs and their reach', () => {
   // regime"), and "planetary radar observations ... at least as far as the orbit of Saturn"
   // (Planetary Bistatic Radar, arXiv:1810.08712).
   it('radar and laser ranging: from the Moon to the orbit of Saturn', () => {
-    close(rung('radar').from, 384400e3, 1e-12);
+    close(rung('radar').from, 385000.6e3, 1e-12);
     close(rung('radar').to, 9.53707032 * 149597870700, 1e-12);
   });
 

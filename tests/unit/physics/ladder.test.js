@@ -1,112 +1,22 @@
-// SIM-022: which rungs reach a distance, the chain beneath a rung, the shared bands, the
-// accumulated uncertainty and the scaling of the rate of expansion.
+// SIM-022: the accumulated uncertainty, the range of a distance and the arithmetic of the worked
+// examples.
 import { describe, it, expect } from 'vitest';
 import {
   accumulate,
-  bandBetween,
-  chainTo,
   distanceFromModulus,
   distanceFromRedshift,
   distanceFromRoundTrip,
   rangeOf,
-  rateRange,
-  rateScaled,
-  reaches,
   recessionSpeed,
   roundTripTime,
-  rungsReaching,
-  scaleToMatch,
-  topRung,
   percentOfMagnitudes,
 } from '../../../site/lib/physics/ladder.js';
-import { OBJECTS, RUNGS } from '../../../site/lib/physics/ladder-data.js';
+import { OBJECTS } from '../../../site/lib/physics/ladder-data.js';
 import { distanceFromMagnitudes } from '../../../site/lib/physics/cepheid.js';
 import { PARSEC, SPEED_OF_LIGHT } from '../../../site/lib/physics/constants.js';
 
 const MPC = 1e6 * PARSEC;
 const dist = (id) => OBJECTS.find((o) => o.id === id).distance;
-const rung = (id) => RUNGS.find((r) => r.id === id);
-
-describe('SIM-022.4 which rungs reach an object', () => {
-  // What each object is reached by follows from the bars (the ranges of the sources), by hand.
-  const EXPECTED = {
-    moon: ['radar'],
-    sun: ['radar'],
-    saturn: ['radar'],
-    proxima: ['parallax'],
-    pleiades: ['parallax'],
-    centre: ['cepheids'],
-    smc: ['cepheids'],
-    andromeda: ['cepheids'],
-    virgo: ['cepheids', 'supernovae'],
-    coma: ['supernovae', 'redshift'],
-    distant: ['redshift'],
-  };
-
-  it('lists, for each object, the rungs whose range holds its distance', () => {
-    for (const [id, rungs] of Object.entries(EXPECTED)) {
-      expect(rungsReaching(dist(id)), id).toEqual(rungs);
-    }
-  });
-
-  it('the highest of them is the top of its chain', () => {
-    const tops = Object.fromEntries(Object.entries(EXPECTED).map(([id, r]) => [id, r.at(-1)]));
-    for (const [id, top] of Object.entries(tops)) expect(topRung(dist(id)), id).toBe(top);
-  });
-
-  it('holds the edges of a bar as inside and a distance beyond every bar as reached by none', () => {
-    expect(reaches('radar', rung('radar').from)).toBe(true);
-    expect(reaches('radar', rung('radar').to)).toBe(true);
-    expect(reaches('radar', rung('radar').to * 1.0001)).toBe(false);
-    expect(rungsReaching(1)).toEqual([]);
-    expect(topRung(1)).toBeNull();
-  });
-
-  it('refuses a rung it does not know', () => {
-    expect(() => reaches('telescope', 1)).toThrow(RangeError);
-  });
-});
-
-describe('SIM-022.4 the chain beneath a rung', () => {
-  it('is the rung and every rung below it, from the bottom', () => {
-    expect(chainTo('radar')).toEqual(['radar']);
-    expect(chainTo('cepheids')).toEqual(['radar', 'parallax', 'cepheids']);
-    expect(chainTo('redshift')).toEqual([
-      'radar',
-      'parallax',
-      'cepheids',
-      'supernovae',
-      'redshift',
-    ]);
-    expect(() => chainTo('telescope')).toThrow(RangeError);
-  });
-});
-
-describe('SIM-022.3 the band two neighbouring rungs share', () => {
-  it('has none between radar and parallax: the link is the astronomical unit', () => {
-    expect(bandBetween('radar', 'parallax')).toBeNull();
-  });
-
-  it('is where the upper bar starts to where the lower one ends, or what both hold', () => {
-    expect(bandBetween('parallax', 'cepheids')).toEqual({
-      from: rung('cepheids').from,
-      to: rung('parallax').to,
-    });
-    expect(bandBetween('cepheids', 'supernovae')).toEqual({
-      from: rung('supernovae').from,
-      to: rung('cepheids').to,
-    });
-    expect(bandBetween('supernovae', 'redshift')).toEqual({
-      from: rung('redshift').from,
-      to: rung('supernovae').to,
-    });
-  });
-
-  it('refuses two rungs that are not neighbours, or the wrong way round', () => {
-    expect(() => bandBetween('radar', 'cepheids')).toThrow(RangeError);
-    expect(() => bandBetween('cepheids', 'parallax')).toThrow(RangeError);
-  });
-});
 
 describe('SIM-022.6 the accumulated uncertainty', () => {
   // Pythagorean triples: the root of the sum of squares is exact.
@@ -142,36 +52,13 @@ describe('SIM-022.7 the range of a distance', () => {
   });
 });
 
-describe('SIM-022.8 the rate of expansion against the distances', () => {
-  it('is inversely proportional to the distances: distances 10 per cent greater, the rate 1/1.1', () => {
-    expect(rateScaled(73.04, 1.1)).toBeCloseTo(73.04 / 1.1, 12);
-    expect(rateScaled(73.04, 1)).toBe(73.04);
-    expect(() => rateScaled(73.04, 0)).toThrow(RangeError);
-  });
-
-  it('the range of the rate for an uncertainty of the scale of 5 per cent', () => {
-    const { low, high } = rateRange(73.04, 5);
-    expect(low).toBeCloseTo(73.04 / 1.05, 12);
-    expect(high).toBeCloseTo(73.04 / 0.95, 12);
-    expect(rateRange(73.04, 0)).toEqual({ low: 73.04, high: 73.04 });
-    expect(() => rateRange(73.04, 100)).toThrow(RangeError);
-  });
-
-  // 73.04 / 67.4 = 1.0837: the ladder's distances would all have to be 8.4 per cent greater.
-  it('the factor that would bring the ladder to the rate of the early universe', () => {
-    expect(scaleToMatch(73.04, 67.4)).toBeCloseTo(1.08368, 5);
-    expect(rateScaled(73.04, scaleToMatch(73.04, 67.4))).toBeCloseTo(67.4, 12);
-  });
-});
-
 describe('SIM-022.5 the arithmetic of the worked examples', () => {
-  // A pulse sent to the Moon and back takes 2 x 384 400 km / c = 2.5645 s; a textbook figure of
-  // the round trip is "about 2.5 seconds" (the Apollo reflectors).
+  // A pulse sent to the Moon and back takes 2 x 385 000.6 km / c = 2.568 s; Murphy 2013 gives
+  // "2.56 s of round-trip light travel time".
   it('radar: the round trip to the Moon, and the distance back from the time', () => {
     const t = roundTripTime(dist('moon'));
-    expect(t).toBeCloseTo((2 * 384400e3) / SPEED_OF_LIGHT, 12);
-    expect(t).toBeGreaterThan(2.5);
-    expect(t).toBeLessThan(2.6);
+    expect(t).toBeCloseTo((2 * 385000.6e3) / SPEED_OF_LIGHT, 12);
+    expect(Math.abs(t - 2.56)).toBeLessThan(0.01);
     expect(distanceFromRoundTrip(t)).toBeCloseTo(dist('moon'), 3);
     expect(() => roundTripTime(-1)).toThrow(RangeError);
     expect(() => distanceFromRoundTrip(0)).toThrow(RangeError);

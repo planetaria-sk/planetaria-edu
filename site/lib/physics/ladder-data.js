@@ -6,7 +6,7 @@
  * SI units: distances in metres.
  */
 import { ASTRONOMICAL_UNIT, PARSEC } from './constants.js';
-import { comovingDistance } from './flat-cosmology.js';
+import { comovingDistance, particleHorizon } from './flat-cosmology.js';
 import { PLACES } from './places.js';
 import { distanceOfParallax } from './parallax.js';
 import { INSTRUMENTS, STARS } from './parallax-data.js';
@@ -20,13 +20,16 @@ export const H0_LADDER = Object.freeze({ value: 73.04, error: 1.04 });
 export const H0_EARLY = Object.freeze({ value: 67.4, error: 0.5 });
 
 /**
- * The cosmology that turns a redshift into a distance on this page: the rate of the ladder, 1/s,
- * and the density of matter of Planck 2018 results VI (0.315 +- 0.007), flat. The distance of a
- * far object depends on it; with the early rate it would be 8 per cent greater.
+ * The cosmology that turns a redshift into a distance today on this page: flat, the rate of the
+ * ladder, 1/s, the density of matter of Planck 2018 results VI (0.315 +- 0.007) and the density of
+ * radiation of Gott et al. 2005, arXiv:astro-ph/0310571 (8.35e-5, "Omega_r"), which matters only
+ * for the edge of the observable universe. The distance of a far object depends on it; with the
+ * early rate it would be 8 per cent greater.
  */
 export const COSMOLOGY = Object.freeze({
   h0: (H0_LADDER.value * 1000) / MEGAPARSEC,
   omegaM: 0.315,
+  omegaR: 8.35e-5,
 });
 
 /**
@@ -57,33 +60,198 @@ export const REDSHIFTS = Object.freeze({
 export const COMA_SUPERNOVAE = Object.freeze({ magnitude: 15.712, error: 0.041 });
 
 /** The axis, log10 of metres: from a little inside the Moon to a little beyond the farthest. */
-export const AXIS = Object.freeze({ min: 8.4, max: 26.7 });
-
-const NASA = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 const toDistance = (/** @type {number} */ z) => comovingDistance(z, COSMOLOGY);
+const KPC = 1e3 * PARSEC;
+const NASA = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 
 /**
- * @param {string} id
- * @param {number} distance m
- * @param {string} source
+ * The edge of the observable universe: the particle horizon, computed for the cosmology of the page
+ * and, for comparison, for the early rate (Davis and Lineweaver 2004, astro-ph/0310808).
  */
-const object = (id, distance, source) => Object.freeze({ id, distance, source });
+export const EDGE = Object.freeze({
+  distance: particleHorizon(COSMOLOGY),
+  early: particleHorizon({
+    ...COSMOLOGY,
+    h0: (H0_EARLY.value * 1000) / MEGAPARSEC,
+  }),
+  source: 'https://arxiv.org/abs/astro-ph/0310808',
+});
 
-/** Nearest first. The Galaxy, the Cloud and Andromeda are as on the page on Cepheids. */
+/** The axis, log10 of metres: from a little inside the Moon to a little beyond the edge. */
+export const AXIS = Object.freeze({ min: 8.4, max: 26.8 });
+
+/**
+ * One object on the rung of the method that measured its distance. `distanceSource` gives the
+ * distance, `methodSource` shows by which method it was measured (SIM-022.5). `redshift` is set
+ * where the distance today is computed from the redshift.
+ * @param {string} id
+ * @param {string} rung
+ * @param {number} distance m
+ * @param {string} picture
+ * @param {string} distanceSource
+ * @param {string} methodSource
+ * @param {number} [redshift]
+ */
+const object = (id, rung, distance, picture, distanceSource, methodSource, redshift) =>
+  Object.freeze({ id, rung, distance, picture, distanceSource, methodSource, redshift });
+
+const gaia = (/** @type {number} */ index) => distanceOfParallax(STARS[index].parallax);
+const delCepIndex = STARS.findIndex((star) => star.id === 'delCep');
+
+/**
+ * Nearest first, within each rung. The sources were opened on 2026-12-07;
+ * docs/models/cosmic-distance-ladder.md quotes the sentence of each.
+ */
 export const OBJECTS = Object.freeze([
-  object('moon', 0.3844e9, `${NASA}moonfact.html`),
-  object('sun', ASTRONOMICAL_UNIT, 'https://doi.org/10.1017/S1743921315005463'),
-  object('saturn', 9.53707032 * ASTRONOMICAL_UNIT, `${NASA}saturnfact.html`),
-  object('proxima', distanceOfParallax(STARS[0].parallax), STARS[0].source),
-  object('pleiades', 136.2 * PARSEC, 'https://arxiv.org/abs/1408.6544'),
-  object('centre', PLACES.milkyWay.centre * PARSEC, 'https://arxiv.org/abs/1904.05721'),
-  object('smc', PLACES.smc.distance * PARSEC, 'https://arxiv.org/abs/2010.08754'),
-  object('andromeda', PLACES.andromeda.distance * PARSEC, 'https://arxiv.org/abs/1110.3769'),
-  object('virgo', 16.5 * MEGAPARSEC, 'https://arxiv.org/abs/astro-ph/0702510'),
-  object('coma', 98.5 * MEGAPARSEC, 'https://arxiv.org/abs/2409.14546'),
-  object('distant', toDistance(14.32), 'https://arxiv.org/abs/2405.18485'),
+  object(
+    'moon',
+    'radar',
+    385000.6e3,
+    'moon',
+    'https://arxiv.org/abs/1309.6294',
+    'https://arxiv.org/abs/1309.6294',
+  ),
+  object(
+    'sun',
+    'radar',
+    ASTRONOMICAL_UNIT,
+    'sun',
+    'https://syrte.obspm.fr/IAU_resolutions/Sumredef_au.html',
+    'https://arxiv.org/abs/0907.2469',
+  ),
+  object(
+    'saturn',
+    'radar',
+    9.53707032 * ASTRONOMICAL_UNIT,
+    'saturn',
+    `${NASA}saturnfact.html`,
+    'https://doi.org/10.1051/0004-6361/202037920',
+  ),
+  object(
+    'proxima',
+    'parallax',
+    gaia(0),
+    'proxima',
+    STARS[0].source,
+    'https://arxiv.org/abs/2104.14972',
+  ),
+  object(
+    'betelgeuse',
+    'parallax',
+    PARSEC / 6.56e-3,
+    'betelgeuse',
+    'https://arxiv.org/abs/1706.06020',
+    'https://arxiv.org/abs/1706.06020',
+  ),
+  object(
+    'delCep',
+    'parallax',
+    gaia(delCepIndex),
+    'drawing-star',
+    STARS[delCepIndex].source,
+    'https://arxiv.org/abs/astro-ph/0206214',
+  ),
+  object(
+    'tuc47',
+    'parallax',
+    4.45 * KPC,
+    'drawing-globular',
+    'https://arxiv.org/abs/1807.07089',
+    'https://arxiv.org/abs/1807.07089',
+  ),
+  object(
+    'lmc',
+    'cepheids',
+    10 ** (18.48 / 5 + 1) * PARSEC,
+    'drawing-irregular',
+    'https://arxiv.org/abs/1609.03554',
+    'https://arxiv.org/abs/1609.03554',
+  ),
+  object(
+    'andromeda',
+    'cepheids',
+    PLACES.andromeda.distance * PARSEC,
+    'drawing-spiral',
+    'https://arxiv.org/abs/1110.3769',
+    'https://arxiv.org/abs/1110.3769',
+  ),
+  object(
+    'm101',
+    'cepheids',
+    6.4 * MEGAPARSEC,
+    'm101',
+    'https://arxiv.org/abs/1012.3747',
+    'https://arxiv.org/abs/1012.3747',
+  ),
+  object(
+    'virgo',
+    'cepheids',
+    14.6 * MEGAPARSEC,
+    'drawing-cluster',
+    'https://arxiv.org/abs/astro-ph/0012376',
+    'https://arxiv.org/abs/astro-ph/0012376',
+  ),
+  object(
+    'sn1994d',
+    'supernovae',
+    10 ** ((31.187 - 25) / 5) * MEGAPARSEC,
+    'sn1994d',
+    'https://arxiv.org/abs/astro-ph/0612666',
+    'https://arxiv.org/abs/astro-ph/0612666',
+  ),
+  object(
+    'coma',
+    'supernovae',
+    98.5 * MEGAPARSEC,
+    'drawing-cluster',
+    'https://arxiv.org/abs/2409.14546',
+    'https://arxiv.org/abs/2409.14546',
+  ),
+  object(
+    'sn1997ff',
+    'supernovae',
+    toDistance(1.7),
+    'drawing-supernova',
+    'https://arxiv.org/abs/astro-ph/0104455',
+    'https://arxiv.org/abs/astro-ph/0104455',
+    1.7,
+  ),
+  object(
+    'quasar3c273',
+    'redshift',
+    toDistance(0.158339),
+    'quasar3c273',
+    'https://ned.ipac.caltech.edu/cgi-bin/objsearch?objname=3C+273&extend=no&of=ascii_bar',
+    'https://arxiv.org/abs/2112.04510',
+    0.158339,
+  ),
+  object(
+    'bullet',
+    'redshift',
+    toDistance(0.296),
+    'drawing-cluster',
+    'https://arxiv.org/abs/astro-ph/0608407',
+    'https://arxiv.org/abs/2112.04510',
+    0.296,
+  ),
+  object(
+    'jades',
+    'redshift',
+    toDistance(14.32),
+    'jades',
+    'https://arxiv.org/abs/2405.18485',
+    'https://arxiv.org/abs/2405.18485',
+    14.32,
+  ),
 ]);
 export const OBJECT_IDS = Object.freeze(OBJECTS.map((one) => one.id));
+
+/** Three further methods, beside the ladder and independent of it (SIM-022.2). */
+export const FURTHER_METHODS = Object.freeze([
+  Object.freeze({ id: 'sirens', source: 'https://arxiv.org/abs/1710.05835' }),
+  Object.freeze({ id: 'bao', source: 'https://arxiv.org/abs/astro-ph/0501171' }),
+  Object.freeze({ id: 'cmb', source: 'https://arxiv.org/abs/1807.06209' }),
+]);
 
 /** The limits of the instruments of the page on parallax, from its own data. */
 export const PARALLAX_MARKS = Object.freeze(
@@ -92,7 +260,8 @@ export const PARALLAX_MARKS = Object.freeze(
   ),
 );
 
-const delCep = /** @type {(typeof STARS)[number]} */ (STARS.find((star) => star.id === 'delCep'));
+const where = (/** @type {string} */ id) =>
+  /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id)).distance;
 
 /**
  * @param {string} id
@@ -104,16 +273,11 @@ const rung = (id, from, to, source) => Object.freeze({ id, from, to, source });
 
 /** From the bottom. The bars show where a method is used, not sharp limits. */
 export const RUNGS = Object.freeze([
-  rung('radar', OBJECTS[0].distance, OBJECTS[2].distance, 'https://arxiv.org/abs/1810.08712'),
-  rung(
-    'parallax',
-    OBJECTS[3].distance,
-    PARALLAX_MARKS[PARALLAX_MARKS.length - 1].distance,
-    'https://arxiv.org/abs/2012.03380',
-  ),
+  rung('radar', where('moon'), where('saturn'), 'https://arxiv.org/abs/1810.08712'),
+  rung('parallax', where('proxima'), where('tuc47'), 'https://arxiv.org/abs/2012.03380'),
   rung(
     'cepheids',
-    distanceOfParallax(delCep.parallax),
+    where('delCep'),
     toDistance(REDSHIFTS.cepheidHostsLast),
     'https://arxiv.org/abs/2112.04510',
   ),
@@ -126,7 +290,7 @@ export const RUNGS = Object.freeze([
   rung(
     'redshift',
     toDistance(REDSHIFTS.hubbleFlowFirst),
-    OBJECTS[OBJECTS.length - 1].distance,
+    where('jades'),
     'https://arxiv.org/abs/2405.18485',
   ),
 ]);
