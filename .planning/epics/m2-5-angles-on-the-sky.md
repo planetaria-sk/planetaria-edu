@@ -82,22 +82,22 @@ the Moon, the shared catalogue reader; state in `site/lib/core/day-view.js`; dra
 
 ## Acceptance criteria
 
-- [ ] The page is served at `site/simulations/angles-on-the-sky/`; the home page lists it under
+- [x] The page is served at `site/simulations/angles-on-the-sky/`; the home page lists it under
       "Simulácie"; the directory policy test lists the address.
-- [ ] Stage one: SIM-014.1 to .7 each demonstrated by a named test or capture; the lit side of
+- [x] Stage one: SIM-014.1 to .7 each demonstrated by a named test or capture; the lit side of
       each Moon points at the Sun by a calculation, proved by a test per Moon.
-- [ ] Stages two and three: SIM-014.8 to .16 likewise, at their stages.
-- [ ] Validation table of the requirement complete: every reference with its source, the date it
+- [x] Stages two and three: SIM-014.8 to .16 likewise, at their stages.
+- [x] Validation table of the requirement complete: every reference with its source, the date it
       was opened and a tolerance with its reason; measured values in the handoff.
-- [ ] Every dataset has a registry record and terms read at its source; the catalogue extract is
+- [x] Every dataset has a registry record and terms read at its source; the catalogue extract is
       rebuilt by a script from the full file named by address and checksum.
-- [ ] The page states its kind of content, what is and is not to scale, what is composed, and its
+- [x] The page states its kind of content, what is and is not to scale, what is composed, and its
       assumptions, near the picture.
-- [ ] The label rule (PL-4.7) holds, proven by a test.
-- [ ] The module fits 1440x900 and 1024x768 without scrolling, also with a wider font.
-- [ ] Standard browser tests for this page: no console errors, every control, nothing shifts
+- [x] The label rule (PL-4.7) holds, proven by a test.
+- [x] The module fits 1440x900 and 1024x768 without scrolling, also with a wider font.
+- [x] Standard browser tests for this page: no console errors, every control, nothing shifts
       layout, subpath, four viewports, label switch, number format (chore c9).
-- [ ] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; completion audit by a fresh
+- [x] 100% line coverage on `site/lib/physics/` and `site/lib/core/`; completion audit by a fresh
       read-only agent after the last stage is answered. The complete gate in CI is run by the
       integrating session.
 
@@ -149,7 +149,7 @@ the Moon, the shared catalogue reader; state in `site/lib/core/day-view.js`; dra
   With it (decided): the sentence stands last in its legend, the legend of the two views of the eye
   begins "Tá istá obloha" to keep its length, and the name of the June path stands above its noon,
   clear of the name of the measured angle also where the view is low.
-- [ ] A10 (owner, 2026-12-05, after reviewing the first build): revision 1 of SIM-014 is
+- [x] A10 (owner, 2026-12-05, after reviewing the first build): revision 1 of SIM-014 is
   withdrawn: a side view of size and distance beside a sky view with a ruler, and eight
   presets. It is replaced by revision 2 of the requirement file (one view of the sky in
   perspective, a tour of ten steps). The scope, the decisions and the acceptance criteria above
@@ -167,21 +167,21 @@ the Moon, the shared catalogue reader; state in `site/lib/core/day-view.js`; dra
   turn; the narrower field is marked while it lies in the view. Steps 9 and 10 are composed
   too and say so. The Sun and the Moon of steps 3 and 4 are enlarged and say so.
 
-- [ ] A12 (owner, 2026-12-06, after reviewing the build of revision 2): revision 2 of SIM-014 is
+- [x] A12 (owner, 2026-12-06, after reviewing the build of revision 2): revision 2 of SIM-014 is
   withdrawn. His review: a flight through a real sky across nine orders of magnitude does not
   work. Replaced by revision 3 of the requirement file, from three sketches: three parts (by day
   in a landscape, by night in the same landscape, a chart of sizes). The scope, the decisions and
   the acceptance criteria above are rewritten for it. Reused: the table of four units, the
   separations, the sources, the sky-position model, the catalogue code in shape. Edits listed in
   the Status below.
-- [ ] A13 (decided, stage one; for the owner's eye). Data: the HYG database v4.2 (CC BY-SA 4.0,
+- [x] A13 (decided, stage one; for the owner's eye). Data: the HYG database v4.2 (CC BY-SA 4.0,
   read on its page 2026-12-06); extract of 8920 stars to magnitude 6.5, record
   `hyg-bright-extract`, rebuilt by `scripts/build-star-catalogue.js`; the full file is named by
   address and checksum and not stored. Its right ascensions follow Hipparcos to 0.6 arcsec once
   proper motion is applied (the database does not divide the proper motion in right ascension by
   the cosine of the declination); the page applies the proper motion itself. Open: the terms of
   the upstream catalogues inside HYG are not restated by it (reported to the owner).
-- [ ] A14 (decided, stage one). Place and time of part 1: 48.7 degrees north, 19.5 degrees east,
+- [x] A14 (decided, stage one). Place and time of part 1: 48.7 degrees north, 19.5 degrees east,
   15 March 2027 at 16:40 UT (17:40 CET), the Sun on the western horizon, the day of the first
   quarter (16:25 UT, U.S. Naval Observatory). The Moons at 45, 90, 135 and 180 degrees stand on
   the ecliptic, which at that hour and near the equinox rises 64.7 degrees over the southern
@@ -215,7 +215,7 @@ the Moon, the shared catalogue reader; state in `site/lib/core/day-view.js`; dra
   is added with a registry record and the credit, although none is required. Its scale is not
   stated by the author: measured by fitting seven catalogue stars (2.392 arcsec per pixel,
   residual 19 arcsec) and recorded on the model page.
-- [ ] A22 (decided, stage two). Polaris's note gives the latitude, 48.7 degrees, as the
+- [x] A22 (decided, stage two). Polaris's note gives the latitude, 48.7 degrees, as the
   requirement says; Polaris itself stands at 48.9 on that evening. The planet is Jupiter shown
   as its published range of sizes (30.5 to 50.1 arcsec), not for a date. Venus from circular
   orbits, five states at phase angles 0, 60, 90, 120 and 155 degrees, largest drawn 56.3 arcsec
@@ -298,13 +298,9 @@ the Moon, the shared catalogue reader; state in `site/lib/core/day-view.js`; dra
 
 ## Status
 
-Revision 3, stage two (parts 2 and 3 built, part 1 changed after review) is built on
-`feature/angles-on-the-sky` and stands at the second checkpoint for the owner's eye. Not audited,
-phone layout not reworked, not pushed and not merged.
-
-Edits for revision 3: the requirement file replaced unchanged; main merged in (parallax page
-published, reserved entries of both pages removed); the contract rewritten as above; the
-Hipparcos extract, its registry record, `sky-stars.js`, `sky-tour.js`, `sky-view-scene.js`,
-`perspective.js` (kept only as `directions.js`), the tour tests and the tour browser tests
-removed; new shared catalogue, dome, grids, Moon face and day-view code with tests; the page
-rebuilt; the model page rewritten.
+Complete 2026-12-07, released as part of version 0.9.0 (the content-complete baseline, sixteen
+simulations). Built on `feature/angles-on-the-sky` in stages, each reviewed by the owner; the last
+round (A24, A25) rebuilt the night picture as the approved sketch, made epsilon Lyrae one view with
+beams into round enlarged views, and put the Moon of the Pleiades inside the eyepiece. The
+completion audits of the night part and of the last round were read-only and their findings are
+closed; the requirement file was amended by the owner's instruction (SIM-014.4, .9, .10, .11).

@@ -43,10 +43,11 @@ review of the live site. Kepler's second law draws no area before it is swept; t
 a fitted time axis, contact marks, a square-root depth axis and simulated measurements; the
 Cepheids have a stronger pulsation, a map of three places and a broken chart axis.
 
-Version 1.0.0, 2026-12-06: the first baseline of the platform, approved by the owner after the
-review of the live site: fifteen published simulations and one page in preparation (angles on the
-sky, `angles-on-the-sky/`). Chore c11, `chores/c11-slow-unit-tests.md`, made the unit tests fast
-before it (untagged).
+Version 0.9.0, 2026-12-07: the content-complete baseline of the platform, approved by the owner
+after the review of the live site: sixteen published simulations, no page in preparation. It was
+first prepared as 1.0.0; the version 1.0.0 is reserved for the new site design and comes on the
+owner's word. Chore c11, `chores/c11-slow-unit-tests.md`, made the unit tests fast before it
+(untagged).
 
 ## M2: Next simulations
 
@@ -79,4 +80,5 @@ Galaxy rotation curves (SIM-012, item 4), `epics/m2-4-galaxy-rotation-curves.md`
 2026-12-05 (v0.0.11). E2.1 Gravitational lens (SIM-008, item 1),
 `epics/m2-1-gravitational-lens.md`, complete 2026-12-05 (v0.0.13). E2.9 From a star field to an
 exoplanet (SIM-016), `epics/m2-9-star-field-transits.md`, complete 2026-12-05 (v0.0.14). E2.6
-Stellar parallax (SIM-013), `epics/m2-6-stellar-parallax.md`, complete 2026-12-06 (v0.0.18).
+Stellar parallax (SIM-013), `epics/m2-6-stellar-parallax.md`, complete 2026-12-06 (v0.0.18). E2.5
+Angles on the sky (SIM-014), `epics/m2-5-angles-on-the-sky.md`, complete 2026-12-07 (v0.9.0).

@@ -5,62 +5,57 @@ Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
-### Added
-
-- SIM-014, angles on the sky, stage three: the seas of the Moon as the approved schematic
-  drawing of the page (the same face wherever a Moon is drawn); fewer field stars by one stated
-  rule; "Veľký voz"; the pole and Polaris stated; Mizar A and B and the pairs of epsilon Lyrae
-  drawn as pairs in the first view; the Pleiades in a square picture, moved and turned, with the
-  Moon's disc; the enlarged Neptune with its dark spot and two bars; labels left out where there
-  is no room; the row of the phases on the first screen at 1440 x 900 and 1024 x 768.
-
-- SIM-014, angles on the sky, stage four: the night picture rebuilt as the approved sketch, the
-  figures flat in true shapes at one scale and placed on the dome (the Dippers turned to the
-  lean of 17 degrees at 22:06 CEST on 23 September 2026), no planet, no catalogue field stars,
-  four regions; the Pleiades in a round view with the Moon and the bar outside it; epsilon Lyrae
-  in one view with two enlarged circles; the day picture keeps its proportions at 1024 to 1199 px,
-  the scale and assumptions under it.
-
-### Fixed
-
-- The row of the phases of SIM-014 printed a doubled degree sign ("45°°").
-
-- The flaky browser test "frames without labels are identical from run to run": the note under
-  the picture was rebuilt at every paint, which made the browser rasterise the rounded corner of
-  the neighbouring box differently from run to run; it is now rewritten only when it changes.
+## [0.9.0] - 2026-12-07
 
 ### Added
 
-- SIM-014, angles on the sky, stage two: part 1 on the evening of the autumn equinox in a green
-  landscape; part 2, the night sky of the same date at 22:45 summer time, facing north with both Dippers, the pointer line, Lyra, the
-  Pleiades at three times the scale and a planet, five regions each opened in an eyepiece with
-  its own scale bar and a photograph of the Pleiades by Stephen Rahn (CC0); part 3, a chart of
-  sizes (Venus in five states, the planets at largest and smallest, the pairs of epsilon Lyrae,
-  the parallax of Proxima Centauri against Neptune, a coin); a control of three choices.
+- The content-complete baseline of the platform, reviewed by the owner on the live site. It has
+  sixteen simulations, in the order of the home page: Komunikácia Zem - Mars; Cesta na Mars a
+  štartovacie okná; Druhý Keplerov zákon; Newtonova hora; Prechody planét; Supernova Refsdal;
+  Cefeidy a vzdialenosť; Gravitačná šošovka; Geocentrický a heliocentrický model; Zdanlivý spätný
+  pohyb Marsu; Jupiterove mesiace; Rotačné krivky galaxií; Uhly na oblohe; Paralaxa hviezd; Od
+  snímky ku knižnici objektov; Od hviezdneho poľa k exoplanéte. No page is in preparation. It
+  was first prepared as 1.0.0; the version 1.0.0 is reserved for the new site design.
+- Later versions follow semantic versioning: from 0.9.0 on, a new simulation or a new capability
+  of a page is a minor version (0.10.0 next), a fix or a round of the owner's tweaks a patch
+  version, and 1.0.0 or any major version only when the owner asks.
 - SIM-014, angles on the sky, stage one (the common frame and part 1): a round horizon seen
   from a little above with the observer in its middle, the dome over it, a grid of the horizon
   system (or of right ascension and declination), the steps of 360, 180 and 90 degrees, the Sun and
   the first-quarter Moon, four Moons at 45, 90, 135 and 180 degrees each lit on the side that faces
   the Sun, and a row of the phases with the age in days. Each angle in degrees, arcminutes,
   arcseconds and milliarcseconds. Slovak only (draft wording). Parts 2 and 3 follow.
+- SIM-014, angles on the sky, stage two: part 1 on the evening of the autumn equinox in a green
+  landscape; part 2, the night sky of the same date at 22:45 summer time, facing north with both Dippers, the pointer line, Lyra, the
+  Pleiades at three times the scale and a planet, five regions each opened in an eyepiece with
+  its own scale bar and a photograph of the Pleiades by Stephen Rahn (CC0); part 3, a chart of
+  sizes (Venus in five states, the planets at largest and smallest, the pairs of epsilon Lyrae,
+  the parallax of Proxima Centauri against Neptune, a coin); a control of three choices.
 - Model and data: the picture of the dome, the grids, the face and phases of the Moon, places of
   stars and the Sun for an observer (`docs/models/sky-angles.md`); a shared catalogue of stars,
   an extract of the HYG database to magnitude 6.5 (CC BY-SA 4.0) with its registry record and the
   script that rebuilds it.
+- SIM-014, angles on the sky, stage three: the seas of the Moon as the approved schematic
+  drawing of the page (the same face wherever a Moon is drawn); fewer field stars by one stated
+  rule; "Veľký voz"; the pole and Polaris stated; Mizar A and B and the pairs of epsilon Lyrae
+  drawn as pairs in the first view; the Pleiades in a square picture, moved and turned, with the
+  Moon's disc; the enlarged Neptune with its dark spot and two bars; labels left out where there
+  is no room; the row of the phases on the first screen at 1440 x 900 and 1024 x 768.
+- SIM-014, angles on the sky, stage four: the night picture rebuilt as the approved sketch, the
+  figures flat in true shapes at one scale and placed on the dome (the Dippers turned to the
+  lean of 17 degrees at 22:06 CEST on 23 September 2026), no planet, no catalogue field stars,
+  four regions; the Pleiades in a round view; epsilon Lyrae in one view; the day picture keeps its proportions at 1024 to 1199 px,
+  the scale and assumptions under it.
+- SIM-014, angles on the sky, last round: epsilon Lyrae in one view, a beam from each star
+  opening into a round enlarged view of its close pair, two touching dots on the left in the same
+  direction; the Moon of the Pleiades inside the round eyepiece, to the scale of the photograph.
 
-## [1.0.0] - 2026-12-06
+### Fixed
 
-### Added
-
-- The first baseline of the platform, reviewed by the owner on the live site. It has fifteen
-  simulations, in the order of the home page: Komunikácia Zem - Mars; Cesta na Mars a štartovacie
-  okná; Druhý Keplerov zákon; Newtonova hora; Prechody planét; Supernova Refsdal; Cefeidy a
-  vzdialenosť; Gravitačná šošovka; Geocentrický a heliocentrický model; Zdanlivý spätný pohyb
-  Marsu; Jupiterove mesiace; Rotačné krivky galaxií; Paralaxa hviezd; Od snímky ku knižnici
-  objektov; Od hviezdneho poľa k exoplanéte. One more page, Uhly na oblohe, is in preparation.
-- Later versions follow semantic versioning: a new simulation or a new capability of a page is a
-  minor version, a fix or a round of the owner's tweaks a patch version, and a major version only
-  when the owner asks.
+- The row of the phases of SIM-014 printed a doubled degree sign ("45°°").
+- The flaky browser test "frames without labels are identical from run to run": the note under
+  the picture was rebuilt at every paint, which made the browser rasterise the rounded corner of
+  the neighbouring box differently from run to run; it is now rewritten only when it changes.
 
 ## [0.0.19] - 2026-12-06
 
