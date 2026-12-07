@@ -62,7 +62,7 @@ export function chartLayout(chart, { width }) {
   // figures under two neighbours stand apart, which matters when the chart is narrow.
   // The words under the first and the last disc must not be pushed off the picture, so those two
   // discs stand at least half a label from the edge.
-  let [edgeLeft, edgeRight] = [MARGIN, MARGIN];
+  let edgeLeft = MARGIN;
   let scale = (width - 2 * MARGIN - GAP * (venusRow.length - 1)) / total;
   let gaps = venusRow.slice(1).map(() => GAP);
   for (let round = 0; round < 8; round++) {
@@ -70,7 +70,10 @@ export function chartLayout(chart, { width }) {
       .slice(1)
       .map((d, i) => Math.max(GAP, VENUS_LABEL - ((venusRow[i] + d) * scale) / 2));
     edgeLeft = Math.max(MARGIN, VENUS_LABEL / 2 - (venusRow[0] * scale) / 2);
-    edgeRight = Math.max(MARGIN, VENUS_LABEL / 2 - (venusRow[venusRow.length - 1] * scale) / 2);
+    const edgeRight = Math.max(
+      MARGIN,
+      VENUS_LABEL / 2 - (venusRow[venusRow.length - 1] * scale) / 2,
+    );
     scale = (width - edgeLeft - edgeRight - gaps.reduce((a, b) => a + b, 0)) / total;
   }
   const compact = width < COMPACT;
