@@ -27,4 +27,4 @@ export const page = (slug, seed) => ({
  * reserved locale file and its entry in the tests of the reserved pages.
  * @type {readonly ReservedPage[]}
  */
-export const RESERVED_PAGES = [];
+export const RESERVED_PAGES = [page('crisis-in-cosmology', 20261222)];
