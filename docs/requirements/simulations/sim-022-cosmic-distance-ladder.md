@@ -1,7 +1,9 @@
 # SIM-022 Rebrík kozmických vzdialeností (The cosmic distance ladder)
 
 Status: Accepted 2026-12-07, revision 2 - approved by the owner from a second sketch after
-he reviewed the first build. Revision 2 replaces revision 1 in full.
+he reviewed the first build. Revision 2 replaces revision 1 in full. Amended the same day
+after the owner's look at the build (tabs, further methods inside the ladder, larger
+pictures, an enlarged view of each range).
 
 PROTECTED: no session modifies this file without the owner's explicit instruction. Platform-wide
 requirements (`../platform.md`) and the standards in `docs/standards/` apply in addition.
@@ -26,8 +28,8 @@ method is carried all the way to the edge of the observable universe.
 
 ## Requirements
 
-Two views, chosen by a switch that stands on the left: "Rebrík" and "Kde ten objekt
-naozaj je".
+Two views in one panel with tabs along its top: "Rebrík" and "Kde ten objekt naozaj je".
+The picture of each view has the whole width of the module.
 
 ### View 1: Rebrík
 
@@ -37,10 +39,12 @@ naozaj je".
   parallax "základňa: 1 au"; into the Cepheids and into the supernovae "kalibruje"; into
   the redshift "meria konštantu H₀". Under the last rung the ladder ends at the edge of the
   observable universe, with its distance and the note that its size depends on H₀.
-- SIM-022.2 A switch "Ukázať ďalšie metódy" shows three further methods beside the ladder,
-  not as rungs: standard sirens (gravitational waves), baryon acoustic oscillations, and
-  the cosmic microwave background. They are marked as independent of the ladder. Choosing
-  one gives two sentences on what it measures. They are hidden by default.
+- SIM-022.2 A switch "Ukázať ďalšie metódy" adds three further methods into the ladder
+  itself, as rungs in the order of their reach: standard sirens (gravitational waves),
+  baryon acoustic oscillations, and the cosmic microwave background. They are drawn
+  differently from the five rungs (a dashed edge), carry no calibration link, and are
+  marked as independent of the rungs before them. Choosing one opens its detail like any
+  rung, with two sentences on what it measures. They are hidden by default.
 - SIM-022.3 Choosing a rung opens its detail beside the ladder: the name; two sentences on
   how the method works; what calibrates it and what it calibrates; a link to the page that
   teaches it where one exists; and one worked example. The example is computed by that
@@ -56,14 +60,15 @@ naozaj je".
 - SIM-022.5 Typical objects of the chosen rung stand on that axis at their published
   distances, each with a picture, its name and its distance, joined to its place on the
   axis by a vertical line. At least: for radar and laser the Moon, the Sun and Saturn; for
-  parallax Proxima Centauri, Betelgeuse and one globular cluster; for the Cepheids δ Cephei,
-  one place inside the Galaxy (its centre or a globular cluster), a Magellanic Cloud, the
+  parallax Proxima Centauri, Betelgeuse and one globular cluster; for the Cepheids one
+  place inside the Galaxy where a source supports it, a Magellanic Cloud, the
   Andromeda galaxy, one galaxy with a supernova of type Ia, and the Virgo cluster; for the
   supernovae SN 1994D in NGC 4526 and two farther hosts; for the redshift the quasar 3C 273,
   one cluster of galaxies and JADES-GS-z14-0. An object stands on a rung only if a source
   shows that its distance has been measured by that method; where the method is a variant
   (for example Cepheids of type II), the caption says so.
-- SIM-022.6 Pictures of the objects are real photographs where one exists with a verified
+- SIM-022.6 The pictures are large enough to recognise the object, at least 72 px across at
+  1440 x 900, and stand without a ring or a disc behind them. Pictures of the objects are real photographs where one exists with a verified
   licence that allows free use, each with a registry record and a credit on the page.
   Otherwise the picture is a drawing, labelled as a drawing. No asset that costs a fee.
 
@@ -79,7 +84,9 @@ naozaj je".
   are possible with the uncertainties set below. Each object's picture, name, distance,
   uncertainty in percent and range stand above it, joined to its place by a vertical line;
   the labels stand at two heights so that none lies on another. The edge of the observable
-  universe is a bar as well.
+  universe is a bar as well. Because a few percent is only a few pixels on a line that
+  spans many powers of ten, each object also has a small enlarged view of its range on a
+  linear scale, the same fixed span in percent for every object, named as enlarged.
 - SIM-022.9 Under the line, five strips show how far each method reaches, on the same
   scale, in the colours of the rungs.
 - SIM-022.10 The interactive part. Five sliders under the picture, one per method, the last
@@ -117,8 +124,8 @@ naozaj je".
 - SIM-022.16 The label switch (PL-4.6), fixed label positions (PL-4.7), keyboard operation
   of every control. Nothing on the page moves by itself; a change animates briefly and,
   with reduced motion, takes effect at once.
-- SIM-022.17 Layout: the picture on the left as large as the module allows, the switch of
-  views on the left; the explanation and the sources below. Each view fits 1440 x 900 and
+- SIM-022.17 Layout: the tabs of the views on top, the picture as large as the module
+  allows; the explanation and the sources below. Each view fits 1440 x 900 and
   1024 x 768 without scrolling, also with a wider font. On a narrow screen the labels of
   view 2 may stand in more rows, but never on each other.
 
