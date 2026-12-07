@@ -479,3 +479,7 @@ p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.stage-area {
+  min-width: 0;
+}

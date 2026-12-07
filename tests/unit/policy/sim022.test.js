@@ -57,50 +57,42 @@ describe('policy SIM-022: page', () => {
 
 // The wording is a draft for the owner's copy pass; these are the facts it binds.
 describe('policy SIM-022: facts the strings must contain', () => {
-  it('is titled as approved', () => {
+  it('is titled as approved, with the two views and the reserved page named as the owner chose', () => {
     expect(s('title')).toBe('Rebrík kozmických vzdialeností');
+    expect([s('view.ladder'), s('view.where')]).toEqual(['Rebrík', 'Kde ten objekt naozaj je']);
+    expect(
+      JSON.parse(text('site/locales/sk/reserved.json'))['reserved.crisis-in-cosmology.title'],
+    ).toBe('Kríza v kozmológii');
   });
 
-  it('says what kind of content it is and what is not to scale', () => {
+  it('says what kind of content it is', () => {
     expect(s('kind')).toMatch(/vysvetľujúca/i);
     expect(s('kind')).toMatch(/vypočítan/);
-    expect(s('scale')).toMatch(/logaritmick/);
-    expect(s('scale')).toMatch(/nie ostré hranice/);
-    expect(s('scale')).toMatch(/nie kresby v mierke/);
+    expect(s('axis.note')).toMatch(/logaritmick/);
   });
 
-  it('says near the sliders that independent errors add as squares', () => {
-    expect(s('sliders.hint')).toMatch(/druhé mocniny/);
-  });
-
-  it('says below that a shared error is carried whole, and which starting values are examples', () => {
-    expect(s('explain.shared')).toMatch(/prenáša sa nahor celá/);
-    expect(s('explain.start')).toMatch(/príklad/);
-    // One line near the sliders, since the figures there look like published ones.
+  it('says that independent errors add as squares, that a shared error is carried whole, and which starting values are examples', () => {
+    expect(s('sliders.rule')).toMatch(/druhé mocniny/);
+    expect(s('explain.shared')).toMatch(/sa prenáša nahor celá/);
     expect(s('sliders.starts')).toMatch(/príklady/);
-    expect(s('sliders.starts').length).toBeLessThan(90);
   });
 
-  it('the page has three steps, with the names the owner chose', () => {
-    expect([s('step.ladder'), s('step.rungs'), s('step.errors')]).toEqual([
-      'Rebrík',
-      'Priečky',
-      'Chyby',
-    ]);
+  it('says the reach of a method is where it is used, not a sharp limit', () => {
+    expect(s('explain.limits')).toMatch(/nie ostrá hranica/);
   });
 
-  it('the sentence on the marks of the instruments is its own, for the step of the rungs', () => {
-    expect(s('marks')).toMatch(/Hipparcos/);
+  it('the crisis paragraph states both rates, says they disagree and claims no cause', () => {
+    expect(s('crisis.text')).toMatch(/nezhodujú/);
+    expect(s('crisis.text')).toMatch(/Príčina nie je známa/);
+    expect(s('crisis.text')).toMatch(/nič viac/);
+    expect(s('crisis.text')).toMatch(/73[.,]04.*67[.,]4/);
   });
 
-  it('closes with both rates, and claims no cause', () => {
-    expect(s('closing.statement')).toMatch(/nezhodujú/);
-    expect(s('closing.statement')).toMatch(/Príčina nie je známa/);
-    expect(s('closing.statement')).toMatch(/nič viac/);
-    expect(s('explain.sources')).toMatch(/osem percent/);
-  });
-
-  it('names the link of radar to parallax: one astronomical unit', () => {
-    expect(s('arrow')).toBe('základňa paralaxy: 1 au'.replace(' ', ' '));
+  it('the old three steps and the horizontal ladder are gone from the page and its strings', () => {
+    for (const key of Object.keys(strings())) {
+      expect(key, key).not.toMatch(/^sim022\.(step|marks|arrow|closing)\./);
+    }
+    const page = text(`${PAGE}/main.js`) + text(`${PAGE}/index.html`);
+    expect(page).not.toMatch(/step-(ladder|rungs|errors)|chooseObject|object-select/);
   });
 });

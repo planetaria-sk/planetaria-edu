@@ -23,61 +23,63 @@
         </header>
         <div class="body">
           <div data-region="views" class="views" role="group" id="views"></div>
-          <section data-region="ladder" class="view-ladder" id="view-ladder">
-            <div class="ladder-top">
-              <span class="muted" id="further-hidden"></span>
-              <label class="switch more" id="further-switch-wrap"></label>
-            </div>
-            <div class="ladder-grid" data-testid="ladder-grid">
-              <div class="ladder-col" data-region="rungs">
-                <p class="end muted" id="ladder-near"></p>
-                <ol class="ladder" id="ladder" aria-label=""></ol>
-                <div class="ladder-foot">
-                  <p class="end-name" id="ladder-edge"></p>
-                  <p class="muted" id="ladder-edge-value"></p>
-                </div>
+          <div data-region="stage" class="stage-area">
+            <section class="view-ladder" id="view-ladder">
+              <div class="ladder-top">
+                <span class="muted" id="further-hidden"></span>
+                <label class="switch more" id="further-switch-wrap"></label>
               </div>
-              <div class="further-col" data-region="further" id="further-col" hidden>
-                <p class="muted" id="further-note"></p>
-                <ul class="further" id="further"></ul>
-              </div>
-              <article class="card detail" data-region="detail" aria-labelledby="detail-title">
-                <div class="detail-head">
-                  <h2 id="detail-title" data-testid="detail-title"></h2>
-                  <a id="detail-link" data-testid="detail-link" hidden></a>
-                </div>
-                <div id="detail-rung">
-                  <p id="detail-how"></p>
-                  <p class="muted" id="detail-calib"></p>
-                  <div class="axis-stage" id="axis-stage" data-testid="axis-stage">
-                    <canvas id="axis-canvas" data-testid="axis-canvas" role="img"></canvas>
-                    <div class="overlay" id="axis-overlay"></div>
+              <div class="ladder-grid" data-testid="ladder-grid">
+                <div class="ladder-col" data-region="rungs">
+                  <p class="end muted" id="ladder-near"></p>
+                  <ol class="ladder" id="ladder" aria-label=""></ol>
+                  <div class="ladder-foot">
+                    <p class="end-name" id="ladder-edge"></p>
+                    <p class="muted" id="ladder-edge-value"></p>
                   </div>
-                  <p class="muted" id="axis-note"></p>
-                  <p id="detail-example" data-testid="detail-example"></p>
                 </div>
-                <div id="detail-method" hidden>
-                  <p id="method-text"></p>
-                  <p class="muted" id="method-independent"></p>
-                  <p><a id="method-source" data-testid="method-source"></a></p>
+                <div class="further-col" data-region="further" id="further-col" hidden>
+                  <p class="muted" id="further-note"></p>
+                  <ul class="further" id="further"></ul>
                 </div>
-              </article>
-            </div>
-          </section>
-          <section data-region="where" class="view-where" id="view-where" hidden>
-            <div class="where-stage" id="where-stage" data-testid="where-stage">
-              <canvas id="where-canvas" data-testid="where-canvas" role="img"></canvas>
-              <div class="overlay" id="where-overlay"></div>
-            </div>
-            <div class="card sliders" data-region="sliders" aria-labelledby="sliders-heading">
-              <div class="sliders-head">
-                <h2 id="sliders-heading"></h2>
-                <p class="muted" id="sliders-together"></p>
-                <button type="button" data-testid="sliders-reset" id="sliders-reset"></button>
+                <article class="card detail" data-region="detail" aria-labelledby="detail-title">
+                  <div class="detail-head">
+                    <h2 id="detail-title" data-testid="detail-title"></h2>
+                    <a id="detail-link" data-testid="detail-link" hidden></a>
+                  </div>
+                  <div id="detail-rung">
+                    <p id="detail-how"></p>
+                    <p class="muted" id="detail-calib"></p>
+                    <div class="axis-stage" id="axis-stage" data-testid="axis-stage">
+                      <canvas id="axis-canvas" data-testid="axis-canvas" role="img"></canvas>
+                      <div class="overlay" id="axis-overlay"></div>
+                    </div>
+                    <p class="muted" id="axis-note"></p>
+                    <p id="detail-example" data-testid="detail-example"></p>
+                  </div>
+                  <div id="detail-method" hidden>
+                    <p id="method-text"></p>
+                    <p class="muted" id="method-independent"></p>
+                    <p><a id="method-source" data-testid="method-source"></a></p>
+                  </div>
+                </article>
               </div>
-              <div class="slider-row" id="sliders"></div>
-            </div>
-          </section>
+            </section>
+            <section class="view-where" id="view-where" hidden>
+              <div class="where-stage" id="where-stage" data-testid="where-stage">
+                <canvas id="where-canvas" data-testid="where-canvas" role="img"></canvas>
+                <div class="overlay" id="where-overlay"></div>
+              </div>
+              <div class="card sliders" data-region="sliders" aria-labelledby="sliders-heading">
+                <div class="sliders-head">
+                  <h2 id="sliders-heading"></h2>
+                  <p class="muted" id="sliders-together"></p>
+                  <button type="button" data-testid="sliders-reset" id="sliders-reset"></button>
+                </div>
+                <div class="slider-row" id="sliders"></div>
+              </div>
+            </section>
+          </div>
         </div>
       </div>
       <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">

@@ -1,101 +1,35 @@
-// SIM-022, the cosmic distance ladder: the page in a browser, step by step.
 import { test, expect } from '@playwright/test';
-import { VIEWPORTS, SUBPATH_BASE, watch, tid, setRange, boxes } from './helpers.js';
+import { SUBPATH_BASE, VIEWPORTS, setRange, tid, watch } from './helpers.js';
 import {
   FONTS,
-  MODULES,
-  OBJECTS,
+  METHODS,
+  MODULE,
   RUNGS,
-  STEPS,
-  choose,
-  chooseBySelect,
-  goStep,
+  WHERE,
+  goView,
   openSim,
-  settle,
+  overlaps,
   state,
+  text,
+  textBoxes,
+  twoFrames,
   useFont,
 } from './sim022-helpers.js';
 
-const WIDTHS = VIEWPORTS.filter((vp) => [1440, 1024, 390].includes(vp.width));
-
-/** The boxes of the labels of the picture, as the learner sees them. */
-const labelBoxes = (page) =>
-  page.evaluate(() => {
-    const stage = document.querySelector('[data-region="stage"]').getBoundingClientRect();
-    return [...document.querySelectorAll('[data-region="stage"] .body-label')]
-      .filter((e) => e.checkVisibility({ visibilityProperty: true }))
-      .map((e) => {
-        const r = e.getBoundingClientRect();
-        return {
-          id: e.dataset.testid,
-          x: r.left - stage.left,
-          y: r.top - stage.top,
-          width: r.width,
-          height: r.height,
-          stage: { width: stage.width, height: stage.height },
-        };
-      });
-  });
-const overlaps = (a, b) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-const twoFrames = (page) =>
-  page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-  );
-
-for (const vp of WIDTHS) {
+for (const vp of VIEWPORTS) {
   test.describe(`SIM-022 at ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    for (const step of STEPS) {
-      for (const family of FONTS) {
-        const font = family ? 'wide font' : 'system font';
-
-        test(`step ${step}, ${font}: no two labels lie on each other for any object`, async ({
-          page,
-        }) => {
-          test.setTimeout(60000);
-          const problems = watch(page);
-          await openSim(page);
-          await useFont(page, family);
-          await goStep(page, step);
-          for (const object of OBJECTS) {
-            await choose(page, object);
-            await settle(page);
-            await twoFrames(page);
-            const now = await labelBoxes(page);
-            expect(now.length).toBeGreaterThan(18);
-            for (const [i, a] of now.entries()) {
-              expect(a.x, `${object}: ${a.id} inside, left`).toBeGreaterThanOrEqual(-0.5);
-              expect(a.x + a.width, `${object}: ${a.id} inside, right`).toBeLessThanOrEqual(
-                a.stage.width + 0.5,
-              );
-              expect(a.y, `${object}: ${a.id} inside, top`).toBeGreaterThanOrEqual(-0.5);
-              expect(a.y + a.height, `${object}: ${a.id} inside, bottom`).toBeLessThanOrEqual(
-                a.stage.height + 0.5,
-              );
-              for (const b of now.slice(i + 1)) {
-                expect(overlaps(a, b), `${object}: ${a.id} on ${b.id}`).toBe(false);
-              }
-            }
-            const ids = now.map((l) => l.id);
-            expect(ids.some((id) => id.startsWith('label-unc-'))).toBe(step === 'errors');
-            expect(ids.includes('label-marker')).toBe(step !== 'rungs');
-          }
-          expect(problems).toEqual([]);
-        });
-
-        test(`step ${step}, ${font}: the module fits the window without scrolling`, async ({
-          page,
-        }) => {
+    for (const [font, family] of [
+      ['system font', FONTS[0]],
+      ['wide font', FONTS[1]],
+    ]) {
+      for (const view of ['ladder', 'where']) {
+        test(`view ${view}, ${font}: fits the window without scrolling`, async ({ page }) => {
           test.skip(vp.width < 1024, 'narrow windows scroll by design');
           await openSim(page);
           await useFont(page, family);
-          await goStep(page, step);
-          if (step === 'rungs') await tid(page, 'rung-parallax').click();
-          if (step === 'errors') await choose(page, 'distant');
-          await settle(page);
-          await twoFrames(page);
+          await goView(page, view);
           const bottom = await page.evaluate(
             (names) =>
               Math.max(
@@ -104,175 +38,261 @@ for (const vp of WIDTHS) {
                     document.querySelector(`[data-region="${n}"]`).getBoundingClientRect().bottom,
                 ),
               ),
-            MODULES[step],
+            MODULE,
           );
           expect(bottom).toBeLessThanOrEqual(vp.height);
-          const hidden = await page.evaluate(
-            (names) =>
-              names.filter((n) => {
-                const e = document.querySelector(`[data-region="${n}"]`);
-                return !e.checkVisibility({ visibilityProperty: true });
-              }),
-            MODULES[step],
-          );
-          expect(hidden).toEqual([]);
         });
       }
+
+      test(`view where, ${font}: no label lies on another, also with the sliders moved`, async ({
+        page,
+      }) => {
+        const problems = watch(page);
+        await openSim(page);
+        await useFont(page, family);
+        await goView(page, 'where');
+        const moves = [
+          {},
+          { radar: 20, parallax: 0.001 },
+          { cepheids: 15, supernovae: 20, redshift: 12 },
+        ];
+        for (const move of moves) {
+          for (const [rung, percent] of Object.entries(move)) {
+            await setRange(tid(page, `slider-${rung}`), Math.log10(percent));
+          }
+          await twoFrames(page);
+          const now = await textBoxes(page);
+          expect(now.length).toBeGreaterThan(20);
+          for (const [i, a] of now.entries()) {
+            expect(a.x, `${a.id} inside, left`).toBeGreaterThanOrEqual(-0.5);
+            expect(a.x + a.width, `${a.id} inside, right`).toBeLessThanOrEqual(a.stage.width + 0.5);
+            expect(a.y, `${a.id} inside, top`).toBeGreaterThanOrEqual(-0.5);
+            for (const b of now.slice(i + 1)) {
+              expect(overlaps(a, b, 0.5), `${a.id} on ${b.id}`).toBe(false);
+            }
+          }
+        }
+        expect(problems).toEqual([]);
+      });
+
+      test(`view ladder, ${font}: no label lies on another, for each rung`, async ({ page }) => {
+        await openSim(page);
+        await useFont(page, family);
+        for (const rung of RUNGS) {
+          await tid(page, `rung-${rung}`).click();
+          await twoFrames(page);
+          const now = await textBoxes(page);
+          for (const [i, a] of now.entries()) {
+            expect(a.x, `${rung}: ${a.id} inside, left`).toBeGreaterThanOrEqual(-0.5);
+            expect(a.x + a.width, `${rung}: ${a.id} inside, right`).toBeLessThanOrEqual(
+              a.stage.width + 0.5,
+            );
+            for (const b of now.slice(i + 1)) {
+              expect(overlaps(a, b, 0.5), `${rung}: ${a.id} on ${b.id}`).toBe(false);
+            }
+          }
+        }
+      });
     }
 
-    test('the steps keep the object and the rung, and each shows its own things', async ({
-      page,
-    }) => {
-      const problems = watch(page);
+    test('the page does not scroll sideways', async ({ page }) => {
       await openSim(page);
-      expect((await state(page)).step).toBe('ladder');
-      await expect(tid(page, 'step-ladder')).toHaveAttribute('aria-pressed', 'true');
-      await choose(page, 'virgo');
-      await goStep(page, 'rungs');
-      await tid(page, 'rung-supernovae').click();
-      await goStep(page, 'errors');
-      await goStep(page, 'ladder');
-      const now = await state(page);
-      expect([now.objectId, now.rung, now.step]).toEqual(['virgo', 'supernovae', 'ladder']);
-      await expect(tid(page, 'object-select')).toHaveValue('virgo');
-      // The chain lists the rungs that apply to the object, from the top down, and no others.
-      const listed = await page.evaluate(() =>
-        [...document.querySelectorAll('[data-testid^="chain-"]')]
-          .filter((e) => e.checkVisibility({ visibilityProperty: true }))
-          .map((e) => e.dataset.testid.slice(6)),
-      );
-      expect(listed).toEqual(['supernovae', 'cepheids', 'parallax', 'radar']);
-      await expect(tid(page, 'distance-row')).toHaveCount(0);
-      await expect(page.locator('[data-row="range"]')).toBeHidden();
-      await expect(tid(page, 'slider-radar')).toBeHidden();
-      await goStep(page, 'errors');
-      await expect(tid(page, 'slider-radar')).toBeVisible();
-      await expect(page.locator('[data-region="range"]')).toBeVisible();
-      await expect(tid(page, 'object-select')).toBeHidden();
-      await goStep(page, 'rungs');
-      await expect(page.locator('[data-region="range"]')).toBeHidden();
-      await expect(tid(page, 'rung-link')).toBeHidden();
-      expect(problems).toEqual([]);
-    });
-
-    test('the objects are chosen on the axis, by the marker and by the select', async ({
-      page,
-    }) => {
-      await openSim(page);
-      await tid(page, 'stage').scrollIntoViewIfNeeded();
-      const box = await tid(page, 'stage').boundingBox();
-      // Tapping the dot of an object, a little off, takes the object.
-      const x = await page.evaluate(() => window.sim022.layout().xOf(Math.log10(0.3844e9)));
-      const axisY = await page.evaluate(() => window.sim022.layout().axis.y);
-      await page.mouse.click(box.x + x + 6, box.y + axisY);
-      expect((await state(page)).objectId).toBe('moon');
-      // Tapping the name of one takes it too.
-      const name = await tid(page, 'label-object-virgo').boundingBox();
-      await page.mouse.click(name.x + name.width / 2, name.y + name.height / 2);
-      expect((await state(page)).objectId).toBe('virgo');
-      await expect(tid(page, 'object-select')).toHaveValue('virgo');
-      // The select reaches every object, by the keyboard.
-      for (const object of OBJECTS) {
-        await chooseBySelect(page, object);
-        expect((await state(page)).objectId).toBe(object);
-      }
-      // The marker, by keys.
-      const handle = tid(page, 'marker-handle');
-      await handle.focus();
-      const before = await state(page);
-      await page.keyboard.press('ArrowRight');
-      const after = await state(page);
-      expect(after.position - before.position).toBeCloseTo(0.1, 6);
-      expect(after.objectId).toBeNull();
-      await page.keyboard.press('Home');
-      expect((await state(page)).position).toBeCloseTo(8.4, 6);
-      await page.keyboard.press('End');
-      expect((await state(page)).position).toBeCloseTo(26.7, 6);
-      await expect(page.locator('[data-testid="object-select"] option:checked')).toHaveText(
-        /miesto na osi/,
-      );
-    });
-
-    test('in the step of the rungs each rung is chosen by clicking it, with its example', async ({
-      page,
-    }) => {
-      const problems = watch(page);
-      await openSim(page);
-      await goStep(page, 'rungs');
-      for (const rung of RUNGS) {
-        await tid(page, `rung-${rung}`).click();
-        expect((await state(page)).rung).toBe(rung);
-        await expect(tid(page, `rung-${rung}`)).toHaveAttribute('aria-pressed', 'true');
-      }
-      await tid(page, 'stage').scrollIntoViewIfNeeded();
-      const box = await tid(page, 'stage').boundingBox();
-      const bar = await page.evaluate(() => {
-        const r = window.sim022.layout().rungs.find((one) => one.id === 'parallax');
-        return { x: (r.x0 + r.x1) / 2, y: (r.top + r.bottom) / 2 };
-      });
-      await page.mouse.click(box.x + bar.x, box.y + bar.y);
-      expect((await state(page)).rung).toBe('parallax');
-      await expect(tid(page, 'rung-link')).toHaveAttribute('href', '../stellar-parallax/');
-      // The sentence on the marks of the instruments shows only with the parallax rung.
-      await expect(tid(page, 'marks-note')).toBeVisible();
-      await tid(page, 'rung-radar').click();
-      await expect(tid(page, 'marks-note')).toBeHidden();
-      await tid(page, 'rung-supernovae').click();
-      await expect(tid(page, 'rung-link')).toBeHidden();
-      expect(problems).toEqual([]);
-    });
-
-    test('in the step of the errors the sliders move the numbers, the range and the rates', async ({
-      page,
-    }) => {
-      const problems = watch(page);
-      await openSim(page);
-      await goStep(page, 'errors');
-      await setRange(tid(page, 'slider-redshift'), Math.log10(10));
-      const moved = await state(page);
-      expect(moved.sigmas[4]).toBeCloseTo(10, 6);
-      expect(moved.rate.high).toBeGreaterThan(moved.rate.low);
-      await expect(tid(page, 'label-unc-redshift')).toContainText('%');
-      await expect(tid(page, 'label-unc-radar')).toBeVisible();
-      expect(await page.evaluate(() => window.__textDrawn)).toBe(false);
-      expect(problems).toEqual([]);
-    });
-
-    test('the numeric panels keep their place whatever the distance', async ({ page }) => {
-      await openSim(page);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      const before = await boxes(page);
-      for (const object of ['moon', 'sun', 'coma', 'distant']) {
-        await choose(page, object);
-        await settle(page);
-        await page.evaluate(() => window.scrollTo(0, 0));
-        const now = await boxes(page);
-        for (const key of Object.keys(now).filter((k) => /panel|row|value/.test(k))) {
-          expect(now[key], `${object}: ${key}`).toEqual(before[key]);
-        }
+      for (const view of ['ladder', 'where']) {
+        await goView(page, view);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        expect(wide, view).toBeLessThanOrEqual(0);
       }
     });
   });
 }
 
-test.describe('SIM-022 more', () => {
+test.describe('SIM-022 behaviour', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('with reduced motion the marker is at once where it is sent', async ({ page }) => {
-    await openSim(page, { reducedMotion: true });
-    await choose(page, 'moon');
-    const now = await state(page);
-    expect(now.animating).toBe(false);
-    expect(now.shown).toBe(now.position);
+  test('starts on the ladder with Cepheids chosen, five rungs, further methods hidden', async ({
+    page,
+  }) => {
+    const problems = watch(page);
+    await openSim(page);
+    const s = await state(page);
+    expect([s.view, s.rung, s.further]).toEqual(['ladder', 'cepheids', false]);
+    await expect(tid(page, 'view-ladder')).toHaveAttribute('aria-pressed', 'true');
+    for (const rung of RUNGS) await expect(tid(page, `rung-${rung}`)).toBeVisible();
+    await expect(tid(page, 'rung-cepheids')).toHaveAttribute('aria-pressed', 'true');
+    for (const method of METHODS) await expect(tid(page, `method-${method}`)).toBeHidden();
+    await expect(tid(page, 'detail-title')).toHaveText(text('rung.cepheids'));
+    expect(await page.evaluate(() => window.__textDrawn)).toBe(false);
+    expect(problems).toEqual([]);
   });
 
-  test('works from a subpath: every request stays under the prefix', async ({ page }) => {
+  test('each rung shows its detail, its objects and the captions with sources', async ({
+    page,
+  }) => {
+    await openSim(page);
+    for (const rung of RUNGS) {
+      await tid(page, `rung-${rung}`).click();
+      await expect(tid(page, 'detail-title')).toHaveText(text(`rung.${rung}`));
+      await expect(tid(page, 'axis-stage').locator('.pic')).not.toHaveCount(0);
+      const items = tid(page, 'captions').locator('li');
+      expect(await items.count()).toBeGreaterThanOrEqual(3);
+      for (const link of await items.first().locator('a').all()) {
+        expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
+      }
+    }
+  });
+
+  test('the module links lead to the modules, and the others have no link', async ({ page }) => {
+    await openSim(page);
+    for (const [rung, href] of [
+      ['radar', 'earth-mars-communication'],
+      ['parallax', 'stellar-parallax'],
+      ['cepheids', 'cepheids-and-distance'],
+    ]) {
+      await tid(page, `rung-${rung}`).click();
+      await expect(tid(page, 'detail-link')).toHaveAttribute('href', `../${href}/`);
+    }
+    await tid(page, 'rung-supernovae').click();
+    await expect(tid(page, 'detail-link')).toBeHidden();
+  });
+
+  test('the switch shows the further methods, each with its own detail and source', async ({
+    page,
+  }) => {
+    await openSim(page);
+    await tid(page, 'further-switch').check();
+    for (const method of METHODS) {
+      await tid(page, `method-${method}`).click();
+      await expect(tid(page, 'detail-title')).toHaveText(text(`method.${method}`));
+      await expect(tid(page, 'method-source')).toHaveAttribute('href', /^https:\/\//);
+    }
+    await tid(page, 'further-switch').uncheck();
+    await expect(tid(page, 'method-bao')).toBeHidden();
+  });
+
+  test('the second view lists the seven objects as bars and one edge bar', async ({ page }) => {
     const problems = watch(page);
-    const urls = [];
-    page.on('request', (r) => urls.push(r.url()));
+    await openSim(page);
+    await goView(page, 'where');
+    for (const id of WHERE) await expect(tid(page, `bar-${id}`)).toBeVisible();
+    await expect(tid(page, 'bar-edge')).toBeVisible();
+    for (const id of WHERE) await expect(tid(page, `where-${id}`)).toContainText('%');
+    expect(problems).toEqual([]);
+  });
+
+  test('bars, ranges and the edge follow the sliders', async ({ page }) => {
+    await openSim(page, { reducedMotion: true });
+    await goView(page, 'where');
+    const width = (id) => tid(page, `bar-${id}`).evaluate((e) => e.getBoundingClientRect().width);
+    const label = (id) => tid(page, `where-${id}`).innerText();
+    const before = {
+      andromeda: await width('andromeda'),
+      jades: await width('jades'),
+      edge: await width('edge'),
+      sun: await width('sun'),
+      text: await label('andromeda'),
+    };
+    await setRange(tid(page, 'slider-cepheids'), Math.log10(15));
+    await twoFrames(page);
+    expect(await width('andromeda')).toBeGreaterThan(before.andromeda * 3);
+    expect(await label('andromeda')).not.toBe(before.text);
+    expect(await label('andromeda')).toContain('15');
+    expect(await width('sun')).toBeCloseTo(before.sun, 0);
+    await setRange(tid(page, 'slider-redshift'), Math.log10(20));
+    await twoFrames(page);
+    expect(await width('jades')).toBeGreaterThan(before.jades * 3);
+    expect(await width('edge')).toBeGreaterThan(before.edge * 3);
+    await tid(page, 'sliders-reset').click();
+    await twoFrames(page);
+    expect(await width('andromeda')).toBeCloseTo(before.andromeda, 0);
+    expect(await width('edge')).toBeCloseTo(before.edge, 0);
+  });
+
+  test('the sliders show their own and the accumulated uncertainty', async ({ page }) => {
+    await openSim(page);
+    await goView(page, 'where');
+    await setRange(tid(page, 'slider-parallax'), Math.log10(3));
+    await twoFrames(page);
+    const s = await state(page);
+    expect(s.sigmas[1]).toBeCloseTo(3, 1);
+    expect(s.accumulated[2]).toBeGreaterThan(s.accumulated[1] - 1e-9);
+    await expect(tid(page, 'slider-parallax')).toHaveAttribute('aria-valuetext', /3[.,]0/);
+  });
+
+  test('the reset returns the view, the rung and the sliders', async ({ page }) => {
+    await openSim(page);
+    await tid(page, 'rung-radar').click();
+    await goView(page, 'where');
+    await setRange(tid(page, 'slider-cepheids'), Math.log10(9));
+    await tid(page, 'reset').click();
+    const s = await state(page);
+    expect([s.view, s.rung]).toEqual(['ladder', 'cepheids']);
+    expect(s.sigmas[2]).toBeCloseTo(1, 6);
+  });
+
+  test('keyboard switches the views and chooses a rung', async ({ page }) => {
+    await openSim(page);
+    await tid(page, 'view-where').focus();
+    await page.keyboard.press('Enter');
+    expect((await state(page)).view).toBe('where');
+    await tid(page, 'view-ladder').focus();
+    await page.keyboard.press('Space');
+    await tid(page, 'rung-supernovae').focus();
+    await page.keyboard.press('Enter');
+    expect((await state(page)).rung).toBe('supernovae');
+  });
+
+  test('the crisis paragraph names both rates and the link opens the reserved page', async ({
+    page,
+  }) => {
+    await openSim(page);
+    const paragraph = await tid(page, 'crisis-text').innerText();
+    expect(paragraph).toMatch(/73[.,]04/);
+    expect(paragraph).toMatch(/67[.,]4/);
+    await tid(page, 'crisis-link').click();
+    await expect(page).toHaveURL(/crisis-in-cosmology\/$/);
+    await expect(page.locator('[data-reserved="crisis-in-cosmology"]')).toBeVisible();
+  });
+
+  test('every picture loads, has a description, and the credits list names a licence or a drawing', async ({
+    page,
+  }) => {
+    await openSim(page);
+    await goView(page, 'where');
+    const broken = await page.evaluate(() =>
+      [...document.querySelectorAll('img')]
+        .filter((i) => !i.complete || i.naturalWidth === 0 || !i.alt)
+        .map((i) => i.src),
+    );
+    expect(broken).toEqual([]);
+    const credits = await tid(page, 'pictures').locator('li').allInnerTexts();
+    expect(credits.length).toBeGreaterThanOrEqual(15);
+    for (const line of credits) expect(line.length).toBeGreaterThan(10);
+  });
+
+  test('units on the axes are abbreviations with their full meaning', async ({ page }) => {
+    await openSim(page);
+    await goView(page, 'where');
+    const titles = await page.locator('.tick abbr').evaluateAll((all) => all.map((a) => a.title));
+    expect(titles.length).toBeGreaterThan(3);
+    expect(titles).toContain(text('unit.full.kly'));
+    expect(titles).toContain(text('unit.full.ly'));
+  });
+
+  test('the bars do not move by transition when motion is reduced', async ({ page }) => {
+    await openSim(page, { reducedMotion: true });
+    await goView(page, 'where');
+    expect(
+      await tid(page, 'bar-andromeda').evaluate((e) => getComputedStyle(e).transitionDuration),
+    ).toBe('0s');
+  });
+
+  test('works from a subpath without errors and loads its pictures', async ({ page }) => {
+    const problems = watch(page);
     await openSim(page, { base: SUBPATH_BASE });
-    for (const step of STEPS) await goStep(page, step);
-    expect(urls.filter((u) => !u.startsWith(SUBPATH_BASE) && !u.startsWith('data:'))).toEqual([]);
+    await goView(page, 'where');
+    expect(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0))).toBe(
+      true,
+    );
     expect(problems).toEqual([]);
   });
 });

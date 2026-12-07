@@ -238,14 +238,10 @@ export const SIMS = [
     open: sim022.openSim,
     module: sim022.MODULE,
     after: 'reset',
-    busy: async (page) => {
-      await sim022.choose(page, 'virgo');
-      await sim022.settle(page);
-      await page.evaluate(() => window.scrollTo(0, 0));
-    },
-    frame: [{ object: 'virgo' }, 0],
-    /** Nothing here is played: going to another step stands in for starting. */
-    start: 'step-errors',
+    busy: async () => {},
+    frame: [{ view: 'where' }, 0],
+    /** Nothing here is played: going to the other view stands in for starting. */
+    start: 'view-where',
   },
 ];
 

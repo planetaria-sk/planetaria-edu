@@ -336,25 +336,23 @@ function buildDetailOverlay(overlay, layout) {
     pic.style.top = `${box.y1 - PICTURE - 2}px`;
     overlay.append(pic);
   }
-  for (const tick of layout.scale.ticks) {
+  for (const tick of layout.labelTicks) {
     const node = tickNode(tick.distance);
     node.className = 'tick';
     node.style.left = `${tick.x}px`;
     node.style.top = `${layout.axisY + 9}px`;
     overlay.append(node);
   }
-  overlay.append(
-    el('span', {
-      class: 'note body-label',
-      style: `left:4px;top:${layout.axisY + 30}px`,
-      text: say('axis.near'),
-    }),
-    el('span', {
-      class: 'note body-label',
-      style: `right:4px;top:${layout.axisY + 30}px;text-align:right`,
-      text: say('axis.far'),
-    }),
-  );
+  for (const note of layout.notes) {
+    overlay.append(
+      el('span', {
+        class: 'note body-label',
+        'data-testid': `axis-note-${note.id}`,
+        style: `${note.align === 'left' ? 'left' : 'right'}:4px;top:${note.y}px;max-width:calc(100% - 8px)`,
+        text: say(`axis.${note.id}`),
+      }),
+    );
+  }
 }
 
 let axisSignature = '';
@@ -491,7 +489,7 @@ function buildWhereOverlay(overlay, layout) {
   overlay.append(edgeLabel);
   edgeParts = { bar: edgeBar, value: edgeValue };
 
-  for (const tick of layout.scale.ticks) {
+  for (const tick of layout.labelTicks) {
     const node = tickNode(tick.distance);
     node.className = 'tick';
     node.style.left = `${tick.x}px`;
@@ -586,6 +584,8 @@ function show(state) {
   for (const { id, button } of viewButtons) {
     button.setAttribute('aria-pressed', String(state.view === id));
   }
+  find('#axis-canvas').dataset.testid = state.view === 'ladder' ? 'stage' : 'axis-canvas';
+  find('#where-canvas').dataset.testid = state.view === 'where' ? 'stage' : 'where-canvas';
   find('#view-ladder').hidden = state.view !== 'ladder';
   find('#view-where').hidden = state.view !== 'where';
   find('.ladder-grid').dataset.further = state.further ? 'on' : 'off';
@@ -616,14 +616,20 @@ function show(state) {
   else showWhere(state);
 }
 
-session.subscribe(show);
+/** A frame set from outside stands until the session changes. @type {ReturnType<typeof computeState> | null} */
+let shownFrame = null;
+const currentState = () => shownFrame ?? session.getState();
+session.subscribe((state) => {
+  shownFrame = null;
+  show(state);
+});
 // The first draw waits for the layout, so that the stage has its width.
 await new Promise((done) => requestAnimationFrame(done));
-show(session.getState());
+show(currentState());
 new ResizeObserver(() => {
   axisSignature = '';
   whereSignature = '';
-  show(session.getState());
+  show(currentState());
 }).observe(find('.body'));
 
 // ---- Sources and credits ----
@@ -674,7 +680,15 @@ Object.assign(window, {
     renderFrame(parameters) {
       labels.set(parameters.labels ?? true);
       const state = computeState(parameters);
+      // A frame is the final state, not a glide towards it.
+      const bars = [...document.querySelectorAll('.bar')];
+      for (const bar of bars) /** @type {HTMLElement} */ (bar).style.transition = 'none';
+      shownFrame = state;
       show(state);
+      void module_.offsetWidth;
+      requestAnimationFrame(() => {
+        for (const bar of bars) /** @type {HTMLElement} */ (bar).style.removeProperty('transition');
+      });
       return state;
     },
   },

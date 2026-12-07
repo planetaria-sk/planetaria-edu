@@ -94,4 +94,24 @@ describe('assignRows: labels at heights, joined to their places by vertical line
       }
     }
   });
+
+  it('keeps the places of two labels of one height a picture apart', () => {
+    // 20 px apart: the two boxes could stand side by side (one ends at the line, one starts at
+    // it), but their pictures, 36 px wide, would lie on each other.
+    const places = [
+      { id: 'a', x: 184 },
+      { id: 'b', x: 204 },
+    ];
+    const { rows } = assignRows(places, 324, 100);
+    expect(rows.a).not.toBe(rows.b);
+    const far = assignRows(
+      [
+        { id: 'a', x: 100 },
+        { id: 'b', x: 240 },
+      ],
+      324,
+      100,
+    );
+    expect(far.rows.a).toBe(far.rows.b);
+  });
 });

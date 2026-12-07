@@ -40,7 +40,34 @@ const STACK_BELOW = 700;
 const EDGE_ROOM = 44;
 const MIN_BAR = 3;
 
+/** The height of a row of view 2 for a label of this width: a narrow label takes more lines. */
+export const rowHeightFor = (/** @type {number} */ labelWidth) =>
+  labelWidth >= 125 ? ROW : labelWidth >= 105 ? ROW + 34 : ROW + 48;
+/** The least room between the labels of two ticks of an axis, in logical pixels. */
+const TICK_GAP = 92;
+/** A detail axis narrower than this puts its two notes one under the other. */
+const DETAIL_STACK_BELOW = 600;
+
+/**
+ * The ticks whose labels fit: the first, then each that stands at least a gap after the last.
+ * @template {{ x: number }} T
+ * @param {T[]} ticks
+ * @returns {T[]}
+ */
+export function labelTicks(ticks, gap = TICK_GAP) {
+  /** @type {T[]} */
+  const kept = [];
+  for (const tick of ticks) {
+    if (kept.length === 0 || tick.x - kept[kept.length - 1].x >= gap) kept.push(tick);
+  }
+  return kept;
+}
+
 /** @param {number} width The width of a stage, in logical pixels. */
+/** The height of a row of view 1 for a label of this width. */
+export const detailRowFor = (/** @type {number} */ labelWidth) =>
+  labelWidth >= 125 ? DETAIL_ROW : DETAIL_ROW + 16;
+
 export const labelWidthFor = (width) => Math.min(150, Math.max(100, Math.floor(width / 6.5)));
 
 /**
@@ -66,8 +93,9 @@ export function whereLayout(state, width) {
   const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true);
   const rows = assignment.count;
-  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, ROW);
-  const bandY = PAD + rows * ROW;
+  const rowHeight = rowHeightFor(labelWidth);
+  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, rowHeight);
+  const bandY = PAD + rows * rowHeight;
   const axisY = bandY + BAND + 10;
   /** @param {{ id?: string, distance: number, low: number, high: number }} one */
   const bar = (one) => {
@@ -109,6 +137,7 @@ export function whereLayout(state, width) {
     width,
     height: stripsEnd + EDGE_ROOM,
     scale,
+    labelTicks: labelTicks(scale.ticks, 72),
     labelWidth,
     rows,
     boxes,
@@ -137,12 +166,32 @@ export function detailLayout(detail, width) {
   const places = mine.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true);
   const rows = assignment.count;
-  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, DETAIL_ROW);
+  const boxes = placeRows(
+    boxesOf(places, assignment, width, labelWidth),
+    rows,
+    detailRowFor(labelWidth),
+  );
   const squeezed = OBJECTS.filter((one) => one.rung !== detail.id)
     .map((one) => ({ id: one.id, rung: one.rung, x: scale.x(one.distance) }))
     .filter((dot) => dot.x < scale.core.x0 || dot.x > scale.core.x1);
-  const axisY = PAD + rows * DETAIL_ROW + 14;
-  return { width, height: axisY + TICKS, scale, labelWidth, rows, boxes, squeezed, axisY };
+  const axisY = PAD + rows * detailRowFor(labelWidth) + 14;
+  const stacked = width < DETAIL_STACK_BELOW;
+  const notes = [
+    { id: 'near', x: 4, y: axisY + 34, align: 'left' },
+    { id: 'far', x: width - 4, y: axisY + (stacked ? 50 : 34), align: 'right' },
+  ];
+  return {
+    width,
+    height: axisY + TICKS + (stacked ? 30 : 0) - 10,
+    scale,
+    labelTicks: labelTicks(scale.ticks),
+    labelWidth,
+    rows,
+    boxes,
+    squeezed,
+    axisY,
+    notes,
+  };
 }
 
 /** @param {CanvasRenderingContext2D} ctx @param {number} x0 @param {number} x1 @param {number} y */

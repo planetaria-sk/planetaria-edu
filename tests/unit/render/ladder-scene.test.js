@@ -5,6 +5,9 @@ import { describe, it, expect } from 'vitest';
 import {
   COLORS,
   ROW,
+  rowHeightFor,
+  detailRowFor,
+  labelTicks,
   detailLayout,
   drawDetail,
   drawWhere,
@@ -41,7 +44,7 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
       for (const a of boxes) {
         expect(a.x0, a.id).toBeGreaterThanOrEqual(0);
         expect(a.x1, a.id).toBeLessThanOrEqual(width);
-        expect(a.y1 - a.y0).toBe(ROW);
+        expect(a.y1 - a.y0).toBe(rowHeightFor(layout.labelWidth));
         for (const b of boxes) {
           if (a.id < b.id) expect(overlap(a, b), `${a.id} on ${b.id}`).toBe(false);
           if (a.row > b.row) {
@@ -144,5 +147,20 @@ describe('drawing', () => {
     drawDetail(b, detail);
     expect(b.calls.length).toBeGreaterThan(10);
     expect(b.calls.map((c) => c[0])).not.toContain('fillText');
+  });
+});
+
+describe('SIM-022.8 the room a label takes', () => {
+  it('a narrower label has a taller row, in both views', () => {
+    expect(rowHeightFor(150)).toBe(ROW);
+    expect(rowHeightFor(110)).toBeGreaterThan(ROW);
+    expect(rowHeightFor(100)).toBeGreaterThan(rowHeightFor(110));
+    expect(detailRowFor(150)).toBeLessThan(detailRowFor(100));
+  });
+
+  it('keeps only the ticks whose labels fit, the first always', () => {
+    const ticks = [0, 30, 60, 95, 130, 200].map((x) => ({ x }));
+    expect(labelTicks(ticks, 60).map((t) => t.x)).toEqual([0, 60, 130, 200]);
+    expect(labelTicks([], 60)).toEqual([]);
   });
 });
