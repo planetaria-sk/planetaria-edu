@@ -33,6 +33,8 @@ export const NAMES = [
   // The licence of the images and the edition of a catalogue.
   'CC BY 4.0',
   'Creative Commons Attribution 4.0 International',
+  'Creative Commons Attribution-ShareAlike 4.0 International',
+  'Creative Commons Zero 1.0 Universal',
   'General Catalogue of Variable Stars 5.1',
   // The epoch of a frame of reference.
   'J2000.0',
