@@ -13,18 +13,23 @@
     <main class="sim">
       <div class="module" data-view="ladder">
         <header class="sim-header">
-          <div class="head-row">
-            <h1 data-region="title"></h1>
+          <h1 data-region="title"></h1>
+        </header>
+        <div class="body panel">
+          <div class="tabbar">
+            <div data-region="views" class="tabs" role="tablist" id="views"></div>
             <div data-region="params" class="control-row">
               <button type="button" data-testid="reset"></button>
               <div id="labels"></div>
             </div>
           </div>
-        </header>
-        <div class="body">
-          <div data-region="views" class="views" role="group" id="views"></div>
           <div data-region="stage" class="stage-area">
-            <section class="view-ladder" id="view-ladder">
+            <section
+              class="view-ladder"
+              id="view-ladder"
+              role="tabpanel"
+              aria-labelledby="tab-ladder"
+            >
               <div class="ladder-top">
                 <span class="muted" id="further-hidden"></span>
                 <label class="switch more" id="further-switch-wrap"></label>
@@ -37,10 +42,6 @@
                     <p class="end-name" id="ladder-edge"></p>
                     <p class="muted" id="ladder-edge-value"></p>
                   </div>
-                </div>
-                <div class="further-col" data-region="further" id="further-col" hidden>
-                  <p class="muted" id="further-note"></p>
-                  <ul class="further" id="further"></ul>
                 </div>
                 <article class="card detail" data-region="detail" aria-labelledby="detail-title">
                   <div class="detail-head">
@@ -65,7 +66,13 @@
                 </article>
               </div>
             </section>
-            <section class="view-where" id="view-where" hidden>
+            <section
+              class="view-where"
+              id="view-where"
+              role="tabpanel"
+              aria-labelledby="tab-where"
+              hidden
+            >
               <div class="where-stage" id="where-stage" data-testid="where-stage">
                 <canvas id="where-canvas" data-testid="where-canvas" role="img"></canvas>
                 <div class="overlay" id="where-overlay"></div>

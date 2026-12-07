@@ -1,5 +1,6 @@
 // SIM-022: the measured values that stand in sentences of the page, written through the formatter
 // in the visitor's format. All come from the data of the page. Keys are those of the locale file.
+import { ZOOM_SPAN } from '../../lib/render/ladder-scene.js';
 import { LIGHT_YEAR } from '../../lib/physics/constants.js';
 import { COSMOLOGY, EDGE, H0_EARLY, H0_LADDER } from '../../lib/physics/ladder-data.js';
 
@@ -10,6 +11,7 @@ import { COSMOLOGY, EDGE, H0_EARLY, H0_LADDER } from '../../lib/physics/ladder-d
 export function sentenceValues(formatNumber) {
   const gly = (/** @type {number} */ metres) => formatNumber(metres / (1e9 * LIGHT_YEAR), 1);
   return {
+    'sim022.where.zoom.note': { span: formatNumber(ZOOM_SPAN, 0) },
     'sim022.caption.galcentre': {
       distance: formatNumber(7.9, 1),
       error: formatNumber(0.2, 1),

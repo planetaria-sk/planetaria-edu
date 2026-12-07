@@ -1,5 +1,5 @@
-/* Layout of SIM-022: the switch of the two views on the left; in the view of the ladder the ladder,
-   the further methods and the detail of a rung; in the other view the one distance line, with the
+/* Layout of SIM-022: one panel with the tabs of the two views along its top; in the view of the ladder
+   the ladder (with the further methods in it) and the detail of a rung; in the other view the one distance line, with the
    five sliders under it. Component styles live in ../../lib/ui/base.css. */
 .sim {
   max-width: 1380px;
@@ -60,27 +60,7 @@ p {
   justify-content: flex-end;
 }
 .body {
-  display: grid;
-  grid-template-columns: 11.5rem minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
   min-width: 0;
-}
-.views {
-  display: grid;
-  gap: var(--space-2);
-}
-.views button {
-  text-align: left;
-  background: var(--color-surface);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-}
-.views button[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  border-color: var(--color-accent);
-  font-weight: 600;
 }
 [hidden] {
   display: none !important;
@@ -89,13 +69,10 @@ p {
 /* ---- View 1 ---- */
 .ladder-grid {
   display: grid;
-  grid-template-columns: 17rem 11rem minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
   min-width: 0;
-}
-.ladder-grid[data-further='off'] {
-  grid-template-columns: 17rem minmax(0, 1fr);
 }
 .ladder-top {
   display: flex;
@@ -193,36 +170,6 @@ p {
 .end-name {
   font-weight: 700;
 }
-.further-col {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  min-width: 0;
-}
-.further {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-.further button {
-  width: 100%;
-  background: transparent;
-  color: var(--color-muted);
-  border: 2px dashed #5b6f95;
-  display: grid;
-  gap: 0;
-  text-align: center;
-  min-height: 52px;
-}
-.further button[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  color: var(--color-text);
-}
-.further button .sub {
-  font-size: var(--text-sm);
-}
 .detail {
   display: grid;
   gap: var(--space-2);
@@ -247,7 +194,6 @@ p {
   position: relative;
   width: 100%;
   background: var(--color-stage);
-  border-radius: var(--space-2);
   overflow: hidden;
 }
 .axis-stage canvas,
@@ -297,19 +243,6 @@ p {
 .otext .dist {
   font-weight: 700;
   color: var(--color-accent);
-}
-.pic {
-  position: absolute;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #2c3d5a;
-  background: #0b1426;
-}
-.pic[data-kind='drawing'] {
-  border-style: dashed;
-  border-color: #8aa0c2;
 }
 .tick {
   position: absolute;
@@ -441,18 +374,8 @@ p {
   }
 }
 @media (max-width: 1100px) {
-  .body {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-  }
   .ladder-grid {
     grid-template-columns: 15rem minmax(0, 1fr);
-  }
-  .ladder-grid .further-col {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .ladder-grid .further {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 800px) {
@@ -461,19 +384,8 @@ p {
   }
 }
 @media (max-width: 760px) {
-  .body {
+  .ladder-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .views {
-    grid-template-columns: 1fr 1fr;
-  }
-  .ladder-grid,
-  .ladder-grid[data-further='off'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ladder-grid .further-col {
-    grid-row: auto;
-    grid-column: auto;
   }
   .slider-row {
     grid-template-columns: minmax(0, 1fr);
@@ -482,4 +394,245 @@ p {
 
 .stage-area {
   min-width: 0;
+}
+
+/* The two views are one panel with tabs along its top. */
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.tabs button {
+  background: transparent;
+  color: var(--color-muted);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: var(--space-2) var(--space-4);
+  font-weight: 600;
+  min-height: 44px;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+  background: var(--color-surface);
+}
+.stage-area {
+  padding: var(--space-2);
+}
+
+/* A picture stands on the background: no ring, no disc. A drawing carries a word. */
+.pic {
+  position: absolute;
+}
+.pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.pic .mark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 2px;
+  color: var(--color-muted);
+  background: rgba(5, 12, 26, 0.7);
+}
+
+/* The enlarged strip of a range: a linear track, its middle marked, the range filled. */
+.zoom {
+  position: absolute;
+  background: rgba(138, 160, 194, 0.18);
+  border-radius: 2px;
+}
+.zoom .mid {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  border-left: 1px solid #8aa0c2;
+}
+.zoom .fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-accent);
+  border-radius: 2px;
+  min-width: 2px;
+  transition:
+    left 0.2s,
+    width 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoom .fill {
+    transition: none;
+  }
+}
+
+/* The further methods: rungs in the ladder, dashed, without a calibration link. */
+.ladder .further-item {
+  margin-top: var(--space-1);
+}
+.ladder button.rung.further {
+  background: transparent;
+  border: 2px dashed #5b6f95;
+}
+.ladder button.rung.further[aria-pressed='true'] {
+  border-style: dashed;
+  border-color: #fff;
+}
+.ladder button.rung .indep {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  padding-right: var(--space-2);
+}
+.tabbar .tabs {
+  border-bottom: 0;
+}
+.tabbar .control-row button {
+  min-height: 36px;
+  padding-block: var(--space-1);
+}
+.sliders {
+  padding: var(--space-1) var(--space-3);
+  gap: 0;
+}
+.sliders-head h2 {
+  font-size: var(--text-md);
+}
+.sliders-head button {
+  min-height: 32px;
+  padding-block: 0;
+}
+.sl .readout {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.sl .readout .own {
+  font-size: var(--text-md);
+  min-width: 0;
+}
+.sl label {
+  line-height: 1.2;
+}
+.sl input[type='range'] {
+  margin: 2px 0;
+}
+
+.sl {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'name own' 'range range' 'sum sum';
+  column-gap: var(--space-2);
+}
+.sl label {
+  grid-area: name;
+  font-size: var(--text-sm);
+}
+.sl input[type='range'] {
+  grid-area: range;
+  width: 100%;
+}
+.sl .readout {
+  display: contents;
+}
+.sl .readout .own {
+  grid-area: own;
+  font-size: var(--text-md);
+}
+.sl .readout .sum {
+  grid-area: sum;
+}
+
+.sl {
+  grid-template-areas: 'name name' 'range range' 'sum sum';
+}
+.sl .readout {
+  display: flex;
+  grid-area: sum;
+  gap: var(--space-2);
+  align-items: baseline;
+  white-space: nowrap;
+}
+.sl .readout .own {
+  grid-area: auto;
+  font-size: var(--text-sm);
+}
+.sl .readout .sum {
+  grid-area: auto;
+  font-size: 0.75rem;
+}
+.tabs button {
+  min-height: 40px;
+}
+
+.tabs button {
+  min-height: 36px;
+  padding-block: var(--space-1);
+}
+.tabbar .control-row button {
+  min-height: 32px;
+}
+
+.slider-row {
+  gap: var(--space-3);
+}
+.sl .readout {
+  gap: var(--space-1);
+  flex-wrap: nowrap;
+}
+.sl .readout .own {
+  font-size: 0.8125rem;
+}
+.sl .readout .sum {
+  font-size: 0.6875rem;
+}
+
+.strip-name {
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sl {
+  overflow: hidden;
+}
+.sl .readout {
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* Square corners: a rounded corner inside a screenshot region is rasterised differently from run to run. */
+.panel {
+  border-radius: 0;
+  overflow: visible;
+}
+.tabbar {
+  border-radius: 0;
 }

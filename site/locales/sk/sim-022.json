@@ -163,5 +163,10 @@
   "sim022.alt.photo": "{name}, fotografia",
   "sim022.alt.drawing": "{name}, kresba",
   "sim022.object.galcentre": "cefeidy pri strede Galaxie",
-  "sim022.caption.galcentre": "Tri klasické cefeidy v jadrovej výduti Galaxie, v tesnej blízkosti stredu: stredná vzdialenosť z ich vzťahu medzi periódou a jasnosťou je {distance} {unit} s chybou strednej hodnoty {error} {unit} (Matsunaga a kol. 2011)."
+  "sim022.caption.galcentre": "Tri klasické cefeidy v jadrovej výduti Galaxie, v tesnej blízkosti stredu: stredná vzdialenosť z ich vzťahu medzi periódou a jasnosťou je {distance} {unit} s chybou strednej hodnoty {error} {unit} (Matsunaga a kol. 2011).",
+  "sim022.pictures.mark": "kresba",
+  "sim022.method.independent.short": "nezávislé od predchádzajúcich",
+  "sim022.where.zoom.note": "Malé pásiky pri objektoch: zväčšený rozsah na lineárnej mierke, vždy ±{span} % od vzdialenosti.",
+  "sim022.zoom.label": "zväčšený rozsah: {name}",
+  "sim022.zoom.edge": "okraj pozorovateľného vesmíru"
 }

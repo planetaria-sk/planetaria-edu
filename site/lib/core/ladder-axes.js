@@ -21,11 +21,13 @@ const SUN_START = 0.03;
 const SUN_END = 0.075;
 const NEAR_START = 0.115;
 /** The room the picture of the Sun needs at the left of the line, logical pixels. */
-const SUN_ROOM = 22;
+const SUN_ROOM = 30;
 /** The shortest piece of the Sun part and the shortest break, logical pixels. */
 const SUN_LEAST = 30;
 const BREAK_LEAST = 18;
 const LINE_RIGHT = 0.98;
+/** The room the picture of the farthest object needs at the right of the line, logical pixels. */
+const END_ROOM = 30;
 const NEAR_DECADES = 6;
 
 /**
@@ -60,18 +62,19 @@ export function tickDistances(from, to) {
  * @param {number} width
  */
 export function lineScale(width) {
+  const lineRight = Math.min(LINE_RIGHT * width, width - END_ROOM);
   const sunX0 = Math.max(SUN_START * width, SUN_ROOM);
   const sunX1 = Math.max(SUN_END * width, sunX0 + SUN_LEAST);
   const nearX0 = Math.max(NEAR_START * width, sunX1 + BREAK_LEAST);
   const sun = { id: 'sun', x0: sunX0, x1: sunX1 };
   const farDecades = Math.log10(LINE_END / (1e6 * LY));
-  const tight = (LINE_RIGHT * width - nearX0) / (NEAR_DECADES + DECADE_RATIO * farDecades);
+  const tight = (lineRight - nearX0) / (NEAR_DECADES + DECADE_RATIO * farDecades);
   const near = {
     id: 'near',
     x0: nearX0,
     x1: nearX0 + NEAR_DECADES * tight,
   };
-  const far = { id: 'far', x0: near.x1, x1: LINE_RIGHT * width };
+  const far = { id: 'far', x0: near.x1, x1: lineRight };
   const end = far.x1;
 
   /** @param {number} distance m */

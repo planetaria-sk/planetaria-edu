@@ -401,10 +401,14 @@ test.describe('SIM-022 behaviour', () => {
     const mid = await fill('andromeda');
     expect(mid).toBeGreaterThan(before * 4);
     // The same span for every object: a share of the track is the same share of the span.
-    expect(mid / whole).toBeCloseTo((2 * 8.0) / (2 * ZOOM_SPAN), 1);
+    const share = (await state(page)).where.objects.find((o) => o.id === 'andromeda').percent;
+    expect(mid / whole).toBeCloseTo(share / ZOOM_SPAN, 2);
     await setRange(tid(page, 'slider-cepheids'), Math.log10(20));
     await twoFrames(page);
     expect(await fill('andromeda')).toBeLessThanOrEqual(whole + 0.5);
+    await setRange(tid(page, 'slider-redshift'), Math.log10(1));
+    await twoFrames(page);
+    await tid(page, 'sliders-reset').click();
     await setRange(tid(page, 'slider-redshift'), Math.log10(1));
     await twoFrames(page);
     const small = await fill('edge');

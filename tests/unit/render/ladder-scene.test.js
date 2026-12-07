@@ -160,7 +160,7 @@ describe('SIM-022.8 the room a label takes', () => {
     expect(rowHeightFor(110, 76)).toBeGreaterThan(rowHeightFor(150, 76));
     expect(rowHeightFor(100, 76)).toBeGreaterThan(rowHeightFor(110, 76));
     expect(detailRowFor(150, 76)).toBeLessThan(detailRowFor(100, 76));
-    expect(rowHeightFor(150, 52)).toBeLessThan(rowHeightFor(150, 76));
+    expect(rowHeightFor(150, 48)).toBeLessThan(rowHeightFor(150, 76));
   });
 
   it('keeps only the ticks whose labels fit, the first always', () => {
@@ -171,11 +171,11 @@ describe('SIM-022.8 the room a label takes', () => {
 });
 
 describe('SIM-022.6 the size of a picture and SIM-022.8 the enlarged strips', () => {
-  it('a picture is at least 72 px across on a wide module and never smaller than 52', () => {
+  it('a picture is at least 72 px across on a wide module and never smaller than 48', () => {
     expect(pictureFor(1380)).toBeGreaterThanOrEqual(72);
     expect(pictureFor(1200)).toBeGreaterThanOrEqual(72);
     expect(pictureFor(980)).toBeLessThan(pictureFor(1380));
-    expect(pictureFor(340)).toBeGreaterThanOrEqual(52);
+    expect(pictureFor(340)).toBeGreaterThanOrEqual(48);
   });
 
   it('every layout carries the picture of its width', () => {

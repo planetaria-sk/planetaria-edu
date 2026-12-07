@@ -96,8 +96,15 @@ describe('lineScale: the one distance line in three parts (SIM-022.7)', () => {
   });
 
   it('is the same picture on a wider stage, scaled', () => {
-    const wide = lineScale(2000);
-    expect(wide.x(1e6 * LY) / scale.x(1e6 * LY)).toBeCloseTo(2, 6);
+    // From 2000 px on: a narrower stage keeps room at the ends for a picture, in pixels.
+    const wide = lineScale(4000);
+    expect(wide.x(1e6 * LY) / lineScale(2000).x(1e6 * LY)).toBeCloseTo(2, 6);
+  });
+
+  it('keeps a picture of room at both ends of a narrow stage', () => {
+    const narrow = lineScale(324);
+    expect(narrow.parts[0].x0).toBeGreaterThanOrEqual(30);
+    expect(324 - narrow.end).toBeGreaterThanOrEqual(30);
   });
 });
 

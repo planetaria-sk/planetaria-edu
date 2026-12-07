@@ -22,9 +22,9 @@ const FAINT = '#2c3d5a';
 const HATCH = '#43587c';
 
 /** The text of a label of view 2 in a wide row: name, distance, share and range, in pixels. */
-export const TEXT = 74;
+export const TEXT = 62;
 /** The room of the enlarged strip of a range, with the gap above and below it. */
-export const ZOOM_ROOM = 22;
+export const ZOOM_ROOM = 20;
 /** The strip itself. */
 export const ZOOM = 12;
 /** The span of an enlarged strip, in percent of the distance each side: the slider reaches 20. */
@@ -33,11 +33,12 @@ export const ZOOM_SPAN = 25;
 export const PICTURE = 76;
 
 /**
- * The side of a picture for a stage: 76 px where the module is wide, smaller where the height of
+ * The side of a picture for a module of this width (the picture of a stage narrower than the
+ * module, such as the detail of a rung, is the same): 76 px where the module is wide, smaller where the height of
  * the window could not hold two rows of labels of that size.
  * @param {number} width
  */
-export const pictureFor = (width) => (width >= 1200 ? PICTURE : width >= 700 ? 56 : 52);
+export const pictureFor = (width) => (width >= 1200 ? PICTURE : width >= 700 ? 56 : 48);
 
 /**
  * The part of a strip's track a range fills, as fractions from 0 to 1: the range runs from minus
@@ -50,18 +51,21 @@ export function zoomFill(percent) {
 }
 const PAD = 8;
 const BAND = 26;
-const STRIP = 12;
-const STRIP_GAP = 4;
+const STRIP = 11;
+const STRIP_GAP = 5;
 /** The room under the line for the labels of its ticks and its notes, on a wide and a narrow stage. */
-const TICKS = 80;
+const TICKS = 62;
 const TICKS_STACKED = 110;
 /** A stage narrower than this stacks the notes on the parts of the line, one to a row. */
 const STACK_BELOW = 700;
 /** The room under the strips for the label of the edge of the observable universe. */
-const EDGE_ROOM = 44 + ZOOM_ROOM;
+const EDGE_ROOM = 38;
 /** A stage narrower than this puts the note on the enlarged strips above the label of the edge. */
-const NOTE_STACK_BELOW = 700;
+const NOTE_STACK_BELOW = 900;
 const NOTE_ROOM = 18;
+/** The same on a very narrow stage, where the note takes three lines. */
+const NOTE_ROOM_NARROW = 48;
+const NOTE_NARROW_BELOW = 500;
 const MIN_BAR = 3;
 
 /** The height of a row of view 2 for a label of this width: a narrow label takes more lines. */
@@ -69,7 +73,16 @@ export const rowHeightFor = (
   /** @type {number} */ labelWidth,
   /** @type {number} */ picture = PICTURE,
 ) =>
-  picture + 6 + ZOOM_ROOM + (labelWidth >= 125 ? TEXT : labelWidth >= 105 ? TEXT + 34 : TEXT + 48);
+  picture +
+  6 +
+  ZOOM_ROOM +
+  (labelWidth >= 140
+    ? TEXT
+    : labelWidth >= 125
+      ? TEXT + 28
+      : labelWidth >= 105
+        ? TEXT + 46
+        : TEXT + 60);
 /** The least room between the labels of two ticks of an axis, in logical pixels. */
 const TICK_GAP = 92;
 /** A detail axis narrower than this puts its two notes one under the other. */
@@ -97,7 +110,7 @@ export const detailRowFor = (
 ) => picture + 6 + (labelWidth >= 125 ? 46 : 62);
 
 /** @param {number} width The width of a stage, in logical pixels. */
-export const labelWidthFor = (width) => Math.min(150, Math.max(100, Math.floor(width / 6.5)));
+export const labelWidthFor = (width) => Math.min(176, Math.max(100, Math.floor(width / 5.6)));
 
 /**
  * @param {ReturnType<typeof boxesOf>} boxes
@@ -115,11 +128,11 @@ const placeRows = (boxes, rows, rowHeight) =>
  * methods and the edge.
  * @param {ReturnType<typeof import('../core/ladder-state.js').computeState>} state
  * @param {number} width
+ * @param {number} [picture] The side of a picture.
  */
-export function whereLayout(state, width) {
+export function whereLayout(state, width, picture = pictureFor(width)) {
   const scale = lineScale(width);
   const labelWidth = labelWidthFor(width);
-  const picture = pictureFor(width);
   const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true, picture + 4);
   const rows = assignment.count;
@@ -151,7 +164,7 @@ export function whereLayout(state, width) {
       }))
     : [
         { id: 'sun', x: sunPart.x0, y: noteY + 15, align: 'left' },
-        { id: 'break', x: sunPart.x0, y: noteY + 30, align: 'left' },
+        { id: 'break', x: sunPart.x0 + 104, y: noteY + 15, align: 'left' },
         { id: 'near', x: nearPart.x0 + 4, y: noteY, align: 'left' },
         { id: 'far', x: farPart.x0 + 6, y: noteY, align: 'left' },
       ];
@@ -163,9 +176,11 @@ export function whereLayout(state, width) {
     height: STRIP,
   }));
   const stripsEnd = stripsY + RUNGS.length * (STRIP + STRIP_GAP);
+  const noteRoom =
+    width >= NOTE_STACK_BELOW ? 0 : width < NOTE_NARROW_BELOW ? NOTE_ROOM_NARROW : NOTE_ROOM;
   return {
     width,
-    height: stripsEnd + EDGE_ROOM + (width < NOTE_STACK_BELOW ? NOTE_ROOM : 0),
+    height: stripsEnd + EDGE_ROOM + noteRoom,
     scale,
     labelTicks: labelTicks(scale.ticks, 72),
     labelWidth,
@@ -179,8 +194,12 @@ export function whereLayout(state, width) {
     axisY,
     strips,
     notes,
-    edgeLabelY: stripsEnd + (width < NOTE_STACK_BELOW ? NOTE_ROOM : 0),
-    zoomNote: { x: 4, y: stripsEnd + 8 },
+    edgeLabelY: stripsEnd + noteRoom,
+    zoomNote: {
+      x: 4,
+      width: width < NOTE_STACK_BELOW ? width - 8 : width - 346,
+      y: width < NOTE_STACK_BELOW ? stripsEnd + 2 : stripsEnd + 8,
+    },
   };
 }
 
@@ -188,13 +207,13 @@ export function whereLayout(state, width) {
  * View 1: the detail of a rung or, with a method chosen, nothing (the page shows its text).
  * @param {{ kind: string, id: string, from?: number, to?: number, objects?: string[] }} detail
  * @param {number} width
+ * @param {number} [picture] The side of a picture.
  */
-export function detailLayout(detail, width) {
+export function detailLayout(detail, width, picture = pictureFor(width)) {
   const from = /** @type {number} */ (detail.from);
   const to = /** @type {number} */ (detail.to);
   const scale = detailScale({ from, to }, width);
   const labelWidth = labelWidthFor(width);
-  const picture = pictureFor(width);
   const mine = OBJECTS.filter((one) => one.rung === detail.id);
   const places = mine.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true, picture + 4);

@@ -20,7 +20,10 @@ import {
 import { fitCanvas } from '../../lib/render/canvas.js';
 import {
   COLORS,
-  PICTURE,
+  ZOOM,
+  ZOOM_ROOM,
+  pictureFor,
+  zoomFill,
   detailLayout,
   drawDetail,
   drawWhere,
@@ -34,7 +37,7 @@ import { sentenceValues } from './sentence-values.js';
 const { formatNumber } = pageNumbers();
 const NO_BREAK = ' ';
 /** The width of the label of the edge of the observable universe. */
-const EDGE_WIDTH = 300;
+const EDGE_WIDTH = 330;
 const YEAR = 365.25 * SECONDS_PER_DAY;
 const MAS = Math.PI / 648000000;
 
@@ -105,18 +108,51 @@ const rungName = (/** @type {string} */ id) => say(`rung.${id}`);
 const byId = (/** @type {string} */ id) =>
   /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id));
 
-/** @param {string} pictureId @param {string} name */
-function pictureNode(pictureId, name) {
+/** @param {string} pictureId @param {string} name @param {number} size */
+function pictureNode(pictureId, name, size) {
   const picture = PICTURES[pictureId];
-  return el('img', {
-    class: 'pic',
-    src: `../../assets/images/${picture.file}`,
-    alt: say(`alt.${picture.kind}`, { name }),
-    'data-kind': picture.kind,
-    width: String(PICTURE),
-    height: String(PICTURE),
-    loading: 'lazy',
-  });
+  const node = el(
+    'div',
+    { class: 'pic', 'data-kind': picture.kind, style: `width:${size}px;height:${size}px` },
+    [
+      el('img', {
+        src: `../../assets/images/${picture.file}`,
+        alt: say(`alt.${picture.kind}`, { name }),
+        width: String(size),
+        height: String(size),
+      }),
+    ],
+  );
+  // A drawing is told apart from a photograph by a word on it, not by a ring.
+  if (picture.kind === 'drawing') {
+    node.append(el('span', { class: 'mark', text: say('pictures.mark') }));
+  }
+  return node;
+}
+
+/**
+ * The enlarged strip of a range: a linear track with its middle marked, and the range filled.
+ * @param {string} testid @param {string} name
+ */
+function zoomNode(testid, name) {
+  const fill = el('span', { class: 'fill' });
+  const node = el(
+    'div',
+    {
+      class: 'zoom',
+      'data-testid': testid,
+      role: 'img',
+      'aria-label': say('zoom.label', { name }),
+    },
+    [el('span', { class: 'mid' }), fill],
+  );
+  return { node, fill };
+}
+/** @param {HTMLElement} fill @param {number} percent */
+function setZoom(fill, percent) {
+  const { from, to } = zoomFill(percent);
+  fill.style.left = `${from * 100}%`;
+  fill.style.width = `${(to - from) * 100}%`;
 }
 
 // ---- State ----
@@ -134,7 +170,6 @@ setText('#ladder-near', say('ladder.near'));
 setText('#ladder-edge', say('ladder.edge'));
 setText('#ladder-edge-value', say('ladder.edge.value', { distance: distanceText(EDGE.distance) }));
 find('#ladder').setAttribute('aria-label', say('ladder.label'));
-setText('#further-note', say('further.note'));
 setText('#further-hidden', say('further.hidden'));
 setText('#sliders-heading', say('sliders.heading'));
 setText('#sliders-together', say('sliders.together'));
@@ -161,6 +196,9 @@ find('#labels').append(labels.element);
 const viewButtons = ['ladder', 'where'].map((id) => {
   const button = el('button', {
     type: 'button',
+    role: 'tab',
+    id: `tab-${id}`,
+    'aria-controls': `view-${id}`,
     'data-testid': `view-${id}`,
     text: say(`view.${id}`),
   });
@@ -169,6 +207,19 @@ const viewButtons = ['ladder', 'where'].map((id) => {
 });
 find('#views').setAttribute('aria-label', say('views.label'));
 find('#views').append(...viewButtons.map(({ button }) => button));
+// Arrow keys move between the tabs and choose the one reached; Home and End go to the ends.
+find('#views').addEventListener('keydown', (/** @type {KeyboardEvent} */ event) => {
+  const keys = /** @type {Record<string, number>} */ ({ ArrowRight: 1, ArrowLeft: -1 });
+  const here = viewButtons.findIndex(({ id }) => id === session.getState().view);
+  let next = -1;
+  if (event.key in keys) next = (here + keys[event.key] + viewButtons.length) % viewButtons.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = viewButtons.length - 1;
+  if (next < 0) return;
+  event.preventDefault();
+  session.chooseView(viewButtons[next].id);
+  viewButtons[next].button.focus();
+});
 
 const rungButtons = RUNG_IDS.map((id, index) => {
   const button = el('button', {
@@ -209,16 +260,24 @@ find('#further-switch-wrap').append(furtherSwitch, el('span', { text: say('furth
 furtherSwitch.addEventListener('change', () =>
   session.setFurther(/** @type {HTMLInputElement} */ (furtherSwitch).checked),
 );
+// The further methods stand in the ladder itself, after the last rung, in the order of their reach:
+// dashed, with no calibration link, marked as independent of the rungs before them.
 const methodButtons = FURTHER_METHODS.map(({ id }) => {
-  const button = el('button', { type: 'button', 'data-testid': `method-${id}` }, [
-    el('span', { class: 'name', text: say(`method.${id}`) }),
-    el('span', { class: 'sub', text: say(`method.${id}.sub`) }),
-  ]);
+  const button = el(
+    'button',
+    { type: 'button', class: 'rung further', 'data-testid': `method-${id}` },
+    [
+      el('span', { class: 'name', text: say(`method.${id}`) }),
+      el('span', { class: 'reach', text: say(`method.${id}.sub`) }),
+      el('span', { class: 'indep', text: say('method.independent.short') }),
+    ],
+  );
   button.addEventListener('click', () => {
     if (session.getState().further) session.chooseMethod(id);
   });
-  find('#further').append(el('li', {}, [button]));
-  return { id, button };
+  const item = el('li', { class: 'rung-item further-item', hidden: '' }, [button]);
+  find('#ladder').append(item);
+  return { id, button, item };
 });
 
 find('[data-testid="reset"]').addEventListener('click', () => {
@@ -329,7 +388,7 @@ function buildDetailOverlay(overlay, layout) {
           class: 'otext body-label',
           'data-testid': `object-${box.id}`,
           'data-align': box.align,
-          style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - PICTURE - 6}px`,
+          style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
         },
         [
           el('span', { class: 'name', text: name }),
@@ -337,9 +396,9 @@ function buildDetailOverlay(overlay, layout) {
         ],
       ),
     );
-    const pic = pictureNode(one.picture, name);
-    pic.style.left = `${box.x - PICTURE / 2}px`;
-    pic.style.top = `${box.y1 - PICTURE - 2}px`;
+    const pic = pictureNode(one.picture, name, layout.picture);
+    pic.style.left = `${box.x - layout.picture / 2}px`;
+    pic.style.top = `${box.y1 - layout.picture - 2}px`;
     overlay.append(pic);
   }
   for (const tick of layout.labelTicks) {
@@ -424,7 +483,11 @@ function showDetail(state) {
   const stage = find('#axis-stage');
   const width = Math.floor(stage.clientWidth);
   if (width <= 0) return;
-  const layout = detailLayout(/** @type {any} */ (detail), width);
+  const layout = detailLayout(
+    /** @type {any} */ (detail),
+    width,
+    pictureFor(find('.body').clientWidth),
+  );
   const canvas = find('#axis-canvas');
   canvas.style.height = `${layout.height}px`;
   const ctx = fitCanvas(canvas, {
@@ -446,9 +509,9 @@ function showDetail(state) {
 /** @type {ReturnType<typeof whereLayout> | ReturnType<typeof detailLayout> | null} */
 let currentLayout = null;
 let whereSignature = '';
-/** @type {Record<string, { text: HTMLElement, bar: HTMLElement }>} */
+/** @type {Record<string, { text: HTMLElement, bar: HTMLElement, zoom: HTMLElement }>} */
 let whereParts = {};
-/** @type {{ bar: HTMLElement, value: HTMLElement }} */
+/** @type {{ bar: HTMLElement, value: HTMLElement, zoom: HTMLElement }} */
 let edgeParts;
 
 /** @param {HTMLElement} overlay @param {ReturnType<typeof whereLayout>} layout */
@@ -461,16 +524,20 @@ function buildWhereOverlay(overlay, layout) {
       class: 'otext body-label',
       'data-testid': `where-${box.id}`,
       'data-align': box.align,
-      style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - PICTURE - 6}px`,
+      style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - layout.picture - 6 - ZOOM_ROOM}px`,
     });
     overlay.append(text);
-    const pic = pictureNode(byId(box.id).picture, name);
-    pic.style.left = `${box.x - PICTURE / 2}px`;
-    pic.style.top = `${box.y1 - PICTURE - 2}px`;
+    const zoom = zoomNode(`zoom-${box.id}`, name);
+    const zoomWidth = layout.labelWidth - 16;
+    zoom.node.style.cssText = `left:${box.x0 + 8}px;top:${box.y1 - layout.picture - 6 - ZOOM_ROOM + 5}px;width:${zoomWidth}px;height:${ZOOM}px`;
+    overlay.append(zoom.node);
+    const pic = pictureNode(byId(box.id).picture, name, layout.picture);
+    pic.style.left = `${box.x - layout.picture / 2}px`;
+    pic.style.top = `${box.y1 - layout.picture - 2}px`;
     overlay.append(pic);
     const bar = el('div', { class: 'bar', 'data-testid': `bar-${box.id}` });
     overlay.append(bar);
-    whereParts[box.id] = { text, bar };
+    whereParts[box.id] = { text, bar, zoom: zoom.fill };
   }
   const bandStyle = (/** @type {string} */ extra) =>
     `top:${layout.bandY + 3}px;height:${layout.bandHeight - 6}px;${extra}`;
@@ -481,6 +548,7 @@ function buildWhereOverlay(overlay, layout) {
     bar.bar.style.cssText = bandStyle('');
     void id;
   }
+  const edgeLeft = Math.min(Math.max(layout.edge.x - EDGE_WIDTH + 4, 0), layout.width - EDGE_WIDTH);
   const edgeValue = el('span', { class: 'edge-value', 'data-testid': 'edge-value' });
   const edgeLabel = el(
     'div',
@@ -491,9 +559,21 @@ function buildWhereOverlay(overlay, layout) {
     },
     [say('where.edge'), el('br'), edgeValue],
   );
-  edgeLabel.style.left = `${Math.min(Math.max(layout.edge.x - EDGE_WIDTH + 4, 0), layout.width - EDGE_WIDTH)}px`;
+  const edgeZoom = zoomNode('zoom-edge', say('zoom.edge'));
+  // The strip of the edge stands at the left of its label, level with its first line.
+  edgeZoom.node.style.cssText = `left:${edgeLeft}px;top:${layout.edgeLabelY + 8 + 5}px;width:88px;height:${ZOOM}px`;
+  overlay.append(edgeZoom.node);
+  overlay.append(
+    el('p', {
+      class: 'note body-label',
+      'data-testid': 'zoom-note',
+      style: `left:${layout.zoomNote.x}px;top:${layout.zoomNote.y}px;max-width:${layout.zoomNote.width}px`,
+      text: say('where.zoom.note'),
+    }),
+  );
+  edgeLabel.style.left = `${edgeLeft}px`;
   overlay.append(edgeLabel);
-  edgeParts = { bar: edgeBar, value: edgeValue };
+  edgeParts = { bar: edgeBar, value: edgeValue, zoom: edgeZoom.fill };
 
   for (const tick of layout.labelTicks) {
     const node = tickNode(tick.distance);
@@ -532,7 +612,7 @@ function showWhere(state) {
   const stage = find('#where-stage');
   const width = Math.floor(stage.clientWidth);
   if (width <= 0) return;
-  const layout = whereLayout(state, width);
+  const layout = whereLayout(state, width, pictureFor(find('.body').clientWidth));
   const canvas = find('#where-canvas');
   canvas.style.height = `${layout.height}px`;
   stage.style.height = `${layout.height}px`;
@@ -554,6 +634,7 @@ function showWhere(state) {
     );
     parts.bar.style.left = `${bar.x0}px`;
     parts.bar.style.width = `${bar.x1 - bar.x0}px`;
+    setZoom(parts.zoom, one.percent);
     parts.bar.style.background = COLORS[/** @type {keyof typeof COLORS} */ (one.rung)];
     parts.text.replaceChildren(
       el('span', { class: 'name', text: objectName(one.id) }),
@@ -574,6 +655,7 @@ function showWhere(state) {
       }),
     );
   }
+  setZoom(edgeParts.zoom, state.where.edge.percent);
   edgeParts.bar.style.left = `${layout.edge.x0}px`;
   edgeParts.bar.style.width = `${layout.edge.x1 - layout.edge.x0}px`;
   edgeParts.value.textContent = say('where.edge.value', {
@@ -588,15 +670,14 @@ function showWhere(state) {
 function show(state) {
   module_.dataset.view = state.view;
   for (const { id, button } of viewButtons) {
-    button.setAttribute('aria-pressed', String(state.view === id));
+    button.setAttribute('aria-selected', String(state.view === id));
+    button.tabIndex = state.view === id ? 0 : -1;
   }
   find('#axis-canvas').dataset.testid = state.view === 'ladder' ? 'stage' : 'axis-canvas';
   find('#where-canvas').dataset.testid = state.view === 'where' ? 'stage' : 'where-canvas';
   find('#view-ladder').hidden = state.view !== 'ladder';
   find('#view-where').hidden = state.view !== 'where';
-  find('.ladder-grid').dataset.further = state.further ? 'on' : 'off';
   /** @type {HTMLInputElement} */ (furtherSwitch).checked = state.further;
-  find('#further-col').hidden = !state.further;
   find('#further-hidden').hidden = state.further;
   for (const { id, button } of rungButtons) {
     button.setAttribute(
@@ -604,7 +685,8 @@ function show(state) {
       String(state.detail.kind === 'rung' && state.detail.id === id),
     );
   }
-  for (const { id, button } of methodButtons) {
+  for (const { id, button, item } of methodButtons) {
+    item.hidden = !state.further;
     button.setAttribute('aria-pressed', String(state.method === id));
   }
   for (const [index, { input, own, sum }] of sliderParts.entries()) {
@@ -669,6 +751,16 @@ find('#pictures').append(
 );
 void [LIGHT_YEAR, COSMOLOGY, reducedMotion];
 
+// The pictures are loaded and decoded before the page says it is ready, so that a frame drawn
+// at once shows them (the files are small).
+await Promise.all(
+  Object.values(PICTURES).map((picture) => {
+    const image = new Image();
+    image.src = `../../assets/images/${picture.file}`;
+    return image.decode().catch(() => undefined);
+  }),
+);
+
 // Used by the browser tests and by frame capture.
 Object.assign(window, {
   sim022: {
@@ -685,7 +777,7 @@ Object.assign(window, {
       labels.set(parameters.labels ?? true);
       const state = computeState(parameters);
       // A frame is the final state, not a glide towards it.
-      const bars = [...document.querySelectorAll('.bar')];
+      const bars = [...document.querySelectorAll('.bar, .zoom .fill')];
       for (const bar of bars) /** @type {HTMLElement} */ (bar).style.transition = 'none';
       shownFrame = state;
       show(state);
