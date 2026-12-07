@@ -36,10 +36,12 @@ function agree(a, b) {
  * @param {Place[]} places
  * @param {number} width The width of the stage.
  * @param {number} labelWidth The width every label has.
+ * @param {boolean} [alternate] Take the first choice of height by turns, the lower then the upper,
+ *   as the sketch of the owner has it, wherever the labels agree.
  * @returns {{ rows: Record<string, number>, aligns: Record<string, Align>, count: number }} Row 0
  *   is the nearest the line.
  */
-export function assignRows(places, width, labelWidth) {
+export function assignRows(places, width, labelWidth, alternate = false) {
   if (!(labelWidth <= width))
     throw new RangeError(`a label of ${labelWidth} does not fit ${width}`);
   const ordered = [...places].sort((a, b) => a.x - b.x || (a.id < b.id ? -1 : 1));
@@ -52,7 +54,12 @@ export function assignRows(places, width, labelWidth) {
   /** @param {number} index */
   function place(index) {
     if (index === most) return true;
-    for (let row = 0; row < most; row++) {
+    const first = alternate && most > 1 ? index % 2 : 0;
+    const order = [
+      first,
+      ...Array.from({ length: most }, (_, row) => row).filter((r) => r !== first),
+    ];
+    for (const row of order) {
       for (const align of ALIGNS) {
         const box = {
           x: ordered[index].x,

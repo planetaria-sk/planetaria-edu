@@ -58,7 +58,7 @@ export function whereLayout(state, width) {
   const scale = lineScale(width);
   const labelWidth = labelWidthFor(width);
   const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
-  const assignment = assignRows(places, width, labelWidth);
+  const assignment = assignRows(places, width, labelWidth, true);
   const rows = assignment.count;
   const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows);
   const bandY = PAD + rows * ROW;
@@ -110,7 +110,7 @@ export function detailLayout(detail, width) {
   const labelWidth = labelWidthFor(width);
   const mine = OBJECTS.filter((one) => one.rung === detail.id);
   const places = mine.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
-  const assignment = assignRows(places, width, labelWidth);
+  const assignment = assignRows(places, width, labelWidth, true);
   const rows = assignment.count;
   const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows);
   const squeezed = OBJECTS.filter((one) => one.rung !== detail.id)
@@ -230,4 +230,3 @@ export function drawDetail(ctx, layout, color = COLORS.cepheids) {
     ctx.fill();
   }
 }
-

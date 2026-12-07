@@ -61,6 +61,16 @@ describe('assignRows: labels at heights, joined to their places by vertical line
     expect(b).toEqual(a);
   });
 
+  it('takes the two heights by turns when asked to, where the labels agree', () => {
+    const items = spread([100, 400, 700, 900]);
+    const plain = assignRows(items, 1000, 120);
+    const turns = assignRows(items, 1000, 120, true);
+    expect(Object.values(plain.rows)).toEqual([0, 0, 0, 0]);
+    expect(Object.values(turns.rows)).toEqual([0, 1, 0, 1]);
+    expect(turns.count).toBe(2);
+    expect(faults(items, turns, 1000, 120)).toEqual([]);
+  });
+
   it('refuses a label wider than the stage', () => {
     expect(() => assignRows(spread([5]), 100, 120)).toThrow(RangeError);
   });
