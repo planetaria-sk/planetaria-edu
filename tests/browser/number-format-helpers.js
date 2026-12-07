@@ -18,6 +18,7 @@ export const PAGES = [
   'image-cutouts',
   'star-field-transits',
   'stellar-parallax',
+  'angles-on-the-sky',
 ];
 
 /**

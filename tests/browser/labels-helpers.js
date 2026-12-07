@@ -13,6 +13,7 @@ import * as sim009 from './sim009-helpers.js';
 import * as sim010 from './sim010-helpers.js';
 import * as sim011 from './sim011-helpers.js';
 import * as sim012 from './sim012-helpers.js';
+import * as sim014 from './sim014-helpers.js';
 import * as sim013 from './sim013-helpers.js';
 import * as sim015 from './sim015-helpers.js';
 import * as sim016 from './sim016-helpers.js';
@@ -186,6 +187,21 @@ export const SIMS = [
       await page.evaluate(() => window.scrollTo(0, 0));
     },
     frame: [{ preset: 'vega', time: 8 }, 120],
+  },
+  {
+    name: 'SIM-014',
+    slug: 'angles-on-the-sky',
+    global: 'sim014',
+    open: sim014.openSim,
+    module: sim014.MODULE,
+    after: 'reset',
+    busy: async (page) => {
+      await sim014.choose(page, 'phases');
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+    frame: [{ step: 'phases' }, 0],
+    /** Nothing here is played: the next step stands in for starting. */
+    start: 'next',
   },
   {
     name: 'SIM-015',

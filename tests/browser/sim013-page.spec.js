@@ -267,7 +267,7 @@ for (const vp of VIEWPORTS) {
       await expect(tid(page, 'link-angles')).toHaveAttribute('href', '../angles-on-the-sky/');
       await tid(page, 'link-angles').click();
       await expect(page).toHaveURL(/angles-on-the-sky\/$/);
-      await expect(page.locator('h1')).toHaveText(SK['reserved.angles-on-the-sky.title'] ?? '?');
+      await expect(page.locator('h1')).toHaveText(SK['sim014.title'] ?? '?');
       await page.goBack();
       await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
       const next = tid(page, 'link-cepheids');

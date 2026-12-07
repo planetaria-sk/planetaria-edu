@@ -18,6 +18,7 @@ and any Slovak terminology choices. Required by `docs/standards/scientific.md`.
 | `planetary-transits.md` | light of a star stopped by a planet, its moon or rings, light curve and duration of a central transit |
 | `jupiter-moons.md` | Jupiter's four large moons seen from the Earth, 1610 and 1800 to 2050, and the long-range elements of the Earth and Jupiter |
 | `galaxy-rotation.md` | rotation curve of the galaxy NGC 3198 from a disc and a dark halo, and the planets as comparison |
+| `sky-angles.md` | angles on the sky: the dome, the Moon, places of stars and the Sun, separations, units, apparent sizes |
 | `newton-cannon.md` | a shot fired horizontally from near the surface: fall, circle, ellipse, escape, and its drawing |
 | `cepheid-distance.md` | classical Cepheids: period and luminosity, brightness and distance, the shape of the light curve |
 | `stellar-parallax.md` | parallax of a nearby star: the yearly path, real nearby stars, the limits of four instruments |

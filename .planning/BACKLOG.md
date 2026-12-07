@@ -366,6 +366,14 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
   from about 0.49 to 0.58), and a star of 14 mag is nearly invisible. Why: one monotonic mapping
   has to hold the whole range of the page. Target: not scheduled.
 
+## From epic E2.5 (angles on the sky), 2026-12-05
+
+- SIM-014, later version of the requirement: looking around by dragging, a place and time of the
+  learner's own, measuring between any two stars; video files and an English locale. Target: not scheduled.
+- SIM-014: the terms of the catalogues inside the HYG database (Hipparcos under CC BY-NC 3.0 IGO,
+  the Yale Bright Star Catalogue) are not restated by HYG, whose own licence is CC BY-SA 4.0.
+  Target: the owner's decision.
+
 ## From chore c9 (number format setting), 2026-12-05
 
 - The switch of the number format: a control, and what a page already open does on a change (it
@@ -384,6 +392,17 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
 - SIM-013: radio networks (very long baseline interferometry) measure parallaxes more precisely
   than the four instruments of the page; the explanation says so. Why: SIM-013.14 names four
   instruments. Target: not scheduled.
+- SIM-014: the distance of the Pleiades (444 light years) comes from the description of the
+  photograph on Wikimedia Commons; a primary source (Gaia) is better. Target: the audit.
+- SIM-014: the row of phases ends below the first screen at 1440x900 and at 1024x768 with the
+  wider font (about 1010 and 1030 pixels from the top). Why: the dome, its banner and its notes
+  take the height. Target: the phone layout rework or the audit.
+- SIM-014: Venus is computed on circular orbits, so its largest drawn diameter is 56.3 arcsec
+  against 66.1 published. A model with real orbits would close the gap. Target: not scheduled.
+- SIM-014: the proper names of stars in the eyepiece come from the catalogue, not from the locale
+  file. Target: the copy pass.
+- SIM-014: part 3 at the phone width, the eyepiece at the phone width and the keyboard route to
+  the boxes of the regions on a narrow picture are not reworked. Target: the phone layout rework.
 
 ## From chore c10 (SIM-005 simulated measurements), 2026-12-06
 

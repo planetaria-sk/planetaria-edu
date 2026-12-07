@@ -1,0 +1,32 @@
+{
+  "id": "rahn-pleiades-m45",
+  "title": "The Pleiades Star Cluster (photograph of M45, reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "author": "Stephen Rahn",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Pleiades_Star_Cluster_(48824393137).jpg",
+  "download_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/The_Pleiades_Star_Cluster_%2848824393137%29.jpg",
+  "attribution": "Stephen Rahn (Flickr srahn/48824393137, via Wikimedia Commons), CC0",
+  "licence": {
+    "name": "Creative Commons Zero 1.0 Universal (public domain dedication)",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "yes",
+    "modification": "yes",
+    "localisation": "yes",
+    "animation": "yes",
+    "redistribution": "yes"
+  },
+  "restrictions": "None. The Commons page states CC0, with attribution not required (AttributionRequired false); the page gives the credit anyway, by the owner's decision. Commons data read 2026-12-06: author Stephen Rahn, Macon, Georgia, USA; taken 2019-09-29 at Deerlick Astronomy Village near Sharon, Georgia; a stack of 30 exposures of one minute with a Celestron 8-inch Rowe-Ackermann Telescope and an ASI294MC colour camera; original 4144 x 2822 pixels, SHA-1 73127d08f01b43821def0aeacb715e25aefe48be, which the downloaded file matched. Adaptation: reduced to 1600 x 1090 pixels with ffmpeg 8.1.2 (JPEG quality 3), nothing else changed; the page rotates it on screen so that north is up and east to the left, and says so. The scale of the photograph (2.392 arcsec per pixel of the original, field 165.2 x 112.5 arcmin, north to the left and east down in the file) was measured by the platform by fitting 7 catalogue stars (HYG, J2000) to their positions in the photograph, rms residual 19 arcsec; it is not stated by the author. The page says that the photograph is a real image and that the Moon's disc beside it is drawn to its scale.",
+  "verified": {
+    "date": "2026-12-06",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/rahn-pleiades-m45.jpg",
+    "tier": "repository",
+    "sha256": "757272112d3281cd7f0018904dcdd01d29715ae82278f431981afc1fa738d295"
+  }
+}

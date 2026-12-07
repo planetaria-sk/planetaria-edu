@@ -6,10 +6,106 @@
     <title></title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="../../lib/ui/base.css" />
-    <link rel="stylesheet" href="../../lib/ui/reserved-page.css" />
-    <script type="module" src="../../lib/ui/reserved-page.js"></script>
+    <link rel="stylesheet" href="page.css" />
+    <script type="module" src="main.js"></script>
   </head>
   <body>
-    <main class="sim" data-reserved="angles-on-the-sky"></main>
+    <main class="sim">
+      <div class="module">
+        <header class="sim-header">
+          <h1 data-region="title"></h1>
+          <div data-region="parts" class="parts grid" role="group" id="parts"></div>
+          <p data-region="kind" class="muted"></p>
+        </header>
+        <div class="sim-body">
+          <div class="module">
+            <section data-region="stage" class="view card" data-parts="day night">
+              <p class="banner" data-testid="composed"></p>
+              <div class="view-box">
+                <canvas data-testid="stage" role="img"></canvas>
+                <div class="layer" id="labels"></div>
+              </div>
+              <div class="under muted stack" id="under"></div>
+              <div class="under-day muted" data-parts="day">
+                <p data-region="scale"></p>
+                <p data-region="assumptions"></p>
+              </div>
+            </section>
+            <section class="view card" id="chart-card" data-parts="sizes" hidden>
+              <p class="banner" data-testid="chart-composed"></p>
+              <div class="view-box chart-box">
+                <canvas data-testid="chart" role="img"></canvas>
+                <div class="layer" id="chart-labels"></div>
+              </div>
+            </section>
+            <div data-region="params" class="stack-list" id="params"></div>
+            <section
+              data-region="phases"
+              class="phases card"
+              aria-labelledby="phases-heading"
+              data-parts="day"
+            >
+              <h2 id="phases-heading" class="muted"></h2>
+              <div class="phase-row" id="phase-row"></div>
+            </section>
+          </div>
+          <div class="sim-side">
+            <div
+              data-region="steps"
+              class="grid steps-grid"
+              role="group"
+              id="steps"
+              data-parts="day"
+            ></div>
+            <div data-region="move" class="move" data-parts="day">
+              <button type="button" data-testid="back"></button>
+              <button type="button" data-testid="next"></button>
+            </div>
+            <section data-region="story" class="story" data-parts="day">
+              <div class="stack" id="story"></div>
+            </section>
+            <section
+              class="card night-side"
+              data-parts="night"
+              aria-labelledby="regions-heading"
+              hidden
+            >
+              <h2 id="regions-heading"></h2>
+              <div class="grid region-list" id="regions" role="group"></div>
+              <div class="view-box eye-box">
+                <canvas data-testid="eyepiece" role="img"></canvas>
+                <div class="layer" id="eye-labels"></div>
+              </div>
+              <div class="grid levels" id="levels" role="group"></div>
+              <p class="story" id="eye-text" data-testid="eye-text"></p>
+            </section>
+            <section class="story card" data-parts="sizes" id="sizes-side" hidden>
+              <div class="stack-text" id="sizes-text"></div>
+            </section>
+            <section data-region="panel" class="card" aria-labelledby="panel-heading">
+              <h2 id="panel-heading"></h2>
+              <div class="grid focus" id="focus" role="group"></div>
+              <div class="grid" id="panels"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
+        <h2 id="explain-heading"></h2>
+        <p class="muted" id="explain-idea"></p>
+        <p class="muted" id="explain-units"></p>
+        <p class="muted" id="explain-moon"></p>
+        <p class="muted" id="explain-sea"></p>
+        <p class="muted" id="explain-night" data-parts="night"></p>
+        <p class="muted">
+          <span id="parallax-lead"></span>
+          <a data-testid="link-parallax" href="../stellar-parallax/"></a>
+        </p>
+        <div class="sources">
+          <h3 id="sources-heading"></h3>
+          <ul id="sources"></ul>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

@@ -17,6 +17,7 @@ import { RESERVED_PAGES } from '../../../site/lib/ui/reserved-list.js';
 // epic E1.6 the one on planetary transits and epic E1.7 the one on Cepheids. Epic E2.6 published
 // the page on stellar parallax (address approved by the owner 2026-12-05) and reserved the one on
 // angles on the sky, with its title (approved by the owner 2026-12-05).
+// Epic E2.5 published the page on angles on the sky.
 const WITH_SKY = [
   'earth-mars-communication',
   'hohmann-transfer',
@@ -32,7 +33,8 @@ const WITH_SKY = [
 // have no drawn sky and so no seed of one. The page on Jupiter's moons has none either: a drawn
 // star beside the planet would pass for a moon. The page on rotation curves draws the stars of
 // its galaxy, not a star field behind the scene. The picture of the page on planetary transits
-// is the star itself, and the sky of the page on Cepheids holds the two model stars alone.
+// is the star itself, and the sky of the page on Cepheids holds the two model stars alone. The
+// page on angles shows catalogue stars on its charts, and draws no star field of a seed.
 const PUBLISHED = [
   ...WITH_SKY,
   'image-cutouts',
@@ -41,9 +43,10 @@ const PUBLISHED = [
   'planetary-transits',
   'star-field-transits',
   'cepheids-and-distance',
+  'angles-on-the-sky',
 ];
 /** @type {[string, string][]} The reserved addresses with their approved titles. */
-const RESERVED = [['angles-on-the-sky', 'Uhly na oblohe']];
+const RESERVED = [];
 const SLUGS = RESERVED.map(([slug]) => slug);
 
 const text = (path) => (existsSync(join(ROOT, path)) ? read(join(ROOT, path)) : '');
@@ -101,8 +104,7 @@ describe('policy: the approved copy', () => {
     }
   });
 
-  // The page on angles on the sky has one sentence (owner, 2026-12-05).
-  const ONE_SENTENCE = ['angles-on-the-sky'];
+  const ONE_SENTENCE = [];
 
   it('every description: its sentences, no digit, no em dash, addressing nobody', () => {
     for (const slug of SLUGS) {
@@ -177,7 +179,7 @@ describe('policy: the published pages', () => {
   it('the home page links every one', () => {
     const home = text('site/index.html');
     for (const slug of PUBLISHED) expect(home, slug).toContain(`href="simulations/${slug}/"`);
-    expect(PUBLISHED).toHaveLength(15);
+    expect(PUBLISHED).toHaveLength(16);
   });
 
   it('the README lists every one, and previews it from the root and under a subpath', () => {

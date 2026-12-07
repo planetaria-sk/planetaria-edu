@@ -93,3 +93,6 @@ export const SEA_LEVEL_SPEED_OF_SOUND = 340.29;
  * 2026-12-04.
  */
 export const PARSEC = (ASTRONOMICAL_UNIT * 648000) / Math.PI;
+
+/** The light year, m: the distance light travels in one Julian year of 365.25 days (IAU). */
+export const LIGHT_YEAR = SPEED_OF_LIGHT * 365.25 * 86400;

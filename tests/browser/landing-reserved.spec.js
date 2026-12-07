@@ -15,6 +15,7 @@ const PUBLISHED = [
   'mars-retrograde-motion',
   'jupiter-moons',
   'galaxy-rotation-curves',
+  'angles-on-the-sky',
   'stellar-parallax',
   'image-cutouts',
   'star-field-transits',
@@ -29,7 +30,7 @@ for (const vp of VIEWPORTS) {
       ['root', '/'],
       ['subpath', SUBPATH_BASE],
     ]) {
-      test(`${name}: fifteen simulations, each answering`, async ({ page }) => {
+      test(`${name}: sixteen simulations, each answering`, async ({ page }) => {
         const problems = watch(page);
         await page.goto(`${base}site/index.html`);
         // A group is there only while it has a page: its heading and its list, named by it.

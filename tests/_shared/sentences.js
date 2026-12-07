@@ -12,6 +12,7 @@ import { sentenceValues as sim010 } from '../../site/simulations/mars-retrograde
 import { sentenceValues as sim011 } from '../../site/simulations/jupiter-moons/sentence-values.js';
 import { sentenceValues as sim012 } from '../../site/simulations/galaxy-rotation-curves/sentence-values.js';
 import { sentenceValues as sim013 } from '../../site/simulations/stellar-parallax/sentence-values.js';
+import { sentenceValues as sim014 } from '../../site/simulations/angles-on-the-sky/sentence-values.js';
 import { sentenceValues as sim016 } from '../../site/simulations/star-field-transits/sentence-values.js';
 
 const VALUES = {
@@ -24,6 +25,7 @@ const VALUES = {
   'sim-011': sim011,
   'sim-012': sim012,
   'sim-013': sim013,
+  'sim-014': sim014,
   'sim-016': sim016,
 };
 

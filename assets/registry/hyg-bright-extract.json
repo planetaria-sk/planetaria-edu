@@ -1,0 +1,33 @@
+{
+  "id": "hyg-bright-extract",
+  "title": "HYG star database v4.2: extract of the stars to magnitude 6.5 (positions, magnitude, proper motion, name, Bayer designation, constellation)",
+  "class": "third-party-adapted",
+  "kind": "dataset",
+  "institution": "AstroNexus",
+  "source_url": "https://www.astronexus.com/projects/hyg",
+  "download_url": "https://www.astronexus.com/downloads/catalogs/hygdata_v42.csv.gz",
+  "citation": "HYG database, version 4.2 (2025), AstroNexus, https://www.astronexus.com/projects/hyg. The page says it is a subset of the data in the Hipparcos Catalog, the Yale Bright Star Catalog (5th Edition) and the Gliese Catalog of Nearby Stars (3rd Edition).",
+  "attribution": "HYG database v4.2, AstroNexus (astronexus.com/projects/hyg), CC BY-SA 4.0; extract of the stars to magnitude 6.5 by Planetaria Edu, licensed under CC BY-SA 4.0",
+  "licence": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "yes",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "yes",
+    "redistribution": "with-conditions"
+  },
+  "restrictions": "The page of the database says: 'The HYG database is licensed with the Creative Commons Attribution-ShareAlike 4.0 license.' (current version v4.2). The deed of CC BY-SA 4.0 says: 'Share - copy and redistribute the material in any medium or format for any purpose, even commercially.', 'Adapt - remix, transform, and build upon the material for any purpose, even commercially.', and requires 'appropriate credit, provide a link to the license, and indicate if changes were made' and the same licence for contributions. The page of the database asks for no attribution beyond the licence. This extract is an adaptation: the stars of the full file to V = 6.5 (the Sun's row left out), right ascension turned from hours into degrees and rounded to six decimals, the columns hip, hr, ra, dec, mag, pmra, pmdec, proper, bayer and con kept, sorted by magnitude; nothing else changed. The page of the database does not restate the terms of the catalogues it is a subset of (Hipparcos, Yale Bright Star, Gliese). The full file is not stored: it is fetched from the download address (gzip), unpacked, and checked against the sha256 b2983a8d934e4f031cdb67bdd6c3437f8c5143cd6606a9573a9a9ac4b6375fd2 of the unpacked file (the gzip file has 5ca9431ff364c8002a4a3efa91b2b9296746aea1543374db4cb6b4fab049d601). The extract is rebuilt with scripts/build-star-catalogue.js. The data file carries the licence CC BY-SA 4.0 with it; the licences of this repository do not apply to it.",
+  "verified": {
+    "date": "2026-12-06",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/data/catalogues/hyg-v42-bright.json",
+    "tier": "repository",
+    "sha256": "3def03b310983153c008cfaae73bccb19299c03145b5aebf98b8ade679c9efe8"
+  }
+}

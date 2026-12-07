@@ -40,6 +40,7 @@ export const SK = {
   ...shownStrings('sim-011'),
   ...shownStrings('sim-012'),
   ...shownStrings('sim-013'),
+  ...shownStrings('sim-014'),
   ...readJson('site/locales/sk/sim-015.json'),
   ...shownStrings('sim-016'),
   ...readJson('site/locales/sk/landing.json'),

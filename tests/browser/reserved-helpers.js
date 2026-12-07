@@ -4,7 +4,7 @@
 import { expect } from '@playwright/test';
 
 /** @type {{ slug: string, seed: number }[]} */
-export const RESERVED = [{ slug: 'angles-on-the-sky', seed: 20261219 }];
+export const RESERVED = [];
 
 /** The page a reserved address holds: the shared module and nothing of its own. */
 export const templateOf = (slug) => `<!doctype html>

@@ -5,7 +5,7 @@ export function recorder() {
     {},
     {
       get: (_target, name) =>
-        name === 'createRadialGradient'
+        name === 'createRadialGradient' || name === 'createLinearGradient'
           ? (...args) => {
               log.push([name, ...args]);
               return { addColorStop: (...a) => log.push(['addColorStop', ...a]) };
