@@ -1,13 +1,12 @@
 /**
- * The state of SIM-022, the cosmic distance ladder: the chosen object (or a free place on the
- * axis), the chosen rung, the uncertainty of each rung and what follows from them, and the
- * session of the page. Every value shown comes from the models; the worked examples call the
- * models of the pages that teach each method. Nothing here reads wall-clock time or the page.
+ * The state of SIM-022, the cosmic distance ladder: the view, the chosen rung or further method,
+ * the uncertainty of each rung and what follows from them, and the session of the page. Every value
+ * shown comes from the models; the worked examples call the models of the pages that teach each
+ * method. Nothing here reads wall-clock time or the page.
  *
- * Distances are in metres, the position on the axis is log10 of the distance in metres, and the
- * uncertainties are in per cent of a distance.
+ * Distances are in metres and the uncertainties in per cent of a distance.
  */
-import { LIGHT_YEAR, PARSEC, SECONDS_PER_DAY, SPEED_OF_LIGHT } from '../physics/constants.js';
+import { PARSEC, SECONDS_PER_DAY } from '../physics/constants.js';
 import {
   absoluteMagnitude,
   apparentMagnitude,
@@ -17,14 +16,14 @@ import { comovingDistance } from '../physics/flat-cosmology.js';
 import { distanceOfParallax } from '../physics/parallax.js';
 import { STARS } from '../physics/parallax-data.js';
 import {
-  AXIS,
   COMA_SUPERNOVAE,
   COSMOLOGY,
-  H0_EARLY,
-  H0_LADDER,
+  EDGE,
+  FURTHER_METHODS,
   OBJECTS,
   PEAK_MAGNITUDE,
   REDSHIFTS,
+  RUNGS,
   RUNG_IDS,
   SLIDER_RANGE,
   UNCERTAINTY,
@@ -35,28 +34,29 @@ import {
   distanceFromRedshift,
   distanceFromRoundTrip,
   rangeOf,
-  rateRange,
   recessionSpeed,
   roundTripTime,
-  scaleToMatch,
-  topRung,
-  chainTo,
-  rungsReaching,
 } from '../physics/ladder.js';
 import { presetParameters } from './cepheid-state.js';
 
-/** The page opens as the page on Cepheids does for the Andromeda galaxy. */
-export const DEFAULTS = Object.freeze({ object: 'andromeda', rung: 'cepheids', step: 'ladder' });
-/** The three steps of the page: what the ladder is, how each rung works, how errors climb. */
-export const STEPS = Object.freeze(['ladder', 'rungs', 'errors']);
-/** One press of an arrow key moves the marker this far, decades. */
-export const KEY_STEP = 0.1;
-/** A marker put this close to an object, in decades, is on it. */
-export const SNAP = 0.06;
-/** The time constant of the glide of the marker, s. */
-const GLIDE = 0.12;
-/** The glide ends when the marker is this close, decades. */
-const ARRIVED = 1e-3;
+/** The page opens on the ladder with the Cepheids chosen, as the owner decided (SIM-022.3). */
+export const DEFAULTS = Object.freeze({
+  view: 'ladder',
+  rung: 'cepheids',
+  further: false,
+  method: null,
+});
+export const VIEWS = Object.freeze(['ladder', 'where']);
+/** The seven objects on the distance line of view 2 (SIM-022.8), nearest first. */
+export const WHERE_IDS = Object.freeze([
+  'sun',
+  'proxima',
+  'lmc',
+  'andromeda',
+  'sn1994d',
+  'quasar3c273',
+  'jades',
+]);
 
 const STARTS = Object.freeze(
   RUNG_IDS.map(
@@ -69,16 +69,6 @@ function objectOf(id) {
   const found = OBJECTS.find((one) => one.id === id);
   if (!found) throw new RangeError(`unknown object "${id}"`);
   return found;
-}
-
-/** @param {string} rung */
-function assertRung(rung) {
-  if (!RUNG_IDS.includes(rung)) throw new RangeError(`unknown rung "${rung}"`);
-}
-
-/** @param {string} step */
-function assertStep(step) {
-  if (!STEPS.includes(step)) throw new RangeError(`unknown step "${step}"`);
 }
 
 /** @param {number[]} sigmas */
@@ -94,9 +84,6 @@ function assertSigmas(sigmas) {
     }
   }
 }
-
-/** @param {number} position */
-const held = (position) => Math.min(Math.max(position, AXIS.min), AXIS.max);
 
 /**
  * The worked example of each rung. Each is made by the model of the page that teaches the method
@@ -165,171 +152,103 @@ const EXAMPLES = makeExamples();
 export const examples = () => EXAMPLES;
 
 /**
- * Everything the page shows. `object` names an object; otherwise `position` is a place on the
- * axis (within `SNAP` of an object it is that object); otherwise the page opens on its default.
- * `shown` is where the marker is drawn while it glides.
- * @param {{
- *   object?: string, position?: number, rung?: string, step?: string, sigmas?: number[],
- *   shown?: number,
- * }} input
+ * Everything the page shows.
+ * @param {{ view?: string, rung?: string, further?: boolean, method?: string | null,
+ *   sigmas?: number[] }} input
  */
 export function computeState({
-  object,
-  position,
+  view = DEFAULTS.view,
   rung = DEFAULTS.rung,
-  step = DEFAULTS.step,
+  further = DEFAULTS.further,
+  method = DEFAULTS.method,
   sigmas = [...STARTS],
-  shown,
 }) {
-  assertRung(rung);
-  assertStep(step);
-  assertSigmas(sigmas);
-  /** @type {{ id: string | null, distance: number, position: number }} */
-  let place;
-  if (object === undefined && position === undefined) object = DEFAULTS.object;
-  if (object !== undefined) {
-    const one = objectOf(object);
-    place = { id: one.id, distance: one.distance, position: Math.log10(one.distance) };
-  } else {
-    const at = held(/** @type {number} */ (position));
-    const near = OBJECTS.find((one) => Math.abs(Math.log10(one.distance) - at) <= SNAP);
-    place = near
-      ? { id: near.id, distance: near.distance, position: Math.log10(near.distance) }
-      : { id: null, distance: 10 ** at, position: at };
+  if (!VIEWS.includes(view)) throw new RangeError(`unknown view "${view}"`);
+  const index = RUNG_IDS.indexOf(rung);
+  if (index < 0) throw new RangeError(`unknown rung "${rung}"`);
+  if (method !== null && !FURTHER_METHODS.some((one) => one.id === method)) {
+    throw new RangeError(`unknown method "${method}"`);
   }
-
+  if (method !== null && !further) throw new RangeError('a further method needs them shown');
+  assertSigmas(sigmas);
   const accumulated = accumulate(sigmas);
-  const top = topRung(place.distance);
-  const uncertainty = top ? accumulated[RUN_INDEX(top)] : 0;
-  const ladder = accumulated[accumulated.length - 1];
-  const rates = rateRange(H0_LADDER.value, ladder);
-  const scaleNeeded = scaleToMatch(H0_LADDER.value, H0_EARLY.value);
-  const marker = shown ?? place.position;
 
+  const reach = RUNGS[index];
+  const detail = method
+    ? { kind: 'method', id: method }
+    : {
+        kind: 'rung',
+        id: rung,
+        from: reach.from,
+        to: reach.to,
+        calibratedBy: index > 0 ? RUNG_IDS[index - 1] : null,
+        calibrates: index < RUNG_IDS.length - 1 ? RUNG_IDS[index + 1] : null,
+        objects: OBJECTS.filter((one) => one.rung === rung).map((one) => one.id),
+      };
+
+  /** @param {number} distance @param {number} percent */
+  const bar = (distance, percent) => {
+    const { low, high } = rangeOf(distance, percent);
+    return { distance, percent, low, high };
+  };
+  const where = {
+    objects: WHERE_IDS.map((id) => {
+      const one = objectOf(id);
+      return { id, rung: one.rung, ...bar(one.distance, accumulated[RUNG_IDS.indexOf(one.rung)]) };
+    }),
+    edge: bar(EDGE.distance, accumulated[RUNG_IDS.length - 1]),
+  };
   return {
-    objectId: place.id,
-    position: place.position,
-    shown: marker,
-    animating: marker !== place.position,
-    distance: place.distance,
+    view,
     rung,
-    step,
-    example: EXAMPLES[/** @type {keyof typeof EXAMPLES} */ (rung)],
+    further,
+    method,
+    detail,
     sigmas: [...sigmas],
-    starts: [...STARTS],
     accumulated,
-    reaching: rungsReaching(place.distance),
-    top,
-    chain: top ? chainTo(top) : [],
-    uncertainty,
-    range: rangeOf(place.distance, uncertainty),
-    panel: {
-      parsecs: place.distance / PARSEC,
-      lightYears: place.distance / LIGHT_YEAR,
-      kilometres: place.distance / 1000,
-      lightSeconds: place.distance / SPEED_OF_LIGHT,
-    },
-    rate: {
-      ladder: H0_LADDER,
-      early: H0_EARLY,
-      share: ladder / 100,
-      low: rates.low,
-      high: rates.high,
-      scaleNeeded,
-      percentNeeded: 100 * (scaleNeeded - 1),
-      reachesEarly:
-        rates.low <= H0_EARLY.value + H0_EARLY.error &&
-        rates.high >= H0_EARLY.value - H0_EARLY.error,
-    },
+    where,
   };
 }
 
-/** @param {string} id */
-const RUN_INDEX = (id) => RUNG_IDS.indexOf(id);
-
-/**
- * The state of a frame, for video and for the tests: a pure function of the parameters, since
- * nothing on this page moves by itself and no frame differs from another.
- * @param {Parameters<typeof computeState>[0]} parameters
- */
-export const frameState = (parameters) => computeState(parameters);
-
-/**
- * @param {{ reducedMotion?: boolean }} [options] With reduced motion the marker goes at once.
- */
-export function createSession({ reducedMotion = false } = {}) {
-  /** @type {{ object: string | undefined, position: number, rung: string, step: string, sigmas: number[] }} */
-  let set;
-  let shown = 0;
-  /** @type {Set<() => void>} */
+/** The state of one visit to the page: what the visitor has chosen and set. */
+export function createSession() {
+  let input = { ...DEFAULTS, sigmas: [...STARTS] };
   const listeners = new Set();
 
-  const state = () => computeState({ ...set, shown });
-  const arrive = () => {
-    shown = set.position;
-  };
-
-  /** @param {Partial<typeof set>} change @param {boolean} [moved] */
-  function apply(change, moved = false) {
-    const next = { ...set, ...change };
-    const checked = computeState(next);
-    set = {
-      object: checked.objectId ?? undefined,
-      position: checked.position,
-      rung: next.rung,
-      step: next.step,
-      sigmas: next.sigmas,
-    };
-    if (moved && reducedMotion) arrive();
-    for (const listener of listeners) listener();
+  const state = () => computeState(input);
+  /** @param {Partial<typeof input>} change */
+  function set(change) {
+    const next = { ...input, ...change };
+    computeState(next);
+    input = next;
+    for (const listener of listeners) listener(state());
   }
-
-  function reset() {
-    const start = computeState({});
-    set = {
-      object: start.objectId ?? undefined,
-      position: start.position,
-      rung: start.rung,
-      step: start.step,
-      sigmas: [...STARTS],
-    };
-    arrive();
-    for (const listener of listeners) listener();
-  }
-  reset();
 
   return {
     getState: state,
-    /** @param {() => void} listener @returns {() => void} */
+    /** @param {(state: ReturnType<typeof computeState>) => void} listener */
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    /** @param {string} id */
-    chooseObject: (id) =>
-      apply({ object: id, position: objectOf(id) && Math.log10(objectOf(id).distance) }, true),
-    /** @param {string} rung */
-    chooseRung: (rung) => apply({ rung }),
-    /** @param {string} step */
-    chooseStep: (step) => apply({ step }),
-    /** @param {string} rung @param {number} percent */
-    setUncertainty(rung, percent) {
-      assertRung(rung);
-      const sigmas = [...set.sigmas];
-      sigmas[RUN_INDEX(rung)] = percent;
-      apply({ sigmas });
+    /** @param {string} view */
+    chooseView: (view) => set({ view }),
+    /** Choosing a rung puts a further method away. @param {string} rung */
+    chooseRung: (rung) => set({ rung, method: null }),
+    /** @param {boolean} shown */
+    setFurther: (shown) => set({ further: shown, method: shown ? input.method : null }),
+    /** @param {string} method */
+    chooseMethod: (method) => set({ method }),
+    /** @param {number} index @param {number} percent */
+    setSigma(index, percent) {
+      if (!Number.isInteger(index) || index < 0 || index >= RUNG_IDS.length) {
+        throw new RangeError(`no rung ${index}`);
+      }
+      const sigmas = [...input.sigmas];
+      sigmas[index] = percent;
+      set({ sigmas });
     },
-    /** Puts the marker on the axis; near an object it is that object. @param {number} position */
-    setPosition: (position) => apply({ object: undefined, position: held(position) }, true),
-    /** @param {number} decades */
-    moveBy: (decades) => apply({ object: undefined, position: held(set.position + decades) }, true),
-    /** Lets the marker glide. Nothing else changes with time. @param {number} dt s */
-    advance(dt) {
-      if (shown === set.position) return;
-      shown += (set.position - shown) * (1 - Math.exp(-dt / GLIDE));
-      if (Math.abs(set.position - shown) < ARRIVED) arrive();
-      for (const listener of listeners) listener();
-    },
-    reset,
+    resetSigmas: () => set({ sigmas: [...STARTS] }),
+    reset: () => set({ ...DEFAULTS, sigmas: [...STARTS] }),
   };
 }
