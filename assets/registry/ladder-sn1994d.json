@@ -1,0 +1,32 @@
+{
+  "id": "ladder-sn1994d",
+  "title": "Supernova 1994D in NGC 4526 (opo9919i) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/ESA, The Hubble Key Project Team and The High-Z Supernova Search Team",
+  "source_url": "https://esahubble.org/images/opo9919i",
+  "download_url": "https://cdn.esahubble.org/archives/images/large/opo9919i.jpg",
+  "attribution": "NASA/ESA, The Hubble Key Project Team and The High-Z Supernova Search Team",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms as for Proxima Centauri. The whole 2608 x 2608 pixel image reduced to 192 x 192 pixels; the supernova is the bright star at the lower left.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-sn1994d.jpg",
+    "tier": "repository",
+    "sha256": "4c52c2ec788410e50ffe14817c9313050b290c9e399e732dc55e3f736b78186f"
+  }
+}

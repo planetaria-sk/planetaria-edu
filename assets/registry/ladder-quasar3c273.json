@@ -1,0 +1,32 @@
+{
+  "id": "ladder-quasar3c273",
+  "title": "Quasar 3C 273 (opo0303a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, M. Clampin (STScI), H. Ford (JHU), G. Illingworth (UCO/Lick Observatory), J. Krist (STScI), D. Ardila (JHU), D. Golimowski (JHU), the ACS Science Team, J. Bahcall (IAS) and ESA",
+  "source_url": "https://esahubble.org/images/opo0303a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/large/opo0303a.jpg",
+  "attribution": "NASA, M. Clampin (STScI), H. Ford (JHU), G. Illingworth (UCO/Lick Observatory), J. Krist (STScI), D. Ardila (JHU), D. Golimowski (JHU), the ACS Science Team, J. Bahcall (IAS) and ESA",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms as for Proxima Centauri. Taken with a coronagraph that hides the quasar itself. Cropped to 500 x 500 pixels at offset x 120, y 280 of the 851 x 1065 pixel image and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-quasar3c273.jpg",
+    "tier": "repository",
+    "sha256": "b7db03e3d9d6a42cd71c96f5539f4ee8ad7cc344a16c9b014957c3799f51022e"
+  }
+}

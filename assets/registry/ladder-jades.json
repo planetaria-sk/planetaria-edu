@@ -1,0 +1,32 @@
+{
+  "id": "ladder-jades",
+  "title": "JADES-GS-z14-0, pull-out of the NIRCam image (jades4) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA, ESA, CSA, STScI, B. Robertson (UC Santa Cruz), B. Johnson (CfA), S. Tacchella (Cambridge), P. Cargile (CfA)",
+  "source_url": "https://esawebb.org/images/jades4/",
+  "download_url": "https://cdn.esawebb.org/archives/images/screen/jades4.jpg",
+  "attribution": "NASA, ESA, CSA, STScI, B. Robertson (UC Santa Cruz), B. Johnson (CfA), S. Tacchella (Cambridge), P. Cargile (CfA)",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Webb copyright page (https://esawebb.org/copyright/): released under CC BY 4.0, credited clearly and visibly, no endorsement implied. A crop of 250 x 250 pixels (offset x 935, y 110 of the 1280 x 1251 pixel screen size) around the pull-out inset that shows the galaxy, reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-jades.jpg",
+    "tier": "repository",
+    "sha256": "fb2a08870e3b70ca135e41ccc0113a9b49f163a641aac1b5226de16903f554c4"
+  }
+}

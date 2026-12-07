@@ -1,0 +1,32 @@
+{
+  "id": "ladder-m101",
+  "title": "Pinwheel Galaxy (heic0602a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "European Space Agency & NASA",
+  "source_url": "https://esahubble.org/images/heic0602a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/screen/heic0602a.jpg",
+  "attribution": "European Space Agency & NASA",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "ESA/Hubble terms as for Proxima Centauri. Cropped to the central square of the 1280 x 1001 pixel screen size and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-m101.jpg",
+    "tier": "repository",
+    "sha256": "6226a71718c093a12d3c46ae6ea0b7c81bd61c310da7f1a3551c422b7730c8ba"
+  }
+}

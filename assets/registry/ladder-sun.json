@@ -1,0 +1,32 @@
+{
+  "id": "ladder-sun",
+  "title": "Sun's quiet corona, SDO AIA 171 A, 2013-04-09 (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "Image Credit: NASA/SDO",
+  "source_url": "https://www.nasa.gov/image-article/suns-quiet-corona/",
+  "download_url": "https://www.nasa.gov/wp-content/uploads/2023/03/740364main_latest_4096_0171-full_full.jpg",
+  "attribution": "Image Credit: NASA/SDO",
+  "licence": {
+    "name": "NASA Images and Media Usage Guidelines",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "NASA is acknowledged as the source. No use that states or implies endorsement by NASA. The image page states no terms of its own and links the NASA usage guidelines. Cropped to the central 840 x 840 pixels of the 1041 x 1041 original, which removes the caption text of the original, and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-sun.jpg",
+    "tier": "repository",
+    "sha256": "2ad8d5d66bb7b01b7ed82c8cd3070c51a9bf7a5368ac5f844037a5ca3d36d09a"
+  }
+}

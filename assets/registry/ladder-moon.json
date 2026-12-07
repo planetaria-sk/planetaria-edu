@@ -1,0 +1,32 @@
+{
+  "id": "ladder-moon",
+  "title": "Nearside of Earth's Moon as seen by the Clementine spacecraft (PIA00302) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/JPL/USGS",
+  "source_url": "https://www.jpl.nasa.gov/images/pia00302-nearside-of-earths-moon-as-seen-by-the-clementine-spacecraft",
+  "download_url": "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA00302.jpg",
+  "attribution": "NASA/JPL/USGS",
+  "licence": {
+    "name": "JPL Image Use Policy",
+    "url": "https://www.jpl.nasa.gov/jpl-image-use-policy/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "Mosaic of about 50,000 Clementine images (albedo at 750 nm), not a single photograph. JPL: images \"may be used for any purpose without prior permission\"; credit requested; endorsement by Caltech, JPL or NASA not to be claimed or implied. The image page carries no licence text and links the policy. Reduced to 192 x 192 pixels, nothing else changed.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-moon.jpg",
+    "tier": "repository",
+    "sha256": "58d6fb50ae3899194c138a4e4bb9fc22d0eb4bac19e213c2270419c2c0747ba7"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "ladder-saturn",
+  "title": "Saturn, four years on (PIA11141, Cassini natural-colour mosaic, 2008-07-23) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/JPL/Space Science Institute",
+  "source_url": "https://www.jpl.nasa.gov/images/pia11141-saturn-four-years-on/",
+  "download_url": "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA11141.jpg",
+  "attribution": "NASA/JPL/Space Science Institute",
+  "licence": {
+    "name": "JPL Image Use Policy",
+    "url": "https://www.jpl.nasa.gov/jpl-image-use-policy/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "Mosaic of 30 Cassini images. JPL terms as for the Moon. The whole panorama (4613 x 2233 pixels) is reduced to 192 x 93 pixels and padded with black bars to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-saturn.jpg",
+    "tier": "repository",
+    "sha256": "b18dfe54a08453b076db1544dcc2071cb9e3380609e71d0cf837063eb828c9df"
+  }
+}

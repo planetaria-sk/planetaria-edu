@@ -1,0 +1,32 @@
+{
+  "id": "ladder-betelgeuse",
+  "title": "Betelgeuse captured by ALMA (potw1726a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "ALMA (ESO/NAOJ/NRAO)/E. O'Gorman/P. Kervella",
+  "source_url": "https://eso.org/public/images/potw1726a/",
+  "download_url": "https://cdn.eso.org/images/screen/potw1726a.jpg",
+  "attribution": "ALMA (ESO/NAOJ/NRAO)/E. O'Gorman/P. Kervella",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "A radio image of the disc of the star, not a photograph in visible light. ESO copyright page (https://www.eso.org/public/outreach/copyright/): licensed under CC BY 4.0; the full credit must be clear and readable; no endorsement by ESO may be stated or implied. Reduced from the 1280 x 1280 pixel screen size to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-betelgeuse.jpg",
+    "tier": "repository",
+    "sha256": "366110b2f3ec2640572272f42d9cef128cbb2a662e22f8cd97c3c8e36a18f639"
+  }
+}

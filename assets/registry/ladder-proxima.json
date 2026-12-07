@@ -1,0 +1,32 @@
+{
+  "id": "ladder-proxima",
+  "title": "New shot of Proxima Centauri, our nearest neighbour (potw1343a) (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "ESA/Hubble & NASA",
+  "source_url": "https://esahubble.org/images/potw1343a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/large/potw1343a.jpg",
+  "attribution": "ESA/Hubble & NASA",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "Credit shown in full, unaltered, next to the image; no use that states or implies endorsement by ESA/Hubble; modifications are named after the credit (ESA/Hubble copyright page, https://esahubble.org/copyright/: \"released under the Creative Commons Attribution 4.0 International license\"). Cropped to the central 592 x 592 pixels of 604 x 592 and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-07",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-proxima.jpg",
+    "tier": "repository",
+    "sha256": "7c9b92698f90b3cca7a073779fdfecab463729ae1a3aad596cfed16455645581"
+  }
+}
