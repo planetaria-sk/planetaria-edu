@@ -4,6 +4,9 @@ import { test, expect } from '@playwright/test';
 import { VIEWPORTS } from './helpers.js';
 import { openSim } from './sim014-helpers.js';
 
+/** The CI machine has wider fonts than a developer's: every state is also read with one. */
+const WIDER = "Verdana, 'DejaVu Sans', sans-serif";
+
 const STATES = [
   ['day circle', { part: 'day', step: 'circle' }],
   ['day half', { part: 'day', step: 'half' }],
@@ -77,11 +80,15 @@ for (const vp of VIEWPORTS) {
   test.describe(`SIM-014 labels at ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    for (const [name, parameters] of STATES) {
+    for (const [name, parameters, family] of STATES.flatMap((state) => [
+      [...state, null],
+      [state[0] + ', wider font', state[1], WIDER],
+    ])) {
       test(`${name}: no label on another, all inside their picture, the same after a repaint`, async ({
         page,
       }) => {
         await openSim(page);
+        if (family) await page.addStyleTag({ content: `:root { --font-body: ${family}; }` });
         await page.evaluate((p) => window.sim014.renderFrame(p), parameters);
         await page.waitForTimeout(50);
         const first = await readLabels(page);
@@ -105,7 +112,7 @@ for (const vp of VIEWPORTS) {
           }
         }
         expect(complaints).toEqual([]);
-        if (name === 'night' && vp.width >= 1024) {
+        if (name === 'night' && !family && vp.width >= 1024) {
           const shown = first.map((l) => l.id);
           for (const id of NIGHT_KEPT) expect(shown, `${id} is kept`).toContain(`label-${id}`);
         }
