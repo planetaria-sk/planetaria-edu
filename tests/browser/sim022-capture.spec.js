@@ -33,15 +33,15 @@ for (const width of [1440, 1024, 390]) {
       await setRange(tid(page, 'slider-cepheids'), Math.log10(8));
       await setRange(tid(page, 'slider-redshift'), Math.log10(15));
       await shoot(page, 'sim022-03-where-moved', width);
-      if (width !== 1440) return;
       await goView(page, 'ladder');
+      await tid(page, 'further-switch').check();
+      await tid(page, 'method-bao').click();
+      await shoot(page, 'sim022-20-ladder-further', width);
+      if (width !== 1440) return;
       for (const [i, rung] of RUNGS.entries()) {
         await tid(page, `rung-${rung}`).click();
         await shoot(page, `sim022-1${i}-ladder-${rung}`, width);
       }
-      await tid(page, 'further-switch').check();
-      await tid(page, 'method-bao').click();
-      await shoot(page, 'sim022-20-ladder-further', width);
     });
   });
 }
