@@ -4,7 +4,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   COLORS,
-  ROW,
+  TEXT,
+  ZOOM_ROOM,
+  ZOOM_SPAN,
+  pictureFor,
+  zoomFill,
   rowHeightFor,
   detailRowFor,
   labelTicks,
@@ -44,7 +48,7 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
       for (const a of boxes) {
         expect(a.x0, a.id).toBeGreaterThanOrEqual(0);
         expect(a.x1, a.id).toBeLessThanOrEqual(width);
-        expect(a.y1 - a.y0).toBe(rowHeightFor(layout.labelWidth));
+        expect(a.y1 - a.y0).toBe(rowHeightFor(layout.labelWidth, layout.picture));
         for (const b of boxes) {
           if (a.id < b.id) expect(overlap(a, b), `${a.id} on ${b.id}`).toBe(false);
           if (a.row > b.row) {
@@ -152,15 +156,44 @@ describe('drawing', () => {
 
 describe('SIM-022.8 the room a label takes', () => {
   it('a narrower label has a taller row, in both views', () => {
-    expect(rowHeightFor(150)).toBe(ROW);
-    expect(rowHeightFor(110)).toBeGreaterThan(ROW);
-    expect(rowHeightFor(100)).toBeGreaterThan(rowHeightFor(110));
-    expect(detailRowFor(150)).toBeLessThan(detailRowFor(100));
+    expect(rowHeightFor(150, 76)).toBe(76 + 6 + ZOOM_ROOM + TEXT);
+    expect(rowHeightFor(110, 76)).toBeGreaterThan(rowHeightFor(150, 76));
+    expect(rowHeightFor(100, 76)).toBeGreaterThan(rowHeightFor(110, 76));
+    expect(detailRowFor(150, 76)).toBeLessThan(detailRowFor(100, 76));
+    expect(rowHeightFor(150, 52)).toBeLessThan(rowHeightFor(150, 76));
   });
 
   it('keeps only the ticks whose labels fit, the first always', () => {
     const ticks = [0, 30, 60, 95, 130, 200].map((x) => ({ x }));
     expect(labelTicks(ticks, 60).map((t) => t.x)).toEqual([0, 60, 130, 200]);
     expect(labelTicks([], 60)).toEqual([]);
+  });
+});
+
+describe('SIM-022.6 the size of a picture and SIM-022.8 the enlarged strips', () => {
+  it('a picture is at least 72 px across on a wide module and never smaller than 52', () => {
+    expect(pictureFor(1380)).toBeGreaterThanOrEqual(72);
+    expect(pictureFor(1200)).toBeGreaterThanOrEqual(72);
+    expect(pictureFor(980)).toBeLessThan(pictureFor(1380));
+    expect(pictureFor(340)).toBeGreaterThanOrEqual(52);
+  });
+
+  it('every layout carries the picture of its width', () => {
+    for (const width of [1380, 980, 340]) {
+      expect(whereLayout(computeState({ view: 'where' }), width).picture).toBe(pictureFor(width));
+    }
+  });
+
+  it('a range fills a share of the strip that is its share of the span, centred, and stops at the ends', () => {
+    expect(zoomFill(0)).toEqual({ from: 0.5, to: 0.5 });
+    const one = zoomFill(1);
+    expect(one.to - one.from).toBeCloseTo(1 / ZOOM_SPAN, 12);
+    expect(one.from + one.to).toBeCloseTo(1, 12);
+    expect(zoomFill(20).to - zoomFill(20).from).toBeCloseTo(0.8, 12);
+    expect(zoomFill(100)).toEqual({ from: 0, to: 1 });
+  });
+
+  it('the span holds the largest share a slider gives', () => {
+    expect(ZOOM_SPAN).toBeGreaterThan(20);
   });
 });

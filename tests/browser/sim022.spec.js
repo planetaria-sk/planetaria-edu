@@ -6,6 +6,7 @@ import {
   MODULE,
   RUNGS,
   WHERE,
+  ZOOM_SPAN,
   goView,
   openSim,
   overlaps,
@@ -116,7 +117,7 @@ test.describe('SIM-022 behaviour', () => {
     await openSim(page);
     const s = await state(page);
     expect([s.view, s.rung, s.further]).toEqual(['ladder', 'cepheids', false]);
-    await expect(tid(page, 'view-ladder')).toHaveAttribute('aria-pressed', 'true');
+    await expect(tid(page, 'view-ladder')).toHaveAttribute('aria-selected', 'true');
     for (const rung of RUNGS) await expect(tid(page, `rung-${rung}`)).toBeVisible();
     await expect(tid(page, 'rung-cepheids')).toHaveAttribute('aria-pressed', 'true');
     for (const method of METHODS) await expect(tid(page, `method-${method}`)).toBeHidden();
@@ -155,16 +156,28 @@ test.describe('SIM-022 behaviour', () => {
     await expect(tid(page, 'detail-link')).toBeHidden();
   });
 
-  test('the switch shows the further methods, each with its own detail and source', async ({
+  test('the switch adds the further methods to the ladder itself, dashed, independent, each with its own detail', async ({
     page,
   }) => {
     await openSim(page);
     await tid(page, 'further-switch').check();
+    const ladder = page.locator('#ladder');
+    const order = await ladder
+      .locator('[data-testid^="rung-"], [data-testid^="method-"]')
+      .evaluateAll((all) => all.map((e) => e.dataset.testid));
+    expect(order).toEqual(
+      [...RUNGS, ...METHODS].map((id, i) => (i < 5 ? `rung-${id}` : `method-${id}`)),
+    );
     for (const method of METHODS) {
-      await tid(page, `method-${method}`).click();
+      const button = tid(page, `method-${method}`);
+      expect(await button.evaluate((e) => getComputedStyle(e).borderStyle)).toBe('dashed');
+      await expect(button).toContainText(text('method.independent.short'));
+      await button.click();
       await expect(tid(page, 'detail-title')).toHaveText(text(`method.${method}`));
       await expect(tid(page, 'method-source')).toHaveAttribute('href', /^https:\/\//);
     }
+    // No calibration link stands before a further method.
+    expect(await ladder.locator('.link-item').count()).toBe(4);
     await tid(page, 'further-switch').uncheck();
     await expect(tid(page, 'method-bao')).toBeHidden();
   });
@@ -231,11 +244,15 @@ test.describe('SIM-022 behaviour', () => {
 
   test('keyboard switches the views and chooses a rung', async ({ page }) => {
     await openSim(page);
-    await tid(page, 'view-where').focus();
-    await page.keyboard.press('Enter');
-    expect((await state(page)).view).toBe('where');
     await tid(page, 'view-ladder').focus();
-    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    expect((await state(page)).view).toBe('where');
+    await expect(tid(page, 'view-where')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    expect((await state(page)).view).toBe('ladder');
+    await page.keyboard.press('End');
+    expect((await state(page)).view).toBe('where');
+    await page.keyboard.press('Home');
     await tid(page, 'rung-supernovae').focus();
     await page.keyboard.press('Enter');
     expect((await state(page)).rung).toBe('supernovae');
@@ -294,5 +311,132 @@ test.describe('SIM-022 behaviour', () => {
       true,
     );
     expect(problems).toEqual([]);
+  });
+
+  test('the views are a proper tab list: roles, selected state, roving tab stop, labelled panels', async ({
+    page,
+  }) => {
+    await openSim(page);
+    const list = page.getByRole('tablist');
+    await expect(list).toHaveCount(1);
+    const tabs = list.getByRole('tab');
+    await expect(tabs).toHaveCount(2);
+    await expect(tabs.nth(0)).toHaveText(text('view.ladder'));
+    await expect(tabs.nth(1)).toHaveText(text('view.where'));
+    await expect(tabs.nth(0)).toHaveAttribute('tabindex', '0');
+    await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1');
+    for (const [i, id] of ['view-ladder', 'view-where'].entries()) {
+      const controls = await tid(page, id).getAttribute('aria-controls');
+      const panel = page.locator(`#${controls}`);
+      await expect(panel).toHaveAttribute('role', 'tabpanel');
+      await expect(panel).toHaveAttribute('aria-labelledby', await tabs.nth(i).getAttribute('id'));
+    }
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'false');
+    await expect(page.getByRole('tabpanel')).toHaveCount(1);
+    // The tabs stand above the picture, which has the whole width of the module.
+    const t = await tabs.nth(0).boundingBox();
+    const stage = await tid(page, 'stage').boundingBox();
+    const module = await page.locator('.module').boundingBox();
+    expect(t.y + t.height).toBeLessThanOrEqual(stage.y);
+    expect(stage.width).toBeGreaterThan(module.width * 0.9);
+  });
+
+  test('the pictures are at least 72 px across at 1440, stand without a ring or a disc, and drawings carry a visible mark', async ({
+    page,
+  }) => {
+    await openSim(page);
+    for (const view of ['ladder', 'where']) {
+      await goView(page, view);
+      const pics = await page.locator('.pic').evaluateAll((all) =>
+        all
+          .filter((e) => e.checkVisibility())
+          .map((e) => {
+            const r = e.getBoundingClientRect();
+            const img = e.querySelector('img');
+            const cs = getComputedStyle(img);
+            const bs = getComputedStyle(e);
+            return {
+              w: r.width,
+              h: r.height,
+              border: cs.borderTopWidth + bs.borderTopWidth,
+              shadow: cs.boxShadow + bs.boxShadow,
+              back: cs.backgroundColor + bs.backgroundColor,
+              kind: e.dataset.kind,
+              mark: e.querySelector('.mark')?.textContent ?? '',
+              sharp: img.naturalWidth >= r.width * 2 || img.src.endsWith('.svg'),
+            };
+          }),
+      );
+      expect(pics.length).toBeGreaterThan(3);
+      for (const p of pics) {
+        expect(p.w, view).toBeGreaterThanOrEqual(72);
+        expect(p.h, view).toBeGreaterThanOrEqual(72);
+        expect(p.border).toBe('0px0px');
+        expect(p.shadow).toBe('nonenone');
+        expect(p.back).toBe('rgba(0, 0, 0, 0)rgba(0, 0, 0, 0)');
+        expect(p.sharp).toBe(true);
+        expect(p.mark).toBe(p.kind === 'drawing' ? text('pictures.mark') : '');
+      }
+    }
+  });
+
+  test('each object of the second view has an enlarged strip on a linear scale that follows the sliders', async ({
+    page,
+  }) => {
+    await openSim(page, { reducedMotion: true });
+    await goView(page, 'where');
+    await expect(tid(page, 'zoom-note')).toContainText(text('where.zoom.note'));
+    const fill = (id) =>
+      tid(page, `zoom-${id}`)
+        .locator('.fill')
+        .evaluate((e) => e.getBoundingClientRect().width);
+    const track = (id) => tid(page, `zoom-${id}`).evaluate((e) => e.getBoundingClientRect().width);
+    for (const id of [...WHERE, 'edge']) await expect(tid(page, `zoom-${id}`)).toBeVisible();
+    const before = await fill('andromeda');
+    const whole = await track('andromeda');
+    await setRange(tid(page, 'slider-cepheids'), Math.log10(10));
+    await twoFrames(page);
+    const mid = await fill('andromeda');
+    expect(mid).toBeGreaterThan(before * 4);
+    // The same span for every object: a share of the track is the same share of the span.
+    expect(mid / whole).toBeCloseTo((2 * 8.0) / (2 * ZOOM_SPAN), 1);
+    await setRange(tid(page, 'slider-cepheids'), Math.log10(20));
+    await twoFrames(page);
+    expect(await fill('andromeda')).toBeLessThanOrEqual(whole + 0.5);
+    await setRange(tid(page, 'slider-redshift'), Math.log10(1));
+    await twoFrames(page);
+    const small = await fill('edge');
+    await setRange(tid(page, 'slider-redshift'), Math.log10(15));
+    await twoFrames(page);
+    expect(await fill('edge')).toBeGreaterThan(small * 4);
+  });
+
+  test('the ladder with all eight rungs fits the window, also with a wider font', async ({
+    page,
+  }) => {
+    test.skip(!['1440', '1024'].includes(String(page.viewportSize().width)), 'wide windows only');
+    await openSim(page);
+    await tid(page, 'further-switch').check();
+    for (const family of FONTS) {
+      await useFont(page, family);
+      await twoFrames(page);
+      const bottom = await page.evaluate(
+        (names) =>
+          Math.max(
+            ...names.map(
+              (n) => document.querySelector(`[data-region="${n}"]`).getBoundingClientRect().bottom,
+            ),
+          ),
+        MODULE,
+      );
+      const ladder = await page
+        .locator('#ladder')
+        .evaluate((e) => e.getBoundingClientRect().bottom);
+      expect(Math.max(bottom, ladder), family ?? 'system').toBeLessThanOrEqual(
+        page.viewportSize().height,
+      );
+    }
   });
 });

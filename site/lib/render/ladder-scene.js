@@ -21,12 +21,33 @@ const LINE = '#8aa0c2';
 const FAINT = '#2c3d5a';
 const HATCH = '#43587c';
 
-/** The height of one row of labels of view 2: four lines of text and the picture. */
-export const ROW = 116;
-/** The same in view 1, where a label has a name and a distance. */
-export const DETAIL_ROW = 84;
-/** The diameter of the picture of an object. */
-export const PICTURE = 36;
+/** The text of a label of view 2 in a wide row: name, distance, share and range, in pixels. */
+export const TEXT = 74;
+/** The room of the enlarged strip of a range, with the gap above and below it. */
+export const ZOOM_ROOM = 22;
+/** The strip itself. */
+export const ZOOM = 12;
+/** The span of an enlarged strip, in percent of the distance each side: the slider reaches 20. */
+export const ZOOM_SPAN = 25;
+/** The largest picture, and the sizes on narrower stages: what fits the window. */
+export const PICTURE = 76;
+
+/**
+ * The side of a picture for a stage: 76 px where the module is wide, smaller where the height of
+ * the window could not hold two rows of labels of that size.
+ * @param {number} width
+ */
+export const pictureFor = (width) => (width >= 1200 ? PICTURE : width >= 700 ? 56 : 52);
+
+/**
+ * The part of a strip's track a range fills, as fractions from 0 to 1: the range runs from minus
+ * to plus its share of the distance, on the linear scale of `ZOOM_SPAN` each side of the middle.
+ * @param {number} percent
+ */
+export function zoomFill(percent) {
+  const half = Math.min(percent, ZOOM_SPAN) / (2 * ZOOM_SPAN);
+  return { from: 0.5 - half, to: 0.5 + half };
+}
 const PAD = 8;
 const BAND = 26;
 const STRIP = 12;
@@ -37,12 +58,18 @@ const TICKS_STACKED = 110;
 /** A stage narrower than this stacks the notes on the parts of the line, one to a row. */
 const STACK_BELOW = 700;
 /** The room under the strips for the label of the edge of the observable universe. */
-const EDGE_ROOM = 44;
+const EDGE_ROOM = 44 + ZOOM_ROOM;
+/** A stage narrower than this puts the note on the enlarged strips above the label of the edge. */
+const NOTE_STACK_BELOW = 700;
+const NOTE_ROOM = 18;
 const MIN_BAR = 3;
 
 /** The height of a row of view 2 for a label of this width: a narrow label takes more lines. */
-export const rowHeightFor = (/** @type {number} */ labelWidth) =>
-  labelWidth >= 125 ? ROW : labelWidth >= 105 ? ROW + 34 : ROW + 48;
+export const rowHeightFor = (
+  /** @type {number} */ labelWidth,
+  /** @type {number} */ picture = PICTURE,
+) =>
+  picture + 6 + ZOOM_ROOM + (labelWidth >= 125 ? TEXT : labelWidth >= 105 ? TEXT + 34 : TEXT + 48);
 /** The least room between the labels of two ticks of an axis, in logical pixels. */
 const TICK_GAP = 92;
 /** A detail axis narrower than this puts its two notes one under the other. */
@@ -64,8 +91,10 @@ export function labelTicks(ticks, gap = TICK_GAP) {
 }
 
 /** The height of a row of view 1 for a label of this width. */
-export const detailRowFor = (/** @type {number} */ labelWidth) =>
-  labelWidth >= 125 ? DETAIL_ROW : DETAIL_ROW + 16;
+export const detailRowFor = (
+  /** @type {number} */ labelWidth,
+  /** @type {number} */ picture = PICTURE,
+) => picture + 6 + (labelWidth >= 125 ? 46 : 62);
 
 /** @param {number} width The width of a stage, in logical pixels. */
 export const labelWidthFor = (width) => Math.min(150, Math.max(100, Math.floor(width / 6.5)));
@@ -90,10 +119,11 @@ const placeRows = (boxes, rows, rowHeight) =>
 export function whereLayout(state, width) {
   const scale = lineScale(width);
   const labelWidth = labelWidthFor(width);
+  const picture = pictureFor(width);
   const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
-  const assignment = assignRows(places, width, labelWidth, true);
+  const assignment = assignRows(places, width, labelWidth, true, picture + 4);
   const rows = assignment.count;
-  const rowHeight = rowHeightFor(labelWidth);
+  const rowHeight = rowHeightFor(labelWidth, picture);
   const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, rowHeight);
   const bandY = PAD + rows * rowHeight;
   const axisY = bandY + BAND + 10;
@@ -135,10 +165,11 @@ export function whereLayout(state, width) {
   const stripsEnd = stripsY + RUNGS.length * (STRIP + STRIP_GAP);
   return {
     width,
-    height: stripsEnd + EDGE_ROOM,
+    height: stripsEnd + EDGE_ROOM + (width < NOTE_STACK_BELOW ? NOTE_ROOM : 0),
     scale,
     labelTicks: labelTicks(scale.ticks, 72),
     labelWidth,
+    picture,
     rows,
     boxes,
     bars,
@@ -148,7 +179,8 @@ export function whereLayout(state, width) {
     axisY,
     strips,
     notes,
-    edgeLabelY: stripsEnd,
+    edgeLabelY: stripsEnd + (width < NOTE_STACK_BELOW ? NOTE_ROOM : 0),
+    zoomNote: { x: 4, y: stripsEnd + 8 },
   };
 }
 
@@ -162,19 +194,20 @@ export function detailLayout(detail, width) {
   const to = /** @type {number} */ (detail.to);
   const scale = detailScale({ from, to }, width);
   const labelWidth = labelWidthFor(width);
+  const picture = pictureFor(width);
   const mine = OBJECTS.filter((one) => one.rung === detail.id);
   const places = mine.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
-  const assignment = assignRows(places, width, labelWidth, true);
+  const assignment = assignRows(places, width, labelWidth, true, picture + 4);
   const rows = assignment.count;
   const boxes = placeRows(
     boxesOf(places, assignment, width, labelWidth),
     rows,
-    detailRowFor(labelWidth),
+    detailRowFor(labelWidth, picture),
   );
   const squeezed = OBJECTS.filter((one) => one.rung !== detail.id)
     .map((one) => ({ id: one.id, rung: one.rung, x: scale.x(one.distance) }))
     .filter((dot) => dot.x < scale.core.x0 || dot.x > scale.core.x1);
-  const axisY = PAD + rows * detailRowFor(labelWidth) + 14;
+  const axisY = PAD + rows * detailRowFor(labelWidth, picture) + 14;
   const stacked = width < DETAIL_STACK_BELOW;
   const notes = [
     { id: 'near', x: 4, y: axisY + 34, align: 'left' },
@@ -186,6 +219,7 @@ export function detailLayout(detail, width) {
     scale,
     labelTicks: labelTicks(scale.ticks),
     labelWidth,
+    picture,
     rows,
     boxes,
     squeezed,

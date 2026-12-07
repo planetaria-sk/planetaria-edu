@@ -44,6 +44,8 @@ export const twoFrames = (page) =>
 export const useFont = (page, family) =>
   family ? page.addStyleTag({ content: `:root { --font-body: ${family}; }` }) : null;
 export const state = (page) => page.evaluate(() => window.sim022.session.getState());
+/** The span of the enlarged strips, in percent each side of the distance. */
+export const ZOOM_SPAN = 25;
 export const goView = async (page, view) => {
   await tid(page, `view-${view}`).click();
   await twoFrames(page);
@@ -74,6 +76,9 @@ export const textBoxes = (page) =>
       .querySelectorAll('.otext')
       .forEach((n, i) => take(`text-${n.dataset.testid ?? i}`, n, 'text'));
     stage.querySelectorAll('.pic').forEach((n, i) => take(`pic-${i}`, n, 'box'));
+    stage
+      .querySelectorAll('.zoom')
+      .forEach((n, i) => take(`zoom-${n.dataset.testid ?? i}`, n, 'box'));
     stage.querySelectorAll('.tick').forEach((n, i) => take(`tick-${i}`, n, 'text'));
     stage
       .querySelectorAll('.note, .strip-name, .edge-label')

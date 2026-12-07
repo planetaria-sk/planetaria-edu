@@ -13,7 +13,7 @@
 /** The room kept between two labels of one height, logical pixels. */
 export const APART = 4;
 /** The least distance between the places of two labels of one height: the picture of each. */
-const PICTURE_APART = 40;
+export const PICTURE_APART = 40;
 /** The room kept between a line and the side of a label it does not belong to. */
 const LINE_ROOM = 2;
 const ALIGNS = /** @type {Align[]} */ (['centre', 'left', 'right']);
@@ -27,10 +27,10 @@ function span(x, labelWidth, width, align) {
 
 /** @typedef {{ x: number, x0: number, x1: number, row: number }} Box */
 
-/** @param {Box} a @param {Box} b Whether the two may stand as they do. */
-function agree(a, b) {
+/** @param {Box} a @param {Box} b @param {number} [apart] Whether the two may stand as they do. */
+function agree(a, b, apart = PICTURE_APART) {
   if (a.row === b.row) {
-    return !(a.x1 + APART > b.x0 && b.x1 + APART > a.x0) && Math.abs(a.x - b.x) >= PICTURE_APART;
+    return !(a.x1 + APART > b.x0 && b.x1 + APART > a.x0) && Math.abs(a.x - b.x) >= apart;
   }
   const [high, low] = a.row > b.row ? [a, b] : [b, a];
   return !(high.x >= low.x0 - LINE_ROOM && high.x <= low.x1 + LINE_ROOM);
@@ -42,10 +42,11 @@ function agree(a, b) {
  * @param {number} labelWidth The width every label has.
  * @param {boolean} [alternate] Take the first choice of height by turns, the lower then the upper,
  *   as the sketch of the owner has it, wherever the labels agree.
+ * @param {number} [apart] The least distance between the places of two labels of one height.
  * @returns {{ rows: Record<string, number>, aligns: Record<string, Align>, count: number }} Row 0
  *   is the nearest the line.
  */
-export function assignRows(places, width, labelWidth, alternate = false) {
+export function assignRows(places, width, labelWidth, alternate = false, apart = PICTURE_APART) {
   if (!(labelWidth <= width))
     throw new RangeError(`a label of ${labelWidth} does not fit ${width}`);
   const ordered = [...places].sort((a, b) => a.x - b.x || (a.id < b.id ? -1 : 1));
@@ -70,7 +71,7 @@ export function assignRows(places, width, labelWidth, alternate = false) {
           row,
           ...span(ordered[index].x, labelWidth, width, align),
         };
-        if (placed.every((other) => agree(box, other))) {
+        if (placed.every((other) => agree(box, other, apart))) {
           placed.push(box);
           chosen.push(align);
           if (place(index + 1)) return true;
