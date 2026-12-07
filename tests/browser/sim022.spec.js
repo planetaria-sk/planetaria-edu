@@ -464,4 +464,50 @@ test.describe('SIM-022 behaviour', () => {
       expect(room).toBeGreaterThanOrEqual(6);
     });
   }
+
+  // SIM-022.5: an object farther than 1 Gly shows the redshift of its source beside its distance.
+  test('objects farther than 1 Gly show their published redshift, in both views', async ({
+    page,
+  }) => {
+    await openSim(page);
+    const Z = {
+      quasar3c273: '0,158339',
+      bullet: '0,296',
+      abell370: '0,375',
+      sn1997ff: '1,7',
+      jades: '14,32',
+    };
+    await tid(page, 'rung-redshift').click();
+    for (const id of ['quasar3c273', 'bullet', 'abell370', 'jades']) {
+      await expect(tid(page, `object-${id}`)).toContainText(`(z\u00a0=\u00a0${Z[id]})`);
+    }
+    await tid(page, 'rung-supernovae').click();
+    await expect(tid(page, 'object-sn1997ff')).toContainText(`(z\u00a0=\u00a0${Z.sn1997ff})`);
+    await expect(tid(page, 'object-coma')).not.toContainText('z\u00a0=');
+    await expect(tid(page, 'object-sn1994d')).not.toContainText('z\u00a0=');
+    await goView(page, 'where');
+    await expect(tid(page, 'where-quasar3c273')).toContainText(`(z\u00a0=\u00a0${Z.quasar3c273})`);
+    await expect(tid(page, 'where-jades')).toContainText(`(z\u00a0=\u00a0${Z.jades})`);
+    await expect(tid(page, 'where-proxima')).not.toContainText('z\u00a0=');
+  });
+
+  test('the Bullet Cluster is named 1E 0657-56, with its other name on a second line', async ({
+    page,
+  }) => {
+    await openSim(page);
+    await tid(page, 'rung-redshift').click();
+    const label = tid(page, 'object-bullet');
+    await expect(label).toContainText('1E 0657-56');
+    await expect(label).toContainText('(Bullet Cluster)');
+    const [first, second] = await label.evaluate((e) => {
+      const name = e.querySelector('.name');
+      const alias = e.querySelector('.alias');
+      return [name?.getBoundingClientRect().top ?? -1, alias?.getBoundingClientRect().top ?? -1];
+    });
+    expect(second).toBeGreaterThan(first);
+    await tid(page, 'rung-supernovae').click();
+    await expect(tid(page, 'object-coma')).toContainText('kopa galaxií Coma');
+    await tid(page, 'rung-redshift').click();
+    await expect(tid(page, 'object-abell370')).toContainText('kopa galaxií Abell 370');
+  });
 });

@@ -34,13 +34,15 @@ const distanceOf = (id) => OBJECTS.find((o) => o.id === id).distance;
 const rung = (id) => RUNGS.find((r) => r.id === id);
 
 describe('SIM-022 the objects, each on the rung of the method that measured it', () => {
-  it('has the seventeen objects, each with a rung, a picture and two sources', () => {
+  it('has the twenty-one objects, each with a rung, a picture and two sources', () => {
     expect(OBJECT_IDS).toEqual([
       'moon',
+      'venus',
       'sun',
       'saturn',
       'proxima',
-      'betelgeuse',
+      'vega',
+      'polaris',
       'delCep',
       'tuc47',
       'galcentre',
@@ -53,6 +55,7 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
       'sn1997ff',
       'quasar3c273',
       'bullet',
+      'abell370',
       'jades',
     ]);
     for (const object of OBJECTS) {
@@ -67,15 +70,17 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
 
   it('puts each object on the rung of the method the sources name', () => {
     const rungOf = (id) => OBJECTS.find((o) => o.id === id).rung;
-    expect(['moon', 'sun', 'saturn'].map(rungOf)).toEqual(['radar', 'radar', 'radar']);
-    expect(['proxima', 'betelgeuse', 'tuc47', 'delCep'].map(rungOf)).toEqual(
-      Array(4).fill('parallax'),
+    expect(['moon', 'venus', 'sun', 'saturn'].map(rungOf)).toEqual(Array(4).fill('radar'));
+    expect(['proxima', 'vega', 'polaris', 'tuc47', 'delCep'].map(rungOf)).toEqual(
+      Array(5).fill('parallax'),
     );
     expect(['galcentre', 'lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(
       Array(5).fill('cepheids'),
     );
     expect(['sn1994d', 'coma', 'sn1997ff'].map(rungOf)).toEqual(Array(3).fill('supernovae'));
-    expect(['quasar3c273', 'bullet', 'jades'].map(rungOf)).toEqual(Array(3).fill('redshift'));
+    expect(['quasar3c273', 'bullet', 'abell370', 'jades'].map(rungOf)).toEqual(
+      Array(4).fill('redshift'),
+    );
   });
 
   it('keeps every object inside the reach of its rung', () => {
@@ -97,11 +102,20 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
   // Gaia EDR3: 768.066539 mas (Reyle et al. 2021, arXiv:2104.14972): 1.3020 pc.
   it('puts Proxima Centauri at 1 / 768.0665 mas', () =>
     close(distanceOf('proxima'), PARSEC / 0.7680665, 1e-9));
-  // Hipparcos, van Leeuwen 2007, as quoted by Harper et al. 2017, arXiv:1706.06020: 6.56 +- 0.83
-  // mas, "152 pc".
-  it('puts Betelgeuse at 1 / 6.56 mas, about 152 pc', () => {
-    close(distanceOf('betelgeuse'), PARSEC / 6.56e-3, 1e-9);
-    close(distanceOf('betelgeuse'), 152 * PARSEC, 3e-3);
+  // NSSDC Venus Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html): the minimum
+  // distance from the Earth, "38.2" million km. Radar echoes have measured it since 1961.
+  it('puts Venus at its least distance from the Earth, 38.2 million km', () =>
+    close(distanceOf('venus'), 38.2e9, 1e-12));
+  // Hipparcos (HIP 91262), 128.93 +- 0.55 mas, the figure of the page on parallax: 7.76 pc.
+  it('puts Vega at 1 / 128.93 mas, about 25 ly', () => {
+    close(distanceOf('vega'), PARSEC / 0.12893, 1e-9);
+    close(distanceOf('vega'), 25.3 * 9.4607304725808e15, 5e-3);
+  });
+  // Bond et al. 2018, arXiv:1712.08139, abstract: the Hubble parallax of Polaris B, the companion
+  // of the Cepheid, "6.26+/-0.24 mas", against "the Hipparcos measurement of 7.54+/-0.11 mas".
+  it('puts Polaris at 1 / 6.26 mas, about 160 pc', () => {
+    close(distanceOf('polaris'), PARSEC / 6.26e-3, 1e-9);
+    close(distanceOf('polaris'), 159.7 * PARSEC, 1e-3);
   });
   // Chen et al. 2018, arXiv:1807.07089: "The distance to 47 Tuc was found to be 4.45 kpc".
   it('puts 47 Tucanae at 4.45 kpc', () => close(distanceOf('tuc47'), 4.45 * KPC, 1e-12));
@@ -133,11 +147,13 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
 
   // The distance today of an object placed by its redshift, from a separate integration of the
   // comoving distance (flat, H0 = 73.04, Omega_m = 0.315, Omega_r = 9.1e-5; Simpson's rule in
-  // ln(1 + z), 200 000 steps): 0.158339 -> 624.99 Mpc, 0.296 -> 1126.9 Mpc, 14.32 -> 9557.3 Mpc.
+  // ln(1 + z), 200 000 steps): 0.158339 -> 624.99 Mpc, 0.296 -> 1126.9 Mpc, 0.375 -> 1397.6 Mpc, 14.32 -> 9557.3 Mpc.
   // The page uses Omega_r = 8.35e-5 (Gott et al. 2005): the difference is under 0.1 per cent.
   it('puts the objects of the redshift at the distance today of their redshift', () => {
     close(distanceOf('quasar3c273'), 624.99 * MPC, 1e-3);
     close(distanceOf('bullet'), 1126.9 * MPC, 1e-3);
+    close(distanceOf('abell370'), 1397.6 * MPC, 1e-3);
+    close(distanceOf('abell370'), comovingDistance(0.375, COSMOLOGY), 1e-12);
     close(distanceOf('jades'), 9557.3 * MPC, 1e-3);
     close(distanceOf('jades'), comovingDistance(14.32, COSMOLOGY), 1e-12);
     close(distanceOf('sn1997ff'), comovingDistance(1.7, COSMOLOGY), 1e-12);
@@ -295,5 +311,21 @@ describe('SIM-022 the starting uncertainties of the sliders', () => {
       expect(UNCERTAINTY[id].percent, id).toBeGreaterThanOrEqual(SLIDER_RANGE.min);
       expect(UNCERTAINTY[id].percent, id).toBeLessThanOrEqual(SLIDER_RANGE.max);
     }
+  });
+});
+
+// The redshifts are those the sources print, with every digit (SIM-022.5): Clowe et al. 2006,
+// arXiv:astro-ph/0608407, "1E0657-558 (z=0.296)"; Riess et al. 2001, arXiv:astro-ph/0104455,
+// "z=1.7+/-0.1" for SN 1997ff; Carniani et al. 2024, "z=14.32"; NED for 3C 273, 0.158339;
+// Abell 370, "z = 0.375" (arXiv:1805.08789).
+describe('SIM-022 the published redshifts of the objects', () => {
+  it('keeps the redshift as printed, and none for a distance not computed from one', () => {
+    const z = (id) => OBJECTS.find((o) => o.id === id).redshift;
+    expect(z('quasar3c273')).toBe(0.158339);
+    expect(z('bullet')).toBe(0.296);
+    expect(z('abell370')).toBe(0.375);
+    expect(z('sn1997ff')).toBe(1.7);
+    expect(z('jades')).toBe(14.32);
+    expect(z('coma')).toBeUndefined();
   });
 });

@@ -13,60 +13,74 @@ const schema = JSON.parse(read(join(ROOT, 'assets/registry/asset-record.schema.j
 const record = (id) => JSON.parse(read(join(ROOT, `assets/registry/ladder-${id}.json`)));
 
 describe('policy SIM-022: the pictures of the objects', () => {
-  const NINE = [
-    'delCep',
-    'tuc47',
-    'galcentre',
-    'lmc',
-    'andromeda',
-    'virgo',
-    'coma',
-    'sn1997ff',
-    'bullet',
-  ];
+  const BY = (/** @type {string} */ id) => OBJECTS.find((o) => o.id === id)?.picture ?? '';
   const locale = JSON.parse(read(join(ROOT, 'site/locales/sk/sim-022.json')));
+  // The photographs that say what they show, by object, with the page and the licence read.
+  const CC = 'Creative Commons Attribution 4.0 International';
+  const PHOTOS = {
+    delCep: [
+      'https://www.spitzer.caltech.edu/image/ssc2011-01a-standard-candle-in-the-wind',
+      'Spitzer Image Use Policy',
+    ],
+    tuc47: ['https://eso.org/public/images/eso0620a/', CC],
+    lmc: ['https://eso.org/public/images/eso1914a/', CC],
+    andromeda: [
+      'https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_M31.jpg',
+      'Creative Commons Attribution-ShareAlike 4.0 International',
+    ],
+    virgo: ['https://eso.org/public/images/eso1525a/', CC],
+    coma: ['https://commons.wikimedia.org/wiki/File:Coma_cluster_from_Estonia.jpg', CC],
+    sn1997ff: ['https://esahubble.org/images/opo0109b/', CC],
+    bullet: ['https://esawebb.org/images/bullet-cluster/', CC],
+    abell370: ['https://esahubble.org/images/heic1711a/', CC],
+    venus: [
+      'https://science.nasa.gov/photojournal/venus-computer-simulated-global-view-centered-at-180-degrees-east-longitude',
+      'JPL Image Use Policy',
+    ],
+    polaris: ['https://esahubble.org/images/opo0602d/', CC],
+    vega: [
+      'https://commons.wikimedia.org/wiki/File:Star-Vega.png',
+      'Creative Commons Zero 1.0 Universal',
+    ],
+  };
 
-  it('shows a photograph, with its own file, for each object that was a drawing', () => {
-    for (const id of NINE) {
-      const picture = PICTURES[OBJECTS.find((o) => o.id === id)?.picture ?? ''];
+  it('shows a photograph, with its own file and the page and licence read, for these objects', () => {
+    for (const [id, [page, licence]] of Object.entries(PHOTOS)) {
+      const picture = PICTURES[BY(id)];
       expect(picture, id).toBeDefined();
       expect(picture.kind, id).toBe('photo');
+      expect(picture.page, id).toBe(page);
+      expect(picture.licence, id).toBe(licence);
     }
-    const files = NINE.map((id) => OBJECTS.find((o) => o.id === id)?.picture);
-    expect(new Set(files).size).toBe(NINE.length);
+    const files = Object.keys(PHOTOS).map(BY);
+    expect(new Set(files).size).toBe(files.length);
+  });
+
+  it('shows, for the Cepheids at the centre of the Galaxy, the drawing of one star', () => {
+    const picture = PICTURES[BY('galcentre')];
+    expect(picture.kind).toBe('drawing');
+    expect(picture.file).toBe('ladder-drawing-star.svg');
+    expect(picture.credit).toBe('Planetaria.sk');
+    expect(Object.values(PICTURES).filter((p) => p.kind === 'drawing')).toHaveLength(1);
+    const svg = read(join(ROOT, 'site/assets/images/ladder-drawing-star.svg'));
+    expect(svg).not.toMatch(/<rect/);
+    expect(svg.match(/<circle/g)?.length ?? 0).toBeLessThanOrEqual(2);
   });
 
   it('says in a few words what each of them shows, where it is not the object itself', () => {
-    for (const id of NINE) {
-      const picture = PICTURES[OBJECTS.find((o) => o.id === id)?.picture ?? ''];
+    for (const id of Object.keys(PHOTOS)) {
+      const picture = PICTURES[BY(id)];
       expect(picture.shows, id).toBe(true);
-      const text = locale[`sim022.pictures.shows.${OBJECTS.find((o) => o.id === id)?.picture}`];
+      const text = locale[`sim022.pictures.shows.${BY(id)}`];
       expect(text, id).toMatch(/\S/);
       expect(text.length, id).toBeLessThan(110);
     }
-    expect(locale['sim022.pictures.shows.galcentre']).toMatch(/nie samotné cefeidy/);
     expect(locale['sim022.pictures.shows.virgo']).toMatch(/M87/);
     expect(locale['sim022.pictures.shows.bullet']).toMatch(/infračerven/);
     expect(locale['sim022.pictures.shows.delcep']).toMatch(/infračerven/);
-  });
-
-  it('uses the pages and the licences that were read, for the nine', () => {
-    const SOURCES = {
-      delcep: 'https://www.spitzer.caltech.edu/image/ssc2011-01a-standard-candle-in-the-wind',
-      tuc47: 'https://eso.org/public/images/eso0620a/',
-      galcentre: 'https://eso.org/public/images/eso0226a/',
-      lmc: 'https://eso.org/public/images/eso1914a/',
-      andromeda: 'https://esahubble.org/images/heic1502a/',
-      virgo: 'https://eso.org/public/images/eso1525a/',
-      coma: 'https://esahubble.org/images/heic0813a/',
-      sn1997ff: 'https://esahubble.org/images/opo0109b/',
-      bullet: 'https://esawebb.org/images/bullet-cluster/',
-    };
-    for (const [id, page] of Object.entries(SOURCES)) {
-      expect(PICTURES[id].page, id).toBe(page);
-      expect(PICTURES[id].kind, id).toBe('photo');
-    }
-    expect(PICTURES.delcep.licence).toBe('Spitzer Image Use Policy');
+    expect(locale['sim022.pictures.shows.venus']).toMatch(/radar/);
+    expect(locale['sim022.pictures.shows.andromeda']).toMatch(/M32/);
+    expect(locale['sim022.pictures.shows.andromeda']).toMatch(/M110/);
   });
 
   it('every object has a picture that is listed', () => {
