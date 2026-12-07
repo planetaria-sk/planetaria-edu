@@ -92,8 +92,7 @@ export const PARALLAX_MARKS = Object.freeze(
   ),
 );
 
-const delCep = STARS.find((star) => star.id === 'delCep');
-if (!delCep) throw new RangeError('delta Cephei is missing from the stars of the parallax page');
+const delCep = /** @type {(typeof STARS)[number]} */ (STARS.find((star) => star.id === 'delCep'));
 
 /**
  * @param {string} id

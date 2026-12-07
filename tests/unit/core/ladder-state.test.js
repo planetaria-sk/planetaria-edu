@@ -196,7 +196,9 @@ describe('SIM-022.5 the worked examples come from the models of the other pages'
     expect(e.parallax.distance).toBe(distanceOfParallax(star.parallax));
     expect(parallaxAngle(e.parallax.distance)).toBeCloseTo(star.parallax, 15);
     // The state of that page for the preset gives the same distance.
-    expect(parallaxState({ preset: 'proxima' }).distance).toBeCloseTo(e.parallax.distance, 3);
+    // (1 au / tan p against 1 / p in parsecs: they differ by p squared over 3, 5e-12.)
+    const there = parallaxState({ preset: 'proxima' }).distance;
+    expect(Math.abs(there / e.parallax.distance - 1)).toBeLessThan(1e-9);
   });
 
   it('Cepheids: the star V1 of Andromeda is what the page on Cepheids computes for its preset', () => {
@@ -296,6 +298,15 @@ describe('SIM-022 the session', () => {
     expect(at()).toBe(AXIS.max);
     session.moveBy(-1000);
     expect(at()).toBe(AXIS.min);
+  });
+
+  it('puts the marker where a hand leaves it, and snaps it to an object near that place', () => {
+    const session = createSession({ reducedMotion: true });
+    session.setPosition(Math.log10(dist('virgo')) + 0.01);
+    expect(session.getState().objectId).toBe('virgo');
+    session.setPosition(20);
+    expect(session.getState().objectId).toBeNull();
+    expect(session.getState().position).toBe(20);
   });
 
   it('reduced motion: the marker is where it was put at once, and nothing is animating', () => {
