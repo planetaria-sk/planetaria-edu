@@ -9,21 +9,30 @@ import { SPEED_OF_LIGHT } from './constants.js';
 const STEPS = 512;
 
 /**
- * @typedef {{ h0: number, omegaM: number }} Cosmology The Hubble constant, 1/s, and the density
- *   of matter in units of the critical density; the rest is the cosmological constant.
+ * @typedef {{ h0: number, omegaM: number, omegaR?: number }} Cosmology The Hubble constant, 1/s,
+ *   the density of matter and the density of radiation (none if omitted) in units of the critical
+ *   density; the rest is the cosmological constant.
  */
+
+/** @param {Cosmology} cosmology @returns {number} The cosmological constant's share. */
+function checked({ h0, omegaM, omegaR = 0 }) {
+  if (!(h0 > 0) || !(omegaM >= 0 && omegaM <= 1) || !(omegaR >= 0 && omegaM + omegaR <= 1)) {
+    throw new RangeError(`not a flat cosmology: h0 ${h0}, omegaM ${omegaM}, omegaR ${omegaR}`);
+  }
+  return 1 - omegaM - omegaR;
+}
 
 /**
  * The comoving distance along the line of sight to redshift z, m.
  * @param {number} z
  * @param {Cosmology} cosmology
  */
-export function comovingDistance(z, { h0, omegaM }) {
+export function comovingDistance(z, cosmology) {
   if (!(z >= 0) || !Number.isFinite(z)) throw new RangeError(`redshift must be >= 0, got ${z}`);
-  if (!(h0 > 0) || !(omegaM >= 0 && omegaM <= 1)) {
-    throw new RangeError(`not a flat cosmology: h0 ${h0}, omegaM ${omegaM}`);
-  }
-  const inverse = (/** @type {number} */ at) => 1 / Math.sqrt(omegaM * (1 + at) ** 3 + 1 - omegaM);
+  const { h0, omegaM, omegaR = 0 } = cosmology;
+  const lambda = checked(cosmology);
+  const inverse = (/** @type {number} */ at) =>
+    1 / Math.sqrt(omegaM * (1 + at) ** 3 + omegaR * (1 + at) ** 4 + lambda);
   const h = z / STEPS;
   let sum = inverse(0) + inverse(z);
   for (let i = 1; i < STEPS; i++) sum += (i % 2 ? 4 : 2) * inverse(i * h);
@@ -40,4 +49,26 @@ export function comovingDistance(z, { h0, omegaM }) {
 export function angularDiameterDistance(z, cosmology, from = 0) {
   if (from > z) throw new RangeError(`the observer at ${from} must be in front of ${z}`);
   return (comovingDistance(z, cosmology) - comovingDistance(from, cosmology)) / (1 + z);
+}
+
+/**
+ * The comoving distance to the particle horizon, the edge of the observable universe, m: Davis and
+ * Lineweaver 2004, astro-ph/0310808. In the scale factor a = 1 / (1 + z) the integral is
+ * `c / H0 * integral from 0 to 1 of da / sqrt(omegaM a + omegaR + omegaLambda a^4)`, which is
+ * finite only with radiation, so a positive `omegaR` is needed.
+ * @param {Cosmology} cosmology
+ */
+export function particleHorizon(cosmology) {
+  const { h0, omegaM, omegaR = 0 } = cosmology;
+  const lambda = checked(cosmology);
+  if (!(omegaR > 0)) throw new RangeError('the horizon needs radiation: omegaR must be positive');
+  // The substitution a = u^4 takes the steep start near a = 0 out of the integrand.
+  const f = (/** @type {number} */ u) => {
+    const a = u ** 4;
+    return (4 * u ** 3) / Math.sqrt(omegaM * a + omegaR + lambda * a ** 4);
+  };
+  const h = 1 / STEPS;
+  let sum = f(0) + f(1);
+  for (let i = 1; i < STEPS; i++) sum += (i % 2 ? 4 : 2) * f(i * h);
+  return (SPEED_OF_LIGHT / h0) * ((sum * h) / 3);
 }
