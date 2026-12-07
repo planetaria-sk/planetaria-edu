@@ -1,6 +1,12 @@
 // SIM-022, the cosmic distance ladder: wires the state, the picture of the ladder, the enlarged
 // view of the range and the interface kit. Every user-facing string comes from a locale file.
-import { KEY_STEP, createSession, examples, frameState } from '../../lib/core/ladder-state.js';
+import {
+  KEY_STEP,
+  STEPS,
+  createSession,
+  examples,
+  frameState,
+} from '../../lib/core/ladder-state.js';
 import { createI18n } from '../../lib/i18n/i18n.js';
 import {
   ASTRONOMICAL_UNIT,
@@ -161,18 +167,19 @@ document.title = say('title');
 for (const [selector, key] of [
   ['[data-region="title"]', 'title'],
   ['[data-region="kind"]', 'kind'],
-  ['[data-region="scale"]', 'scale'],
+  ['#scale-note', 'scale'],
   ['#picture-heading', 'picture.heading'],
   ['#range-heading', 'range.heading'],
-  ['#range-note', 'range.note'],
-  ['#objects-heading', 'objects.heading'],
+  ['#object-label', 'select.label'],
+  ['#rungs-hint', 'rungs.hint'],
   ['#objects-hint', 'objects.hint'],
   ['#panel-heading', 'panel.heading'],
   ['#chain-heading', 'chain.heading'],
   ['#chain-below', 'chain.below'],
   ['#sliders-heading', 'sliders.heading'],
   ['#sliders-hint', 'sliders.hint'],
-  ['#sliders-shared', 'sliders.shared'],
+  ['#explain-shared', 'explain.shared'],
+  ['#explain-range', 'explain.range'],
   ['#sliders-starts', 'sliders.starts'],
   ['#closing-heading', 'closing.heading'],
   ['#closing-statement', 'closing.statement'],
@@ -226,17 +233,27 @@ const rungName = (/** @type {string} */ id) => say(`rung.${id}`);
 const objectName = (/** @type {string} */ id) => say(`object.${id}`);
 
 // ---- Choices ----
-const objectButtons = OBJECTS.map(({ id }) => {
+const select = /** @type {HTMLSelectElement} */ (byTestId('object-select'));
+select.append(
+  el('option', { value: '', text: say('select.free'), hidden: '' }),
+  ...OBJECTS.map(({ id }) => el('option', { value: id, text: objectName(id) })),
+);
+select.addEventListener('change', () => {
+  if (select.value) session.chooseObject(select.value);
+});
+
+const stepButtons = STEPS.map((id) => {
   const button = el('button', {
     type: 'button',
-    class: 'preset',
-    'data-testid': `object-${id}`,
-    text: objectName(id),
+    class: 'step',
+    'data-testid': `step-${id}`,
+    text: say(`step.${id}`),
   });
-  button.addEventListener('click', () => session.chooseObject(id));
+  button.addEventListener('click', () => session.chooseStep(id));
   return { id, button };
 });
-find('.object-grid').append(...objectButtons.map(({ button }) => button));
+find('#steps').setAttribute('aria-label', say('steps.label'));
+find('#steps').append(...stepButtons.map(({ button }) => button));
 
 const rungButtons = RUNG_IDS.map((id) => {
   const button = el('button', {
@@ -249,7 +266,8 @@ const rungButtons = RUNG_IDS.map((id) => {
   button.addEventListener('click', () => session.chooseRung(id));
   return { id, button };
 });
-find('.rung-grid').append(...rungButtons.map(({ button }) => button));
+find('#rung-group').setAttribute('aria-label', say('rungs.hint'));
+find('#rung-group').append(...rungButtons.map(({ button }) => button));
 
 // ---- The worked examples, by the numbers of the models ----
 /** @param {string} id */
@@ -294,6 +312,10 @@ function exampleText(id) {
       });
   }
 }
+const setObjectLine = stacked(find('#rungs-object'), [
+  say('rungs.free'),
+  ...OBJECTS.map(({ id }) => say('rungs.object', { name: say(`label.${id}`) })),
+]);
 const setHeading = stacked(
   find('#rung-heading'),
   RUNG_IDS.map((id) => say('rungpanel.heading', { name: rungName(id) })),
@@ -327,6 +349,14 @@ const chainItems = [...RUNG_IDS].reverse().map((id) => {
   return { id, item };
 });
 find('#chain-list').append(...chainItems.map(({ item }) => item));
+// All five lie hidden under the list, so that it has the room of the longest chain.
+find('#chain-list').after(
+  el(
+    'ol',
+    { class: 'chain-list sizer', 'aria-hidden': 'true', id: 'chain-sizer' },
+    RUNG_IDS.map((id) => el('li', { text: say(`chain.${id}`) })),
+  ),
+);
 
 // ---- The numeric panel ----
 const textRow = (/** @type {string} */ key, /** @type {string[]} */ reserve) => ({
@@ -348,9 +378,6 @@ const panel = createNumericPanel({
     textRow('distance', widest),
     textRow('kilometres', [kilometresText(9.99e23), kilometresText(3.84e5)]),
     textRow('lightTime', [timeText(2.5e16), `1${NO_BREAK}000${NO_BREAK}${say('unit.ky')}`]),
-    textRow('range', [
-      say('panel.rangeValue', { low: widest[widest.length - 1], high: widest[widest.length - 1] }),
-    ]),
   ],
 });
 find('#panel').append(panel.element);
@@ -443,6 +470,8 @@ const handle = byTestId('marker-handle');
 /** @type {ReturnType<typeof ladderLayout> | null} */
 let layout = null;
 let lastSizes = '';
+/** @type {ReturnType<typeof labelBoxes>} */
+let lastBoxes = [];
 
 function paintLadder() {
   const { width, height } = stageCanvas.getBoundingClientRect();
@@ -457,7 +486,8 @@ function paintLadder() {
   lastSizes = JSON.stringify(sizes);
   layout = ladderLayout(size, sizes, current);
   drawLadder(ctx, current, size, layout);
-  for (const box of labelBoxes(layout, sizes, size)) {
+  lastBoxes = labelBoxes(layout, sizes, size);
+  for (const box of lastBoxes) {
     const node = labelNodes[box.id];
     node.hidden = !box.shown;
     node.style.transform = `translate(${box.x}px, ${box.y}px)`;
@@ -534,14 +564,37 @@ function positionAt(event) {
   const share = (event.clientX - box.left - axis.x0) / (axis.x1 - axis.x0);
   return AXIS.min + share * (AXIS.max - AXIS.min);
 }
+/** How near a tap must be to the dot of an object to take it, px. */
+const TAP = 14;
 stageBox.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
-  if (event.button !== 0 || !layout) return;
+  const lay = layout;
+  if (event.button !== 0 || !lay) return;
   const box = stageCanvas.getBoundingClientRect();
   const x = event.clientX - box.left;
   const y = event.clientY - box.top;
-  const hit = layout.rungs.find((r) => x >= r.x0 && x <= r.x1 && y >= r.top && y <= r.bottom);
-  if (hit) {
-    session.chooseRung(hit.id);
+  if (current.step === 'rungs') {
+    const hit = lay.rungs.find((r) => x >= r.x0 && x <= r.x1 && y >= r.top && y <= r.bottom);
+    if (hit) session.chooseRung(hit.id);
+    return;
+  }
+  // The name of an object, or its dot on the axis, takes the object.
+  const named = lastBoxes.find(
+    (b) =>
+      b.id.startsWith('object-') &&
+      x >= b.x &&
+      x <= b.x + b.width &&
+      y >= b.y &&
+      y <= b.y + b.height,
+  );
+  if (named) {
+    session.chooseObject(named.id.slice('object-'.length));
+    return;
+  }
+  const dot = lay.objects
+    .filter((o) => Math.abs(y - lay.axis.y) <= TAP && Math.abs(x - o.x) <= TAP)
+    .sort((a, b) => Math.abs(x - a.x) - Math.abs(x - b.x))[0];
+  if (dot) {
+    session.chooseObject(dot.id);
     return;
   }
   event.preventDefault();
@@ -550,7 +603,8 @@ stageBox.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => 
   handle.focus({ preventScroll: true });
 });
 stageBox.addEventListener('pointermove', (/** @type {PointerEvent} */ event) => {
-  if (layout && stageBox.hasPointerCapture(event.pointerId)) session.setPosition(positionAt(event));
+  if (layout && current.step !== 'rungs' && stageBox.hasPointerCapture(event.pointerId))
+    session.setPosition(positionAt(event));
 });
 handle.addEventListener('keydown', (/** @type {KeyboardEvent} */ event) => {
   /** @type {Record<string, () => void>} */
@@ -590,17 +644,24 @@ function show(state) {
   panel.setText('distance', distanceText(state.distance, unit));
   panel.setText('kilometres', kilometresText(state.panel.kilometres));
   panel.setText('lightTime', timeText(state.panel.lightSeconds));
-  panel.setText(
-    'range',
-    say('panel.rangeValue', {
-      low: distanceText(state.range.low, unit),
-      high: distanceText(state.range.high, unit),
-    }),
-  );
 
   const chosenName = state.objectId ? objectName(state.objectId) : null;
-  for (const { id, button } of objectButtons)
-    button.setAttribute('aria-pressed', String(id === state.objectId));
+  select.value = state.objectId ?? '';
+  for (const { id, button } of stepButtons)
+    button.setAttribute('aria-pressed', String(id === state.step));
+  find('.module').dataset.step = state.step;
+  for (const part of document.querySelectorAll('[data-for]')) {
+    const side = /** @type {HTMLElement} */ (part);
+    side.hidden = side.dataset.for !== state.step;
+  }
+  find('[data-region="range"]').hidden = state.step !== 'errors';
+  byTestId('marks-note').hidden = !(state.step === 'rungs' && state.rung === 'parallax');
+  handle.hidden = state.step === 'rungs';
+  setObjectLine(
+    state.objectId
+      ? say('rungs.object', { name: say(`label.${state.objectId}`) })
+      : say('rungs.free'),
+  );
   for (const { id, button } of rungButtons)
     button.setAttribute('aria-pressed', String(id === state.rung));
 
@@ -611,6 +672,7 @@ function show(state) {
       })
     : say('marker.free', { distance: distanceText(state.distance, unit) });
   labelNodes.marker.textContent = text;
+  labelNodes.marker.hidden = state.step === 'rungs';
   handle.setAttribute('aria-valuenow', String(state.position));
   handle.setAttribute('aria-valuetext', text);
   for (const one of OBJECTS)
@@ -618,9 +680,9 @@ function show(state) {
   for (const [index, id] of RUNG_IDS.entries()) {
     labelNodes[`rung-${id}`].dataset.dim = String(!state.reaching.includes(id));
     labelNodes[`unc-${id}`].textContent = say('unc.label', {
-      own: percent(state.sigmas[index]),
       total: percent(state.accumulated[index]),
     });
+    labelNodes[`unc-${id}`].hidden = state.step !== 'errors';
   }
 
   setReach(reachText(state.reaching));

@@ -46,7 +46,9 @@ import {
 import { presetParameters } from './cepheid-state.js';
 
 /** The page opens as the page on Cepheids does for the Andromeda galaxy. */
-export const DEFAULTS = Object.freeze({ object: 'andromeda', rung: 'cepheids' });
+export const DEFAULTS = Object.freeze({ object: 'andromeda', rung: 'cepheids', step: 'ladder' });
+/** The three steps of the page: what the ladder is, how each rung works, how errors climb. */
+export const STEPS = Object.freeze(['ladder', 'rungs', 'errors']);
 /** One press of an arrow key moves the marker this far, decades. */
 export const KEY_STEP = 0.1;
 /** A marker put this close to an object, in decades, is on it. */
@@ -72,6 +74,11 @@ function objectOf(id) {
 /** @param {string} rung */
 function assertRung(rung) {
   if (!RUNG_IDS.includes(rung)) throw new RangeError(`unknown rung "${rung}"`);
+}
+
+/** @param {string} step */
+function assertStep(step) {
+  if (!STEPS.includes(step)) throw new RangeError(`unknown step "${step}"`);
 }
 
 /** @param {number[]} sigmas */
@@ -162,17 +169,20 @@ export const examples = () => EXAMPLES;
  * axis (within `SNAP` of an object it is that object); otherwise the page opens on its default.
  * `shown` is where the marker is drawn while it glides.
  * @param {{
- *   object?: string, position?: number, rung?: string, sigmas?: number[], shown?: number,
+ *   object?: string, position?: number, rung?: string, step?: string, sigmas?: number[],
+ *   shown?: number,
  * }} input
  */
 export function computeState({
   object,
   position,
   rung = DEFAULTS.rung,
+  step = DEFAULTS.step,
   sigmas = [...STARTS],
   shown,
 }) {
   assertRung(rung);
+  assertStep(step);
   assertSigmas(sigmas);
   /** @type {{ id: string | null, distance: number, position: number }} */
   let place;
@@ -203,6 +213,7 @@ export function computeState({
     animating: marker !== place.position,
     distance: place.distance,
     rung,
+    step,
     example: EXAMPLES[/** @type {keyof typeof EXAMPLES} */ (rung)],
     sigmas: [...sigmas],
     starts: [...STARTS],
@@ -247,7 +258,7 @@ export const frameState = (parameters) => computeState(parameters);
  * @param {{ reducedMotion?: boolean }} [options] With reduced motion the marker goes at once.
  */
 export function createSession({ reducedMotion = false } = {}) {
-  /** @type {{ object: string | undefined, position: number, rung: string, sigmas: number[] }} */
+  /** @type {{ object: string | undefined, position: number, rung: string, step: string, sigmas: number[] }} */
   let set;
   let shown = 0;
   /** @type {Set<() => void>} */
@@ -266,6 +277,7 @@ export function createSession({ reducedMotion = false } = {}) {
       object: checked.objectId ?? undefined,
       position: checked.position,
       rung: next.rung,
+      step: next.step,
       sigmas: next.sigmas,
     };
     if (moved && reducedMotion) arrive();
@@ -278,6 +290,7 @@ export function createSession({ reducedMotion = false } = {}) {
       object: start.objectId ?? undefined,
       position: start.position,
       rung: start.rung,
+      step: start.step,
       sigmas: [...STARTS],
     };
     arrive();
@@ -297,6 +310,8 @@ export function createSession({ reducedMotion = false } = {}) {
       apply({ object: id, position: objectOf(id) && Math.log10(objectOf(id).distance) }, true),
     /** @param {string} rung */
     chooseRung: (rung) => apply({ rung }),
+    /** @param {string} step */
+    chooseStep: (step) => apply({ step }),
     /** @param {string} rung @param {number} percent */
     setUncertainty(rung, percent) {
       assertRung(rung);

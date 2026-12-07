@@ -62,7 +62,7 @@ function sizes(scale = 1) {
 
 const SIZES = [
   { width: 340, height: 760 },
-  { width: 578, height: 440 },
+  { width: 578, height: 470 },
   { width: 640, height: 600 },
   { width: 1000, height: 560 },
   { width: 1180, height: 640 },

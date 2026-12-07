@@ -124,4 +124,31 @@ Decisions made by the implementer, 2026-12-07, for the owner's review at the che
 - A8, the worked examples: Moon (radar), Proxima (parallax), star V1 of Andromeda (Cepheids), Coma
   (supernovae, 98.4 Mpc against the published 98.5 ± 2.2) and z = 0.0233 (redshift).
 
+Instruction of the owner after the first checkpoint, 2026-12-07 (the page was correct and too much at
+once, three lessons on one screen; the fault was in the requirement). The requirement is amended
+by the owner's instruction: SIM-022.4, .6, .7 and .11 and a new SIM-022.12. A1 to A8 stand.
+
+- A9, three steps, "Rebrík", "Priečky" and "Chyby", chosen above the picture by a control of three
+  choices; the picture is the same in all three; the chosen object and rung, the marker and the
+  sliders are kept across steps; reset goes back to the first step.
+- A10, step one: the line through the chosen object and the rungs that reach it lit; beside it the
+  panel (parsecs, kilometres and light time; the row of the range is gone) and the chain, which
+  lists only the rungs that apply, from the one that reaches the object down to radar. An object is
+  chosen by tapping its dot or its name on the axis, by the marker, and by one select for the
+  keyboard and the screen reader; the grid of eleven buttons is gone.
+- A11, step two: the chosen rung lit, each rung chosen by clicking it or by its button; beside it
+  the two sentences, the worked example and the link to the page of the method. No line for the
+  object: the page says which object is kept. The sentence on the instrument marks and the marks
+  themselves show only with the parallax rung chosen in this step.
+- A12, step three: at the end of each rung one number, the uncertainty accumulated up to and
+  including that rung (the thin underlines are gone); beside it the sliders, the rule, the two
+  published rates and the learner's range, and the closing statement; the enlarged view under the
+  picture. The notes on shared errors and on the enlarged scale moved to the explanation; one line
+  stays near the sliders on which starting values are published and which are examples.
+- A13, built as: the number of a rung stands at its left end where the picture has no room at its
+  right (supernovae and redshift on narrow pictures); in this step the link of radar to parallax
+  starts beyond the number of radar. The height of the picture follows the step (480 px or more in
+  steps one and two, 470 px or more in step three) so that each step fits 1024 x 768, also with
+  the wider font.
+
 ## Status

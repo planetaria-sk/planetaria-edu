@@ -8,6 +8,7 @@ import {
   RUNGS,
   STEPS,
   choose,
+  chooseBySelect,
   goStep,
   openSim,
   settle,
@@ -158,6 +159,7 @@ for (const vp of WIDTHS) {
       page,
     }) => {
       await openSim(page);
+      await tid(page, 'stage').scrollIntoViewIfNeeded();
       const box = await tid(page, 'stage').boundingBox();
       // Tapping the dot of an object, a little off, takes the object.
       const x = await page.evaluate(() => window.sim022.layout().xOf(Math.log10(0.3844e9)));
@@ -171,7 +173,7 @@ for (const vp of WIDTHS) {
       await expect(tid(page, 'object-select')).toHaveValue('virgo');
       // The select reaches every object, by the keyboard.
       for (const object of OBJECTS) {
-        await choose(page, object);
+        await chooseBySelect(page, object);
         expect((await state(page)).objectId).toBe(object);
       }
       // The marker, by keys.
@@ -202,6 +204,7 @@ for (const vp of WIDTHS) {
         expect((await state(page)).rung).toBe(rung);
         await expect(tid(page, `rung-${rung}`)).toHaveAttribute('aria-pressed', 'true');
       }
+      await tid(page, 'stage').scrollIntoViewIfNeeded();
       const box = await tid(page, 'stage').boundingBox();
       const bar = await page.evaluate(() => {
         const r = window.sim022.layout().rungs.find((one) => one.id === 'parallax');

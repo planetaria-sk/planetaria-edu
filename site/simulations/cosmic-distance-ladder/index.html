@@ -11,74 +11,85 @@
   </head>
   <body>
     <main class="sim">
-      <div class="module">
+      <div class="module" data-step="ladder">
         <header class="sim-header">
-          <h1 data-region="title"></h1>
+          <div class="head-row">
+            <h1 data-region="title"></h1>
+            <div data-region="steps" class="steps-grid" role="group" id="steps"></div>
+            <div data-region="params" class="control-row">
+              <button type="button" data-testid="reset"></button>
+              <div id="labels"></div>
+            </div>
+          </div>
           <p data-region="kind" class="muted"></p>
-          <p data-region="scale" class="muted"></p>
         </header>
         <div class="left">
           <section data-region="view" class="card view" aria-labelledby="picture-heading">
-            <h2 id="picture-heading"></h2>
+            <h2 id="picture-heading" class="sr-only"></h2>
             <div class="ladder-box" data-region="stage">
               <canvas data-testid="stage" role="img"></canvas>
               <div class="marker-handle" data-testid="marker-handle" tabindex="0"></div>
             </div>
           </section>
-          <p class="muted" id="marks-note"></p>
-          <section data-region="range" class="card view" aria-labelledby="range-heading">
-            <h2 id="range-heading"></h2>
+          <div data-region="scale" class="notes muted">
+            <p id="scale-note"></p>
+            <p id="marks-note" data-testid="marks-note" hidden></p>
+          </div>
+          <section data-region="range" class="card view" aria-labelledby="range-heading" hidden>
+            <h2 id="range-heading" class="sr-only"></h2>
             <div class="range-box">
               <canvas data-testid="range" role="img"></canvas>
             </div>
-            <p class="muted" id="range-note"></p>
-          </section>
-          <section data-region="sliders" class="card group" aria-labelledby="sliders-heading">
-            <h2 id="sliders-heading"></h2>
-            <div id="sliders"></div>
-            <p class="muted" id="sliders-hint"></p>
-            <p class="muted" id="sliders-shared"></p>
-            <p class="muted" id="sliders-starts"></p>
           </section>
         </div>
         <div class="sim-side">
-          <section data-region="objects" class="group" aria-labelledby="objects-heading">
-            <p id="objects-heading"></p>
-            <div class="object-grid" role="group" aria-labelledby="objects-heading"></div>
-            <p class="muted" id="objects-hint"></p>
-          </section>
-          <div data-region="params" class="control-row">
-            <button type="button" data-testid="reset"></button>
-            <div id="labels"></div>
+          <div class="step-side" data-for="ladder">
+            <section data-region="objects" class="group">
+              <label for="object-select" id="object-label"></label>
+              <select id="object-select" data-testid="object-select"></select>
+              <p class="muted" id="objects-hint"></p>
+            </section>
+            <section data-region="panel" class="card" aria-labelledby="panel-heading">
+              <h2 id="panel-heading"></h2>
+              <div id="panel"></div>
+            </section>
+            <section data-region="chain" class="card" aria-labelledby="chain-heading">
+              <h2 id="chain-heading"></h2>
+              <p id="chain-reach"></p>
+              <p class="muted" id="chain-below"></p>
+              <div class="chain-wrap"><ol class="chain-list" id="chain-list"></ol></div>
+            </section>
           </div>
-          <section data-region="panel" class="card" aria-labelledby="panel-heading">
-            <h2 id="panel-heading"></h2>
-            <div id="panel"></div>
-          </section>
-          <section data-region="chain" class="card" aria-labelledby="chain-heading">
-            <h2 id="chain-heading"></h2>
-            <p id="chain-reach"></p>
-            <p class="muted" id="chain-below"></p>
-            <ol class="chain-list" id="chain-list"></ol>
-          </section>
-          <section data-region="rungs" class="card" aria-labelledby="rung-heading">
-            <div class="rung-grid" role="group" aria-labelledby="rung-heading"></div>
-            <h2 id="rung-heading"></h2>
-            <p class="muted" id="rung-how"></p>
-            <p id="rung-example"></p>
-            <p class="muted">
-              <a data-testid="rung-link" id="rung-link"></a><span id="rung-nolink"></span>
-            </p>
-          </section>
+          <div class="step-side" data-for="rungs" hidden>
+            <section data-region="rungs" class="card" aria-labelledby="rung-heading">
+              <div class="rung-grid" role="group" aria-label="" id="rung-group"></div>
+              <p class="muted" id="rungs-hint"></p>
+              <h2 id="rung-heading"></h2>
+              <p class="muted" id="rung-how"></p>
+              <p id="rung-example"></p>
+              <p class="muted">
+                <a data-testid="rung-link" id="rung-link"></a><span id="rung-nolink"></span>
+              </p>
+              <p class="muted" id="rungs-object"></p>
+            </section>
+          </div>
+          <div class="step-side" data-for="errors" hidden>
+            <section data-region="sliders" class="card group" aria-labelledby="sliders-heading">
+              <h2 id="sliders-heading" class="sr-only"></h2>
+              <div id="sliders"></div>
+              <p class="muted" id="sliders-hint"></p>
+              <p class="muted" id="sliders-starts"></p>
+            </section>
+            <section data-region="result" class="card closing" aria-labelledby="closing-heading">
+              <h2 id="closing-heading"></h2>
+              <div id="closing-panel"></div>
+              <p class="muted" id="closing-needs"></p>
+              <p class="muted" id="closing-reach"></p>
+              <p id="closing-statement"></p>
+            </section>
+          </div>
         </div>
       </div>
-      <section data-region="closing" class="card closing" aria-labelledby="closing-heading">
-        <h2 id="closing-heading"></h2>
-        <div id="closing-panel"></div>
-        <p id="closing-needs"></p>
-        <p id="closing-reach"></p>
-        <p id="closing-statement"></p>
-      </section>
       <section data-region="explanation" class="explanation" aria-labelledby="explain-heading">
         <h2 id="explain-heading"></h2>
         <p class="muted" id="explain-idea"></p>
@@ -86,7 +97,9 @@
         <p class="muted" id="explain-sources"></p>
         <p class="muted" id="explain-far"></p>
         <p class="muted" id="explain-examples"></p>
+        <p class="muted" id="explain-shared"></p>
         <p class="muted" id="explain-start"></p>
+        <p class="muted" id="explain-range"></p>
         <div class="sources">
           <h3 id="sources-heading"></h3>
           <ul id="sources"></ul>

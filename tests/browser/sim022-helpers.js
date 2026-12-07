@@ -61,7 +61,9 @@ export async function openSim(page, { base = '/', reducedMotion = false } = {}) 
 export const useFont = (page, family) =>
   family ? page.addStyleTag({ content: `:root { --font-body: ${family}; }` }) : null;
 export const state = (page) => page.evaluate(() => window.sim022.session.getState());
-export const choose = (page, object) => tid(page, 'object-select').selectOption(object);
+export const choose = (page, object) =>
+  page.evaluate((id) => window.sim022.session.chooseObject(id), object);
+export const chooseBySelect = (page, object) => tid(page, 'object-select').selectOption(object);
 export const goStep = (page, step) => tid(page, `step-${step}`).click();
 /** Lets the glide of the marker end. */
 export const settle = (page) =>

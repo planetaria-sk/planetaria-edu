@@ -21,11 +21,15 @@ export const LABEL_HEIGHT = 16;
 export const RANGE_VIEW = Object.freeze({ low: 0.5, high: 1.5 });
 
 const MARGIN = 12;
-const BAR = 14;
+const BAR = 12;
+/** The room of the name of a rung over its bar, px. */
+const NAME = 18;
 const TOP_ROW = 22;
 const ROW = 18;
 const TICK_LINE = 20;
 const NEAR = 4;
+/** The room between the end of a bar and the number beside it, px. */
+const UNC_GAP = 6;
 /** The room kept between two labels of a row of names, px. */
 const APART = 6;
 /** An object's line must clear a label by this much, px. */
@@ -37,8 +41,6 @@ const MAX_VISITS = 30000;
 let lastKey = '';
 /** @type {{ objects: any[], rows: number } | null} */
 let lastResult = null;
-/** Per cent of uncertainty to the length of its bar, px. */
-const UNCERTAINTY_PX = 4.5;
 
 const ACCENT = '#e4b66b';
 const MUTED = '#aab4c8';
@@ -184,8 +186,7 @@ export function ladderLayout(size, sizes, state) {
   const pitch = (regionBottom - regionTop) / RUNGS.length;
 
   const rungs = RUNGS.map((rung, index) => {
-    const bottomOfZone = regionBottom - index * pitch;
-    const barBottom = bottomOfZone - LABEL_HEIGHT - 2;
+    const barBottom = regionBottom - 2 - index * pitch;
     const rx0 = xOf(Math.log10(rung.from));
     const rx1 = xOf(Math.log10(rung.to));
     // A bar in the right half of the picture has its words end where it ends.
@@ -193,6 +194,14 @@ export function ladderLayout(size, sizes, state) {
     const textX = alignEnd ? rx1 : rx0;
     const side = alignEnd ? 'left' : 'right';
     const top = barBottom - BAR;
+    const y = (top + barBottom) / 2;
+    const reaches = state.reaching.includes(rung.id);
+    const inChain = state.chain.includes(rung.id);
+    const chosen = state.rung === rung.id;
+    // The number of the errors stands at the right end of the bar, or at its left end where the
+    // picture has no room for it on the right.
+    const room = sizeOf(sizes, `unc-${rung.id}`).width;
+    const onRight = rx1 + UNC_GAP + room <= width - MARGIN / 3;
     return {
       id: rung.id,
       index,
@@ -200,32 +209,30 @@ export function ladderLayout(size, sizes, state) {
       x1: rx1,
       top,
       bottom: barBottom,
-      y: (top + barBottom) / 2,
+      y,
       alignEnd,
       color: /** @type {Record<string, string>} */ (RUNG_COLORS)[rung.id],
-      reaches: state.reaching.includes(rung.id),
-      inChain: state.chain.includes(rung.id),
-      chosen: state.rung === rung.id,
+      reaches,
+      inChain,
+      chosen,
+      lit: state.step === 'ladder' ? reaches : state.step === 'rungs' ? chosen : inChain,
       accumulated: state.accumulated[index],
       own: state.sigmas[index],
       name: /** @type {Anchor} */ ({ x: textX, y: top - 2 - LABEL_HEIGHT / 2, radius: 0, side }),
-      unc: /** @type {Anchor} */ ({
-        x: textX,
-        y: barBottom + 2 + LABEL_HEIGHT / 2,
-        radius: 0,
-        side,
-      }),
-      uncLine: barBottom + 2 + LABEL_HEIGHT,
+      unc: /** @type {Anchor} */ (
+        onRight
+          ? { x: rx1 + UNC_GAP, y, radius: 0, side: 'right' }
+          : { x: rx0 - UNC_GAP, y, radius: 0, side: 'left' }
+      ),
+      uncEnd: onRight ? rx1 + UNC_GAP + room : rx1,
     };
   });
 
-  /** The free height of a gap between two bars, between the number of the upper and the name of the lower. */
+  /** The middle of the free height between a bar and the name of the rung under it. */
   const middle = (/** @type {number} */ lowerIndex) => {
     const lower = rungs[lowerIndex];
     const upper = rungs[lowerIndex + 1];
-    const from = upper.uncLine + 0;
-    const to = lower.top - 2 - LABEL_HEIGHT;
-    return (from + to) / 2;
+    return (upper.bottom + lower.top - NAME) / 2;
   };
 
   const bands = RUNGS.slice(1).flatMap((rung, i) => {
@@ -255,9 +262,11 @@ export function ladderLayout(size, sizes, state) {
 
   const radar = rungs[0];
   const parallax = rungs[1];
-  const elbow = Math.max(radar.x1 + 8, parallax.x0 - 14);
+  // In the step of the errors the link starts beyond the number at the right end of radar.
+  const leaves = state.step === 'errors' ? radar.uncEnd + 4 : radar.x1;
+  const elbow = Math.max(leaves + 8, parallax.x0 - 14);
   const arrow = {
-    from: { x: radar.x1, y: radar.y },
+    from: { x: leaves, y: radar.y },
     to: { x: parallax.x0, y: parallax.y },
     elbow,
     label: /** @type {Anchor} */ ({ x: elbow - 6, y: middle(0), radius: 0, side: 'left' }),
@@ -283,6 +292,7 @@ export function ladderLayout(size, sizes, state) {
   }));
 
   const marker = {
+    shown: state.step !== 'rungs',
     x: xOf(state.shown),
     y0: TOP_ROW - 2,
     y1: axisY,
@@ -299,16 +309,17 @@ export function ladderLayout(size, sizes, state) {
     ...named.objects.map((o) => ({ id: `object-${o.id}`, anchor: o.anchor })),
     ...rungs.flatMap((r) => [
       { id: `rung-${r.id}`, anchor: r.name },
-      { id: `unc-${r.id}`, anchor: r.unc },
+      ...(state.step === 'errors' ? [{ id: `unc-${r.id}`, anchor: r.unc }] : []),
     ]),
     ...bands.map((b, i) => ({ id: `band-${i}`, anchor: b.label })),
     { id: 'arrow', anchor: arrow.label },
     ...ticks.map((t) => ({ id: `tick-${t.id}`, anchor: t.anchor })),
-    { id: 'marker', anchor: marker.label },
+    ...(marker.shown ? [{ id: 'marker', anchor: marker.label }] : []),
   ];
 
   return {
     size,
+    step: state.step,
     xOf,
     axis: { y: axisY, x0, x1 },
     pitch,
@@ -410,48 +421,35 @@ export function drawLadder(ctx, state, size, layout) {
   ctx.closePath();
   ctx.fill();
 
-  // The rungs.
+  // The rungs: those the step lights are drawn in full, the others dimmed.
   for (const rung of layout.rungs) {
-    ctx.globalAlpha = rung.reaches ? 1 : 0.4;
+    ctx.globalAlpha = rung.lit ? 1 : 0.4;
     ctx.fillStyle = rung.color;
     roundRect(ctx, rung.x0, rung.top, rung.x1 - rung.x0, BAR, 3);
     ctx.fill();
     ctx.globalAlpha = 1;
-    if (rung.reaches) {
+    if (rung.lit) {
       ctx.strokeStyle = TEXT;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = rung.chosen && layout.step === 'rungs' ? 3 : 1;
       roundRect(ctx, rung.x0, rung.top, rung.x1 - rung.x0, BAR, 3);
       ctx.stroke();
     }
-    if (rung.chosen) {
-      ctx.strokeStyle = TEXT;
-      ctx.lineWidth = 3;
-      roundRect(ctx, rung.x0 - 2, rung.top - 2, rung.x1 - rung.x0 + 4, BAR + 4, 4);
-      ctx.stroke();
-    }
-    if (rung.inChain) {
+    if (layout.step === 'ladder' && rung.inChain) {
       ctx.fillStyle = ACCENT;
       ctx.fillRect(rung.x0, rung.bottom + 1, rung.x1 - rung.x0, 2);
     }
-    // The uncertainty beside the rung: its own and the accumulated one, as bars of one scale.
-    const accumulated = Math.min(rung.accumulated * UNCERTAINTY_PX, 220);
-    const own = Math.min(rung.own * UNCERTAINTY_PX, accumulated);
-    const sign = rung.alignEnd ? -1 : 1;
-    const origin = rung.alignEnd ? rung.x1 : rung.x0;
-    ctx.fillStyle = 'rgba(237, 243, 250, 0.35)';
-    ctx.fillRect(sign > 0 ? origin : origin - accumulated, rung.uncLine - 3, accumulated, 3);
-    ctx.fillStyle = TEXT;
-    ctx.fillRect(sign > 0 ? origin : origin - own, rung.uncLine - 3, own, 3);
   }
 
-  // The marks of the instruments in the parallax rung.
-  ctx.strokeStyle = '#0b1424';
-  ctx.lineWidth = 2;
-  for (const mark of layout.marks) {
-    ctx.beginPath();
-    ctx.moveTo(mark.x, mark.y0);
-    ctx.lineTo(mark.x, mark.y1);
-    ctx.stroke();
+  // The marks of the instruments in the parallax rung, where it is the one on view.
+  if (layout.step === 'rungs' && state.rung === 'parallax') {
+    ctx.strokeStyle = '#0b1424';
+    ctx.lineWidth = 2;
+    for (const mark of layout.marks) {
+      ctx.beginPath();
+      ctx.moveTo(mark.x, mark.y0);
+      ctx.lineTo(mark.x, mark.y1);
+      ctx.stroke();
+    }
   }
 
   // The axis, its ticks and the objects.
@@ -468,7 +466,7 @@ export function drawLadder(ctx, state, size, layout) {
     ctx.stroke();
   }
   for (const object of layout.objects) {
-    const chosen = object.id === state.objectId;
+    const chosen = object.id === state.objectId && layout.step !== 'rungs';
     ctx.strokeStyle = chosen ? ACCENT : GRID;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -481,8 +479,9 @@ export function drawLadder(ctx, state, size, layout) {
     ctx.fill();
   }
 
-  // The line through the chosen object, and the marker on the axis.
+  // The line through the chosen object, and the marker on the axis: not in the step of the rungs.
   const { marker } = layout;
+  if (!marker.shown) return;
   ctx.strokeStyle = ACCENT;
   ctx.lineWidth = 2;
   ctx.setLineDash([6, 4]);
