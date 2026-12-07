@@ -1,65 +1,98 @@
 /**
  * SIM-022, view 2: the heights of the labels. Each label stands over its place on the line and is
- * joined to it by a vertical line. A label takes the lowest height at which it lies on no other
- * label of that height and its line passes through no label of a lower height, and no line of a
- * label already placed passes through it. The heights depend only on the places, never on the
- * text, so that nothing moves when a slider does (PL-4.7). A pure function of numbers.
+ * joined to it by a vertical line. The label is centred on its place, or, where a neighbour is too
+ * near, its box starts or ends at the line. A label takes the lowest height at which it lies on no
+ * other label of that height, and no line of a label passes through a label nearer the line. The
+ * result depends only on the places and the width of a label, never on the text, so that nothing
+ * moves when a slider does (PL-4.7). A pure function of numbers.
  */
 
 /** @typedef {{ id: string, x: number }} Place */
+/** @typedef {'centre' | 'left' | 'right'} Align */
 
 /** The room kept between two labels of one height, logical pixels. */
 export const APART = 4;
+/** The room kept between a line and the side of a label it does not belong to. */
+const LINE_ROOM = 2;
+const ALIGNS = /** @type {Align[]} */ (['centre', 'left', 'right']);
 
-/** @param {number} x @param {number} labelWidth @param {number} width */
-const span = (x, labelWidth, width) => {
-  const x0 = Math.min(Math.max(x - labelWidth / 2, 0), width - labelWidth);
+/** @param {number} x @param {number} labelWidth @param {number} width @param {Align} align */
+function span(x, labelWidth, width, align) {
+  const start = align === 'centre' ? x - labelWidth / 2 : align === 'left' ? x : x - labelWidth;
+  const x0 = Math.min(Math.max(start, 0), width - labelWidth);
   return { x0, x1: x0 + labelWidth };
-};
+}
+
+/** @typedef {{ x: number, x0: number, x1: number, row: number }} Box */
+
+/** @param {Box} a @param {Box} b Whether the two may stand as they do. */
+function agree(a, b) {
+  if (a.row === b.row) return !(a.x1 + APART > b.x0 && b.x1 + APART > a.x0);
+  const [high, low] = a.row > b.row ? [a, b] : [b, a];
+  return !(high.x >= low.x0 - LINE_ROOM && high.x <= low.x1 + LINE_ROOM);
+}
 
 /**
  * @param {Place[]} places
  * @param {number} width The width of the stage.
  * @param {number} labelWidth The width every label has.
- * @returns {{ rows: Record<string, number>, count: number }} Height 0 is the nearest the line.
+ * @returns {{ rows: Record<string, number>, aligns: Record<string, Align>, count: number }} Row 0
+ *   is the nearest the line.
  */
 export function assignRows(places, width, labelWidth) {
-  if (!(labelWidth <= width)) throw new RangeError(`a label of ${labelWidth} does not fit ${width}`);
+  if (!(labelWidth <= width))
+    throw new RangeError(`a label of ${labelWidth} does not fit ${width}`);
   const ordered = [...places].sort((a, b) => a.x - b.x || (a.id < b.id ? -1 : 1));
-  /** @type {{ x: number, x0: number, x1: number, row: number }[]} */
+  const most = ordered.length;
+  /** @type {Box[]} */
   const placed = [];
+  /** @type {Align[]} */
+  const chosen = [];
+
+  /** @param {number} index */
+  function place(index) {
+    if (index === most) return true;
+    for (let row = 0; row < most; row++) {
+      for (const align of ALIGNS) {
+        const box = {
+          x: ordered[index].x,
+          row,
+          ...span(ordered[index].x, labelWidth, width, align),
+        };
+        if (placed.every((other) => agree(box, other))) {
+          placed.push(box);
+          chosen.push(align);
+          if (place(index + 1)) return true;
+          placed.pop();
+          chosen.pop();
+        }
+      }
+    }
+    return false;
+  }
+
   /** @type {Record<string, number>} */
   const rows = {};
-  let count = 0;
-  for (const place of ordered) {
-    const box = span(place.x, labelWidth, width);
-    let row = 0;
-    for (;; row++) {
-      const clash = placed.some(
-        (other) =>
-          (other.row === row && other.x1 + APART > box.x0 && box.x1 + APART > other.x0) ||
-          // the line of the new label runs through a placed label nearer the line
-          (other.row < row && place.x >= other.x0 && place.x <= other.x1) ||
-          // the line of a placed label higher up runs through the new one
-          (other.row > row && other.x >= box.x0 && other.x <= box.x1),
-      );
-      if (!clash) break;
-    }
-    placed.push({ x: place.x, ...box, row });
-    rows[place.id] = row;
-    count = Math.max(count, row + 1);
-  }
-  return { rows, count };
+  /** @type {Record<string, Align>} */
+  const aligns = {};
+  const solved = place(0);
+  ordered.forEach((one, index) => {
+    // No solution (labels more crowded than any height can separate): one height each.
+    rows[one.id] = solved ? placed[index].row : index;
+    aligns[one.id] = solved ? chosen[index] : 'centre';
+  });
+  return { rows, aligns, count: Math.max(0, ...Object.values(rows)) + 1 };
 }
 
 /**
- * @param {Place[]} places @param {Record<string, number>} rows
+ * @param {Place[]} places
+ * @param {{ rows: Record<string, number>, aligns: Record<string, Align> }} assignment
  * @param {number} width @param {number} labelWidth
  */
-export const boxesOf = (places, rows, width, labelWidth) =>
+export const boxesOf = (places, { rows, aligns }, width, labelWidth) =>
   places.map((place) => ({
     id: place.id,
     x: place.x,
     row: rows[place.id],
-    ...span(place.x, labelWidth, width),
+    ...span(place.x, labelWidth, width, aligns[place.id]),
   }));

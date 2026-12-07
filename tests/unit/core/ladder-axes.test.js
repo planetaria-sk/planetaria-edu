@@ -84,7 +84,13 @@ describe('lineScale: the one distance line in three parts (SIM-022.7)', () => {
   });
 
   it('puts ticks at 1 au, 1 ly, 1 kly, 1 Mly and 1 Gly, each in its part', () => {
-    expect(scale.ticks.map((tick) => tick.distance)).toEqual([AU, LY, 1e3 * LY, 1e6 * LY, 1e9 * LY]);
+    expect(scale.ticks.map((tick) => tick.distance)).toEqual([
+      AU,
+      LY,
+      1e3 * LY,
+      1e6 * LY,
+      1e9 * LY,
+    ]);
     for (const tick of scale.ticks) expect(tick.x).toBeCloseTo(scale.x(tick.distance), 9);
     expect(scale.ticks.map((tick) => tick.minor).every((m) => Array.isArray(m))).toBe(true);
   });

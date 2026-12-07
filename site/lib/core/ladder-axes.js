@@ -1,0 +1,123 @@
+/**
+ * The two distance axes of SIM-022, as pure functions of a width: the one distance line of view 2
+ * in three parts (SIM-022.7), and the axis of the detail of a rung in view 1, which gives the
+ * reach of the rung the full width and squeezes the rest into a short strip at each end
+ * (SIM-022.4). Distances in metres, positions in logical pixels from the left of the stage.
+ */
+import { ASTRONOMICAL_UNIT as AU, LIGHT_YEAR as LY } from '../physics/constants.js';
+import { AXIS, EDGE } from '../physics/ladder-data.js';
+
+/** The piece of the line for the Sun is linear from nothing to this, so that Saturn is on it. */
+export const SUN_PART = Object.freeze({ from: 0, to: 10 * AU });
+/** A tenfold step beyond 1 Mly is this many times as wide as one before it. */
+export const DECADE_RATIO = 2.5;
+/** The line ends here: far enough beyond the edge for its bar to fit at the greatest uncertainty. */
+export const LINE_END = 1.5 * EDGE.distance;
+/** Each squeezed strip of the detail is this share of its width. */
+export const SQUEEZE_SHARE = 0.1;
+
+/** Where the parts begin and end, as shares of the width. */
+const SUN_END = 0.07;
+const NEAR_START = 0.1;
+const LINE_RIGHT = 0.98;
+const NEAR_DECADES = 6;
+
+/**
+ * @param {number} metres
+ * @returns {{ name: 'au' | 'ly' | 'kly' | 'Mly' | 'Gly', size: number }} The unit a distance is
+ *   written in: astronomical units up to a light year, then light years and their multiples.
+ */
+export function distanceUnit(metres) {
+  if (metres < LY) return { name: 'au', size: AU };
+  if (metres < 1e3 * LY) return { name: 'ly', size: LY };
+  if (metres < 1e6 * LY) return { name: 'kly', size: 1e3 * LY };
+  if (metres < 1e9 * LY) return { name: 'Mly', size: 1e6 * LY };
+  return { name: 'Gly', size: 1e9 * LY };
+}
+
+/**
+ * A distance at every tenfold step in a range: in astronomical units below a light year, in light
+ * years above.
+ * @param {number} from m @param {number} to m
+ * @returns {number[]}
+ */
+export function tickDistances(from, to) {
+  if (!(from < to)) throw new RangeError(`a range runs from smaller to larger, got ${from}, ${to}`);
+  const out = [];
+  for (let k = -6; AU * 10 ** k < LY; k++) out.push(AU * 10 ** k);
+  for (let k = 0; LY * 10 ** k <= to; k++) out.push(LY * 10 ** k);
+  return out.filter((d) => d >= from && d <= to);
+}
+
+/**
+ * The one distance line of view 2.
+ * @param {number} width
+ */
+export function lineScale(width) {
+  const sun = { id: 'sun', x0: 0, x1: SUN_END * width };
+  const farDecades = Math.log10(LINE_END / (1e6 * LY));
+  const tight = ((LINE_RIGHT - NEAR_START) * width) / (NEAR_DECADES + DECADE_RATIO * farDecades);
+  const near = {
+    id: 'near',
+    x0: NEAR_START * width,
+    x1: NEAR_START * width + NEAR_DECADES * tight,
+  };
+  const far = { id: 'far', x0: near.x1, x1: LINE_RIGHT * width };
+  const end = far.x1;
+
+  /** @param {number} distance m */
+  function x(distance) {
+    if (!(distance >= 0)) throw new RangeError(`a distance is from 0, got ${distance}`);
+    if (distance <= SUN_PART.to) return sun.x0 + (distance / SUN_PART.to) * (sun.x1 - sun.x0);
+    if (distance < LY || distance > LINE_END) {
+      throw new RangeError(`${distance} m is where the line is broken or has ended`);
+    }
+    if (distance <= 1e6 * LY) return near.x0 + Math.log10(distance / LY) * tight;
+    return near.x1 + Math.log10(distance / (1e6 * LY)) * DECADE_RATIO * tight;
+  }
+
+  const majors = [AU, LY, 1e3 * LY, 1e6 * LY, 1e9 * LY];
+  const ticks = majors.map((distance) => ({
+    distance,
+    x: x(distance),
+    // The steps of ten between this one and the next, in the parts that have them.
+    minor:
+      distance < LY
+        ? []
+        : [distance * 10, distance * 100]
+            .filter((d) => d <= LINE_END)
+            .map((d) => ({ distance: d, x: x(d) })),
+  }));
+  return { parts: [sun, near, far], break: { x0: sun.x1, x1: near.x0 }, end, x, ticks };
+}
+
+/**
+ * The axis of the detail of a rung: its reach over the full width between two short strips, the
+ * nearer and the farther objects squeezed in them in the order of their distances.
+ * @param {{ from: number, to: number }} reach m
+ * @param {number} width
+ */
+export function detailScale({ from, to }, width) {
+  if (!(from < to)) throw new RangeError(`a reach runs from smaller to larger, got ${from}, ${to}`);
+  const strip = SQUEEZE_SHARE * width;
+  const left = { x0: 0, x1: strip };
+  const core = { x0: strip, x1: width - strip };
+  const right = { x0: width - strip, x1: width };
+  const nearest = 10 ** AXIS.min;
+  const lowLog = Math.log10(from);
+  const highLog = Math.log10(to);
+
+  /** @param {number} distance m */
+  function x(distance) {
+    if (!(distance >= nearest) || distance > EDGE.distance) {
+      throw new RangeError(`${distance} m is off the axis`);
+    }
+    const at = Math.log10(distance);
+    if (distance < from) return left.x0 + ((at - AXIS.min) / (lowLog - AXIS.min)) * strip;
+    if (distance <= to) return core.x0 + ((at - lowLog) / (highLog - lowLog)) * (core.x1 - core.x0);
+    return right.x0 + ((at - highLog) / (Math.log10(EDGE.distance) - highLog)) * strip;
+  }
+
+  const ticks = tickDistances(from, to).map((distance) => ({ distance, x: x(distance) }));
+  return { left, core, right, x, ticks };
+}

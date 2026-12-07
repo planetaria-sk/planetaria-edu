@@ -4,8 +4,8 @@ import { assignRows, boxesOf } from '../../../site/lib/render/ladder-rows.js';
 const overlap = (a, b, gap = 0) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap;
 
 /** The rule of SIM-022.8 and PL-4.7: no label on another, no line through a label. */
-function faults(items, rows, width, labelWidth) {
-  const boxes = boxesOf(items, rows, width, labelWidth);
+function faults(items, assignment, width, labelWidth) {
+  const boxes = boxesOf(items, assignment, width, labelWidth);
   const out = [];
   for (const a of boxes) {
     if (a.x0 < 0 || a.x1 > width) out.push(`${a.id} leaves the stage`);
@@ -31,23 +31,23 @@ describe('assignRows: labels at heights, joined to their places by vertical line
   });
 
   it('lifts a label to a second height when its neighbour is too near', () => {
-    const items = spread([100, 150, 700]);
+    const items = spread([100, 112, 700]);
     const { rows, count } = assignRows(items, 1000, 120);
-    expect(rows.o0).toBe(0);
-    expect(rows.o1).toBe(1);
+    expect(rows.o0).not.toBe(rows.o1);
     expect(rows.o2).toBe(0);
     expect(count).toBe(2);
+    expect(faults(items, assignRows(items, 1000, 120), 1000, 120)).toEqual([]);
   });
 
   it('never lets the line of a raised label cross a label below it', () => {
     const items = spread([300, 340]);
-    const { rows } = assignRows(items, 1000, 120);
-    expect(faults(items, rows, 1000, 120)).toEqual([]);
+    const assignment = assignRows(items, 1000, 120);
+    expect(faults(items, assignment, 1000, 120)).toEqual([]);
   });
 
   it('clamps a label to the stage but keeps its line at its place', () => {
     const items = spread([10, 995]);
-    const boxes = boxesOf(items, assignRows(items, 1000, 120).rows, 1000, 120);
+    const boxes = boxesOf(items, assignRows(items, 1000, 120), 1000, 120);
     expect(boxes[0].x0).toBe(0);
     expect(boxes[0].x).toBe(10);
     expect(boxes[1].x1).toBe(1000);
@@ -72,10 +72,15 @@ describe('assignRows: labels at heights, joined to their places by vertical line
       [380, 104],
     ]) {
       for (let seed = 1; seed <= 60; seed++) {
-        const xs = Array.from({ length: 8 }, (_, i) => ((seed * 7919 + i * 104729) % 9973) / 9973 * width);
-        const items = spread(xs);
-        const { rows } = assignRows(items, width, labelWidth);
-        expect(faults(items, rows, width, labelWidth), `${width} seed ${seed}`).toEqual([]);
+        const xs = Array.from(
+          { length: 8 },
+          (_, i) => (((seed * 7919 + i * 104729) % 9973) / 9973) * width,
+        );
+        // Two places on the line are never nearer than their own marks, 12 px.
+        const apart = [...xs].sort((a, b) => a - b).map((x, i) => x + i * 12);
+        const items = spread(apart.map((x) => (x * (width - 90)) / (apart.at(-1) || 1) + 45));
+        const assignment = assignRows(items, width, labelWidth);
+        expect(faults(items, assignment, width, labelWidth), `${width} seed ${seed}`).toEqual([]);
       }
     }
   });
