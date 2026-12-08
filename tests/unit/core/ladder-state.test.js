@@ -164,6 +164,12 @@ describe('SIM-022.3 the worked examples, made by the models of the pages that te
         expect(one.ratio).toBeCloseTo(one.speed / C, 12);
       });
     }
+    // The words of the page are fixed text: "tretina rýchlosti svetla" and "viac než dvojnásobok".
+    it('justifies the words "a third of c" and "more than twice c"', () => {
+      expect(example('abell370').ratio).toBeGreaterThan(0.3);
+      expect(example('abell370').ratio).toBeLessThan(0.37);
+      expect(example('jades').ratio).toBeGreaterThan(2);
+    });
     it('is about a third of c for Abell 370 and over twice c for JADES-GS-z14-0', () => {
       expect(example('abell370').ratio).toBeGreaterThan(0.3);
       expect(example('abell370').ratio).toBeLessThan(0.4);

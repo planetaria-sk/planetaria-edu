@@ -527,6 +527,9 @@ test.describe('SIM-022 behaviour', () => {
     await expect(example).toContainText('JADES-GS-z14-0 (z = 14.32)');
     await expect(example).not.toContainText('0.0233');
     await expect(example).toContainText('nie je c krát z');
+    await expect(example).toContainText('čo je tretina rýchlosti svetla (0.34 c)');
+    await expect(example).toContainText('čo je viac než dvojnásobok rýchlosti svetla (2.33 c)');
+    await expect(example).toContainText('nie je v rozpore s teóriou relativity - rýchlosť vzniká');
     await expect(example).toContainText('Davis a Lineweaver 2004');
     await expect(page.locator('#detail-how')).toContainText('0.0233');
     await expect(page.locator('#sources')).toContainText('Davis');
