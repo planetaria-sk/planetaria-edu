@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 // One term for the microwave background on the whole page (owner, round 7): "reliktné žiarenie",
 // with "(kozmické mikrovlnné pozadie)" once, where the landmark is first explained.
+const EM_DASH = String.fromCharCode(0x2014);
 const locale = JSON.parse(
   readFileSync(new URL('../../../site/locales/sk/sim-022.json', import.meta.url), 'utf8'),
 );
@@ -34,7 +35,7 @@ describe('SIM-022 the sentences about the speed above c', () => {
     expect(note).toContain(
       'Rýchlosť väčšia než c nie je v rozpore s teóriou relativity - rýchlosť vzniká rozpínaním priestoru, nie pohybom telesa priestorom (Davis a Lineweaver 2004).',
     );
-    expect(note).not.toContain('—');
+    expect(note).not.toContain(EM_DASH);
   });
   it('words the two ratios as fixed text with the number from the formatter', () => {
     const text = locale['sim022.example.redshift.third'] + locale['sim022.example.redshift.double'];
@@ -44,6 +45,6 @@ describe('SIM-022 the sentences about the speed above c', () => {
     expect(locale['sim022.example.redshift.double']).toContain(
       'čo je viac než dvojnásobok rýchlosti svetla ({ratio} c)',
     );
-    expect(text).not.toContain('—');
+    expect(text).not.toContain(EM_DASH);
   });
 });

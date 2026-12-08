@@ -376,7 +376,12 @@ function exampleText(id) {
             distance: distanceText(one.distance),
             h0: formatNumber((COSMOLOGY.h0 * MEGAPARSEC) / 1000, 1),
             speed: figures(one.speed / 1000),
-            ratio: formatNumber(one.ratio, 2),
+            size: say(
+              one.object === 'abell370' ? 'example.redshift.third' : 'example.redshift.double',
+              {
+                ratio: formatNumber(one.ratio, 2),
+              },
+            ),
           }),
         ),
         say('example.redshift.note'),
