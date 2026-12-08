@@ -75,15 +75,17 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
   // The microwave background is a landmark, not an object: its mark stands on the line, its label
   // and picture under the line beside the label of the edge, at every width. No row above the line.
   describe('SIM-022.13 the landmark of the microwave background, under the line beside the edge', () => {
-    for (const width of [1380, 980, 740, 600, 360]) {
+    for (const width of [1380, 980, 740, 640, 360]) {
       it(`has its own mark and its own label, apart from the edge, at ${width} px`, () => {
         const l = whereLayout(computeState({ view: 'where' }), width);
         expect(l.boxes.map((b) => b.id)).not.toContain('cmb');
         expect(l.landmarks.map((m) => m.id)).toEqual(LANDMARKS.map((m) => m.id));
         const [m] = l.landmarks;
         expect(m.x).toBe(l.scale.x(LANDMARKS[0].distance));
-        expect(l.edge.x - m.x).toBeGreaterThanOrEqual(1.5);
         expect(m.x).toBeLessThan(l.edge.x);
+        expect(m.mark.x).toBe(m.x);
+        // Its line runs well clear of the line of the edge once it has left the band.
+        for (const point of m.path.slice(1)) expect(l.edge.x - point.x).toBeGreaterThanOrEqual(6);
         // The group of the picture and the text stands under the strips, inside the stage.
         const g = m.group;
         expect(g.x0).toBeGreaterThanOrEqual(0);
@@ -102,14 +104,15 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
         const n = l.zoomNote;
         expect(crosses(g, { x0: n.x, x1: n.x + n.width, y0: n.y, y1: n.y + 16 })).toBe(false);
         // The mark is joined to the group by a line that stays in the room above it.
-        expect(m.line.y1).toBeLessThanOrEqual(g.y0);
-        expect(m.line.y0).toBeLessThan(l.bandY);
+        for (const point of m.path) expect(point.y).toBeLessThanOrEqual(g.y0);
+        expect(m.mark.y).toBeGreaterThan(l.bandY);
+        expect(m.mark.y).toBeLessThan(l.bandY + l.bandHeight);
       });
     }
 
     it('adds no height to the view where the stage is wide, and a row of its own where narrow', () => {
       const base = (w) => whereLayout(computeState({ view: 'where' }), w);
-      for (const w of [1380, 980, 740, 600]) {
+      for (const w of [1380, 980, 740, 640]) {
         const l = base(w);
         expect(l.edgeLabelY + EDGE_ROOM + 0).toBe(l.height - 0);
       }

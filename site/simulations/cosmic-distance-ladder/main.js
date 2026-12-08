@@ -29,6 +29,7 @@ import {
   drawDetail,
   drawWhere,
   whereLayout,
+  EDGE_WIDTH,
 } from '../../lib/render/ladder-scene.js';
 import { el } from '../../lib/ui/dom.js';
 import { createLabelsSwitch } from '../../lib/ui/labels-switch.js';
@@ -37,8 +38,6 @@ import { sentenceValues } from './sentence-values.js';
 
 const { formatNumber } = pageNumbers();
 const NO_BREAK = ' ';
-/** The width of the label of the edge of the observable universe. */
-const EDGE_WIDTH = 330;
 const YEAR = 365.25 * SECONDS_PER_DAY;
 const MAS = Math.PI / 648000000;
 
@@ -533,26 +532,6 @@ function buildWhereOverlay(overlay, layout) {
   whereParts = {};
   for (const box of layout.boxes) {
     const name = objectName(box.id);
-    if (LANDMARKS.some((landmark) => landmark.id === box.id)) {
-      // A landmark: the sliders do not move it, so it has no bar and no enlarged strip.
-      overlay.append(
-        el(
-          'div',
-          {
-            class: 'otext body-label',
-            'data-testid': `where-${box.id}`,
-            'data-align': box.align,
-            style: `left:${box.x0}px;top:${box.y0}px;width:${box.x1 - box.x0}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
-          },
-          [...nameNodes(box.id), el('span', { class: 'dist', text: objectDistance(byId(box.id)) })],
-        ),
-      );
-      const landmark = pictureNode(byId(box.id).picture, name, layout.picture);
-      landmark.style.left = `${box.x - layout.picture / 2}px`;
-      landmark.style.top = `${box.y1 - layout.picture - 2}px`;
-      overlay.append(landmark);
-      continue;
-    }
     const text = el('div', {
       class: 'otext body-label',
       'data-testid': `where-${box.id}`,
@@ -581,7 +560,26 @@ function buildWhereOverlay(overlay, layout) {
     bar.bar.style.cssText = bandStyle('');
     void id;
   }
-  const edgeLeft = Math.min(Math.max(layout.edge.x - EDGE_WIDTH + 4, 0), layout.width - EDGE_WIDTH);
+  // The landmarks stand under the line, beside the label of the edge: a picture and a label each.
+  for (const mark of layout.landmarks) {
+    const name = objectName(mark.id);
+    const picture = pictureNode(byId(mark.id).picture, name, mark.picture.size);
+    picture.style.left = `${mark.picture.x}px`;
+    picture.style.top = `${mark.picture.y}px`;
+    overlay.append(picture);
+    overlay.append(
+      el(
+        'div',
+        {
+          class: 'otext body-label landmark-label',
+          'data-testid': `where-${mark.id}`,
+          style: `left:${mark.text.x}px;top:${mark.text.y}px;width:${mark.text.width}px`,
+        },
+        [...nameNodes(mark.id), el('span', { class: 'dist', text: objectDistance(byId(mark.id)) })],
+      ),
+    );
+  }
+  const edgeLeft = layout.edgeBox.x0;
   const edgeValue = el('span', { class: 'edge-value', 'data-testid': 'edge-value' });
   const edgeLabel = el(
     'div',

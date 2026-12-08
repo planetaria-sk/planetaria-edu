@@ -60,7 +60,23 @@ const TICKS_STACKED = 110;
 /** A stage narrower than this stacks the notes on the parts of the line, one to a row. */
 const STACK_BELOW = 700;
 /** The room under the strips for the label of the edge of the observable universe. */
-const EDGE_ROOM = 48;
+export const EDGE_ROOM = 48;
+/** The width of the label of the edge of the observable universe, and its height of two lines. */
+export const EDGE_WIDTH = 330;
+const EDGE_LABEL_HEIGHT = 34;
+/**
+ * A landmark (the microwave background) has a small picture and a label under the line, beside the
+ * label of the edge: on a stage this wide or wider at its left, on a narrower one in a row of its
+ * own above the label of the edge.
+ */
+const LANDMARK_PICTURE = 40;
+const LANDMARK_TEXT = 190;
+const LANDMARK_GAP = 8;
+const LANDMARK_ROW = 48;
+const LANDMARK_BESIDE_FROM = 640;
+const LANDMARK_LINE = '#f08fb0';
+/** How far to the left of its place the line of a landmark runs, to stand clear of the edge. */
+const LANDMARK_SHIFT = 8;
 /** A stage narrower than this puts the note on the enlarged strips above the label of the edge. */
 const NOTE_STACK_BELOW = 900;
 const NOTE_ROOM = 18;
@@ -111,7 +127,7 @@ export const detailRowFor = (
 ) => picture + 6 + (labelWidth >= 125 ? 46 : 78);
 
 /** @param {number} width The width of a stage, in logical pixels. */
-export const labelWidthFor = (width) => Math.min(176, Math.max(100, Math.floor(width / 5.6)));
+export const labelWidthFor = (width) => Math.min(176, Math.max(100, Math.floor(width / 5.8)));
 
 /**
  * @param {ReturnType<typeof boxesOf>} boxes
@@ -182,9 +198,41 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
   const stripsEnd = stripsY + RUNGS.length * (STRIP + STRIP_GAP);
   const noteRoom =
     width >= NOTE_STACK_BELOW ? 0 : width < NOTE_NARROW_BELOW ? NOTE_ROOM_NARROW : NOTE_ROOM;
+  // The label of the edge, and under the line beside it the landmarks, each with its own mark.
+  const beside = width >= LANDMARK_BESIDE_FROM;
+  const ownRow = beside ? 0 : LANDMARK_ROW;
+  const edgeLabelY = stripsEnd + noteRoom + ownRow;
+  const edgeLeft = Math.min(Math.max(edge.x - EDGE_WIDTH + 4, 0), width - EDGE_WIDTH);
+  const groupWidth = LANDMARK_PICTURE + LANDMARK_GAP + Math.min(LANDMARK_TEXT, width - 56);
+  const groupX0 = beside ? Math.max(edgeLeft - LANDMARK_GAP - groupWidth, 0) : 4;
+  const groupY0 = stripsEnd + noteRoom + 2;
+  const landmarks = LANDMARKS.map((one) => {
+    const x = scale.x(one.distance);
+    return {
+      id: one.id,
+      x,
+      group: { x0: groupX0, x1: groupX0 + groupWidth, y0: groupY0, y1: groupY0 + LANDMARK_PICTURE },
+      picture: { x: groupX0, y: groupY0, size: LANDMARK_PICTURE },
+      text: {
+        x: groupX0 + LANDMARK_PICTURE + LANDMARK_GAP,
+        y: groupY0,
+        width: groupWidth - LANDMARK_PICTURE - LANDMARK_GAP,
+      },
+      // The mark is a diamond on the band at its place; the line leaves it down and to the left,
+      // so that it is apart from the line of the edge, which is a hair's breadth to the right.
+      mark: { x, y: bandY + BAND / 2, r: 5 },
+      path: [
+        { x, y: bandY + BAND / 2 + 5 },
+        { x: x - LANDMARK_SHIFT, y: bandY + BAND },
+        { x: x - LANDMARK_SHIFT, y: groupY0 - 3 },
+        { x: groupX0 + LANDMARK_PICTURE / 2, y: groupY0 - 3 },
+        { x: groupX0 + LANDMARK_PICTURE / 2, y: groupY0 },
+      ],
+    };
+  });
   return {
     width,
-    height: stripsEnd + EDGE_ROOM + noteRoom,
+    height: stripsEnd + EDGE_ROOM + noteRoom + ownRow,
     scale,
     labelTicks: labelTicks(scale.ticks, 72),
     labelWidth,
@@ -198,10 +246,17 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
     axisY,
     strips,
     notes,
-    edgeLabelY: stripsEnd + noteRoom,
+    edgeLabelY,
+    edgeBox: {
+      x0: edgeLeft,
+      x1: edgeLeft + EDGE_WIDTH,
+      y0: edgeLabelY + 8,
+      y1: edgeLabelY + 8 + EDGE_LABEL_HEIGHT,
+    },
+    landmarks,
     zoomNote: {
       x: 4,
-      width: width < NOTE_STACK_BELOW ? width - 8 : width - 346,
+      width: width < NOTE_STACK_BELOW ? width - 8 : Math.max(groupX0 - LANDMARK_GAP - 4, 120),
       y: width < NOTE_STACK_BELOW ? stripsEnd + 2 : stripsEnd + 8,
     },
   };
@@ -334,6 +389,23 @@ export function drawWhere(ctx, layout) {
   ctx.strokeStyle = '#f4f7fb';
   ctx.lineWidth = 2;
   vertical(ctx, layout.edge.x, bandY - 6, layout.edgeLabelY + 4);
+  // Each landmark: its own mark down from the line, then along to its label.
+  ctx.strokeStyle = LANDMARK_LINE;
+  ctx.lineWidth = 1.5;
+  ctx.fillStyle = LANDMARK_LINE;
+  for (const { mark, path } of layout.landmarks) {
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    for (const point of path.slice(1)) ctx.lineTo(point.x, point.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mark.x, mark.y - mark.r);
+    ctx.lineTo(mark.x + mark.r, mark.y);
+    ctx.lineTo(mark.x, mark.y + mark.r);
+    ctx.lineTo(mark.x - mark.r, mark.y);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 /**

@@ -237,6 +237,10 @@ p {
 .otext[data-align='right'] {
   text-align: right;
 }
+.otext.landmark-label {
+  justify-content: flex-start;
+  text-align: left;
+}
 .otext .name,
 .otext .alias {
   font-weight: 700;
