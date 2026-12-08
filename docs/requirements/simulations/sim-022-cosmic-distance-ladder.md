@@ -53,7 +53,10 @@ The picture of each view has the whole width of the module.
   code. Radar and laser ranging use the light time; supernovae use the distance modulus
   with a published peak brightness. The default rung is the Cepheids.
 - SIM-022.4 The detail has a distance axis that gives the chosen rung's reach the full
-  width, logarithmic, a tick at every tenfold step. Everything nearer and everything
+  width, with ticks at round distances. The steps between ticks need not be equally wide:
+  the owner sets where each tick stands so that the pictures are spread evenly, and an
+  object stands between its two neighbouring ticks by the logarithm of its distance. A note
+  on the axis says that the steps are not equally wide. Everything nearer and everything
   farther is squeezed into a short hatched strip at each end, named as squeezed, with the
   other rungs' objects as dots. The far end of the axis is the edge of the observable
   universe.
@@ -102,7 +105,8 @@ The picture of each view has the whole width of the module.
 
 ### Both views
 
-- SIM-022.11 Units. Astronomical units up to a light year, then light years: ly, kly, Mly,
+- SIM-022.11 Units. Kilometres near the Earth (the Moon, and ticks below a tenth of an
+  astronomical unit), astronomical units up to a light year, then light years: ly, kly, Mly,
   Gly. Every abbreviation of a unit on an axis is an `abbr` element with its full meaning
   (for example "1 000 svetelných rokov"). The Sun is also given in light minutes.
 - SIM-022.12 The farthest objects are placed by their distance today, the same kind of
