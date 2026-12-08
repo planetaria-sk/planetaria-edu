@@ -513,4 +513,22 @@ test.describe('SIM-022 behaviour', () => {
     await tid(page, 'rung-redshift').click();
     await expect(tid(page, 'object-abell370')).toContainText('kopa galaxií Abell 370');
   });
+
+  test('the examples: the Cepheid sentence links the module, the redshift rung gives two speeds', async ({
+    page,
+  }) => {
+    await openSim(page);
+    await tid(page, 'rung-cepheids').click();
+    const example = tid(page, 'detail-example');
+    await expect(example).toContainText('modul vzdialenosti');
+    await expect(example.locator('a')).toHaveAttribute('href', '../cepheids-and-distance/');
+    await tid(page, 'rung-redshift').click();
+    await expect(example).toContainText('Abell 370 (z = 0.375)');
+    await expect(example).toContainText('JADES-GS-z14-0 (z = 14.32)');
+    await expect(example).not.toContainText('0.0233');
+    await expect(example).toContainText('nie je c krát z');
+    await expect(example).toContainText('Davis a Lineweaver 2004');
+    await expect(page.locator('#detail-how')).toContainText('0.0233');
+    await expect(page.locator('#sources')).toContainText('Davis');
+  });
 });

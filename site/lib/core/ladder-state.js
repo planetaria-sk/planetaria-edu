@@ -6,7 +6,7 @@
  *
  * Distances are in metres and the uncertainties in per cent of a distance.
  */
-import { PARSEC, SECONDS_PER_DAY } from '../physics/constants.js';
+import { PARSEC, SECONDS_PER_DAY, SPEED_OF_LIGHT } from '../physics/constants.js';
 import {
   absoluteMagnitude,
   apparentMagnitude,
@@ -20,12 +20,9 @@ import {
   COSMOLOGY,
   EDGE,
   FURTHER_METHODS,
-  H0_LADDER,
   LANDMARKS,
-  MEGAPARSEC,
   OBJECTS,
   PEAK_MAGNITUDE,
-  REDSHIFTS,
   RUNGS,
   RUNG_IDS,
   SLIDER_RANGE,
@@ -34,16 +31,11 @@ import {
 import {
   accumulate,
   distanceFromModulus,
-  distanceFromRedshift,
   distanceFromRoundTrip,
   rangeOf,
-  recessionSpeed,
   roundTripTime,
 } from '../physics/ladder.js';
 import { presetParameters } from './cepheid-state.js';
-
-/** The rate of expansion the ladder finds, 1/s: the method of the redshift rung (the page computes other distances with Planck). */
-const LADDER_RATE = (H0_LADDER.value * 1000) / MEGAPARSEC;
 
 /** The page opens on the ladder with the Cepheids chosen, as the owner decided (SIM-022.3). */
 export const DEFAULTS = Object.freeze({
@@ -111,8 +103,6 @@ function makeExamples() {
   const apparent = apparentMagnitude(absolute, cepheidDistance);
 
   const peak = PEAK_MAGNITUDE.value;
-  const z = REDSHIFTS.hubbleFlowFirst;
-  const speed = recessionSpeed(z);
   return Object.freeze({
     radar: Object.freeze({
       object: 'moon',
@@ -143,13 +133,18 @@ function makeExamples() {
       distance: distanceFromModulus(COMA_SUPERNOVAE.magnitude, peak),
       published: objectOf('coma').distance,
     }),
+    // The two objects of the page placed by their redshift. The distance is the one of the page's
+    // cosmology (as for the object itself), and the speed of recession today is H0 times it,
+    // with the H0 of that cosmology: it is not c times z, and may exceed c.
     redshift: Object.freeze({
-      z,
-      speed,
-      // The worked example of the method uses the rate that the ladder measures.
-      h0: LADDER_RATE,
-      distance: distanceFromRedshift(z, LADDER_RATE),
-      full: comovingDistance(z, COSMOLOGY),
+      objects: Object.freeze(
+        ['abell370', 'jades'].map((id) => {
+          const z = /** @type {number} */ (objectOf(id).redshift);
+          const distance = comovingDistance(z, COSMOLOGY);
+          const speed = COSMOLOGY.h0 * distance;
+          return Object.freeze({ object: id, z, distance, speed, ratio: speed / SPEED_OF_LIGHT });
+        }),
+      ),
     }),
   });
 }

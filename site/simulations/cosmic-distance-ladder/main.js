@@ -14,6 +14,7 @@ import {
   MEGAPARSEC,
   LANDMARKS,
   OBJECTS,
+  REDSHIFTS,
   RUNGS,
   RUNG_IDS,
   SLIDER_RANGE,
@@ -367,12 +368,19 @@ function exampleText(id) {
         published: distanceText(e.published),
       });
     default:
-      return say('example.redshift', {
-        z: formatNumber(e.z, 4),
-        speed: figures(e.speed / 1000),
-        h0: formatNumber((e.h0 * MEGAPARSEC) / 1000, 2),
-        distance: distanceText(e.distance),
-      });
+      return [
+        ...e.objects.map((/** @type {any} */ one) =>
+          say('example.redshift', {
+            name: objectName(one.object),
+            z: formatNumber(one.z, one.z < 1 ? 3 : 2),
+            distance: distanceText(one.distance),
+            h0: formatNumber((COSMOLOGY.h0 * MEGAPARSEC) / 1000, 1),
+            speed: figures(one.speed / 1000),
+            ratio: formatNumber(one.ratio, 2),
+          }),
+        ),
+        say('example.redshift.note'),
+      ].join(' ');
   }
 }
 /** @param {string} id The object. */
@@ -475,6 +483,21 @@ function showDetail(state) {
   setText('#detail-calib', calib.join(' '));
   setText('#axis-note', say('axis.note'));
   setText('#detail-example', `${say('example.heading')}: ${exampleText(id)}`);
+  if (id === 'cepheids') {
+    // The distance modulus, and where the module on Cepheids shows how.
+    find('#detail-example').append(
+      ` ${say('example.cepheids.modulus')} `,
+      el('a', { href: LINKS.cepheids, text: say('detail.link.cepheids') }),
+      '.',
+    );
+  }
+  if (id === 'redshift') {
+    // Where the rung starts: Hubble's law holds there (kept here, not as the example).
+    setText(
+      '#detail-how',
+      `${say('how.redshift')} ${say('how.redshift.start', { z: formatNumber(REDSHIFTS.hubbleFlowFirst, 4) })}`,
+    );
+  }
 
   setText('#captions-heading', `${say('captions.heading')}: ${rungName(id)}`);
   const list = find('#captions');
@@ -769,6 +792,10 @@ find('#sources').append(
     ]),
   ),
   el('li', { text: say('sources.rates') }),
+  el('li', {}, [
+    `${say('sources.recession')} `,
+    el('a', { href: 'https://arxiv.org/abs/astro-ph/0310808', text: 'arXiv' }),
+  ]),
 );
 const usedBy = new Map();
 for (const one of [...OBJECTS, ...LANDMARKS]) {

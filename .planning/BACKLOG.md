@@ -423,3 +423,9 @@ Noted at the second review of E2.9 (owner, 2026-12-04):
 - The curve of a system with rings costs about 0.1 ms a point (2400 points). The common time
   axis of a group is asked for with the curve; a state without the curve would need a change of
   `transit-state.js`, which this chore did not make. Target: not scheduled.
+
+## From SIM-022 round 6, owner idea 2026-12-08
+
+- A glossary of terms for the platform (first entries: absolútna magnitúda, zdanlivá magnitúda, modul
+  vzdialenosti, červený posun) and a section of formulas, to which the modules link instead of explaining a
+  term again in each example. Target: not scheduled.

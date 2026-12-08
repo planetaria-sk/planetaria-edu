@@ -262,3 +262,8 @@ strips). Decisions made:
   the line beside the label of the edge, its mark on the line apart from the edge. The Moon is 384 400 km, its mean
   orbital radius (NSSDC). The type Ia between 1 and 10 Gly is SN 1997cj (Riess et al. 1998, Table 5, z 0.50,
   mu_0 42.40: 6.57 Gly), picture ESA/Hubble opo9802a; iPTF16geu was removed.
+- C10, round 6: the microwave background stands above the line among the objects (a landmark: no bar, no enlarged
+  strip), the ticks of the distance line give the far end room (10, 20, 30, 50 Gly), no vertical line crosses a
+  label or a picture, the note on the strips ends before the edge. The redshift rung has two examples, Abell 370 and
+  JADES-GS-z14-0, with the speed of recession today H0 D (0.340 c and 2.33 c); the Cepheid example names the distance
+  modulus and links the module. The picture of SN 1997cj is accepted under the ESA/Hubble terms (CC BY 4.0).

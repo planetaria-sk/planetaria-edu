@@ -164,3 +164,25 @@ is the lower left panel of ESA/Hubble opo9802a, "Distant Supernovae" (Garnavich 
 Team, NASA/ESA; the page links ESA/Hubble's terms, Creative Commons Attribution 4.0, and carries no licence line
 of its own). iPTF16geu was removed: no source opened gave its distance by supernova light, and it is strongly
 lensed.
+
+## Round 6: the examples of the redshift rung, the ticks of the line
+
+**Speed of recession today.** The redshift rung gives two examples of objects of the page: Abell 370 (z = 0.375)
+and JADES-GS-z14-0 (z = 14.32). The speed is not c z. It is the rate of change of the proper distance today,
+v = H0 D, where D is the comoving distance (equal to the proper distance today) of the page's cosmology and
+H0 = 67.4 km/s/Mpc, the H0 of that cosmology. The model gives D = 1514.5 Mpc and v = 102 079 km/s = 0.340 c for
+Abell 370, and D = 10 357.0 Mpc (33.8 Gly) and v = 698 060 km/s = 2.33 c for JADES-GS-z14-0. The test compares both
+with an independent trapezoid sum of c / H(z) over z (flat, matter, radiation and a cosmological constant,
+Omega_m = 0.315, Omega_r = 9.2096e-5), to a relative 1e-4 (4 decimals).
+
+A speed above c contradicts nothing: Davis and Lineweaver (2004, "Expanding Confusion", PASA, DOI
+10.1071/AS03040, arXiv:astro-ph/0310808), section 2: "In the LambdaCDM concordance model all objects with
+redshift greater than z~1.46 are receding faster than the speed of light. This does not contradict SR because the
+motion is not in any observer's inertial frame." and section 3.1: "the velocity is due to the rate of expansion of
+space, not movement through space". The old example at z = 0.0233 is gone; the rung's text keeps the fact that
+the rung starts where the law of Hubble holds (z = 0.0233, Riess et al. 2022).
+
+**Ticks of the distance line.** The empty stretches (Proxima Centauri to the Large Magellanic Cloud, Andromeda to
+SN 1994D and on to 3C 273) are shorter and the far end has ticks at 10, 20, 30 and 50 Gly, so that JADES-GS-z14-0
+and the microwave background stand far enough apart for labels and pictures at two heights above the line. The
+microwave background is a landmark in the rows of the objects: no bar, no enlarged strip, the sliders do not move it.

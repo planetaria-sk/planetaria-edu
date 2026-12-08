@@ -7,6 +7,9 @@ Versioning: Semantic Versioning.
 
 ### Added
 
+- SIM-022, round 6: the microwave background above the distance line among the objects, new ticks of the line
+  (10, 20, 30, 50 Gly), two redshift examples (Abell 370, JADES-GS-z14-0) with the speed of recession today and a
+  note that a speed above c is no contradiction, the distance modulus in the Cepheid example.
 - SIM-022, round 5: ticks of every axis as data (a distance and a share of the width, the steps not equally wide),
   one published cosmology (Planck 2018) for every distance from a redshift, the edge shown as the quoted 46.5 Gly
   with the value the page computes and the value with the rate of the ladder, the cosmic microwave background as
