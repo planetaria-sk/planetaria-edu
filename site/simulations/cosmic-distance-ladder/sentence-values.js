@@ -2,7 +2,14 @@
 // in the visitor's format. All come from the data of the page. Keys are those of the locale file.
 import { ZOOM_SPAN } from '../../lib/render/ladder-scene.js';
 import { LIGHT_YEAR } from '../../lib/physics/constants.js';
-import { COSMOLOGY, EDGE, H0_EARLY, H0_LADDER, MEGAPARSEC } from '../../lib/physics/ladder-data.js';
+import {
+  COSMOLOGY,
+  EDGE,
+  H0_EARLY,
+  H0_LADDER,
+  MEGAPARSEC,
+  RADIATION,
+} from '../../lib/physics/ladder-data.js';
 
 /**
  * @param {(value: number, decimals: number) => string} formatNumber
@@ -19,6 +26,13 @@ export function sentenceValues(formatNumber) {
     },
     'sim022.caption.polaris': { hst: formatNumber(6.26, 2), hip: formatNumber(7.54, 2) },
     'sim022.caption.sn1994d': { rate: formatNumber(65, 0) },
+    'sim022.caption.sn1997cj': {
+      z: formatNumber(0.5, 2),
+      modulus: formatNumber(42.4, 2),
+      lmc: formatNumber(18.5, 2),
+      rate: formatNumber(65.2, 1),
+    },
+    'sim022.caption.moon': { axis: formatNumber(0.3844, 4) },
     'sim022.crisis.text': {
       ladder: formatNumber(H0_LADDER.value, 2),
       ladderError: formatNumber(H0_LADDER.error, 2),
@@ -29,6 +43,8 @@ export function sentenceValues(formatNumber) {
       h0: formatNumber(COSMOLOGY.h0 * (MEGAPARSEC / 1000), 1),
       matter: formatNumber(COSMOLOGY.omegaM, 3),
       radiation: `${formatNumber(COSMOLOGY.omegaR * 1e5, 2)} × 10⁻⁵`,
+      temperature: formatNumber(RADIATION.temperature, 4),
+      neutrinos: formatNumber(RADIATION.neutrinos, 3),
       edge: gly(EDGE.distance),
       computed: gly(EDGE.computed),
       ladderRate: formatNumber(H0_LADDER.value, 2),

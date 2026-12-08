@@ -3,7 +3,7 @@
  * objects are far enough for the expansion to matter (SIM-008). D. W. Hogg, Distance measures in
  * cosmology, arXiv:astro-ph/9905116, eqs. 14, 15, 18 and 19. See docs/models/point-lens.md.
  */
-import { SPEED_OF_LIGHT } from './constants.js';
+import { NEWTON_G, SPEED_OF_LIGHT, STEFAN_BOLTZMANN } from './constants.js';
 
 /** Steps of Simpson's rule over the redshift. */
 const STEPS = 512;
@@ -107,3 +107,26 @@ export function cosmicAge(z, cosmology) {
  * @param {Cosmology} cosmology
  */
 export const lookbackTime = (z, cosmology) => cosmicAge(0, cosmology) - cosmicAge(z, cosmology);
+
+/**
+ * The density of radiation today, in units of the critical density, from the temperature of the
+ * microwave background and the number of neutrino species. The photons have the energy density
+ * `4 sigma T^4 / c`, so `Omega_gamma = 8 pi G / (3 H0^2) * 4 sigma T^4 / c^3`; each effective
+ * neutrino species adds `7/8 (4/11)^(4/3)` of that (the standard model after the annihilation of
+ * the electrons and positrons; Mangano et al. 2005, arXiv:hep-ph/0506164, N_eff = 3.046). All
+ * neutrinos are counted as radiation, the usual approximation for the early universe; today their
+ * small masses make them matter, a share the matter density already contains.
+ * @param {{ h0: number, temperature: number, neutrinos: number }} input The rate of expansion,
+ *   1/s, the temperature, K, and the effective number of neutrino species.
+ * @returns {{ photons: number, total: number }} The densities, in units of the critical density.
+ */
+export function radiationDensity({ h0, temperature, neutrinos }) {
+  if (!(h0 > 0)) throw new RangeError(`h0 must be positive, got ${h0}`);
+  if (!(temperature > 0))
+    throw new RangeError(`the temperature must be positive, got ${temperature}`);
+  if (!(neutrinos >= 0))
+    throw new RangeError(`neutrino species cannot be negative, got ${neutrinos}`);
+  const energy = (4 * STEFAN_BOLTZMANN * temperature ** 4) / SPEED_OF_LIGHT ** 3;
+  const photons = (8 * Math.PI * NEWTON_G * energy) / (3 * h0 ** 2);
+  return { photons, total: photons * (1 + (7 / 8) * (4 / 11) ** (4 / 3) * neutrinos) };
+}

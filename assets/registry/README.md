@@ -35,5 +35,5 @@ depends on means the asset is not used.
 | `ladder-coma.json` | The Coma cluster of galaxies, photograph from Estonia, 2024 (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
 | `ladder-andromeda.json` | The Andromeda galaxy with M32 and M110, photograph by Astrobond (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
 | `ladder-drawing-star.json` | Drawing of star, schematic on the page of the cosmic distance ladder (SIM-022) |
-| `ladder-iptf16geu.json` | The lensed type Ia supernova iPTF16geu, Hubble (heic1710c) (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
+| `ladder-sn1997cj.json` | Distant Supernovae: SN 1997cj, Hubble WFPC2 (reduced copy) on the page of the cosmic distance ladder (SIM-022) |
 | `ladder-cmb.json` | Temperature map of the cosmic microwave background measured by the Planck spacecraft (reduced copy) on the page of the cosmic distance ladder (SIM-022) |

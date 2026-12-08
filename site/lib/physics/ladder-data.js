@@ -6,7 +6,7 @@
  * SI units: distances in metres.
  */
 import { ASTRONOMICAL_UNIT, LIGHT_YEAR, PARSEC } from './constants.js';
-import { comovingDistance, particleHorizon } from './flat-cosmology.js';
+import { comovingDistance, particleHorizon, radiationDensity } from './flat-cosmology.js';
 import { PLACES } from './places.js';
 import { distanceOfParallax } from './parallax.js';
 import { INSTRUMENTS, STARS } from './parallax-data.js';
@@ -20,15 +20,26 @@ export const H0_LADDER = Object.freeze({ value: 73.04, error: 1.04 });
 export const H0_EARLY = Object.freeze({ value: 67.4, error: 0.5 });
 
 /**
+ * What fixes the density of radiation (SIM-022): the temperature of the microwave background,
+ * T0 = 2.7255 K (Fixsen 2009, arXiv:0911.1955, which Planck 2018 VI, arXiv:1807.06209, footnote
+ * 14 of Sect. 3.1, takes), and the standard number of neutrino species, N_eff = 3.046 (Mangano
+ * et al. 2005, arXiv:hep-ph/0506164; the Standard Model prediction named in the abstract of
+ * Planck 2018 VI).
+ */
+export const RADIATION = Object.freeze({ temperature: 2.7255, neutrinos: 3.046 });
+
+/**
  * The one cosmology of the page, used for every distance computed from a redshift: Planck 2018
  * results VI (arXiv:1807.06209): flat, H0 = 67.4 +- 0.5 km/s/Mpc, Omega_m = 0.315 +- 0.007 (both in
- * the abstract), with the density of radiation of Gott et al. 2005, arXiv:astro-ph/0310571
- * (8.35e-5, "Omega_r"), which matters only for the edge of the observable universe. 1/s.
+ * the abstract; Table 2, column TT,TE,EE+lowE+lensing), with the density of radiation worked out
+ * from `RADIATION` for that rate (9.21e-5), which matters only for the edge of the observable
+ * universe and the microwave background. 1/s.
  */
+const H0_PAGE = (H0_EARLY.value * 1000) / MEGAPARSEC;
 export const COSMOLOGY = Object.freeze({
-  h0: (H0_EARLY.value * 1000) / MEGAPARSEC,
+  h0: H0_PAGE,
   omegaM: 0.315,
-  omegaR: 8.35e-5,
+  omegaR: radiationDensity({ h0: H0_PAGE, ...RADIATION }).total,
 });
 
 /**
@@ -82,8 +93,9 @@ export const AXIS = Object.freeze({ min: 8.4, max: 26.8 });
 
 /**
  * One object on the rung of the method that measured its distance. `distanceSource` gives the
- * distance, `methodSource` shows by which method it was measured (SIM-022.5). `redshift` is set
- * where the distance today is computed from the redshift.
+ * distance, `methodSource` shows by which method it was measured (SIM-022.5). `redshift` is the
+ * published redshift, set where the page shows it; the distance today follows from it where no
+ * measured distance is given.
  * @param {string} id
  * @param {string} rung
  * @param {number} distance m
@@ -107,9 +119,9 @@ export const OBJECTS = Object.freeze([
   object(
     'moon',
     'radar',
-    384000e3,
+    384400e3,
     'moon',
-    'https://arxiv.org/abs/1309.6294',
+    `${NASA}moonfact.html`,
     'https://arxiv.org/abs/1309.6294',
   ),
   object(
@@ -232,14 +244,16 @@ export const OBJECTS = Object.freeze([
     'https://arxiv.org/abs/2409.14546',
     'https://arxiv.org/abs/2409.14546',
   ),
+  // Riess et al. 1998, Table 5 (MLCS), row 1997cj: z = 0.50, mu_0 = 42.40 +- 0.17. The distance
+  // today is the luminosity distance divided by 1 + z, which needs no cosmology.
   object(
-    'iptf16geu',
+    'sn1997cj',
     'supernovae',
-    toDistance(0.409),
-    'iptf16geu',
-    'https://arxiv.org/abs/1611.00014',
-    'https://arxiv.org/abs/1611.00014',
-    0.409,
+    (10 ** ((42.4 + 5) / 5) * PARSEC) / 1.5,
+    'sn1997cj',
+    'https://arxiv.org/abs/astro-ph/9805201',
+    'https://arxiv.org/abs/astro-ph/9805201',
+    0.5,
   ),
   object(
     'sn1997ff',

@@ -165,11 +165,12 @@ export const PICTURES = Object.freeze({
     licence: 'Creative Commons Attribution 4.0 International',
     shows: true,
   }),
-  iptf16geu: Object.freeze({
-    file: 'ladder-iptf16geu.jpg',
+  sn1997cj: Object.freeze({
+    file: 'ladder-sn1997cj.jpg',
     kind: 'photo',
-    credit: 'ESA/Hubble, NASA',
-    page: 'https://esahubble.org/images/heic1710c/',
+    credit:
+      'Peter Garnavich, Harvard-Smithsonian Center for Astrophysics, the High-z Supernova Search Team, and NASA/ESA',
+    page: 'https://esahubble.org/images/opo9802a/',
     licence: 'Creative Commons Attribution 4.0 International',
     shows: true,
   }),

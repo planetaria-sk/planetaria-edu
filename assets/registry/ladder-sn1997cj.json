@@ -1,0 +1,32 @@
+{
+  "id": "ladder-sn1997cj",
+  "title": "Distant Supernovae: SN 1997cj, Hubble WFPC2 (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "NASA/ESA, ESA/Hubble",
+  "source_url": "https://esahubble.org/images/opo9802a/",
+  "download_url": "https://cdn.esahubble.org/archives/images/screen/opo9802a.jpg",
+  "attribution": "Peter Garnavich, Harvard-Smithsonian Center for Astrophysics, the High-z Supernova Search Team, and NASA/ESA",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "The image page carries no licence text of its own; it links to https://esahubble.org/copyright/, which releases ESA/Hubble images under Creative Commons Attribution 4.0 International on condition of a clear credit, names the credit line to be kept unaltered and says that third-party names must stay in the credit. The page names a third party (P. Garnavich and the High-z Supernova Search Team) in the credit; this is kept whole. The page does not say whether that credit changes the licence: to be confirmed with ESA/Hubble before any use beyond this page. The collage opo9802a (released 8 January 1998) shows three supernovae; the lower left panel, SN 1997cj with the arrow of the original that marks it, was cropped to 320 x 320 pixels of the 1280 x 1024 pixel screen size and reduced to 192 x 192 pixels. False colour.",
+  "verified": {
+    "date": "2026-12-08",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-sn1997cj.jpg",
+    "tier": "repository",
+    "sha256": "78ed3cf30be89a7e1c9011d659dab5ce3817604181206dbae04980a49a104568"
+  }
+}

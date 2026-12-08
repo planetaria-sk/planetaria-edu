@@ -96,3 +96,15 @@ export const PARSEC = (ASTRONOMICAL_UNIT * 648000) / Math.PI;
 
 /** The light year, m: the distance light travels in one Julian year of 365.25 days (IAU). */
 export const LIGHT_YEAR = SPEED_OF_LIGHT * 365.25 * 86400;
+
+/**
+ * The Stefan-Boltzmann constant, W / (m^2 K^4): 5.670 374 419... x 10^-8, exact (CODATA 2022,
+ * https://physics.nist.gov/cgi-bin/cuu/Value?sigma).
+ */
+export const STEFAN_BOLTZMANN = 5.670374419e-8;
+
+/**
+ * The Newtonian constant of gravitation, m^3 / (kg s^2): 6.674 30(15) x 10^-11 (CODATA 2022,
+ * https://physics.nist.gov/cgi-bin/cuu/Value?bg).
+ */
+export const NEWTON_G = 6.6743e-11;
