@@ -533,5 +533,7 @@ test.describe('SIM-022 behaviour', () => {
     await expect(example).toContainText('Davis a Lineweaver 2004');
     await expect(page.locator('#detail-how')).toContainText('0.0233');
     await expect(page.locator('#sources')).toContainText('Davis');
+    await expect(page.locator('#ladder-edge-value')).toContainText('H₀');
+    await expect(page.locator('#ladder-edge-value')).toContainText('46.5 Gly');
   });
 });

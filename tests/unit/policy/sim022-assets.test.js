@@ -86,6 +86,20 @@ describe('policy SIM-022: the pictures of the objects', () => {
     expect(locale['sim022.pictures.shows.andromeda']).toMatch(/M110/);
   });
 
+  // Hard rule 4: a picture that is not simply the object says what it is (audit of round 7).
+  it('says what it is for the pictures that are a mosaic, a false colour, a whole galaxy or a crop', () => {
+    for (const id of ['sun', 'moon', 'sn1994d', 'quasar3c273', 'jades']) {
+      const picture = PICTURES[BY(id)];
+      expect(picture.shows, id).toBe(true);
+      const text = locale[`sim022.pictures.shows.${BY(id)}`];
+      expect(text, id).toMatch(/\S/);
+      expect(text.length, id).toBeLessThan(110);
+    }
+    expect(locale['sim022.pictures.shows.moon']).toMatch(/mozaika/);
+    expect(locale['sim022.pictures.shows.quasar3c273']).toMatch(/koronograf/);
+    expect(locale['sim022.pictures.shows.sun']).toMatch(/umelé farby/);
+  });
+
   it('every object has a picture that is listed', () => {
     for (const object of [...OBJECTS, ...LANDMARKS])
       expect(PICTURES, object.id).toHaveProperty(object.picture);
