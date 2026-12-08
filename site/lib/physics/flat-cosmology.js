@@ -33,9 +33,12 @@ export function comovingDistance(z, cosmology) {
   const lambda = checked(cosmology);
   const inverse = (/** @type {number} */ at) =>
     1 / Math.sqrt(omegaM * (1 + at) ** 3 + omegaR * (1 + at) ** 4 + lambda);
-  const h = z / STEPS;
-  let sum = inverse(0) + inverse(z);
-  for (let i = 1; i < STEPS; i++) sum += (i % 2 ? 4 : 2) * inverse(i * h);
+  // Simpson's rule in ln(1 + z), where the integrand varies slowly even at a redshift of a thousand.
+  const top = Math.log1p(z);
+  const h = top / STEPS;
+  const along = (/** @type {number} */ x) => Math.exp(x) * inverse(Math.expm1(x));
+  let sum = along(0) + along(top);
+  for (let i = 1; i < STEPS; i++) sum += (i % 2 ? 4 : 2) * along(i * h);
   return (SPEED_OF_LIGHT / h0) * ((sum * h) / 3);
 }
 

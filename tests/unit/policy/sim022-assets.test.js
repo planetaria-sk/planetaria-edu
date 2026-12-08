@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, read } from '../_helpers/scan.js';
-import { OBJECTS } from '../../../site/lib/physics/ladder-data.js';
+import { LANDMARKS, OBJECTS } from '../../../site/lib/physics/ladder-data.js';
 import { PICTURES } from '../../../site/lib/core/ladder-pictures.js';
 
 const MAX_BYTES = 21000;
@@ -13,7 +13,8 @@ const schema = JSON.parse(read(join(ROOT, 'assets/registry/asset-record.schema.j
 const record = (id) => JSON.parse(read(join(ROOT, `assets/registry/ladder-${id}.json`)));
 
 describe('policy SIM-022: the pictures of the objects', () => {
-  const BY = (/** @type {string} */ id) => OBJECTS.find((o) => o.id === id)?.picture ?? '';
+  const BY = (/** @type {string} */ id) =>
+    [...OBJECTS, ...LANDMARKS].find((o) => o.id === id)?.picture ?? '';
   const locale = JSON.parse(read(join(ROOT, 'site/locales/sk/sim-022.json')));
   // The photographs that say what they show, by object, with the page and the licence read.
   const CC = 'Creative Commons Attribution 4.0 International';
@@ -32,6 +33,8 @@ describe('policy SIM-022: the pictures of the objects', () => {
     coma: ['https://commons.wikimedia.org/wiki/File:Coma_cluster_from_Estonia.jpg', CC],
     sn1997ff: ['https://esahubble.org/images/opo0109b/', CC],
     bullet: ['https://esawebb.org/images/bullet-cluster/', CC],
+    iptf16geu: ['https://esahubble.org/images/heic1710c/', CC],
+    cmb: ['https://commons.wikimedia.org/wiki/File:Cosmic_Microwave_Background_(CMB).jpeg', CC],
     abell370: ['https://esahubble.org/images/heic1711a/', CC],
     venus: [
       'https://science.nasa.gov/photojournal/venus-computer-simulated-global-view-centered-at-180-degrees-east-longitude',
@@ -84,8 +87,9 @@ describe('policy SIM-022: the pictures of the objects', () => {
   });
 
   it('every object has a picture that is listed', () => {
-    for (const object of OBJECTS) expect(PICTURES, object.id).toHaveProperty(object.picture);
-    const used = new Set(OBJECTS.map((o) => o.picture));
+    for (const object of [...OBJECTS, ...LANDMARKS])
+      expect(PICTURES, object.id).toHaveProperty(object.picture);
+    const used = new Set([...OBJECTS, ...LANDMARKS].map((o) => o.picture));
     for (const id of Object.keys(PICTURES)) expect(used.has(id), `${id} is unused`).toBe(true);
   });
 

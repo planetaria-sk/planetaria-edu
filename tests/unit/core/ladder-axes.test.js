@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ASTRONOMICAL_UNIT as AU, LIGHT_YEAR as LY } from '../../../site/lib/physics/constants.js';
 import {
   DECADE_RATIO,
+  LINE_TICKS,
   SUN_PART,
   detailScale,
   distanceUnit,
@@ -13,7 +14,10 @@ import { EDGE } from '../../../site/lib/physics/ladder-data.js';
 describe('distanceUnit: au to a light year, then ly, kly, Mly, Gly (SIM-022.11)', () => {
   it('chooses the unit by the size of the distance', () => {
     const cases = [
-      [0.3844e9, 'au'],
+      [0.3844e9, 'km'],
+      [5e9, 'Mkm'],
+      [0.099 * AU, 'Mkm'],
+      [0.1 * AU, 'au'],
       [AU, 'au'],
       [0.99 * LY, 'au'],
       [LY, 'ly'],
@@ -29,6 +33,8 @@ describe('distanceUnit: au to a light year, then ly, kly, Mly, Gly (SIM-022.11)'
   });
 
   it('gives the size of the unit in metres', () => {
+    expect(distanceUnit(0.3844e9).size).toBe(1e3);
+    expect(distanceUnit(5e9).size).toBe(1e9);
     expect(distanceUnit(AU).size).toBe(AU);
     expect(distanceUnit(2 * LY).size).toBe(LY);
     expect(distanceUnit(2e3 * LY).size).toBe(1e3 * LY);
@@ -50,19 +56,45 @@ describe('lineScale: the one distance line in three parts (SIM-022.7)', () => {
     expect(scale.break.x1).toBe(near.x0);
   });
 
-  it('is linear within the Sun piece, from nothing to ten astronomical units', () => {
+  it('is linear within the Sun piece, from nothing to two astronomical units: 1 au is its middle', () => {
+    expect(SUN_PART.to).toBe(2 * AU);
     expect(scale.x(0)).toBeCloseTo(scale.parts[0].x0, 9);
     expect(scale.x(SUN_PART.to)).toBeCloseTo(scale.parts[0].x1, 9);
-    expect(scale.x(5 * AU)).toBeCloseTo((scale.parts[0].x0 + scale.parts[0].x1) / 2, 9);
+    expect(scale.x(AU)).toBeCloseTo((scale.parts[0].x0 + scale.parts[0].x1) / 2, 9);
   });
 
-  it('has equal tenfold steps from 1 ly to 1 Mly, and wider ones beyond', () => {
-    const decade = (a, b) => scale.x(b * LY) - scale.x(a * LY);
-    const tight = decade(1, 10);
-    for (let k = 0; k < 6; k++) expect(decade(10 ** k, 10 ** (k + 1))).toBeCloseTo(tight, 9);
-    expect(decade(1e6, 1e7)).toBeCloseTo(DECADE_RATIO * tight, 9);
-    expect(decade(1e7, 1e8)).toBeCloseTo(DECADE_RATIO * tight, 9);
-    expect(DECADE_RATIO).toBeGreaterThan(1);
+  it('places every tick by data: a share of the line from 1 ly to its end, the steps not equal', () => {
+    const [, near] = scale.parts;
+    const extent = scale.end - near.x0;
+    expect(LINE_TICKS[0].distance).toBe(LY);
+    expect(LINE_TICKS[0].share).toBe(0);
+    for (let i = 1; i < LINE_TICKS.length; i++) {
+      expect(LINE_TICKS[i].share).toBeGreaterThan(LINE_TICKS[i - 1].share);
+      expect(LINE_TICKS[i].distance).toBeGreaterThan(LINE_TICKS[i - 1].distance);
+    }
+    for (const tick of LINE_TICKS) {
+      expect(scale.x(tick.distance)).toBeCloseTo(near.x0 + tick.share * extent, 6);
+    }
+    // Between two ticks an object stands by the logarithm of its distance.
+    const [a, b] = [LINE_TICKS[1], LINE_TICKS[2]];
+    const d = Math.sqrt(a.distance * b.distance);
+    expect(scale.x(d)).toBeCloseTo((scale.x(a.distance) + scale.x(b.distance)) / 2, 6);
+    expect(scale.x(1e7 * LY) - scale.x(1e6 * LY)).toBeGreaterThan(
+      scale.x(1e5 * LY) - scale.x(1e4 * LY),
+    );
+  });
+
+  it('sets Proxima a small tick to the right and the Large Magellanic Cloud one to the left (owner)', () => {
+    const decades = 6 + DECADE_RATIO * Math.log10(LINE_TICKS.at(-1).distance / (1e6 * LY));
+    const equal = (distance) =>
+      (distance <= 1e6 * LY
+        ? Math.log10(distance / LY)
+        : 6 + DECADE_RATIO * Math.log10(distance / (1e6 * LY))) / decades;
+    const share = (distance) => LINE_TICKS.find((t) => t.distance === distance).share;
+    expect(share(10 * LY) - equal(10 * LY)).toBeGreaterThan(0.003);
+    expect(share(10 * LY) - equal(10 * LY)).toBeLessThan(0.012);
+    expect(share(1e5 * LY) - equal(1e5 * LY)).toBeLessThan(-0.003);
+    expect(share(1e5 * LY) - equal(1e5 * LY)).toBeGreaterThan(-0.012);
   });
 
   it('ends beyond the edge of the observable universe, so that its bar fits', () => {

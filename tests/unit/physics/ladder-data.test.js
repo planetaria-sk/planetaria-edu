@@ -1,11 +1,13 @@
 // SIM-022: the objects on the axis and the reach of the five methods. Every reference value below
 // is typed here from the source that was opened on 2026-12-07 (unless it says another date), not
 // taken from the module under test. Sources are quoted in docs/models/cosmic-distance-ladder.md.
+import { LIGHT_YEAR } from '../../../site/lib/physics/constants.js';
 import { describe, it, expect } from 'vitest';
 import {
   AXIS,
   COSMOLOGY,
   EDGE,
+  LANDMARKS,
   FURTHER_METHODS,
   H0_EARLY,
   H0_LADDER,
@@ -34,7 +36,7 @@ const distanceOf = (id) => OBJECTS.find((o) => o.id === id).distance;
 const rung = (id) => RUNGS.find((r) => r.id === id);
 
 describe('SIM-022 the objects, each on the rung of the method that measured it', () => {
-  it('has the twenty-one objects, each with a rung, a picture and two sources', () => {
+  it('has the twenty-two objects, each with a rung, a picture and two sources', () => {
     expect(OBJECT_IDS).toEqual([
       'moon',
       'venus',
@@ -52,6 +54,7 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
       'virgo',
       'sn1994d',
       'coma',
+      'iptf16geu',
       'sn1997ff',
       'quasar3c273',
       'bullet',
@@ -77,7 +80,9 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
     expect(['galcentre', 'lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(
       Array(5).fill('cepheids'),
     );
-    expect(['sn1994d', 'coma', 'sn1997ff'].map(rungOf)).toEqual(Array(3).fill('supernovae'));
+    expect(['sn1994d', 'coma', 'iptf16geu', 'sn1997ff'].map(rungOf)).toEqual(
+      Array(4).fill('supernovae'),
+    );
     expect(['quasar3c273', 'bullet', 'abell370', 'jades'].map(rungOf)).toEqual(
       Array(4).fill('redshift'),
     );
@@ -146,28 +151,46 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
   it('puts the Coma cluster at 98.5 Mpc', () => close(distanceOf('coma'), 98.5 * MPC, 1e-12));
 
   // The distance today of an object placed by its redshift, from a separate integration of the
-  // comoving distance (flat, H0 = 73.04, Omega_m = 0.315, Omega_r = 9.1e-5; Simpson's rule in
-  // ln(1 + z), 200 000 steps): 0.158339 -> 624.99 Mpc, 0.296 -> 1126.9 Mpc, 0.375 -> 1397.6 Mpc, 14.32 -> 9557.3 Mpc.
-  // The page uses Omega_r = 8.35e-5 (Gott et al. 2005): the difference is under 0.1 per cent.
-  it('puts the objects of the redshift at the distance today of their redshift', () => {
-    close(distanceOf('quasar3c273'), 624.99 * MPC, 1e-3);
-    close(distanceOf('bullet'), 1126.9 * MPC, 1e-3);
-    close(distanceOf('abell370'), 1397.6 * MPC, 1e-3);
+  // comoving distance (flat, H0 = 67.4, Omega_m = 0.315, Omega_r = 8.35e-5; Simpson's rule in
+  // ln(1 + z), 400 000 steps): 0.158339 -> 677.3 Mpc, 0.296 -> 1221.2 Mpc, 0.375 -> 1514.5 Mpc,
+  // 0.409 -> 1636.6 Mpc, 1.7 -> 4838.3 Mpc, 14.32 -> 10357.5 Mpc, 1089.92 -> 13870.2 Mpc.
+  it('puts the objects of the redshift at the distance today of their redshift, Planck 2018', () => {
+    close(distanceOf('quasar3c273'), 677.3 * MPC, 1e-3);
+    close(distanceOf('bullet'), 1221.2 * MPC, 1e-3);
+    close(distanceOf('abell370'), 1514.5 * MPC, 1e-3);
     close(distanceOf('abell370'), comovingDistance(0.375, COSMOLOGY), 1e-12);
-    close(distanceOf('jades'), 9557.3 * MPC, 1e-3);
+    close(distanceOf('iptf16geu'), 1636.6 * MPC, 1e-3);
+    close(distanceOf('sn1997ff'), 4838.3 * MPC, 1e-3);
+    close(distanceOf('jades'), 10357.5 * MPC, 1e-3);
     close(distanceOf('jades'), comovingDistance(14.32, COSMOLOGY), 1e-12);
-    close(distanceOf('sn1997ff'), comovingDistance(1.7, COSMOLOGY), 1e-12);
   });
 
-  // The edge of the observable universe: the particle horizon for the cosmology of the page,
-  // 13054 Mpc by the same separate integration (Omega_r = 9.1e-5); with the early rate 67.4,
-  // 14146 Mpc, 46.1 Gly.
-  it('computes the edge by the cosmology, and the edge for the early rate', () => {
-    close(EDGE.distance, 13054 * MPC, 2e-3);
-    close(EDGE.early, 14146 * MPC, 2e-3);
-    close(EDGE.distance, particleHorizon(COSMOLOGY), 1e-12);
-    expect(EDGE.distance).toBeLessThan(EDGE.early);
+  // The cosmic microwave background: Planck 2018 VI, arXiv:1807.06209, Table 2, column
+  // TT,TE,EE+lowE+lensing (the column of H0 = 67.4 and Omega_m = 0.315): z_* = 1089.92 +- 0.25.
+  it('places the microwave background at its redshift, just inside the edge, as a landmark', () => {
+    expect(LANDMARKS.map((l) => l.id)).toEqual(['cmb']);
+    const cmb = LANDMARKS[0];
+    expect(cmb.redshift).toBe(1089.92);
+    close(cmb.distance, 13870.2 * MPC, 1e-3);
+    close(cmb.distance, comovingDistance(1089.92, COSMOLOGY), 1e-12);
+    expect(cmb.distance).toBeGreaterThan(distanceOf('jades'));
+    expect(cmb.distance).toBeLessThan(EDGE.distance);
+    expect(cmb.source).toMatch(/^https:\/\/arxiv\.org\/abs\/1807\.06209/);
+  });
+
+  // The edge: the commonly quoted radius, 46.5 billion light years (Wikipedia, Observable
+  // universe: "about 14.26 gigaparsecs (46.5 billion light-years ...)"). The page's own cosmology
+  // gives the particle horizon, 14157 Mpc (46.17 Gly) by the same separate integration; with the
+  // rate of the ladder, 73.04, 42.6 Gly.
+  it('shows the edge as the quoted 46.5 Gly, and computes it for the cosmology and for the ladder rate', () => {
+    close(EDGE.distance, 46.5e9 * LIGHT_YEAR, 1e-12);
+    close(EDGE.computed, 14157 * MPC, 2e-3);
+    close(EDGE.computed, particleHorizon(COSMOLOGY), 1e-12);
+    close(EDGE.ladder, 42.6e9 * LIGHT_YEAR, 2e-3);
+    expect(EDGE.ladder).toBeLessThan(EDGE.computed);
+    expect(EDGE.computed).toBeLessThan(EDGE.distance);
     expect(EDGE.distance).toBeGreaterThan(distanceOf('jades'));
+    expect(EDGE.source).toMatch(/^https:\/\//);
   });
 
   it('has the axis from the Moon to a little beyond the edge, in log10 of metres', () => {
@@ -201,8 +224,8 @@ describe('SIM-022 the two published rates of expansion and the peak brightness',
     expect(PEAK_MAGNITUDE).toEqual({ value: -19.253, error: 0.027 });
   });
 
-  it('turns the ladder rate into 1 / s for the cosmology, with the matter density 0.315 of Planck', () => {
-    close(COSMOLOGY.h0, (73.04 * 1000) / MPC, 1e-12);
+  it('turns the rate of Planck into 1 / s for the one cosmology of the page, with the matter density 0.315', () => {
+    close(COSMOLOGY.h0, (67.4 * 1000) / MPC, 1e-12);
     expect(COSMOLOGY.omegaM).toBe(0.315);
     expect(MEGAPARSEC).toBe(MPC);
   });
@@ -324,6 +347,7 @@ describe('SIM-022 the published redshifts of the objects', () => {
     expect(z('quasar3c273')).toBe(0.158339);
     expect(z('bullet')).toBe(0.296);
     expect(z('abell370')).toBe(0.375);
+    expect(z('iptf16geu')).toBe(0.409);
     expect(z('sn1997ff')).toBe(1.7);
     expect(z('jades')).toBe(14.32);
     expect(z('coma')).toBeUndefined();
