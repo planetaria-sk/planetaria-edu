@@ -126,7 +126,7 @@ describe('policy SIM-022: the pictures of the objects', () => {
           expect(entry.attribution).toContain(picture.credit);
           expect(entry.source_url).toBe(picture.page);
           expect(entry.licence.name).toBe(picture.licence);
-          expect(entry.verified.date).toBe('2026-12-07');
+          expect(entry.verified.date).toMatch(/^2026-12-0[78]$/);
         } else {
           expect(id).toMatch(/^drawing-/);
           expect(entry.class).toBe('original');

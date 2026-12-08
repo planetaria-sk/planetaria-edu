@@ -2,7 +2,7 @@
 // in the visitor's format. All come from the data of the page. Keys are those of the locale file.
 import { ZOOM_SPAN } from '../../lib/render/ladder-scene.js';
 import { LIGHT_YEAR } from '../../lib/physics/constants.js';
-import { COSMOLOGY, EDGE, H0_EARLY, H0_LADDER } from '../../lib/physics/ladder-data.js';
+import { COSMOLOGY, EDGE, H0_EARLY, H0_LADDER, MEGAPARSEC } from '../../lib/physics/ladder-data.js';
 
 /**
  * @param {(value: number, decimals: number) => string} formatNumber
@@ -26,11 +26,13 @@ export function sentenceValues(formatNumber) {
       earlyError: formatNumber(H0_EARLY.error, 1),
     },
     'sim022.explain.cosmology': {
-      h0: formatNumber(H0_LADDER.value, 2),
+      h0: formatNumber(COSMOLOGY.h0 * (MEGAPARSEC / 1000), 1),
       matter: formatNumber(COSMOLOGY.omegaM, 3),
       radiation: `${formatNumber(COSMOLOGY.omegaR * 1e5, 2)} × 10⁻⁵`,
-      early: gly(EDGE.early),
       edge: gly(EDGE.distance),
+      computed: gly(EDGE.computed),
+      ladderRate: formatNumber(H0_LADDER.value, 2),
+      ladderEdge: gly(EDGE.ladder),
     },
   };
 }

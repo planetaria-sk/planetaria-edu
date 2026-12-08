@@ -1,0 +1,32 @@
+{
+  "id": "ladder-cmb",
+  "title": "Temperature map of the cosmic microwave background measured by the Planck spacecraft (reduced copy)",
+  "class": "third-party-adapted",
+  "kind": "image",
+  "institution": "ESA and the Planck Collaboration",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Cosmic_Microwave_Background_(CMB).jpeg",
+  "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Cosmic_Microwave_Background_%28CMB%29.jpeg",
+  "attribution": "ESA and the Planck Collaboration",
+  "licence": {
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "permissions": {
+    "educational": "yes",
+    "promotional": "with-conditions",
+    "modification": "with-conditions",
+    "localisation": "yes",
+    "animation": "with-conditions",
+    "redistribution": "yes"
+  },
+  "restrictions": "The Wikimedia Commons file page states Creative Commons Attribution 4.0 International, author ESA and the Planck Collaboration, source NSF NOIRLab; the NOIRLab logo is not used. False colour; the picture is a map of tiny temperature differences of microwaves over the whole sky. Cropped to 900 x 900 pixels of the middle of the 2649 x 1325 pixel map, which shows no empty corner, and reduced to 192 x 192 pixels.",
+  "verified": {
+    "date": "2026-12-08",
+    "by": "Planetaria.sk"
+  },
+  "file": {
+    "path": "site/assets/images/ladder-cmb.jpg",
+    "tier": "repository",
+    "sha256": "270bd4cc90742d52a45983e01fe822e66454a12838a1a38e2541695b1dfe9ddd"
+  }
+}

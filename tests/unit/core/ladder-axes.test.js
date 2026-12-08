@@ -104,7 +104,7 @@ describe('lineScale: the one distance line in three parts (SIM-022.7)', () => {
   });
 
   it('keeps every position increasing with the distance', () => {
-    const ds = [0, AU, 9 * AU, LY, 4 * LY, 1e3 * LY, 2e6 * LY, 1e9 * LY, EDGE.distance];
+    const ds = [0, AU, 1.9 * AU, LY, 4 * LY, 1e3 * LY, 2e6 * LY, 1e9 * LY, EDGE.distance];
     const xs = ds.map((d) => scale.x(d));
     for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1]);
   });

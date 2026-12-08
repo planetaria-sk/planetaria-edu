@@ -5,8 +5,9 @@
  * text and all pictures of the objects are in the DOM layer of the page, which places them by
  * these layouts; nothing here writes text.
  */
-import { detailScale, lineScale } from '../core/ladder-axes.js';
-import { OBJECTS, RUNGS } from '../physics/ladder-data.js';
+import { SUN_PART, detailScale, lineScale } from '../core/ladder-axes.js';
+import { DETAIL_END, DETAIL_TICKS, LANDMARKS, OBJECTS, RUNGS } from '../physics/ladder-data.js';
+import { LIGHT_YEAR } from '../physics/constants.js';
 import { assignRows, boxesOf } from './ladder-rows.js';
 
 /** The colours of the five rungs, in the order of the ladder. */
@@ -133,7 +134,10 @@ const placeRows = (boxes, rows, rowHeight) =>
 export function whereLayout(state, width, picture = pictureFor(width)) {
   const scale = lineScale(width);
   const labelWidth = labelWidthFor(width);
-  const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
+  const places = [...state.where.objects, ...LANDMARKS].map((one) => ({
+    id: one.id,
+    x: scale.x(one.distance),
+  }));
   const assignment = assignRows(places, width, labelWidth, true, picture + 4);
   const rows = assignment.count;
   const rowHeight = rowHeightFor(labelWidth, picture);
@@ -168,10 +172,13 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
         { id: 'near', x: nearPart.x0 + 4, y: noteY, align: 'left' },
         { id: 'far', x: farPart.x0 + 6, y: noteY, align: 'left' },
       ];
+  // The piece of the Sun holds up to two astronomical units: a strip that goes further ends there.
+  const place = (/** @type {number} */ d) =>
+    d > SUN_PART.to && d < LIGHT_YEAR ? scale.parts[0].x1 : scale.x(d);
   const strips = RUNGS.map((rung, index) => ({
     id: rung.id,
-    x0: scale.x(rung.from),
-    x1: scale.x(rung.to),
+    x0: place(rung.from),
+    x1: place(rung.to),
     y: stripsY + index * (STRIP + STRIP_GAP),
     height: STRIP,
   }));
@@ -212,9 +219,11 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
 export function detailLayout(detail, width, picture = pictureFor(width)) {
   const from = /** @type {number} */ (detail.from);
   const to = /** @type {number} */ (detail.to);
-  const scale = detailScale({ from, to }, width);
+  const ticks = /** @type {Record<string, any>} */ (DETAIL_TICKS)[detail.id];
+  const end = /** @type {Record<string, number>} */ (DETAIL_END)[detail.id];
+  const scale = detailScale({ from, to, ticks, end }, width);
   const labelWidth = labelWidthFor(width);
-  const mine = OBJECTS.filter((one) => one.rung === detail.id);
+  const mine = [...OBJECTS, ...LANDMARKS].filter((one) => one.rung === detail.id);
   const places = mine.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
   const assignment = assignRows(places, width, labelWidth, true, picture + 4);
   const rows = assignment.count;
@@ -230,7 +239,12 @@ export function detailLayout(detail, width, picture = pictureFor(width)) {
   const stacked = width < DETAIL_STACK_BELOW;
   const notes = [
     { id: 'near', x: 4, y: axisY + 34, align: 'left' },
-    { id: 'far', x: width - 4, y: axisY + (stacked ? 50 : 34), align: 'right' },
+    {
+      id: end === undefined ? 'far' : 'edge',
+      x: width - 4,
+      y: axisY + (stacked ? 50 : 34),
+      align: 'right',
+    },
   ];
   return {
     width,
@@ -242,6 +256,7 @@ export function detailLayout(detail, width, picture = pictureFor(width)) {
     rows,
     boxes,
     squeezed,
+    rightStrip: end === undefined,
     axisY,
     notes,
   };
@@ -333,7 +348,7 @@ export function drawDetail(ctx, layout, color = COLORS.cepheids) {
   const { width, scale, axisY } = layout;
   ctx.clearRect(0, 0, width, layout.height);
   hatched(ctx, scale.left.x0, scale.left.x1, axisY - 7, 14);
-  hatched(ctx, scale.right.x0, scale.right.x1, axisY - 7, 14);
+  if (layout.rightStrip) hatched(ctx, scale.right.x0, scale.right.x1, axisY - 7, 14);
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 1.5;
   ctx.beginPath();

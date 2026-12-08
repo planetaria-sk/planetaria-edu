@@ -44,7 +44,7 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
     it(`no label lies on another, and no line runs through one, at ${width} px`, () => {
       const layout = whereLayout(computeState({ view: 'where' }), width);
       const { boxes } = layout;
-      expect(boxes).toHaveLength(7);
+      expect(boxes).toHaveLength(8); // the seven objects and the microwave background
       for (const a of boxes) {
         expect(a.x0, a.id).toBeGreaterThanOrEqual(0);
         expect(a.x1, a.id).toBeLessThanOrEqual(width);
@@ -132,7 +132,7 @@ describe('SIM-022.4 view 1: the detail of a rung', () => {
         for (const dot of layout.squeezed) {
           expect(dot.x < layout.scale.core.x0 || dot.x > layout.scale.core.x1).toBe(true);
         }
-        expect(layout.squeezed.length + layout.boxes.length).toBeLessThanOrEqual(21);
+        expect(layout.squeezed.length + layout.boxes.length).toBeLessThanOrEqual(23);
         expect(layout.squeezed.length).toBeGreaterThan(0);
       });
     }

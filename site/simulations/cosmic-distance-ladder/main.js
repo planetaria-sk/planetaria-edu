@@ -12,6 +12,7 @@ import {
   EDGE,
   FURTHER_METHODS,
   MEGAPARSEC,
+  LANDMARKS,
   OBJECTS,
   RUNGS,
   RUNG_IDS,
@@ -96,9 +97,10 @@ function timeText(seconds) {
 function tickNode(/** @type {number} */ distance) {
   const unit = distanceUnit(distance);
   const n = distance / unit.size;
-  const decimals = n < 1 ? Math.round(-Math.log10(n)) : 0;
+  const rounded = Number(n.toPrecision(3));
+  const decimals = n < 1 ? Math.round(-Math.log10(n)) : Number.isInteger(rounded) ? 0 : 1;
   return el('span', {}, [
-    `${formatNumber(Number(n.toPrecision(3)), decimals)}${NO_BREAK}`,
+    `${formatNumber(rounded, decimals)}${NO_BREAK}`,
     el('abbr', { title: say(`unit.full.${unit.name}`), text: say(`unit.${unit.name}`) }),
   ]);
 }
@@ -120,7 +122,7 @@ const objectDistance = (/** @type {{ distance: number, redshift?: number }} */ o
     : distanceText(one.distance);
 const rungName = (/** @type {string} */ id) => say(`rung.${id}`);
 const byId = (/** @type {string} */ id) =>
-  /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id));
+  /** @type {(typeof OBJECTS)[number]} */ ([...OBJECTS, ...LANDMARKS].find((one) => one.id === id));
 
 /** @param {string} pictureId @param {string} name @param {number} size */
 function pictureNode(pictureId, name, size) {
@@ -531,6 +533,26 @@ function buildWhereOverlay(overlay, layout) {
   whereParts = {};
   for (const box of layout.boxes) {
     const name = objectName(box.id);
+    if (LANDMARKS.some((landmark) => landmark.id === box.id)) {
+      // A landmark: the sliders do not move it, so it has no bar and no enlarged strip.
+      overlay.append(
+        el(
+          'div',
+          {
+            class: 'otext body-label',
+            'data-testid': `where-${box.id}`,
+            'data-align': box.align,
+            style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
+          },
+          [...nameNodes(box.id), el('span', { class: 'dist', text: objectDistance(byId(box.id)) })],
+        ),
+      );
+      const landmark = pictureNode(byId(box.id).picture, name, layout.picture);
+      landmark.style.left = `${box.x - layout.picture / 2}px`;
+      landmark.style.top = `${box.y1 - layout.picture - 2}px`;
+      overlay.append(landmark);
+      continue;
+    }
     const text = el('div', {
       class: 'otext body-label',
       'data-testid': `where-${box.id}`,
@@ -731,7 +753,14 @@ new ResizeObserver(() => {
 
 // ---- Sources and credits ----
 find('#sources').append(
-  ...OBJECTS.map((one) =>
+  ...[
+    ...OBJECTS,
+    ...LANDMARKS.map((one) => ({
+      id: one.id,
+      distanceSource: one.source,
+      methodSource: one.source,
+    })),
+  ].map((one) =>
     el('li', {}, [
       `${say('sources.line', { name: objectName(one.id) })}: `,
       el('a', { href: one.distanceSource, text: say('captions.source') }),
@@ -742,7 +771,7 @@ find('#sources').append(
   el('li', { text: say('sources.rates') }),
 );
 const usedBy = new Map();
-for (const one of OBJECTS) {
+for (const one of [...OBJECTS, ...LANDMARKS]) {
   usedBy.set(one.picture, [...(usedBy.get(one.picture) ?? []), objectName(one.id)]);
 }
 find('#pictures').append(

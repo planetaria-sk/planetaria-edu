@@ -192,9 +192,11 @@ describe('SIM-022.12 the light travel time beside a distance today', () => {
     expect(travelTime('coma')).toBeNull();
     const years = (id) => travelTime(id) / (365.25 * 86400);
     // Light from z = 14.32 left about 290 million years after the beginning (ESA/Webb), so it
-    // travelled all but that of the age of the universe, 12.8 Gyr for the rate of the ladder.
-    expect(years('jades')).toBeGreaterThan(12.3e9);
-    expect(years('jades')).toBeLessThan(13.1e9);
+    // travelled all but that of the age of the universe, 13.5 Gyr for Planck (age 13.797 Gyr).
+    expect(years('jades')).toBeGreaterThan(13.3e9);
+    expect(years('jades')).toBeLessThan(13.8e9);
+    expect(years('cmb')).toBeGreaterThan(13.7e9);
+    expect(years('cmb')).toBeLessThan(13.8e9);
     expect(years('quasar3c273')).toBeGreaterThan(1.8e9);
     expect(years('quasar3c273')).toBeLessThan(2.1e9);
     expect(years('quasar3c273')).toBeLessThan(years('bullet'));

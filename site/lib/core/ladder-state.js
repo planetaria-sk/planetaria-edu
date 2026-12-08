@@ -20,6 +20,9 @@ import {
   COSMOLOGY,
   EDGE,
   FURTHER_METHODS,
+  H0_LADDER,
+  LANDMARKS,
+  MEGAPARSEC,
   OBJECTS,
   PEAK_MAGNITUDE,
   REDSHIFTS,
@@ -38,6 +41,9 @@ import {
   roundTripTime,
 } from '../physics/ladder.js';
 import { presetParameters } from './cepheid-state.js';
+
+/** The rate of expansion the ladder finds, 1/s: the method of the redshift rung (the page computes other distances with Planck). */
+const LADDER_RATE = (H0_LADDER.value * 1000) / MEGAPARSEC;
 
 /** The page opens on the ladder with the Cepheids chosen, as the owner decided (SIM-022.3). */
 export const DEFAULTS = Object.freeze({
@@ -66,7 +72,7 @@ const STARTS = Object.freeze(
 
 /** @param {string} id */
 function objectOf(id) {
-  const found = OBJECTS.find((one) => one.id === id);
+  const found = [...OBJECTS, ...LANDMARKS].find((one) => one.id === id);
   if (!found) throw new RangeError(`unknown object "${id}"`);
   return found;
 }
@@ -140,8 +146,9 @@ function makeExamples() {
     redshift: Object.freeze({
       z,
       speed,
-      h0: COSMOLOGY.h0,
-      distance: distanceFromRedshift(z, COSMOLOGY.h0),
+      // The worked example of the method uses the rate that the ladder measures.
+      h0: LADDER_RATE,
+      distance: distanceFromRedshift(z, LADDER_RATE),
       full: comovingDistance(z, COSMOLOGY),
     }),
   });
@@ -192,7 +199,7 @@ export function computeState({
         to: reach.to,
         calibratedBy: index > 0 ? RUNG_IDS[index - 1] : null,
         calibrates: index < RUNG_IDS.length - 1 ? RUNG_IDS[index + 1] : null,
-        objects: OBJECTS.filter((one) => one.rung === rung).map((one) => one.id),
+        objects: [...OBJECTS, ...LANDMARKS].filter((one) => one.rung === rung).map((one) => one.id),
       };
 
   /** @param {number} distance @param {number} percent */

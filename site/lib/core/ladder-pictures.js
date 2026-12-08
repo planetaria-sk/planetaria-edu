@@ -165,6 +165,22 @@ export const PICTURES = Object.freeze({
     licence: 'Creative Commons Attribution 4.0 International',
     shows: true,
   }),
+  iptf16geu: Object.freeze({
+    file: 'ladder-iptf16geu.jpg',
+    kind: 'photo',
+    credit: 'ESA/Hubble, NASA',
+    page: 'https://esahubble.org/images/heic1710c/',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
+  cmb: Object.freeze({
+    file: 'ladder-cmb.jpg',
+    kind: 'photo',
+    credit: 'ESA and the Planck Collaboration',
+    page: 'https://commons.wikimedia.org/wiki/File:Cosmic_Microwave_Background_(CMB).jpeg',
+    licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
+  }),
   'drawing-star': Object.freeze({
     file: 'ladder-drawing-star.svg',
     kind: 'drawing',

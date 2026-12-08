@@ -272,22 +272,22 @@ describe('SIM-022 the five rungs and their reach', () => {
 
   // Delta Cephei, the nearest Cepheid among the stars of the page on parallax: 3.5551 mas.
   // Riess et al. 2022: "Cepheids in the hosts of 42 SNe Ia ... at z<0.01".
-  it('Cepheids: from the nearest calibrator, delta Cephei, to the hosts at z = 0.01, 41 Mpc', () => {
+  it('Cepheids: from the nearest calibrator, delta Cephei, to the hosts at z = 0.01, 44 Mpc', () => {
     close(rung('cepheids').from, PARSEC / 3.5551e-3, 1e-9);
-    close(rung('cepheids').to, 40.95 * MPC, 1e-3);
+    close(rung('cepheids').to, 44.37 * MPC, 1e-3);
   });
 
   // Brout et al. 2022, arXiv:2202.04077: "Type Ia supernovae (SNe Ia) ranging in redshift from
   // z=0.001 to 2.26".
   it('supernovae of type Ia: from z = 0.001 to z = 2.26', () => {
-    close(rung('supernovae').from, 4.1035 * MPC, 1e-3);
-    close(rung('supernovae').to, 5234 * MPC, 1e-3);
+    close(rung('supernovae').from, 4.4469 * MPC, 1e-3);
+    close(rung('supernovae').to, 5671.0 * MPC, 1e-3);
   });
 
   // Riess et al. 2022: the SNe of the Hubble flow "at 0.0233 < z < 0.15"; the farthest redshift
   // measured by a spectrum, z=14.32 (Carniani et al. 2024).
   it('the redshift with the law of Hubble: from z = 0.0233 to z = 14.32', () => {
-    close(rung('redshift').from, 95.1 * MPC, 2e-3);
+    close(rung('redshift').from, 103.1 * MPC, 2e-3);
     expect(rung('redshift').to).toBe(distanceOf('jades'));
     expect(REDSHIFTS).toEqual({
       supernovaeFirst: 0.001,

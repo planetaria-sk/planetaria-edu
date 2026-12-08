@@ -5,7 +5,7 @@
  * given. docs/models/cosmic-distance-ladder.md quotes the sentence or table entry of each.
  * SI units: distances in metres.
  */
-import { ASTRONOMICAL_UNIT, PARSEC } from './constants.js';
+import { ASTRONOMICAL_UNIT, LIGHT_YEAR, PARSEC } from './constants.js';
 import { comovingDistance, particleHorizon } from './flat-cosmology.js';
 import { PLACES } from './places.js';
 import { distanceOfParallax } from './parallax.js';
@@ -20,14 +20,13 @@ export const H0_LADDER = Object.freeze({ value: 73.04, error: 1.04 });
 export const H0_EARLY = Object.freeze({ value: 67.4, error: 0.5 });
 
 /**
- * The cosmology that turns a redshift into a distance today on this page: flat, the rate of the
- * ladder, 1/s, the density of matter of Planck 2018 results VI (0.315 +- 0.007) and the density of
- * radiation of Gott et al. 2005, arXiv:astro-ph/0310571 (8.35e-5, "Omega_r"), which matters only
- * for the edge of the observable universe. The distance of a far object depends on it; with the
- * early rate it would be 8 per cent greater.
+ * The one cosmology of the page, used for every distance computed from a redshift: Planck 2018
+ * results VI (arXiv:1807.06209): flat, H0 = 67.4 +- 0.5 km/s/Mpc, Omega_m = 0.315 +- 0.007 (both in
+ * the abstract), with the density of radiation of Gott et al. 2005, arXiv:astro-ph/0310571
+ * (8.35e-5, "Omega_r"), which matters only for the edge of the observable universe. 1/s.
  */
 export const COSMOLOGY = Object.freeze({
-  h0: (H0_LADDER.value * 1000) / MEGAPARSEC,
+  h0: (H0_EARLY.value * 1000) / MEGAPARSEC,
   omegaM: 0.315,
   omegaR: 8.35e-5,
 });
@@ -65,16 +64,17 @@ const KPC = 1e3 * PARSEC;
 const NASA = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 
 /**
- * The edge of the observable universe: the particle horizon, computed for the cosmology of the page
- * and, for comparison, for the early rate (Davis and Lineweaver 2004, astro-ph/0310808).
+ * The edge of the observable universe, shown as the commonly quoted 46.5 billion light years
+ * (owner's decision; Wikipedia, "Observable universe": "about 14.26 gigaparsecs (46.5 billion
+ * light-years or 4.40x10^26 m)"). `computed` is the particle horizon of the cosmology of the page
+ * (Davis and Lineweaver 2004, astro-ph/0310808); `ladder` the same with the rate of the ladder.
  */
 export const EDGE = Object.freeze({
-  distance: particleHorizon(COSMOLOGY),
-  early: particleHorizon({
-    ...COSMOLOGY,
-    h0: (H0_EARLY.value * 1000) / MEGAPARSEC,
-  }),
-  source: 'https://arxiv.org/abs/astro-ph/0310808',
+  distance: 46.5e9 * LIGHT_YEAR,
+  computed: particleHorizon(COSMOLOGY),
+  ladder: particleHorizon({ ...COSMOLOGY, h0: (H0_LADDER.value * 1000) / MEGAPARSEC }),
+  source: 'https://en.wikipedia.org/wiki/Observable_universe',
+  computedSource: 'https://arxiv.org/abs/astro-ph/0310808',
 });
 
 /** The axis, log10 of metres: from a little inside the Moon to a little beyond the edge. */
@@ -233,6 +233,15 @@ export const OBJECTS = Object.freeze([
     'https://arxiv.org/abs/2409.14546',
   ),
   object(
+    'iptf16geu',
+    'supernovae',
+    toDistance(0.409),
+    'iptf16geu',
+    'https://arxiv.org/abs/1611.00014',
+    'https://arxiv.org/abs/1611.00014',
+    0.409,
+  ),
+  object(
     'sn1997ff',
     'supernovae',
     toDistance(1.7),
@@ -279,6 +288,23 @@ export const OBJECTS = Object.freeze([
   ),
 ]);
 export const OBJECT_IDS = Object.freeze(OBJECTS.map((one) => one.id));
+
+/**
+ * A landmark stands on an axis like an object but is no object of a rung: the sliders do not move
+ * it. The cosmic microwave background is the surface the earliest light comes from, at the redshift
+ * of Planck 2018 VI, Table 2, column TT,TE,EE+lowE+lensing (the column of H0 = 67.4): z_* =
+ * 1089.92 +- 0.25, at the distance today that the cosmology of the page gives.
+ */
+export const LANDMARKS = Object.freeze([
+  Object.freeze({
+    id: 'cmb',
+    rung: 'redshift',
+    distance: toDistance(1089.92),
+    picture: 'cmb',
+    redshift: 1089.92,
+    source: 'https://arxiv.org/abs/1807.06209',
+  }),
+]);
 
 /** Three further methods, beside the ladder and independent of it (SIM-022.2). */
 export const FURTHER_METHODS = Object.freeze([
@@ -353,3 +379,49 @@ export const UNCERTAINTY = Object.freeze({
   supernovae: start(percentOfMagnitudes(PEAK_MAGNITUDE.error), true),
   redshift: start(0.5, false),
 });
+
+/**
+ * The ticks of the axis of the detail of each rung, as data (SIM-022.4): a round distance and its
+ * position as a share of the width of the axis, from the first of the rung (0) to its last (1). The
+ * steps between ticks are not equally wide: the owner set the positions so that the pictures are
+ * spread evenly. An object stands between its two neighbouring ticks by the logarithm of its
+ * distance. Round distances: au = astronomical unit, ly = light year.
+ */
+const tick = (/** @type {number} */ distance, /** @type {number} */ share) =>
+  Object.freeze({ distance, share });
+const au = (/** @type {number} */ n) => n * ASTRONOMICAL_UNIT;
+const ly = (/** @type {number} */ n) => n * LIGHT_YEAR;
+export const DETAIL_TICKS = Object.freeze({
+  radar: Object.freeze([tick(au(0.01), 0.165), tick(au(0.1), 0.26), tick(au(1), 0.726)]),
+  parallax: Object.freeze([
+    tick(ly(10), 0.105),
+    tick(ly(100), 0.294),
+    tick(ly(500), 0.4825),
+    tick(ly(1e3), 0.671),
+    tick(ly(1e4), 0.954),
+  ]),
+  cepheids: Object.freeze([
+    tick(ly(1e3), 0.007),
+    tick(ly(1e4), 0.104),
+    tick(ly(1e5), 0.305),
+    tick(ly(1e6), 0.5),
+    tick(ly(1e7), 0.697),
+    tick(ly(1e8), 0.896),
+  ]),
+  supernovae: Object.freeze([
+    tick(ly(5e7), 0.03),
+    tick(ly(1e8), 0.24),
+    tick(ly(1e9), 0.56),
+    tick(ly(1e10), 0.88),
+  ]),
+  redshift: Object.freeze([
+    tick(ly(1e9), 0.06),
+    tick(ly(2e9), 0.2),
+    tick(ly(4e9), 0.37),
+    tick(ly(5e9), 0.51),
+    tick(ly(1e10), 0.68),
+    tick(ly(3e10), 0.83),
+  ]),
+});
+/** Where a rung's axis ends, if not at its last object: the redshift axis runs to the edge. */
+export const DETAIL_END = Object.freeze({ redshift: EDGE.distance });
