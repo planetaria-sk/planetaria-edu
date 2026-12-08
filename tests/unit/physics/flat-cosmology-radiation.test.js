@@ -80,3 +80,31 @@ describe('the age of the universe and the light travel time (SIM-022.12)', () =>
     expect(() => cosmicAge(1, { ...planck, omegaR: 0 })).toThrow(RangeError);
   });
 });
+
+// The density of radiation from the temperature of the microwave background, SIM-022: photons
+// (Stefan-Boltzmann, rho = 4 sigma T^4 / c^3) and the neutrinos of the standard model (7/8 (4/11)^(4/3)
+// per species). Reference: omega_gamma = Omega_gamma h^2 = 2.473e-5 for T0 = 2.7255 K, from a separate
+// computation with CODATA 2022 sigma = 5.670374419e-8 and G = 6.67430e-11 (Python, double precision):
+// Omega_gamma = 5.4438e-5 at h = 0.674; 1 + 0.22711 * 3.046 = 1.69177; Omega_r = 9.2096e-5.
+describe('SIM-022 the density of radiation of the page', () => {
+  const H0 = (67.4 * 1000) / 3.0856775814913673e22;
+  it('is 9.21e-5 for H0 = 67.4, T0 = 2.7255 K and N_eff = 3.046', () => {
+    const r = radiationDensity({ h0: H0, temperature: 2.7255, neutrinos: 3.046 });
+    expect(r.photons).toBeCloseTo(5.4438e-5, 8);
+    expect(r.photons * 0.674 ** 2).toBeCloseTo(2.473e-5, 8);
+    expect(r.total).toBeCloseTo(9.2096e-5, 8);
+  });
+  it('has no neutrinos at N_eff = 0 and grows as T^4 and as 1 / H0^2', () => {
+    const base = radiationDensity({ h0: H0, temperature: 2.7255, neutrinos: 0 });
+    expect(base.total).toBe(base.photons);
+    const hot = radiationDensity({ h0: H0, temperature: 2 * 2.7255, neutrinos: 0 });
+    expect(hot.total / base.total).toBeCloseTo(16, 10);
+    const fast = radiationDensity({ h0: 2 * H0, temperature: 2.7255, neutrinos: 0 });
+    expect(base.total / fast.total).toBeCloseTo(4, 10);
+  });
+  it('refuses what is not a temperature, a rate or a number of species', () => {
+    expect(() => radiationDensity({ h0: 0, temperature: 2.7, neutrinos: 3 })).toThrow(RangeError);
+    expect(() => radiationDensity({ h0: H0, temperature: -1, neutrinos: 3 })).toThrow(RangeError);
+    expect(() => radiationDensity({ h0: H0, temperature: 2.7, neutrinos: -1 })).toThrow(RangeError);
+  });
+});

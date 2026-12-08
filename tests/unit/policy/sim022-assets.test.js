@@ -33,7 +33,7 @@ describe('policy SIM-022: the pictures of the objects', () => {
     coma: ['https://commons.wikimedia.org/wiki/File:Coma_cluster_from_Estonia.jpg', CC],
     sn1997ff: ['https://esahubble.org/images/opo0109b/', CC],
     bullet: ['https://esawebb.org/images/bullet-cluster/', CC],
-    iptf16geu: ['https://esahubble.org/images/heic1710c/', CC],
+    sn1997cj: ['https://esahubble.org/images/opo9802a/', CC],
     cmb: ['https://commons.wikimedia.org/wiki/File:Cosmic_Microwave_Background_(CMB).jpeg', CC],
     abell370: ['https://esahubble.org/images/heic1711a/', CC],
     venus: [

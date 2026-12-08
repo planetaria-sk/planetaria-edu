@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import {
   AXIS,
   COSMOLOGY,
+  RADIATION,
   EDGE,
   LANDMARKS,
   FURTHER_METHODS,
@@ -54,7 +55,7 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
       'virgo',
       'sn1994d',
       'coma',
-      'iptf16geu',
+      'sn1997cj',
       'sn1997ff',
       'quasar3c273',
       'bullet',
@@ -80,7 +81,7 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
     expect(['galcentre', 'lmc', 'andromeda', 'm101', 'virgo'].map(rungOf)).toEqual(
       Array(5).fill('cepheids'),
     );
-    expect(['sn1994d', 'coma', 'iptf16geu', 'sn1997ff'].map(rungOf)).toEqual(
+    expect(['sn1994d', 'coma', 'sn1997cj', 'sn1997ff'].map(rungOf)).toEqual(
       Array(4).fill('supernovae'),
     );
     expect(['quasar3c273', 'bullet', 'abell370', 'jades'].map(rungOf)).toEqual(
@@ -96,9 +97,16 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
     }
   });
 
-  // The owner's value, 384 000 km, a round figure close to the time-averaged distance between Earth
-  // and Moon centres, 385 000.6 km (Murphy 2013, arXiv:1309.6294).
-  it('puts the Moon at 384 000 km', () => close(distanceOf('moon'), 384000e3, 1e-12));
+  // NSSDC Moon Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html, last
+  // updated 11 January 2024), orbital parameters: "Semimajor axis (10^6 km) 0.3844".
+  it('puts the Moon at its mean orbital radius, 384 400 km, with the source of NSSDC', () => {
+    close(distanceOf('moon'), 384400e3, 1e-12);
+    const moon = OBJECTS.find((o) => o.id === 'moon');
+    expect(moon.distanceSource).toBe(
+      'https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html',
+    );
+    expect(moon.methodSource).toBe('https://arxiv.org/abs/1309.6294');
+  });
   // IAU 2012 Resolution B2: 1 au = 149 597 870 700 m, exact.
   it('puts the Sun at 1 au', () => expect(distanceOf('sun')).toBe(149597870700));
   // NASA Saturn Fact Sheet: "Semimajor axis (AU) 9.53707032".
@@ -150,18 +158,31 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
   // Scolnic et al. 2025, arXiv:2409.14546: "D_Coma=98.5+-2.2 Mpc".
   it('puts the Coma cluster at 98.5 Mpc', () => close(distanceOf('coma'), 98.5 * MPC, 1e-12));
 
+  // Riess et al. 1998, arXiv:astro-ph/9805201, Table 5 (MLCS fits of the high-z SNe Ia), row
+  // "1997cj 0.50 23.19(0.11) 23.29(0.12) -0.04(0.11) 0.00 42.40(0.17)": z = 0.50, mu_0 = 42.40.
+  // The luminosity distance 10^((42.40 + 5) / 5) pc = 3019.95 Mpc; the distance today of a flat
+  // universe is that divided by 1 + z, 2013.30 Mpc (6.5665 Gly): no cosmology enters.
+  it('puts SN 1997cj at the distance today that its distance modulus gives, 2013.3 Mpc', () => {
+    close(distanceOf('sn1997cj'), 2013.3 * MPC, 1e-5);
+    const one = OBJECTS.find((o) => o.id === 'sn1997cj');
+    expect(one.rung).toBe('supernovae');
+    expect(one.distanceSource).toBe('https://arxiv.org/abs/astro-ph/9805201');
+    expect(OBJECTS.find((o) => o.id === 'iptf16geu')).toBeUndefined();
+    expect(distanceOf('sn1997cj')).toBeGreaterThan(1e9 * LIGHT_YEAR);
+    expect(distanceOf('sn1997cj')).toBeLessThan(1e10 * LIGHT_YEAR);
+  });
+
   // The distance today of an object placed by its redshift, from a separate integration of the
-  // comoving distance (flat, H0 = 67.4, Omega_m = 0.315, Omega_r = 8.35e-5; Simpson's rule in
+  // comoving distance (flat, H0 = 67.4, Omega_m = 0.315, Omega_r = 9.21e-5; Simpson's rule in
   // ln(1 + z), 400 000 steps): 0.158339 -> 677.3 Mpc, 0.296 -> 1221.2 Mpc, 0.375 -> 1514.5 Mpc,
-  // 0.409 -> 1636.6 Mpc, 1.7 -> 4838.3 Mpc, 14.32 -> 10357.5 Mpc, 1089.92 -> 13870.2 Mpc.
+  // 1.7 -> 4838.3 Mpc, 14.32 -> 10357.0 Mpc, 1089.92 -> 13864.3 Mpc.
   it('puts the objects of the redshift at the distance today of their redshift, Planck 2018', () => {
     close(distanceOf('quasar3c273'), 677.3 * MPC, 1e-3);
     close(distanceOf('bullet'), 1221.2 * MPC, 1e-3);
     close(distanceOf('abell370'), 1514.5 * MPC, 1e-3);
     close(distanceOf('abell370'), comovingDistance(0.375, COSMOLOGY), 1e-12);
-    close(distanceOf('iptf16geu'), 1636.6 * MPC, 1e-3);
     close(distanceOf('sn1997ff'), 4838.3 * MPC, 1e-3);
-    close(distanceOf('jades'), 10357.5 * MPC, 1e-3);
+    close(distanceOf('jades'), 10357.0 * MPC, 1e-3);
     close(distanceOf('jades'), comovingDistance(14.32, COSMOLOGY), 1e-12);
   });
 
@@ -171,7 +192,7 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
     expect(LANDMARKS.map((l) => l.id)).toEqual(['cmb']);
     const cmb = LANDMARKS[0];
     expect(cmb.redshift).toBe(1089.92);
-    close(cmb.distance, 13870.2 * MPC, 1e-3);
+    close(cmb.distance, 13864.3 * MPC, 1e-3);
     close(cmb.distance, comovingDistance(1089.92, COSMOLOGY), 1e-12);
     expect(cmb.distance).toBeGreaterThan(distanceOf('jades'));
     expect(cmb.distance).toBeLessThan(EDGE.distance);
@@ -180,11 +201,11 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
 
   // The edge: the commonly quoted radius, 46.5 billion light years (Wikipedia, Observable
   // universe: "about 14.26 gigaparsecs (46.5 billion light-years ...)"). The page's own cosmology
-  // gives the particle horizon, 14157 Mpc (46.17 Gly) by the same separate integration; with the
+  // gives the particle horizon, 14144.4 Mpc (46.13 Gly) by the same separate integration; with the
   // rate of the ladder, 73.04, 42.6 Gly.
   it('shows the edge as the quoted 46.5 Gly, and computes it for the cosmology and for the ladder rate', () => {
     close(EDGE.distance, 46.5e9 * LIGHT_YEAR, 1e-12);
-    close(EDGE.computed, 14157 * MPC, 2e-3);
+    close(EDGE.computed, 14144.4 * MPC, 1e-3);
     close(EDGE.computed, particleHorizon(COSMOLOGY), 1e-12);
     close(EDGE.ladder, 42.6e9 * LIGHT_YEAR, 2e-3);
     expect(EDGE.ladder).toBeLessThan(EDGE.computed);
@@ -227,6 +248,13 @@ describe('SIM-022 the two published rates of expansion and the peak brightness',
   it('turns the rate of Planck into 1 / s for the one cosmology of the page, with the matter density 0.315', () => {
     close(COSMOLOGY.h0, (67.4 * 1000) / MPC, 1e-12);
     expect(COSMOLOGY.omegaM).toBe(0.315);
+    // The density of radiation of the cosmology: photons at T0 = 2.7255 K (Fixsen 2009, the value
+    // Planck 2018 VI takes, footnote 14) and the standard N_eff = 3.046 (Planck 2018 VI, abstract;
+    // Mangano et al. 2005), for H0 = 67.4: Omega_gamma = 5.444e-5 (omega_gamma = 2.473e-5, the
+    // value everyone quotes for this temperature), times 1 + 0.2271 N_eff = 1.6918.
+    close(COSMOLOGY.omegaR, 9.2096e-5, 2e-4);
+    expect(RADIATION.temperature).toBe(2.7255);
+    expect(RADIATION.neutrinos).toBe(3.046);
     expect(MEGAPARSEC).toBe(MPC);
   });
 });
@@ -245,7 +273,7 @@ describe('SIM-022 the five rungs and their reach', () => {
   // regime"), and "planetary radar observations ... at least as far as the orbit of Saturn"
   // (Planetary Bistatic Radar, arXiv:1810.08712).
   it('radar and laser ranging: from the Moon to the orbit of Saturn', () => {
-    close(rung('radar').from, 384000e3, 1e-12);
+    close(rung('radar').from, 384400e3, 1e-12);
     close(rung('radar').to, 9.53707032 * 149597870700, 1e-12);
   });
 
@@ -347,7 +375,7 @@ describe('SIM-022 the published redshifts of the objects', () => {
     expect(z('quasar3c273')).toBe(0.158339);
     expect(z('bullet')).toBe(0.296);
     expect(z('abell370')).toBe(0.375);
-    expect(z('iptf16geu')).toBe(0.409);
+    expect(z('sn1997cj')).toBe(0.5);
     expect(z('sn1997ff')).toBe(1.7);
     expect(z('jades')).toBe(14.32);
     expect(z('coma')).toBeUndefined();

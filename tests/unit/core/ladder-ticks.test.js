@@ -133,7 +133,7 @@ describe('SIM-022.4 the owner targets, as positions of ticks', () => {
     const between = OBJECTS.filter(
       (o) => o.rung === 'supernovae' && o.distance > 1e9 * LY && o.distance < 1e10 * LY,
     );
-    expect(between.map((o) => o.id)).toEqual(['iptf16geu']);
+    expect(between.map((o) => o.id)).toEqual(['sn1997cj']);
   });
 
   it('redshift: the microwave background has room between JADES-GS-z14-0 and the edge', () => {
