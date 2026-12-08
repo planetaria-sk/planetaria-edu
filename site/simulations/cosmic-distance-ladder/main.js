@@ -557,11 +557,11 @@ function buildWhereOverlay(overlay, layout) {
       class: 'otext body-label',
       'data-testid': `where-${box.id}`,
       'data-align': box.align,
-      style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - layout.picture - 6 - ZOOM_ROOM}px`,
+      style: `left:${box.x0}px;top:${box.y0}px;width:${box.x1 - box.x0}px;height:${box.y1 - box.y0 - layout.picture - 6 - ZOOM_ROOM}px`,
     });
     overlay.append(text);
     const zoom = zoomNode(`zoom-${box.id}`, name);
-    const zoomWidth = layout.labelWidth - 16;
+    const zoomWidth = box.x1 - box.x0 - 16;
     zoom.node.style.cssText = `left:${box.x0 + 8}px;top:${box.y1 - layout.picture - 6 - ZOOM_ROOM + 5}px;width:${zoomWidth}px;height:${ZOOM}px`;
     overlay.append(zoom.node);
     const pic = pictureNode(byId(box.id).picture, name, layout.picture);

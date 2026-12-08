@@ -51,7 +51,7 @@ export function zoomFill(percent) {
   return { from: 0.5 - half, to: 0.5 + half };
 }
 /** The width of a label standing at the far end of the line. */
-const END_WIDTH = 124;
+const END_WIDTH = 150;
 const PAD = 8;
 const BAND = 26;
 const STRIP = 11;
