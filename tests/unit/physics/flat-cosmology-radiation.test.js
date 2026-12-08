@@ -88,7 +88,7 @@ describe('the age of the universe and the light travel time (SIM-022.12)', () =>
 // computation with CODATA 2022 sigma = 5.670374419e-8 and G = 6.67430e-11 (Python, double precision):
 // Omega_gamma = 5.4438e-5 at h = 0.674; 1 + 0.22711 * 3.046 = 1.69177; Omega_r = 9.2096e-5.
 describe('SIM-022 the density of radiation of the page', () => {
-  const H0 = (67.4 * 1000) / 3.0856775814913673e22;
+  const H0 = (67.4 * 1000) / MPC;
   it('is 9.21e-5 for H0 = 67.4, T0 = 2.7255 K and N_eff = 3.046', () => {
     const r = radiationDensity({ h0: H0, temperature: 2.7255, neutrinos: 3.046 });
     expect(r.photons).toBeCloseTo(5.4438e-5, 8);
