@@ -53,7 +53,10 @@ The picture of each view has the whole width of the module.
   code. Radar and laser ranging use the light time; supernovae use the distance modulus
   with a published peak brightness. The default rung is the Cepheids.
 - SIM-022.4 The detail has a distance axis that gives the chosen rung's reach the full
-  width, logarithmic, a tick at every tenfold step. Everything nearer and everything
+  width, with ticks at round distances. The steps between ticks need not be equally wide:
+  the owner sets where each tick stands so that the pictures are spread evenly, and an
+  object stands between its two neighbouring ticks by the logarithm of its distance. A note
+  on the axis says that the steps are not equally wide. Everything nearer and everything
   farther is squeezed into a short hatched strip at each end, named as squeezed, with the
   other rungs' objects as dots. The far end of the axis is the edge of the observable
   universe.
@@ -102,7 +105,8 @@ The picture of each view has the whole width of the module.
 
 ### Both views
 
-- SIM-022.11 Units. Astronomical units up to a light year, then light years: ly, kly, Mly,
+- SIM-022.11 Units. Kilometres near the Earth (the Moon, and ticks below a tenth of an
+  astronomical unit), astronomical units up to a light year, then light years: ly, kly, Mly,
   Gly. Every abbreviation of a unit on an axis is an `abbr` element with its full meaning
   (for example "1 000 svetelných rokov"). The Sun is also given in light minutes.
 - SIM-022.12 The farthest objects are placed by their distance today, the same kind of
@@ -110,8 +114,17 @@ The picture of each view has the whole width of the module.
   the platform's cosmology code. The page says so in one sentence and gives the light
   travel time beside it.
 - SIM-022.13 The Hubble constant is not a rung. It is what the supernova rung measures and
-  what turns a redshift into a distance. The distance of the edge of the observable
-  universe is computed by the cosmology code for the stated parameters, not typed in.
+  what turns a redshift into a distance. The page uses one published, self-consistent
+  cosmology (Planck 2018) for every distance it computes from a redshift. The edge of the
+  observable universe is shown as the commonly quoted 46.5 Gly, with its source (owner's
+  decision); the page states in one sentence the value its own cosmology gives and that
+  the figure depends on the parameters, and in one sentence what the edge would be with
+  the rate of expansion measured by the ladder.
+- SIM-022.13a The cosmic microwave background is a landmark, like the edge and not an
+  object of a rung: the surface from which that light comes, at its published redshift
+  (about 1090), at the distance today that the page's cosmology gives. It is shown in both
+  views just inside the edge, with its redshift, and the sliders do not move it, because
+  its distance does not rest on the ladder.
 - SIM-022.14 The page ends with what this means: the rate of expansion found by this ladder
   and the rate inferred from the early universe do not agree within their stated
   uncertainties. Both published values are given with their sources and uncertainties. The
