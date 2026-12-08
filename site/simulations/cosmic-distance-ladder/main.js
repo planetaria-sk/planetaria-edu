@@ -542,7 +542,7 @@ function buildWhereOverlay(overlay, layout) {
             class: 'otext body-label',
             'data-testid': `where-${box.id}`,
             'data-align': box.align,
-            style: `left:${box.x0}px;top:${box.y0}px;width:${layout.labelWidth}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
+            style: `left:${box.x0}px;top:${box.y0}px;width:${box.x1 - box.x0}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
           },
           [...nameNodes(box.id), el('span', { class: 'dist', text: objectDistance(byId(box.id)) })],
         ),

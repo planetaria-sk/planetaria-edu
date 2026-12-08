@@ -50,6 +50,8 @@ export function zoomFill(percent) {
   const half = Math.min(percent, ZOOM_SPAN) / (2 * ZOOM_SPAN);
   return { from: 0.5 - half, to: 0.5 + half };
 }
+/** The width of a label standing at the far end of the line. */
+const END_WIDTH = 124;
 const PAD = 8;
 const BAND = 26;
 const STRIP = 11;
@@ -111,7 +113,7 @@ export const detailRowFor = (
 ) => picture + 6 + (labelWidth >= 125 ? 46 : 78);
 
 /** @param {number} width The width of a stage, in logical pixels. */
-export const labelWidthFor = (width) => Math.min(176, Math.max(100, Math.floor(width / 5.6)));
+export const labelWidthFor = (width) => Math.min(176, Math.max(100, Math.floor(width / 5.9)));
 
 /**
  * @param {ReturnType<typeof boxesOf>} boxes
@@ -134,10 +136,13 @@ const placeRows = (boxes, rows, rowHeight) =>
 export function whereLayout(state, width, picture = pictureFor(width)) {
   const scale = lineScale(width);
   const labelWidth = labelWidthFor(width);
-  const places = [...state.where.objects, ...LANDMARKS].map((one) => ({
-    id: one.id,
-    x: scale.x(one.distance),
-  }));
+  // The labels at the far end of the line are narrower, so that a landmark can share a height with
+  // its neighbour and the view does not need a third row. A rule of position, never of the object.
+  const endWidth = Math.min(labelWidth, END_WIDTH);
+  const places = [...state.where.objects, ...LANDMARKS].map((one) => {
+    const x = scale.x(one.distance);
+    return x > width - 1.3 * labelWidth ? { id: one.id, x, width: endWidth } : { id: one.id, x };
+  });
   const assignment = assignRows(places, width, labelWidth, true, picture + 4);
   const rows = assignment.count;
   const rowHeight = rowHeightFor(labelWidth, picture);

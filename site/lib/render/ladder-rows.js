@@ -7,7 +7,7 @@
  * moves when a slider does (PL-4.7). A pure function of numbers.
  */
 
-/** @typedef {{ id: string, x: number }} Place */
+/** @typedef {{ id: string, x: number, width?: number }} Place A label may be narrower than the rest. */
 /** @typedef {'centre' | 'left' | 'right'} Align */
 
 /** The room kept between two labels of one height, logical pixels. */
@@ -51,6 +51,8 @@ export function assignRows(places, width, labelWidth, alternate = false, apart =
     throw new RangeError(`a label of ${labelWidth} does not fit ${width}`);
   const ordered = [...places].sort((a, b) => a.x - b.x || (a.id < b.id ? -1 : 1));
   const most = ordered.length;
+  /** The most heights tried: the fewest that separate the labels is found by raising it. */
+  let limit = alternate && most > 1 ? 2 : 1;
   /** @type {Box[]} */
   const placed = [];
   /** @type {Align[]} */
@@ -62,14 +64,14 @@ export function assignRows(places, width, labelWidth, alternate = false, apart =
     const first = alternate && most > 1 ? index % 2 : 0;
     const order = [
       first,
-      ...Array.from({ length: most }, (_, row) => row).filter((r) => r !== first),
-    ];
+      ...Array.from({ length: limit }, (_, row) => row).filter((r) => r !== first),
+    ].filter((r) => r < limit);
     for (const row of order) {
       for (const align of ALIGNS) {
         const box = {
           x: ordered[index].x,
           row,
-          ...span(ordered[index].x, labelWidth, width, align),
+          ...span(ordered[index].x, ordered[index].width ?? labelWidth, width, align),
         };
         if (placed.every((other) => agree(box, other, apart))) {
           placed.push(box);
@@ -87,7 +89,13 @@ export function assignRows(places, width, labelWidth, alternate = false, apart =
   const rows = {};
   /** @type {Record<string, Align>} */
   const aligns = {};
-  const solved = place(0);
+  let solved = place(0);
+  while (!solved && limit < most) {
+    limit++;
+    placed.length = 0;
+    chosen.length = 0;
+    solved = place(0);
+  }
   ordered.forEach((one, index) => {
     // No solution (labels more crowded than any height can separate): one height each.
     rows[one.id] = solved ? placed[index].row : index;
@@ -107,5 +115,5 @@ export const boxesOf = (places, { rows, aligns }, width, labelWidth) =>
     x: place.x,
     row: rows[place.id],
     align: aligns[place.id],
-    ...span(place.x, labelWidth, width, aligns[place.id]),
+    ...span(place.x, place.width ?? labelWidth, width, aligns[place.id]),
   }));
