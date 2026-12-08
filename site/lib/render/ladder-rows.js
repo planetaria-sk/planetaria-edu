@@ -7,7 +7,7 @@
  * moves when a slider does (PL-4.7). A pure function of numbers.
  */
 
-/** @typedef {{ id: string, x: number, width?: number }} Place A label may be narrower than the rest. */
+/** @typedef {{ id: string, x: number }} Place */
 /** @typedef {'centre' | 'left' | 'right'} Align */
 
 /** The room kept between two labels of one height, logical pixels. */
@@ -71,7 +71,7 @@ export function assignRows(places, width, labelWidth, alternate = false, apart =
         const box = {
           x: ordered[index].x,
           row,
-          ...span(ordered[index].x, ordered[index].width ?? labelWidth, width, align),
+          ...span(ordered[index].x, labelWidth, width, align),
         };
         if (placed.every((other) => agree(box, other, apart))) {
           placed.push(box);
@@ -115,5 +115,5 @@ export const boxesOf = (places, { rows, aligns }, width, labelWidth) =>
     x: place.x,
     row: rows[place.id],
     align: aligns[place.id],
-    ...span(place.x, place.width ?? labelWidth, width, aligns[place.id]),
+    ...span(place.x, labelWidth, width, aligns[place.id]),
   }));

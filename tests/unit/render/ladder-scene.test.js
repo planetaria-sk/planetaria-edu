@@ -17,9 +17,11 @@ import {
   drawWhere,
   labelWidthFor,
   whereLayout,
+  EDGE_WIDTH,
+  EDGE_ROOM,
 } from '../../../site/lib/render/ladder-scene.js';
 import { computeState } from '../../../site/lib/core/ladder-state.js';
-import { RUNG_IDS } from '../../../site/lib/physics/ladder-data.js';
+import { LANDMARKS, RUNG_IDS } from '../../../site/lib/physics/ladder-data.js';
 
 const WIDTHS = [1380, 980, 740, 360];
 const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -44,7 +46,7 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
     it(`no label lies on another, and no line runs through one, at ${width} px`, () => {
       const layout = whereLayout(computeState({ view: 'where' }), width);
       const { boxes } = layout;
-      expect(boxes).toHaveLength(8); // the seven objects and the microwave background
+      expect(boxes).toHaveLength(7);
       for (const a of boxes) {
         expect(a.x0, a.id).toBeGreaterThanOrEqual(0);
         expect(a.x1, a.id).toBeLessThanOrEqual(width);
@@ -69,6 +71,72 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
       }
     });
   }
+
+  // The microwave background is a landmark, not an object: its mark stands on the line, its label
+  // and picture under the line beside the label of the edge, at every width. No row above the line.
+  describe('SIM-022.13 the landmark of the microwave background, under the line beside the edge', () => {
+    for (const width of [1380, 980, 740, 600, 360]) {
+      it(`has its own mark and its own label, apart from the edge, at ${width} px`, () => {
+        const l = whereLayout(computeState({ view: 'where' }), width);
+        expect(l.boxes.map((b) => b.id)).not.toContain('cmb');
+        expect(l.landmarks.map((m) => m.id)).toEqual(LANDMARKS.map((m) => m.id));
+        const [m] = l.landmarks;
+        expect(m.x).toBe(l.scale.x(LANDMARKS[0].distance));
+        expect(l.edge.x - m.x).toBeGreaterThanOrEqual(1.5);
+        expect(m.x).toBeLessThan(l.edge.x);
+        // The group of the picture and the text stands under the strips, inside the stage.
+        const g = m.group;
+        expect(g.x0).toBeGreaterThanOrEqual(0);
+        expect(g.x1).toBeLessThanOrEqual(width);
+        expect(g.y0).toBeGreaterThanOrEqual(l.strips.at(-1).y + l.strips.at(-1).height);
+        expect(g.y1).toBeLessThanOrEqual(l.height - 6);
+        expect(m.picture.size).toBe(m.picture.size | 0);
+        expect(m.picture.x).toBeGreaterThanOrEqual(g.x0);
+        expect(m.text.x + m.text.width).toBeLessThanOrEqual(g.x1 + 0.5);
+        expect(m.text.x).toBeGreaterThanOrEqual(m.picture.x + m.picture.size);
+        // It lies on neither the label of the edge nor the note on the strips.
+        const e = l.edgeBox;
+        expect(e.x1 - e.x0).toBe(EDGE_WIDTH);
+        const crosses = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+        expect(crosses(g, e)).toBe(false);
+        const n = l.zoomNote;
+        expect(crosses(g, { x0: n.x, x1: n.x + n.width, y0: n.y, y1: n.y + 16 })).toBe(false);
+        // The mark is joined to the group by a line that stays in the room above it.
+        expect(m.line.y1).toBeLessThanOrEqual(g.y0);
+        expect(m.line.y0).toBeLessThan(l.bandY);
+      });
+    }
+
+    it('adds no height to the view where the stage is wide, and a row of its own where narrow', () => {
+      const base = (w) => whereLayout(computeState({ view: 'where' }), w);
+      for (const w of [1380, 980, 740, 600]) {
+        const l = base(w);
+        expect(l.edgeLabelY + EDGE_ROOM + 0).toBe(l.height - 0);
+      }
+      const narrow = base(360);
+      expect(narrow.edgeBox.y0).toBeGreaterThan(narrow.landmarks[0].group.y1 - 1);
+    });
+
+    it('is the same for any setting of the sliders', () => {
+      const a = whereLayout(computeState({ view: 'where' }), 980).landmarks;
+      const b = whereLayout(
+        computeState({ view: 'where', sigmas: [20, 20, 20, 20, 20] }),
+        980,
+      ).landmarks;
+      expect(b).toEqual(a);
+    });
+
+    it('draws its own line, apart from the line of the edge', () => {
+      const layout = whereLayout(computeState({ view: 'where' }), 980);
+      const ctx = recorder();
+      drawWhere(ctx, layout);
+      const strokes = ctx.calls
+        .filter((c) => c[0] === 'set' && c[1] === 'strokeStyle')
+        .map((c) => c[2]);
+      expect(strokes).toContain('#f4f7fb');
+      expect(strokes).toContain('#f08fb0');
+    });
+  });
 
   it('has two heights at the width of the sketch, and more as the stage narrows', () => {
     const rows = WIDTHS.map((w) => whereLayout(computeState({ view: 'where' }), w).rows);
