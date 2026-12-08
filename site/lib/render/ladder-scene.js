@@ -64,21 +64,8 @@ export const EDGE_ROOM = 48;
 /** The width of the label of the edge of the observable universe, and its height of two lines. */
 export const EDGE_WIDTH = 330;
 const EDGE_LABEL_HEIGHT = 34;
-/**
- * A landmark (the microwave background) has a small picture and a label under the line, beside the
- * label of the edge: on a stage this wide or wider at its left, on a narrower one in a row of its
- * own above the label of the edge.
- */
-const LANDMARK_PICTURE = 40;
-/** On a wide stage the picture of a landmark is as large as the others: there is room. */
-const LANDMARK_WIDE_FROM = 1200;
-const LANDMARK_TEXT = 190;
-const LANDMARK_GAP = 8;
-const LANDMARK_ROW = 48;
-const LANDMARK_BESIDE_FROM = 640;
-const LANDMARK_LINE = '#f08fb0';
-/** How far to the left of its place the line of a landmark runs, to stand clear of the edge. */
-const LANDMARK_SHIFT = 8;
+/** The colour of the mark of a landmark on the band, apart from the white line of the edge. */
+const LANDMARK_COLOR = '#f08fb0';
 /** A stage narrower than this puts the note on the enlarged strips above the label of the edge. */
 const NOTE_STACK_BELOW = 900;
 const NOTE_ROOM = 18;
@@ -152,11 +139,17 @@ const placeRows = (boxes, rows, rowHeight) =>
 export function whereLayout(state, width, picture = pictureFor(width)) {
   const scale = lineScale(width);
   const labelWidth = labelWidthFor(width);
-  const places = state.where.objects.map((one) => ({ id: one.id, x: scale.x(one.distance) }));
-  const assignment = assignRows(places, width, labelWidth, true, picture + 4);
+  const places = [...state.where.objects, ...LANDMARKS].map((one) => ({
+    id: one.id,
+    x: scale.x(one.distance),
+  }));
+  const assignment = assignRows(places, width, labelWidth, true, picture + 4, picture / 2);
   const rows = assignment.count;
   const rowHeight = rowHeightFor(labelWidth, picture);
-  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, rowHeight);
+  const landmarkIds = LANDMARKS.map((one) => one.id);
+  const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, rowHeight).map(
+    (box) => ({ ...box, landmark: landmarkIds.includes(box.id) }),
+  );
   const bandY = PAD + rows * rowHeight;
   const axisY = bandY + BAND + 10;
   /** @param {{ id?: string, distance: number, low: number, high: number }} one */
@@ -200,45 +193,10 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
   const stripsEnd = stripsY + RUNGS.length * (STRIP + STRIP_GAP);
   const noteRoom =
     width >= NOTE_STACK_BELOW ? 0 : width < NOTE_NARROW_BELOW ? NOTE_ROOM_NARROW : NOTE_ROOM;
-  // The label of the edge, and under the line beside it the landmarks, each with its own mark.
-  const beside = width >= LANDMARK_BESIDE_FROM;
-  const ownRow = beside ? 0 : LANDMARK_ROW;
-  const edgeLabelY = stripsEnd + noteRoom + ownRow;
   const edgeLeft = Math.min(Math.max(edge.x - EDGE_WIDTH + 4, 0), width - EDGE_WIDTH);
-  const size = width >= LANDMARK_WIDE_FROM ? PICTURE : LANDMARK_PICTURE;
-  const edgeRoom = Math.max(EDGE_ROOM, size + 8);
-  const groupWidth = size + LANDMARK_GAP + Math.min(LANDMARK_TEXT, width - 56);
-  const groupX0 = beside ? Math.max(edgeLeft - LANDMARK_GAP - groupWidth, 0) : 4;
-  // Beside the edge label the group stands under the note; in a row of its own it stands above it,
-  // so that the line of its mark does not run through the note.
-  const groupY0 = stripsEnd + (beside ? noteRoom : 0) + 2;
-  const landmarks = LANDMARKS.map((one) => {
-    const x = scale.x(one.distance);
-    return {
-      id: one.id,
-      x,
-      group: { x0: groupX0, x1: groupX0 + groupWidth, y0: groupY0, y1: groupY0 + size },
-      picture: { x: groupX0, y: groupY0, size },
-      text: {
-        x: groupX0 + size + LANDMARK_GAP,
-        y: groupY0,
-        width: groupWidth - size - LANDMARK_GAP,
-      },
-      // The mark is a diamond on the band at its place; the line leaves it down and to the left,
-      // so that it is apart from the line of the edge, which is a hair's breadth to the right.
-      mark: { x, y: bandY + BAND / 2, r: 5 },
-      path: [
-        { x, y: bandY + BAND / 2 + 5 },
-        { x: x - LANDMARK_SHIFT, y: bandY + BAND },
-        { x: x - LANDMARK_SHIFT, y: groupY0 - 3 },
-        { x: groupX0 + size / 2, y: groupY0 - 3 },
-        { x: groupX0 + size / 2, y: groupY0 },
-      ],
-    };
-  });
   return {
     width,
-    height: stripsEnd + edgeRoom + noteRoom + ownRow,
+    height: stripsEnd + EDGE_ROOM + noteRoom,
     scale,
     labelTicks: labelTicks(scale.ticks, 72),
     labelWidth,
@@ -252,18 +210,19 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
     axisY,
     strips,
     notes,
-    edgeLabelY,
+    edgeLabelY: stripsEnd + noteRoom,
     edgeBox: {
       x0: edgeLeft,
       x1: edgeLeft + EDGE_WIDTH,
-      y0: edgeLabelY + 8,
-      y1: edgeLabelY + 8 + EDGE_LABEL_HEIGHT,
+      y0: stripsEnd + noteRoom + 8,
+      y1: stripsEnd + noteRoom + 8 + EDGE_LABEL_HEIGHT,
     },
-    landmarks,
+    markX: Object.fromEntries(boxes.filter((b) => b.landmark).map((b) => [b.id, b.x])),
     zoomNote: {
       x: 4,
-      width: width < NOTE_STACK_BELOW ? width - 8 : Math.max(groupX0 - LANDMARK_GAP - 4, 120),
-      y: width < NOTE_STACK_BELOW ? stripsEnd + ownRow + 2 : stripsEnd + 8,
+      // Where the note stands above the label of the edge it stops short of the white line of the edge.
+      width: width < NOTE_STACK_BELOW ? Math.min(width - 8, edge.x - 12) : width - 346,
+      y: width < NOTE_STACK_BELOW ? stripsEnd + 2 : stripsEnd + 8,
     },
   };
 }
@@ -384,8 +343,10 @@ export function drawWhere(ctx, layout) {
     for (const minor of tick.minor) vertical(ctx, minor.x, axisY - 3, axisY + 3);
   }
   // The lines from the labels to the places, through the band.
-  ctx.strokeStyle = FAINT;
-  for (const box of layout.boxes) vertical(ctx, box.x, box.y1 - 2, bandY + bandHeight);
+  for (const box of layout.boxes) {
+    ctx.strokeStyle = box.landmark ? LANDMARK_COLOR : FAINT;
+    vertical(ctx, box.x, box.y1 - 2, bandY + bandHeight);
+  }
   // The strips of the methods.
   for (const strip of layout.strips) {
     ctx.fillStyle = COLORS[/** @type {keyof typeof COLORS} */ (strip.id)];
@@ -395,20 +356,15 @@ export function drawWhere(ctx, layout) {
   ctx.strokeStyle = '#f4f7fb';
   ctx.lineWidth = 2;
   vertical(ctx, layout.edge.x, bandY - 6, layout.edgeLabelY + 4);
-  // Each landmark: its own mark down from the line, then along to its label.
-  ctx.strokeStyle = LANDMARK_LINE;
-  ctx.lineWidth = 1.5;
-  ctx.fillStyle = LANDMARK_LINE;
-  for (const { mark, path } of layout.landmarks) {
+  // Each landmark: its own mark, a diamond on the band, over the line of the edge beside it.
+  ctx.fillStyle = LANDMARK_COLOR;
+  for (const box of layout.boxes.filter((one) => one.landmark)) {
+    const y = bandY + bandHeight / 2;
     ctx.beginPath();
-    ctx.moveTo(path[0].x, path[0].y);
-    for (const point of path.slice(1)) ctx.lineTo(point.x, point.y);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(mark.x, mark.y - mark.r);
-    ctx.lineTo(mark.x + mark.r, mark.y);
-    ctx.lineTo(mark.x, mark.y + mark.r);
-    ctx.lineTo(mark.x - mark.r, mark.y);
+    ctx.moveTo(box.x, y - 6);
+    ctx.lineTo(box.x + 6, y);
+    ctx.lineTo(box.x, y + 6);
+    ctx.lineTo(box.x - 6, y);
     ctx.closePath();
     ctx.fill();
   }

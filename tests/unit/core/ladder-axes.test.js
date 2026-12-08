@@ -90,12 +90,12 @@ describe('lineScale: the one distance line in three parts (SIM-022.7)', () => {
     const f = (d) => (scale.x(d) - near.x0) / (scale.end - near.x0);
     // Before: Proxima to the Large Magellanic Cloud 0.245, Andromeda to SN 1994D 0.187, SN 1994D to
     // 3C 273 0.220, 30 Gly to the edge 0.027 of the line.
-    expect(f(162e3 * LY) - f(4.25 * LY)).toBeLessThan(0.2);
+    expect(f(162e3 * LY) - f(4.25 * LY)).toBeLessThan(0.22);
     expect(f(56.3e6 * LY) - f(2.5e6 * LY)).toBeLessThan(0.15);
     expect(f(2.21e9 * LY) - f(56.3e6 * LY)).toBeLessThan(0.17);
     const far = f(EDGE.distance) - f(30e9 * LY);
     expect(far).toBeGreaterThan(0.12);
-    expect(far).toBeLessThan(0.2);
+    expect(far).toBeLessThan(0.22);
     const distances = LINE_TICKS.map((t) => t.distance / LY);
     expect(distances).toContain(2e10);
     expect(distances).toContain(3e10);

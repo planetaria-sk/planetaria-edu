@@ -27,13 +27,20 @@ function span(x, labelWidth, width, align) {
 
 /** @typedef {{ x: number, x0: number, x1: number, row: number }} Box */
 
-/** @param {Box} a @param {Box} b @param {number} [apart] Whether the two may stand as they do. */
-function agree(a, b, apart = PICTURE_APART) {
+/**
+ * @param {Box} a @param {Box} b
+ * @param {number} [apart]
+ * @param {number} [half] Half the picture, which stands under a label and may be wider than it.
+ * @returns {boolean} Whether the two may stand as they do.
+ */
+function agree(a, b, apart = PICTURE_APART, half = 0) {
   if (a.row === b.row) {
     return !(a.x1 + APART > b.x0 && b.x1 + APART > a.x0) && Math.abs(a.x - b.x) >= apart;
   }
   const [high, low] = a.row > b.row ? [a, b] : [b, a];
-  return !(high.x >= low.x0 - LINE_ROOM && high.x <= low.x1 + LINE_ROOM);
+  const x0 = Math.min(low.x0, low.x - half);
+  const x1 = Math.max(low.x1, low.x + half);
+  return !(high.x >= x0 - LINE_ROOM && high.x <= x1 + LINE_ROOM);
 }
 
 /**
@@ -43,16 +50,26 @@ function agree(a, b, apart = PICTURE_APART) {
  * @param {boolean} [alternate] Take the first choice of height by turns, the lower then the upper,
  *   as the sketch of the owner has it, wherever the labels agree.
  * @param {number} [apart] The least distance between the places of two labels of one height.
+ * @param {number} [pictureHalf] Half the width of the picture under a label: a line of a higher
+ *   label also stays clear of that.
  * @returns {{ rows: Record<string, number>, aligns: Record<string, Align>, count: number }} Row 0
  *   is the nearest the line.
  */
-export function assignRows(places, width, labelWidth, alternate = false, apart = PICTURE_APART) {
+export function assignRows(
+  places,
+  width,
+  labelWidth,
+  alternate = false,
+  apart = PICTURE_APART,
+  pictureHalf = 0,
+) {
   if (!(labelWidth <= width))
     throw new RangeError(`a label of ${labelWidth} does not fit ${width}`);
   const ordered = [...places].sort((a, b) => a.x - b.x || (a.id < b.id ? -1 : 1));
   const most = ordered.length;
   /** The most heights tried: the fewest that separate the labels is found by raising it. */
   let limit = alternate && most > 1 ? 2 : 1;
+  let half = pictureHalf;
   /** @type {Box[]} */
   const placed = [];
   /** @type {Align[]} */
@@ -73,7 +90,7 @@ export function assignRows(places, width, labelWidth, alternate = false, apart =
           row,
           ...span(ordered[index].x, labelWidth, width, align),
         };
-        if (placed.every((other) => agree(box, other, apart))) {
+        if (placed.every((other) => agree(box, other, apart, half))) {
           placed.push(box);
           chosen.push(align);
           if (place(index + 1)) return true;
@@ -90,8 +107,18 @@ export function assignRows(places, width, labelWidth, alternate = false, apart =
   /** @type {Record<string, Align>} */
   const aligns = {};
   let solved = place(0);
-  while (!solved && limit < most) {
-    limit++;
+  for (;;) {
+    while (!solved && limit < most) {
+      limit++;
+      placed.length = 0;
+      chosen.length = 0;
+      solved = place(0);
+    }
+    // Where the pictures leave no way to keep the lines clear of them (a stage too narrow), the
+    // lines are kept clear of the labels only.
+    if (solved || half === 0) break;
+    half = 0;
+    limit = alternate && most > 1 ? 2 : 1;
     placed.length = 0;
     chosen.length = 0;
     solved = place(0);

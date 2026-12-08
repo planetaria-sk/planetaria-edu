@@ -9,8 +9,6 @@ import { AXIS, EDGE } from '../physics/ladder-data.js';
 
 /** The piece of the line for the Sun is linear from nothing to this: 1 au is its middle. */
 export const SUN_PART = Object.freeze({ from: 0, to: 2 * AU });
-/** A tenfold step beyond 1 Mly is this many times as wide as one before it, before the owner's ticks. */
-export const DECADE_RATIO = 2.5;
 /** The line ends here: far enough beyond the edge for its bar to fit at the greatest uncertainty. */
 export const LINE_END = 1.5 * EDGE.distance;
 /** Each squeezed strip of the detail is this share of its width. */
@@ -24,29 +22,36 @@ const NEAR_START = 0.115;
 const SUN_ROOM = 30;
 /** The shortest piece of the Sun part and the shortest break, logical pixels. */
 const SUN_LEAST = 34;
-const BREAK_LEAST = 28;
+const BREAK_LEAST = 38;
 const LINE_RIGHT = 0.98;
 /** The room the picture of the farthest object needs at the right of the line, logical pixels. */
 const END_ROOM = 30;
-const NEAR_DECADES = 6;
 
 /**
  * The ticks of the distance line of view 2 as data: a distance and its position as a share of the
- * line from 1 ly (0) to its end (1). Tenfold steps, set by the owner: a share is what the equal
- * steps would give, and the tick of 10 ly is a little to the right (Proxima Centauri with it) and
- * the tick of 100 kly a little to the left (the Large Magellanic Cloud with it). The last entry
- * is the end of the line.
+ * line from 1 ly (0) to its end (1). The steps are not equal, and the owner sets them: the empty
+ * stretches (from Proxima Centauri to the Large Magellanic Cloud, from the Andromeda galaxy to
+ * SN 1994D and on to 3C 273) are short, and the width they free goes to the far end, where the ticks
+ * of 20, 30 and 50 Gly spread JADES-GS-z14-0 and the microwave background so that their labels can
+ * stand at two heights. The last entry is the end of the line.
  */
-const LINE_DECADES = NEAR_DECADES + DECADE_RATIO * Math.log10(LINE_END / (1e6 * LY));
-const equalShare = (/** @type {number} */ k) =>
-  (k <= NEAR_DECADES ? k : NEAR_DECADES + DECADE_RATIO * (k - NEAR_DECADES)) / LINE_DECADES;
+const tick = (/** @type {number} */ lightYears, /** @type {number} */ share) =>
+  Object.freeze({ distance: LY * lightYears, share });
 export const LINE_TICKS = Object.freeze([
-  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) =>
-    Object.freeze({
-      distance: LY * 10 ** k,
-      share: equalShare(k) + (k === 1 ? 0.006 : k === 5 ? -0.006 : 0),
-    }),
-  ),
+  tick(1, 0),
+  tick(1e1, 0.042),
+  tick(1e2, 0.076),
+  tick(1e3, 0.108),
+  tick(1e4, 0.158),
+  tick(1e5, 0.216),
+  tick(1e6, 0.307),
+  tick(1e7, 0.453),
+  tick(1e8, 0.519),
+  tick(1e9, 0.613),
+  tick(1e10, 0.663),
+  tick(2e10, 0.69),
+  tick(3e10, 0.719),
+  tick(5e10, 0.965),
   Object.freeze({ distance: LINE_END, share: 1 }),
 ]);
 
@@ -123,16 +128,19 @@ export function lineScale(width) {
   }
 
   const majors = [AU, LY, 1e3 * LY, 1e6 * LY, 1e9 * LY];
-  const ticks = majors.map((distance) => ({
+  const ticks = majors.map((distance, index) => ({
     distance,
     x: x(distance),
-    // The steps of ten between this one and the next, in the parts that have them.
+    // The ticks of the data between this one and the next, in the parts that have them.
     minor:
       distance < LY
         ? []
-        : [distance * 10, distance * 100]
-            .filter((d) => d <= LINE_END)
-            .map((d) => ({ distance: d, x: x(d) })),
+        : LINE_TICKS.filter(
+            (t) =>
+              t.distance > distance &&
+              t.distance < (majors[index + 1] ?? Infinity) &&
+              t.distance < LINE_END,
+          ).map((t) => ({ distance: t.distance, x: x(t.distance) })),
   }));
   return { parts: [sun, near, far], break: { x0: sun.x1, x1: near.x0 }, end, x, ticks };
 }
