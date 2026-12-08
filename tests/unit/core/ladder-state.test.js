@@ -131,8 +131,47 @@ describe('SIM-022.3 the worked examples, made by the models of the pages that te
   it('supernovae: Coma from its brightness, 98.4 Mpc against the published 98.5', () => {
     expect(examples().supernovae.distance / MPC).toBeCloseTo(98.4, 1);
   });
-  it('redshift: the law of Hubble at z = 0.0233, 95.6 Mpc', () => {
-    expect(examples().redshift.distance / MPC).toBeCloseTo(95.6, 1);
+  // The two objects of the page with a redshift: the speed of recession today is H0 times the
+  // distance today of the page's cosmology, H0 = 67.4 km/s/Mpc, and is not c times z. The check is
+  // an independent trapezoid sum of c / H(z) over z, with a flat universe of matter, radiation and
+  // a cosmological constant (Planck 2018 VI: Om = 0.315, Or = 9.2096e-5).
+  describe('redshift: Abell 370 and JADES-GS-z14-0, the speed of recession today', () => {
+    const C = 299792458;
+    const h0 = (67.4 * 1000) / MPC;
+    const om = 0.315;
+    const or = 9.2096e-5;
+    const reference = (z) => {
+      const n = 200000;
+      const e = (x) => Math.sqrt(or * (1 + x) ** 4 + om * (1 + x) ** 3 + (1 - om - or));
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += 0.5 * (1 / e((i * z) / n) + 1 / e(((i + 1) * z) / n));
+      return ((C / h0) * sum * z) / n;
+    };
+    const example = (id) => examples().redshift.objects.find((one) => one.object === id);
+
+    it('has exactly the two objects', () => {
+      expect(examples().redshift.objects.map((one) => one.object)).toEqual(['abell370', 'jades']);
+    });
+    for (const [id, z] of [
+      ['abell370', 0.375],
+      ['jades', 14.32],
+    ]) {
+      it(`${id}: z = ${z}, the distance today and H0 times it`, () => {
+        const one = example(id);
+        expect(one.z).toBe(z);
+        expect(one.distance / reference(z)).toBeCloseTo(1, 4);
+        expect(one.speed / (h0 * reference(z))).toBeCloseTo(1, 4);
+        expect(one.ratio).toBeCloseTo(one.speed / C, 12);
+      });
+    }
+    it('is about a third of c for Abell 370 and over twice c for JADES-GS-z14-0', () => {
+      expect(example('abell370').ratio).toBeGreaterThan(0.3);
+      expect(example('abell370').ratio).toBeLessThan(0.4);
+      expect(example('jades').ratio).toBeGreaterThan(2);
+      expect(example('jades').ratio).toBeLessThan(2.6);
+      // c times z is not the speed.
+      expect(example('abell370').speed).not.toBeCloseTo(C * 0.375, -3);
+    });
   });
 });
 
