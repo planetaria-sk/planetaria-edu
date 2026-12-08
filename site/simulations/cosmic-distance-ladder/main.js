@@ -532,6 +532,27 @@ function buildWhereOverlay(overlay, layout) {
   whereParts = {};
   for (const box of layout.boxes) {
     const name = objectName(box.id);
+    if (box.landmark) {
+      // A landmark: no bar and no enlarged strip, and the sliders do not move it. Its text stands
+      // just above its picture, in the room of the strip.
+      overlay.append(
+        el(
+          'div',
+          {
+            class: 'otext body-label',
+            'data-testid': `where-${box.id}`,
+            'data-align': box.align,
+            style: `left:${box.x0}px;top:${box.y0}px;width:${box.x1 - box.x0}px;height:${box.y1 - box.y0 - layout.picture - 6}px`,
+          },
+          [...nameNodes(box.id), el('span', { class: 'dist', text: objectDistance(byId(box.id)) })],
+        ),
+      );
+      const landmark = pictureNode(byId(box.id).picture, name, layout.picture);
+      landmark.style.left = `${box.x - layout.picture / 2}px`;
+      landmark.style.top = `${box.y1 - layout.picture - 2}px`;
+      overlay.append(landmark);
+      continue;
+    }
     const text = el('div', {
       class: 'otext body-label',
       'data-testid': `where-${box.id}`,
@@ -559,25 +580,6 @@ function buildWhereOverlay(overlay, layout) {
   for (const [id, bar] of Object.entries(whereParts)) {
     bar.bar.style.cssText = bandStyle('');
     void id;
-  }
-  // The landmarks stand under the line, beside the label of the edge: a picture and a label each.
-  for (const mark of layout.landmarks) {
-    const name = objectName(mark.id);
-    const picture = pictureNode(byId(mark.id).picture, name, mark.picture.size);
-    picture.style.left = `${mark.picture.x}px`;
-    picture.style.top = `${mark.picture.y}px`;
-    overlay.append(picture);
-    overlay.append(
-      el(
-        'div',
-        {
-          class: 'otext body-label landmark-label',
-          'data-testid': `where-${mark.id}`,
-          style: `left:${mark.text.x}px;top:${mark.text.y}px;width:${mark.text.width}px`,
-        },
-        [...nameNodes(mark.id), el('span', { class: 'dist', text: objectDistance(byId(mark.id)) })],
-      ),
-    );
   }
   const edgeLeft = layout.edgeBox.x0;
   const edgeValue = el('span', { class: 'edge-value', 'data-testid': 'edge-value' });

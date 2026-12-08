@@ -146,7 +146,7 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
   const assignment = assignRows(places, width, labelWidth, true, picture + 4, picture / 2);
   const rows = assignment.count;
   const rowHeight = rowHeightFor(labelWidth, picture);
-  const landmarkIds = LANDMARKS.map((one) => one.id);
+  const landmarkIds = /** @type {string[]} */ (LANDMARKS.map((one) => one.id));
   const boxes = placeRows(boxesOf(places, assignment, width, labelWidth), rows, rowHeight).map(
     (box) => ({ ...box, landmark: landmarkIds.includes(box.id) }),
   );
@@ -221,7 +221,8 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
     zoomNote: {
       x: 4,
       // Where the note stands above the label of the edge it stops short of the white line of the edge.
-      width: width < NOTE_STACK_BELOW ? Math.min(width - 8, edge.x - 12) : width - 346,
+      width:
+        width < NOTE_STACK_BELOW ? Math.min(width - 8, edge.x - 12) : Math.max(edgeLeft - 12, 120),
       y: width < NOTE_STACK_BELOW ? stripsEnd + 2 : stripsEnd + 8,
     },
   };
