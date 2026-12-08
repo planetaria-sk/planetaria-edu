@@ -17,8 +17,6 @@ import {
   drawWhere,
   labelWidthFor,
   whereLayout,
-  EDGE_WIDTH,
-  EDGE_ROOM,
 } from '../../../site/lib/render/ladder-scene.js';
 import { computeState } from '../../../site/lib/core/ladder-state.js';
 import { LANDMARKS, RUNG_IDS } from '../../../site/lib/physics/ladder-data.js';
@@ -46,7 +44,7 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
     it(`no label lies on another, and no line runs through one, at ${width} px`, () => {
       const layout = whereLayout(computeState({ view: 'where' }), width);
       const { boxes } = layout;
-      expect(boxes).toHaveLength(7);
+      expect(boxes).toHaveLength(8); // seven objects and the microwave background
       for (const a of boxes) {
         expect(a.x0, a.id).toBeGreaterThanOrEqual(0);
         expect(a.x1, a.id).toBeLessThanOrEqual(width);
@@ -54,7 +52,9 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
         for (const b of boxes) {
           if (a.id < b.id) expect(overlap(a, b), `${a.id} on ${b.id}`).toBe(false);
           if (a.row > b.row) {
-            expect(a.x >= b.x0 && a.x <= b.x1, `line of ${a.id} through ${b.id}`).toBe(false);
+            const half = layout.picture / 2;
+            const inside = a.x >= Math.min(b.x0, b.x - half) && a.x <= Math.max(b.x1, b.x + half);
+            expect(inside, `line of ${a.id} through ${b.id}`).toBe(false);
           }
         }
       }
@@ -72,73 +72,87 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
     });
   }
 
-  // The microwave background is a landmark, not an object: its mark stands on the line, its label
-  // and picture under the line beside the label of the edge, at every width. No row above the line.
-  describe('SIM-022.13 the landmark of the microwave background, under the line beside the edge', () => {
-    for (const width of [1380, 980, 740, 640, 360]) {
-      it(`has its own mark and its own label, apart from the edge, at ${width} px`, () => {
-        const l = whereLayout(computeState({ view: 'where' }), width);
-        expect(l.boxes.map((b) => b.id)).not.toContain('cmb');
-        expect(l.landmarks.map((m) => m.id)).toEqual(LANDMARKS.map((m) => m.id));
-        const [m] = l.landmarks;
-        expect(m.x).toBe(l.scale.x(LANDMARKS[0].distance));
-        expect(m.x).toBeLessThan(l.edge.x);
-        expect(m.mark.x).toBe(m.x);
-        // Its line runs well clear of the line of the edge once it has left the band.
-        for (const point of m.path.slice(1)) expect(l.edge.x - point.x).toBeGreaterThanOrEqual(6);
-        // The group of the picture and the text stands under the strips, inside the stage.
-        const g = m.group;
-        expect(g.x0).toBeGreaterThanOrEqual(0);
-        expect(g.x1).toBeLessThanOrEqual(width);
-        expect(g.y0).toBeGreaterThanOrEqual(l.strips.at(-1).y + l.strips.at(-1).height);
-        expect(g.y1).toBeLessThanOrEqual(l.height - 6);
-        expect(m.picture.size).toBe(m.picture.size | 0);
-        expect(m.picture.x).toBeGreaterThanOrEqual(g.x0);
-        expect(m.text.x + m.text.width).toBeLessThanOrEqual(g.x1 + 0.5);
-        expect(m.text.x).toBeGreaterThanOrEqual(m.picture.x + m.picture.size);
-        // It lies on neither the label of the edge nor the note on the strips.
-        const e = l.edgeBox;
-        expect(e.x1 - e.x0).toBe(EDGE_WIDTH);
-        const crosses = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-        expect(crosses(g, e)).toBe(false);
-        const n = l.zoomNote;
-        expect(crosses(g, { x0: n.x, x1: n.x + n.width, y0: n.y, y1: n.y + 16 })).toBe(false);
-        // The mark is joined to the group by a line that stays in the room above it.
-        for (const point of m.path) expect(point.y).toBeLessThanOrEqual(g.y0);
-        expect(m.mark.y).toBeGreaterThan(l.bandY);
-        expect(m.mark.y).toBeLessThan(l.bandY + l.bandHeight);
+  // The microwave background is a landmark, not an object (SIM-022.13): it stands above the line
+  // in the rows of the objects, next to JADES-GS-z14-0, with no bar and no enlarged strip. Its mark
+  // is its own, on the band.
+  describe('SIM-022.13 the landmark of the microwave background, above the line in the rows', () => {
+    const state = () => computeState({ view: 'where' });
+    for (const width of WIDTHS) {
+      it(`has a label and a picture in the rows, no bar, and its own mark, at ${width} px`, () => {
+        const l = whereLayout(state(), width);
+        const cmb = l.boxes.find((b) => b.id === 'cmb');
+        expect(cmb.landmark).toBe(true);
+        expect(l.boxes.filter((b) => b.landmark).map((b) => b.id)).toEqual(['cmb']);
+        expect(l.bars.map((b) => b.id)).not.toContain('cmb');
+        expect(l.strips.every((s) => s.y > l.axisY)).toBe(true);
+        expect(cmb.x).toBe(l.scale.x(LANDMARKS[0].distance));
+        expect(l.markX).toEqual({ cmb: cmb.x });
+        expect(l.edge.x - cmb.x).toBeGreaterThan(0);
+        expect(l.edge.x - cmb.x).toBeLessThan(10);
+        expect(cmb.row).toBeLessThan(l.rows);
       });
     }
 
-    it('adds no height to the view where the stage is wide, and a row of its own where narrow', () => {
-      const base = (w) => whereLayout(computeState({ view: 'where' }), w);
-      for (const w of [1380, 980, 740, 640]) {
-        const l = base(w);
-        const g = l.landmarks[0].group;
-        expect(l.height).toBe(l.edgeLabelY + Math.max(EDGE_ROOM, g.y1 - g.y0 + 8));
+    it('has two heights above the line at 1380 and 980 px', () => {
+      expect(whereLayout(state(), 1380).rows).toBe(2);
+      expect(whereLayout(state(), 980).rows).toBe(2);
+    });
+
+    // The architect's estimate: about 125 px between the marks at 1440 and 95 px at 1024, which are
+    // stages of about 1090 and 940 px.
+    it('keeps the marks of JADES-GS-z14-0 and the background far enough apart', () => {
+      const apart = (w) => {
+        const l = whereLayout(state(), w);
+        return l.boxes.find((b) => b.id === 'cmb').x - l.boxes.find((b) => b.id === 'jades').x;
+      };
+      expect(apart(1090)).toBeGreaterThanOrEqual(125);
+      expect(apart(940)).toBeGreaterThanOrEqual(95);
+    });
+
+    it('lets no vertical line cross a label or a picture lower than its own', () => {
+      for (const width of [1380, 1090, 980, 940, 740, 360]) {
+        const l = whereLayout(state(), width);
+        const half = l.picture / 2;
+        for (const a of l.boxes) {
+          for (const b of l.boxes) {
+            if (a.row <= b.row) continue;
+            const x0 = Math.min(b.x0, b.x - half);
+            const x1 = Math.max(b.x1, b.x + half);
+            expect(a.x >= x0 && a.x <= x1, `${width}: line of ${a.id} through ${b.id}`).toBe(false);
+          }
+        }
       }
-      const narrow = base(360);
-      expect(narrow.edgeBox.y0).toBeGreaterThan(narrow.landmarks[0].group.y1 - 1);
     });
 
     it('is the same for any setting of the sliders', () => {
-      const a = whereLayout(computeState({ view: 'where' }), 980).landmarks;
+      const a = whereLayout(state(), 980).boxes;
       const b = whereLayout(
         computeState({ view: 'where', sigmas: [20, 20, 20, 20, 20] }),
         980,
-      ).landmarks;
+      ).boxes;
       expect(b).toEqual(a);
     });
 
-    it('draws its own line, apart from the line of the edge', () => {
-      const layout = whereLayout(computeState({ view: 'where' }), 980);
+    it('draws a mark of its own colour on the band, apart from the line of the edge', () => {
+      const layout = whereLayout(state(), 980);
       const ctx = recorder();
       drawWhere(ctx, layout);
+      const fills = ctx.calls
+        .filter((c) => c[0] === 'set' && c[1] === 'fillStyle')
+        .map((c) => c[2]);
       const strokes = ctx.calls
         .filter((c) => c[0] === 'set' && c[1] === 'strokeStyle')
         .map((c) => c[2]);
       expect(strokes).toContain('#f4f7fb');
-      expect(strokes).toContain('#f08fb0');
+      expect(fills).toContain('#f08fb0');
+    });
+
+    // At 390 the line of the edge passed through the note on the strips.
+    it('keeps the note on the strips clear of the line of the edge where the note stands above its label', () => {
+      for (const width of [360, 600, 740, 880]) {
+        const l = whereLayout(state(), width);
+        expect(l.zoomNote.x + l.zoomNote.width, `${width}`).toBeLessThanOrEqual(l.edge.x - 6);
+      }
     });
   });
 

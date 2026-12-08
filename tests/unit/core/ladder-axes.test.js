@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ASTRONOMICAL_UNIT as AU, LIGHT_YEAR as LY } from '../../../site/lib/physics/constants.js';
 import {
-  DECADE_RATIO,
   LINE_TICKS,
   SUN_PART,
   detailScale,
@@ -84,17 +83,22 @@ describe('lineScale: the one distance line in three parts (SIM-022.7)', () => {
     );
   });
 
-  it('sets Proxima a small tick to the right and the Large Magellanic Cloud one to the left (owner)', () => {
-    const decades = 6 + DECADE_RATIO * Math.log10(LINE_TICKS.at(-1).distance / (1e6 * LY));
-    const equal = (distance) =>
-      (distance <= 1e6 * LY
-        ? Math.log10(distance / LY)
-        : 6 + DECADE_RATIO * Math.log10(distance / (1e6 * LY))) / decades;
-    const share = (distance) => LINE_TICKS.find((t) => t.distance === distance).share;
-    expect(share(10 * LY) - equal(10 * LY)).toBeGreaterThan(0.003);
-    expect(share(10 * LY) - equal(10 * LY)).toBeLessThan(0.012);
-    expect(share(1e5 * LY) - equal(1e5 * LY)).toBeLessThan(-0.003);
-    expect(share(1e5 * LY) - equal(1e5 * LY)).toBeGreaterThan(-0.012);
+  // Round 6 (owner): the empty stretches are shorter, and the width they free goes to the far end,
+  // where JADES-GS-z14-0 and the microwave background must stand far enough apart for two heights.
+  it('shortens the empty stretches and gives the room to the far end', () => {
+    const [, near] = scale.parts;
+    const f = (d) => (scale.x(d) - near.x0) / (scale.end - near.x0);
+    // Before: Proxima to the Large Magellanic Cloud 0.245, Andromeda to SN 1994D 0.187, SN 1994D to
+    // 3C 273 0.220, 30 Gly to the edge 0.027 of the line.
+    expect(f(162e3 * LY) - f(4.25 * LY)).toBeLessThan(0.2);
+    expect(f(56.3e6 * LY) - f(2.5e6 * LY)).toBeLessThan(0.15);
+    expect(f(2.21e9 * LY) - f(56.3e6 * LY)).toBeLessThan(0.17);
+    const far = f(EDGE.distance) - f(30e9 * LY);
+    expect(far).toBeGreaterThan(0.12);
+    expect(far).toBeLessThan(0.2);
+    const distances = LINE_TICKS.map((t) => t.distance / LY);
+    expect(distances).toContain(2e10);
+    expect(distances).toContain(3e10);
   });
 
   it('ends beyond the edge of the observable universe, so that its bar fits', () => {
