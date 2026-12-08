@@ -10,8 +10,9 @@ Versioning: Semantic Versioning.
 - SIM-022, round 5: ticks of every axis as data (a distance and a share of the width, the steps not equally wide),
   one published cosmology (Planck 2018) for every distance from a redshift, the edge shown as the quoted 46.5 Gly
   with the value the page computes and the value with the rate of the ladder, the cosmic microwave background as
-  a landmark (z = 1089.92) in both views, kilometres on the radar axis, and the type Ia supernova iPTF16geu with
-  its picture.
+  a landmark (z = 1089.92) in both views (under the line beside the edge in the second), kilometres on the radar
+  axis, the radiation density worked out from T0 and N_eff, the Moon at its mean orbital radius (NSSDC) and the
+  type Ia supernova SN 1997cj (Riess et al. 1998) with its picture.
 - SIM-022, round 4: Venus, Vega, Polaris and Abell 370 as objects (Betelgeuse removed), 1E 0657-56 and
   "kopa galaxií Coma" as names, the published redshift after each distance beyond 1 Gly, a wide photograph of
   the Andromeda galaxy with M32 and M110, new pictures with registry records, and one drawn star for the

@@ -203,6 +203,7 @@ and this amendment replaces the Scope, the Decisions and the acceptance line "SI
 - B4, the edge of the observable universe is the particle horizon of the page's cosmology (flat,
   H0 73.04, Omega_m 0.315, Omega_r 8.35e-5 from Gott et al. 2005): 42.6 Gly. The usual 46.5 Gly is
   not reproduced (46.1 Gly with H0 67.4). The page shows 42.6 Gly and says it depends on H0.
+  (Superseded in round 5, see C9: one Planck cosmology, the quoted 46.5 Gly shown.)
 - B5, labels take two heights by turns (the sketch), widths fixed by the stage width, rows taller
   for narrower labels; two places of one height keep 40 px apart so that pictures do not touch.
 - B6, pictures: photographs only where the agency's terms page shows free use (Moon, Sun, Saturn,
@@ -254,8 +255,10 @@ strips). Decisions made:
   (Hubble, near-ultraviolet), Vega (Ayoub, CC0); the Cepheids of the Galactic centre are one drawn star.
 - C9, round 5: the detail axes and the distance line of the second view take their ticks from data
   (`DETAIL_TICKS`, `LINE_TICKS`); an object stands between its two neighbouring ticks by the logarithm of its
-  distance; the radar axis has "1,5 mil. km" for 0.01 au and the Sun piece reaches 2 au. One cosmology, Planck 2018
-  (H0 67.4, Omega_m 0.315), for every distance from a redshift; the edge is the quoted 46.5 Gly, the page computes
-  46.2 Gly, the rate of the ladder gives 42.6 Gly. The microwave background is a landmark at z = 1089.92, 45.2 Gly.
-  Added iPTF16geu (z 0.409, picture ESA/Hubble heic1710c, CC BY 4.0). Open at the checkpoint: at 1024x768 the
-  second tab needs a third height for the label of the background and does not fit the window.
+  distance; the radar axis has "1.5 mil. km" for 0.01 au and the Sun piece reaches 2 au. One cosmology, Planck 2018
+  (H0 67.4, Omega_m 0.315, Omega_r 9.21e-5 from T0 = 2.7255 K and N_eff = 3.046), for every distance from a
+  redshift; the edge is the quoted 46.5 Gly, the page computes 46.1 Gly, the rate of the ladder gives 42.6 Gly. The
+  microwave background is a landmark at z = 1089.92, 45.22 Gly; in the second view its label and picture stand under
+  the line beside the label of the edge, its mark on the line apart from the edge. The Moon is 384 400 km, its mean
+  orbital radius (NSSDC). The type Ia between 1 and 10 Gly is SN 1997cj (Riess et al. 1998, Table 5, z 0.50,
+  mu_0 42.40: 6.57 Gly), picture ESA/Hubble opo9802a; iPTF16geu was removed.

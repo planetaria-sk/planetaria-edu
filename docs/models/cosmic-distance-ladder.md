@@ -36,10 +36,9 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 
 ## Assumptions and simplifications
 
-- Cosmology of the page: flat, `H0 = 73.04 km/s/Mpc` (Riess et al. 2022), `Omega_m = 0.315`
-  (Planck 2018), `Omega_r = 8.35e-5` (Gott et al. 2005; the Planck value was not found). With the
-  early rate 67.4 the edge is 46.1 Gly, with 73.04 it is 42.6 Gly: the page shows 42.6 Gly and says
-  it depends on H0. It does not reproduce the often quoted 46.5 Gly, which assumes other parameters.
+- Cosmology of the page: flat, `H0 = 67.4 km/s/Mpc`, `Omega_m = 0.315` (Planck 2018), `Omega_r = 9.21e-5`
+  worked out from T0 and N_eff (see the last section). The page shows the quoted 46.5 Gly for the edge,
+  says its own cosmology gives 46.1 Gly, and 42.6 Gly with the rate of the ladder (73.04).
 - The bars on the reach show where a method is used in the cited source, not sharp limits.
 - The published 0.027 mag already includes the errors of parallax and Cepheids: the starting
   values of the sliders are examples or single published values, not the published error budget.
@@ -64,7 +63,7 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 
 | Value | Source | Entry |
 |---|---|---|
-| Moon | Murphy 2013, arXiv:1309.6294 | the page uses the owner's round 384 000 km (the paper's mean distance is 385 000.6 km); round trip 2.56 s |
+| Moon | NSSDC Moon Fact Sheet; Murphy 2013, arXiv:1309.6294 (laser ranging) | semimajor axis 0.3844 million km; round trip 2.56 s |
 | Venus | NSSDC Venus Fact Sheet; method: NASA, "March 1961 - Antennas Conducted Radar Experiments" (JPL radar experiments "to determine Venus' distance from the Earth") | minimum distance from the Earth, 38.2 million km |
 | Sun, astronomical unit | IAU 2012 Resolution B2 | exactly 149 597 870 700 m |
 | Saturn | Di Ruscio et al. 2020 (Cassini radio ranging) | semimajor axis 9.53707032 au |
@@ -83,7 +82,7 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 | 3C 273, 1E 0657-56 (Bullet Cluster), Abell 370, JADES-GS-z14-0 | redshifts 0.158339 (NED), 0.296 (Clowe et al. 2006), 0.375 (Strait et al. 2018, arXiv:1805.08789; Lagattuta et al. 2017, arXiv:1611.01513), 14.32 (Carniani et al. 2024) | distance computed |
 | Ladder rate, peak magnitude | Riess et al. 2022, arXiv:2112.04510 | 73.04 +/- 1.04; M = -19.253 +/- 0.027 |
 | Early rate, matter density | Planck 2018 VI, arXiv:1807.06209 | 67.4 +/- 0.5; Omega_m = 0.315 |
-| Radiation density | Gott et al. 2005 | 8.35e-5 |
+| Radiation density | Fixsen 2009; Mangano et al. 2005; Planck 2018 VI; CODATA 2022 | T0 = 2.7255 K; N_eff = 3.046; Omega_r = 9.21e-5 |
 | Gravitational sirens | Abbott et al. 2017, arXiv:1710.05835 | |
 | Baryon acoustic oscillations | Eisenstein et al. 2005, astro-ph/0501171; DESI 2024, arXiv:2404.03002 | |
 
@@ -91,7 +90,7 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 
 | Check | Reference | Tolerance and why |
 |---|---|---|
-| Round trip to the Moon from 384 000 km: 2.562 s | Murphy 2013: 2.56 s | 0.01 s: the paper rounds |
+| Round trip to the Moon from 384 400 km: 2.564 s | Murphy 2013: 2.56 s | 0.01 s: the paper rounds |
 | Coma from `m = 15.712`, `M = -19.253`: 98.4 Mpc | published 98.5 +/- 2.2 Mpc | the published uncertainty |
 | Particle horizon, Gott 2005 parameters | 14.0 Gpc (Gott et al. 2005) | 1 per cent: their rounding |
 | Particle horizon, Davis and Lineweaver parameters | about 46 Gly | 1 Gly |
@@ -119,13 +118,49 @@ distance of Hatt et al. 2018 is another method and stays only in this note.
 
 ## One cosmology, the edge and the microwave background (round 5)
 
-Every distance computed from a redshift uses the flat cosmology of Planck 2018 results VI (arXiv:1807.06209):
-H0 = 67.4 km/s/Mpc, Omega_m = 0.315 (abstract), with a radiation density of 8.35e-5 from Gott et al. 2005
-(arXiv:astro-ph/0310571), which is not a Planck value and matters only near the edge. The comoving distance is
-integrated in ln(1+z). The edge is shown as the quoted 46.5 Gly (Wikipedia, "Observable universe"); the page's
-own cosmology gives the particle horizon 46.2 Gly (Davis and Lineweaver 2004, arXiv:astro-ph/0310808) and the
-rate of the ladder (73.04) would give 42.6 Gly. The microwave background stands at z_* = 1089.92 (Planck 2018 VI,
-Table 2; the column TT,TE,EE+lowE+lensing was inferred from the order of the table, not checked on the printed
-page) at 45.2 Gly. The page's own result, 45.2 Gly, differs from the 45.5 Gly the owner expected.
-iPTF16geu (z = 0.409, Goobar et al. 2017, arXiv:1611.00014) has no distance by supernova light in the sources
-opened; its distance comes from the redshift and the page's cosmology.
+Every distance computed from a redshift uses the flat cosmology of Planck 2018 results VI
+(arXiv:1807.06209): H0 = 67.4 km/s/Mpc and Omega_m = 0.315 (abstract; Table 2, column
+TT,TE,EE+lowE+lensing gives H0 = 67.36 +/- 0.54 and Omega_m = 0.3153 +/- 0.0073). The comoving distance is
+integrated in ln(1+z).
+
+**Radiation density.** Table 2 does not list it, so it is worked out for H0 = 67.4 from the temperature of the
+microwave background and the number of neutrino species of the base model: T0 = 2.7255 K (Fixsen 2009,
+arXiv:0911.1955, "2.72548 +/- 0.00057 K"; Planck 2018 VI, Sect. 3.1, footnote 14: "We take T0 = 2.7255 K (Fixsen
+2009)") and N_eff = 3.046 (Mangano et al. 2005, arXiv:hep-ph/0506164: "N_eff=3.046"; Planck 2018 VI, abstract:
+"the Standard Model prediction N_eff = 3.046"). The photons have the energy density 4 sigma T0^4 / c, so
+Omega_gamma = 8 pi G / (3 H0^2) x 4 sigma T0^4 / c^3 = 5.444e-5 (omega_gamma = Omega_gamma h^2 = 2.473e-5), with
+sigma = 5.670 374 419e-8 W m^-2 K^-4 (exact) and G = 6.674 30e-11 m^3 kg^-1 s^-2 (CODATA 2022, NIST). Each
+neutrino species adds 7/8 (4/11)^(4/3) = 0.2271 of that, so Omega_r = Omega_gamma (1 + 0.2271 x 3.046) =
+9.21e-5. All neutrinos are counted as radiation (the usual approximation for the early universe); their small
+masses make them matter today, a share the matter density already contains. The factor 0.2271 is the standard
+result for neutrinos that decoupled before the annihilation of electrons and positrons; it is not read from a
+source on this page. This replaces 8.35e-5 of Gott et al. 2005, which belongs to other parameters. Effect: the
+particle horizon changes from 46.17 Gly to 46.13 Gly, and the microwave background from 45.24 Gly to 45.22 Gly;
+distances at z = 14.32 change in the fourth digit.
+
+**The edge** is shown as the quoted 46.5 Gly (Wikipedia, "Observable universe"). The particle horizon of the
+page's cosmology is 46.1 Gly (Davis and Lineweaver 2004, arXiv:astro-ph/0310808, define it); with the rate of
+the ladder (73.04) it would be 42.6 Gly.
+
+**The microwave background** stands at z_* = 1089.92 +/- 0.25. Checked on the paper (the arXiv PDF, Table 2): the
+columns are TT+lowE, TE+lowE, EE+lowE, TT,TE,EE+lowE, TT,TE,EE+lowE+lensing and TT,TE,EE+lowE+lensing+BAO; the row
+z_* reads 1090.30, 1089.57, 1087.8, 1089.95, 1089.92 and 1089.80, and the fifth column (H0 = 67.36, Omega_m = 0.3153)
+is the one the abstract quotes as 67.4 and 0.315. The distance today is 45.22 Gly (13864 Mpc), not the 45.5 Gly the
+owner expected: the page's own cosmology gives it and it is shown as computed.
+
+**The Moon** stands at its mean orbital radius, the semimajor axis of its orbit, 384 400 km: NSSDC Moon Fact Sheet
+(last updated 11 January 2024), "Semimajor axis (10^6 km) 0.3844". The page shows it as 384 000 km through the
+formatter. Murphy 2013 stays as the source for laser ranging as the method. The light round trip, 2.564 s, is
+computed from the stored value.
+
+**SN 1997cj** (the type Ia between 1 and 10 Gly). Riess et al. 1998, arXiv:astro-ph/9805201, Table 5 (MLCS fits
+of the high-z SNe Ia), row "1997cj 0.50 23.19(0.11) 23.29(0.12) -0.04(0.11) 0.00 42.40(0.17)": z = 0.50, distance
+modulus mu_0 = 42.40 +/- 0.17 (Table 6, the template fits, gives 42.70 +/- 0.16; the page uses Table 5). The
+luminosity distance is 10^((42.40 + 5) / 5) pc = 3020 Mpc and the distance today of a flat universe is that
+divided by 1 + z: 2013 Mpc, 6.57 Gly. No cosmology enters. The paper puts its moduli on the Cepheid distance scale
+(Madore and Freedman 1991, a Large Magellanic Cloud modulus of 18.50 mag) and gives H0 = 65.2 km/s/Mpc for the
+MLCS fits; the modulus therefore rests on an assumed scale, like SN 1994D, and the caption says so. The picture
+is the lower left panel of ESA/Hubble opo9802a, "Distant Supernovae" (Garnavich and the High-z Supernova Search
+Team, NASA/ESA; the page links ESA/Hubble's terms, Creative Commons Attribution 4.0, and carries no licence line
+of its own). iPTF16geu was removed: no source opened gave its distance by supernova light, and it is strongly
+lensed.
