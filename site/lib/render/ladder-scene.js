@@ -70,6 +70,8 @@ const EDGE_LABEL_HEIGHT = 34;
  * own above the label of the edge.
  */
 const LANDMARK_PICTURE = 40;
+/** On a wide stage the picture of a landmark is as large as the others: there is room. */
+const LANDMARK_WIDE_FROM = 1200;
 const LANDMARK_TEXT = 190;
 const LANDMARK_GAP = 8;
 const LANDMARK_ROW = 48;
@@ -203,7 +205,9 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
   const ownRow = beside ? 0 : LANDMARK_ROW;
   const edgeLabelY = stripsEnd + noteRoom + ownRow;
   const edgeLeft = Math.min(Math.max(edge.x - EDGE_WIDTH + 4, 0), width - EDGE_WIDTH);
-  const groupWidth = LANDMARK_PICTURE + LANDMARK_GAP + Math.min(LANDMARK_TEXT, width - 56);
+  const size = width >= LANDMARK_WIDE_FROM ? PICTURE : LANDMARK_PICTURE;
+  const edgeRoom = Math.max(EDGE_ROOM, size + 8);
+  const groupWidth = size + LANDMARK_GAP + Math.min(LANDMARK_TEXT, width - 56);
   const groupX0 = beside ? Math.max(edgeLeft - LANDMARK_GAP - groupWidth, 0) : 4;
   // Beside the edge label the group stands under the note; in a row of its own it stands above it,
   // so that the line of its mark does not run through the note.
@@ -213,12 +217,12 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
     return {
       id: one.id,
       x,
-      group: { x0: groupX0, x1: groupX0 + groupWidth, y0: groupY0, y1: groupY0 + LANDMARK_PICTURE },
-      picture: { x: groupX0, y: groupY0, size: LANDMARK_PICTURE },
+      group: { x0: groupX0, x1: groupX0 + groupWidth, y0: groupY0, y1: groupY0 + size },
+      picture: { x: groupX0, y: groupY0, size },
       text: {
-        x: groupX0 + LANDMARK_PICTURE + LANDMARK_GAP,
+        x: groupX0 + size + LANDMARK_GAP,
         y: groupY0,
-        width: groupWidth - LANDMARK_PICTURE - LANDMARK_GAP,
+        width: groupWidth - size - LANDMARK_GAP,
       },
       // The mark is a diamond on the band at its place; the line leaves it down and to the left,
       // so that it is apart from the line of the edge, which is a hair's breadth to the right.
@@ -227,14 +231,14 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
         { x, y: bandY + BAND / 2 + 5 },
         { x: x - LANDMARK_SHIFT, y: bandY + BAND },
         { x: x - LANDMARK_SHIFT, y: groupY0 - 3 },
-        { x: groupX0 + LANDMARK_PICTURE / 2, y: groupY0 - 3 },
-        { x: groupX0 + LANDMARK_PICTURE / 2, y: groupY0 },
+        { x: groupX0 + size / 2, y: groupY0 - 3 },
+        { x: groupX0 + size / 2, y: groupY0 },
       ],
     };
   });
   return {
     width,
-    height: stripsEnd + EDGE_ROOM + noteRoom + ownRow,
+    height: stripsEnd + edgeRoom + noteRoom + ownRow,
     scale,
     labelTicks: labelTicks(scale.ticks, 72),
     labelWidth,

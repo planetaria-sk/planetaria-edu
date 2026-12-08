@@ -114,7 +114,8 @@ describe('SIM-022.8 view 2: the labels at heights', () => {
       const base = (w) => whereLayout(computeState({ view: 'where' }), w);
       for (const w of [1380, 980, 740, 640]) {
         const l = base(w);
-        expect(l.edgeLabelY + EDGE_ROOM + 0).toBe(l.height - 0);
+        const g = l.landmarks[0].group;
+        expect(l.height).toBe(l.edgeLabelY + Math.max(EDGE_ROOM, g.y1 - g.y0 + 8));
       }
       const narrow = base(360);
       expect(narrow.edgeBox.y0).toBeGreaterThan(narrow.landmarks[0].group.y1 - 1);
