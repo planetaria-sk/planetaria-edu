@@ -116,3 +116,16 @@ SN 1997ff 1.7 (Riess et al. 2001, abstract: "z=1.7+/-0.1" from the photometry; i
 spectroscopic redshift of 1.755", which the page does not use). Venus is at its least distance (the object does
 not move on the page). SN 1994D keeps the Jha et al. distance (owner, round 4); the tip of the red giant branch
 distance of Hatt et al. 2018 is another method and stays only in this note.
+
+## One cosmology, the edge and the microwave background (round 5)
+
+Every distance computed from a redshift uses the flat cosmology of Planck 2018 results VI (arXiv:1807.06209):
+H0 = 67.4 km/s/Mpc, Omega_m = 0.315 (abstract), with a radiation density of 8.35e-5 from Gott et al. 2005
+(arXiv:astro-ph/0310571), which is not a Planck value and matters only near the edge. The comoving distance is
+integrated in ln(1+z). The edge is shown as the quoted 46.5 Gly (Wikipedia, "Observable universe"); the page's
+own cosmology gives the particle horizon 46.2 Gly (Davis and Lineweaver 2004, arXiv:astro-ph/0310808) and the
+rate of the ladder (73.04) would give 42.6 Gly. The microwave background stands at z_* = 1089.92 (Planck 2018 VI,
+Table 2; the column TT,TE,EE+lowE+lensing was inferred from the order of the table, not checked on the printed
+page) at 45.2 Gly. The page's own result, 45.2 Gly, differs from the 45.5 Gly the owner expected.
+iPTF16geu (z = 0.409, Goobar et al. 2017, arXiv:1611.00014) has no distance by supernova light in the sources
+opened; its distance comes from the redshift and the page's cosmology.

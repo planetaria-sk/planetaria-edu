@@ -252,3 +252,10 @@ strips). Decisions made:
   the redshift beside every distance beyond 1 Gly. Pictures: Coma (Niittee, CC BY 4.0), Andromeda with M32 and
   M110 (Astrobond, CC BY-SA 4.0), Abell 370 (ESA/Hubble, CC BY 4.0), Venus (Magellan radar, NASA/JPL), Polaris
   (Hubble, near-ultraviolet), Vega (Ayoub, CC0); the Cepheids of the Galactic centre are one drawn star.
+- C9, round 5: the detail axes and the distance line of the second view take their ticks from data
+  (`DETAIL_TICKS`, `LINE_TICKS`); an object stands between its two neighbouring ticks by the logarithm of its
+  distance; the radar axis has "1,5 mil. km" for 0.01 au and the Sun piece reaches 2 au. One cosmology, Planck 2018
+  (H0 67.4, Omega_m 0.315), for every distance from a redshift; the edge is the quoted 46.5 Gly, the page computes
+  46.2 Gly, the rate of the ladder gives 42.6 Gly. The microwave background is a landmark at z = 1089.92, 45.2 Gly.
+  Added iPTF16geu (z 0.409, picture ESA/Hubble heic1710c, CC BY 4.0). Open at the checkpoint: at 1024x768 the
+  second tab needs a third height for the label of the background and does not fit the window.
