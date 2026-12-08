@@ -107,7 +107,7 @@ export const OBJECTS = Object.freeze([
   object(
     'moon',
     'radar',
-    385000.6e3,
+    384000e3,
     'moon',
     'https://arxiv.org/abs/1309.6294',
     'https://arxiv.org/abs/1309.6294',

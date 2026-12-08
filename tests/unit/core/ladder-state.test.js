@@ -114,8 +114,8 @@ describe('SIM-022.10 the uncertainties and what follows from them', () => {
 });
 
 describe('SIM-022.3 the worked examples, made by the models of the pages that teach the methods', () => {
-  it('radar: the round trip of light to the Moon, 2.57 s', () => {
-    expect(examples().radar.roundTrip).toBeCloseTo((2 * 385000.6e3) / 299792458, 9);
+  it('radar: the round trip of light to the Moon, 2.56 s', () => {
+    expect(examples().radar.roundTrip).toBeCloseTo((2 * 384000e3) / 299792458, 9);
   });
   // Gaia: 768.0665 mas, 1 / 0.7680665 arcsec = 1.3020 pc.
   it('parallax: Proxima Centauri, 1.302 pc', () => {

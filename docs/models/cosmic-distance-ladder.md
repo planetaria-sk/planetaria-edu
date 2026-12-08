@@ -64,7 +64,7 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 
 | Value | Source | Entry |
 |---|---|---|
-| Moon | Murphy 2013, arXiv:1309.6294 | mean distance 385 000.6 km; round trip 2.56 s |
+| Moon | Murphy 2013, arXiv:1309.6294 | the page uses the owner's round 384 000 km (the paper's mean distance is 385 000.6 km); round trip 2.56 s |
 | Venus | NSSDC Venus Fact Sheet; method: NASA, "March 1961 - Antennas Conducted Radar Experiments" (JPL radar experiments "to determine Venus' distance from the Earth") | minimum distance from the Earth, 38.2 million km |
 | Sun, astronomical unit | IAU 2012 Resolution B2 | exactly 149 597 870 700 m |
 | Saturn | Di Ruscio et al. 2020 (Cassini radio ranging) | semimajor axis 9.53707032 au |
@@ -91,7 +91,7 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 
 | Check | Reference | Tolerance and why |
 |---|---|---|
-| Round trip to the Moon from 385 000.6 km: 2.568 s | Murphy 2013: 2.56 s | 0.01 s: the paper rounds |
+| Round trip to the Moon from 384 000 km: 2.562 s | Murphy 2013: 2.56 s | 0.01 s: the paper rounds |
 | Coma from `m = 15.712`, `M = -19.253`: 98.4 Mpc | published 98.5 +/- 2.2 Mpc | the published uncertainty |
 | Particle horizon, Gott 2005 parameters | 14.0 Gpc (Gott et al. 2005) | 1 per cent: their rounding |
 | Particle horizon, Davis and Lineweaver parameters | about 46 Gly | 1 Gly |

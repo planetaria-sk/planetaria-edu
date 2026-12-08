@@ -53,11 +53,11 @@ describe('SIM-022.7 the range of a distance', () => {
 });
 
 describe('SIM-022.5 the arithmetic of the worked examples', () => {
-  // A pulse sent to the Moon and back takes 2 x 385 000.6 km / c = 2.568 s; Murphy 2013 gives
+  // A pulse sent to the Moon and back takes 2 x 384 000 km / c = 2.562 s; Murphy 2013 gives
   // "2.56 s of round-trip light travel time".
   it('radar: the round trip to the Moon, and the distance back from the time', () => {
     const t = roundTripTime(dist('moon'));
-    expect(t).toBeCloseTo((2 * 385000.6e3) / SPEED_OF_LIGHT, 12);
+    expect(t).toBeCloseTo((2 * 384000e3) / SPEED_OF_LIGHT, 12);
     expect(Math.abs(t - 2.56)).toBeLessThan(0.01);
     expect(distanceFromRoundTrip(t)).toBeCloseTo(dist('moon'), 3);
     expect(() => roundTripTime(-1)).toThrow(RangeError);

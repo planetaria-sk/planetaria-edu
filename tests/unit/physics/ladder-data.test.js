@@ -96,9 +96,9 @@ describe('SIM-022 the objects, each on the rung of the method that measured it',
     }
   });
 
-  // Murphy 2013, arXiv:1309.6294: "the time-averaged distance between Earth and Moon centers is
-  // 385,000.6 km".
-  it('puts the Moon at 385 000.6 km', () => close(distanceOf('moon'), 385000.6e3, 1e-12));
+  // The owner's value, 384 000 km, a round figure close to the time-averaged distance between Earth
+  // and Moon centres, 385 000.6 km (Murphy 2013, arXiv:1309.6294).
+  it('puts the Moon at 384 000 km', () => close(distanceOf('moon'), 384000e3, 1e-12));
   // IAU 2012 Resolution B2: 1 au = 149 597 870 700 m, exact.
   it('puts the Sun at 1 au', () => expect(distanceOf('sun')).toBe(149597870700));
   // NASA Saturn Fact Sheet: "Semimajor axis (AU) 9.53707032".
@@ -245,7 +245,7 @@ describe('SIM-022 the five rungs and their reach', () => {
   // regime"), and "planetary radar observations ... at least as far as the orbit of Saturn"
   // (Planetary Bistatic Radar, arXiv:1810.08712).
   it('radar and laser ranging: from the Moon to the orbit of Saturn', () => {
-    close(rung('radar').from, 385000.6e3, 1e-12);
+    close(rung('radar').from, 384000e3, 1e-12);
     close(rung('radar').to, 9.53707032 * 149597870700, 1e-12);
   });
 
