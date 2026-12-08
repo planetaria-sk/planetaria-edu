@@ -16,6 +16,7 @@ export const PICTURES = Object.freeze({
     credit: 'NASA/JPL/USGS',
     page: 'https://www.jpl.nasa.gov/images/pia00302-nearside-of-earths-moon-as-seen-by-the-clementine-spacecraft',
     licence: 'JPL Image Use Policy',
+    shows: true,
   }),
   sun: Object.freeze({
     file: 'ladder-sun.jpg',
@@ -23,6 +24,7 @@ export const PICTURES = Object.freeze({
     credit: 'NASA/SDO',
     page: 'https://www.nasa.gov/image-article/suns-quiet-corona/',
     licence: 'NASA Images and Media Usage Guidelines',
+    shows: true,
   }),
   saturn: Object.freeze({
     file: 'ladder-saturn.jpg',
@@ -51,6 +53,7 @@ export const PICTURES = Object.freeze({
     credit: 'NASA/ESA, The Hubble Key Project Team and The High-Z Supernova Search Team',
     page: 'https://esahubble.org/images/opo9919i',
     licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
   quasar3c273: Object.freeze({
     file: 'ladder-quasar3c273.jpg',
@@ -59,6 +62,7 @@ export const PICTURES = Object.freeze({
       'NASA, M. Clampin (STScI), H. Ford (JHU), G. Illingworth (UCO/Lick Observatory), J. Krist (STScI), D. Ardila (JHU), D. Golimowski (JHU), the ACS Science Team, J. Bahcall (IAS) and ESA',
     page: 'https://esahubble.org/images/opo0303a/',
     licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
   jades: Object.freeze({
     file: 'ladder-jades.jpg',
@@ -67,6 +71,7 @@ export const PICTURES = Object.freeze({
       'NASA, ESA, CSA, STScI, B. Robertson (UC Santa Cruz), B. Johnson (CfA), S. Tacchella (Cambridge), P. Cargile (CfA)',
     page: 'https://esawebb.org/images/jades4/',
     licence: 'Creative Commons Attribution 4.0 International',
+    shows: true,
   }),
   delcep: Object.freeze({
     file: 'ladder-delcep.jpg',

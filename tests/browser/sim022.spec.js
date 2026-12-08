@@ -502,12 +502,18 @@ test.describe('SIM-022 behaviour', () => {
     const label = tid(page, 'object-bullet');
     await expect(label).toContainText('1E 0657-56');
     await expect(label).toContainText('(Bullet Cluster)');
-    const [first, second] = await label.evaluate((e) => {
-      const name = e.querySelector('.name');
-      const alias = e.querySelector('.alias');
-      return [name?.getBoundingClientRect().top ?? -1, alias?.getBoundingClientRect().top ?? -1];
-    });
-    expect(second).toBeGreaterThan(first);
+    // The detail of the rung is laid out after the click (the tops read 0 until it is): poll.
+    await expect
+      .poll(() =>
+        label.evaluate((e) => {
+          const name = e.querySelector('.name');
+          const alias = e.querySelector('.alias');
+          const first = name?.getBoundingClientRect().top ?? -1;
+          const second = alias?.getBoundingClientRect().top ?? -1;
+          return first > 0 && second > first;
+        }),
+      )
+      .toBe(true);
     await tid(page, 'rung-supernovae').click();
     await expect(tid(page, 'object-coma')).toContainText('kopa galaxií Coma');
     await tid(page, 'rung-redshift').click();

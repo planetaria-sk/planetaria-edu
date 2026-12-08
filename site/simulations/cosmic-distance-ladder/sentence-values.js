@@ -8,8 +8,12 @@ import {
   H0_EARLY,
   H0_LADDER,
   MEGAPARSEC,
+  OBJECTS,
   RADIATION,
 } from '../../lib/physics/ladder-data.js';
+
+const objectOf = (/** @type {string} */ id) =>
+  /** @type {(typeof OBJECTS)[number]} */ (OBJECTS.find((one) => one.id === id));
 
 /**
  * @param {(value: number, decimals: number) => string} formatNumber
@@ -27,12 +31,13 @@ export function sentenceValues(formatNumber) {
     'sim022.caption.polaris': { hst: formatNumber(6.26, 2), hip: formatNumber(7.54, 2) },
     'sim022.caption.sn1994d': { rate: formatNumber(65, 0) },
     'sim022.caption.sn1997cj': {
-      z: formatNumber(0.5, 2),
+      z: formatNumber(objectOf('sn1997cj').redshift ?? 0, 2),
       modulus: formatNumber(42.4, 2),
       lmc: formatNumber(18.5, 2),
       rate: formatNumber(65.2, 1),
     },
-    'sim022.caption.moon': { axis: formatNumber(0.3844, 4) },
+    'sim022.caption.sn1997ff': { z: formatNumber(objectOf('sn1997ff').redshift ?? 0, 1) },
+    'sim022.caption.moon': { axis: formatNumber(objectOf('moon').distance / 1e9, 4) },
     'sim022.crisis.text': {
       ladder: formatNumber(H0_LADDER.value, 2),
       ladderError: formatNumber(H0_LADDER.error, 2),

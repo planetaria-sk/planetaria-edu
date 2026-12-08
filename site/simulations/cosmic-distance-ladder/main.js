@@ -89,9 +89,8 @@ function rangeText(
 /** A time in years, in the unit it reads in. @param {number} seconds */
 function timeText(seconds) {
   const years = seconds / YEAR;
-  return years >= 1e9
-    ? `${figures(years / 1e9)}${NO_BREAK}mld. rokov`
-    : `${figures(years / 1e6)}${NO_BREAK}mil. rokov`;
+  const [key, value] = years >= 1e9 ? ['G', years / 1e9] : ['M', years / 1e6];
+  return say(`time.years.${key}`, { value: figures(value) }).replace(' ', NO_BREAK);
 }
 /** The tick of an axis: the number, and the unit as an abbr with its full meaning. */
 function tickNode(/** @type {number} */ distance) {

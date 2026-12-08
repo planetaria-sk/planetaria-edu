@@ -25,8 +25,9 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
   `lookbackTime(z)` from the same model.
 - The edge of the observable universe is the particle horizon, the same integral to `z = infinity`
   (substitution `a = u^4`, Simpson).
-- Axis of view 2: a linear piece for the Sun (0 to 10 au), a break, ticks every decade from 1 ly to
-  1 Mly at a tight scale, then decades 2.5 times wider up to 1.5 times the edge. Axis of the detail:
+- Axis of view 2: a linear piece for the Sun (0 to 2 au), a break, then ticks placed by the owner as
+  data (`LINE_TICKS`: a distance and a share of the line, the steps not equally wide, see round 6) up to 1.5 times
+  the edge. Axis of the detail:
   logarithmic over the reach of the rung, with the nearer and the farther things squeezed into
   hatched ends of a tenth of the width each.
 - Labels: each label takes the lowest of two heights (alternating first choice) where it lies on no
@@ -105,7 +106,7 @@ again. Used by SIM-022 (revision 2). All sources on this page were opened on 202
 rebrík kozmických vzdialeností (distance ladder), priečka (rung), kalibrácia (calibration), radar,
 paralaxa, cefeidy, supernovy typu Ia, červený posun (redshift), Hubblova konštanta, neistota
 (uncertainty), kopa galaxií (galaxy cluster), okraj pozorovateľného vesmíru (edge of the observable
-universe), gravitačné vlny (gravitational waves), baryónové akustické oscilácie.
+universe), gravitačné vlny (gravitational waves), baryónové akustické oscilácie (the rung is labelled "BAO" on the page).
 
 ## Redshift beside the distance (round 4)
 
@@ -149,7 +150,7 @@ is the one the abstract quotes as 67.4 and 0.315. The distance today is 45.22 Gl
 owner expected: the page's own cosmology gives it and it is shown as computed.
 
 **The Moon** stands at its mean orbital radius, the semimajor axis of its orbit, 384 400 km: NSSDC Moon Fact Sheet
-(last updated 11 January 2024), "Semimajor axis (10^6 km) 0.3844". The page shows it as 384 000 km through the
+(last updated 11 January 2024), "Semimajor axis (10^6 km) 0.3844". The caption gives the value as 0.3844 mil. km through the
 formatter. Murphy 2013 stays as the source for laser ranging as the method. The light round trip, 2.564 s, is
 computed from the stored value.
 
