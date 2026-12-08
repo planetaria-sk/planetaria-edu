@@ -205,7 +205,9 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
   const edgeLeft = Math.min(Math.max(edge.x - EDGE_WIDTH + 4, 0), width - EDGE_WIDTH);
   const groupWidth = LANDMARK_PICTURE + LANDMARK_GAP + Math.min(LANDMARK_TEXT, width - 56);
   const groupX0 = beside ? Math.max(edgeLeft - LANDMARK_GAP - groupWidth, 0) : 4;
-  const groupY0 = stripsEnd + noteRoom + 2;
+  // Beside the edge label the group stands under the note; in a row of its own it stands above it,
+  // so that the line of its mark does not run through the note.
+  const groupY0 = stripsEnd + (beside ? noteRoom : 0) + 2;
   const landmarks = LANDMARKS.map((one) => {
     const x = scale.x(one.distance);
     return {
@@ -257,7 +259,7 @@ export function whereLayout(state, width, picture = pictureFor(width)) {
     zoomNote: {
       x: 4,
       width: width < NOTE_STACK_BELOW ? width - 8 : Math.max(groupX0 - LANDMARK_GAP - 4, 120),
-      y: width < NOTE_STACK_BELOW ? stripsEnd + 2 : stripsEnd + 8,
+      y: width < NOTE_STACK_BELOW ? stripsEnd + ownRow + 2 : stripsEnd + 8,
     },
   };
 }
